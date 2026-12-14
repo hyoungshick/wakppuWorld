@@ -472,15 +472,15 @@ defBoss('b5',{music:'bgm_stage_alt1',
         if(B.phase==='name'){ B.nameT=(B.nameT||0)+dt; if(B.nameT>2.6) startEnding(B); }
         if(B.shard){ const s=B.shard; s.t+=dt; const k=Math.min(1,s.t/0.9), e=k*k*(3-2*k); s.x=lerp(s.x0,cx,e); s.y=lerp(s.y0,gy-1030,e)-Math.sin(k*Math.PI)*260;
           if(k>=1){ B.shard=null; finaleName(B); } } },
-      draw(){ const top=gy-980; ctx.save();
-        const g=ctx.createLinearGradient(cx-110,0,cx+110,0); g.addColorStop(0,'#efe3cf'); g.addColorStop(0.5,'#fff8ec'); g.addColorStop(1,'#e2d3bb'); ctx.fillStyle=g; rr(cx-110,top,220,1040,30); ctx.fill(); ctx.strokeStyle='rgba(160,130,100,.5)'; ctx.lineWidth=3; ctx.stroke();
+      draw(){ const sh=MECH.ending?clamp((MECH.ending.t-12)/3,0,0.88):0, top=gy-980*(1-sh); ctx.save();
+        const g=ctx.createLinearGradient(cx-110,0,cx+110,0); g.addColorStop(0,'#efe3cf'); g.addColorStop(0.5,'#fff8ec'); g.addColorStop(1,'#e2d3bb'); ctx.fillStyle=g; rr(cx-110,top,220,gy+60-top,30); ctx.fill(); ctx.strokeStyle='rgba(160,130,100,.5)'; ctx.lineWidth=3; ctx.stroke();
         for(let i=0;i<5;i++){ ctx.fillStyle='rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(cx-60+i*30,top+20+Math.sin(i)*10,10,30+i*6,0,0,TAU); ctx.fill(); }
         ctx.strokeStyle='#5d554b'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(cx,top); ctx.lineTo(cx,top-40); ctx.stroke();
         const lit=B.phase==='ending'||B.phase==='name'; const fs=lit?1+Math.min(1,B.t/2)*3:(B.phase==='rings'?0.35:0.25), fl=1+Math.sin(T*13)*0.15;
         if(lit){ const gg=ctx.createRadialGradient(cx,top-60,5,cx,top-60,300*fs); gg.addColorStop(0,'rgba(255,200,110,.6)'); gg.addColorStop(1,'rgba(255,200,110,0)'); ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(cx,top-60,300*fs,0,TAU); ctx.fill(); }
         ctx.fillStyle='#ffb74d'; ctx.beginPath(); ctx.ellipse(cx,top-52*fs,9*fs*fl,18*fs*fl,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff1b8'; ctx.beginPath(); ctx.ellipse(cx,top-46*fs,4*fs,8*fs,0,0,TAU); ctx.fill();
         if(B.lump){ ctx.fillStyle='#f3e6d4'; ctx.beginPath(); ctx.arc(cx+22,top-30,26,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=3; ctx.stroke(); ctx.strokeStyle='rgba(255,200,90,'+(0.4+0.5*PULSE)+')'; ctx.setLineDash([5,6]); ctx.beginPath(); ctx.arc(cx+22,top-30,36,0,TAU); ctx.stroke(); ctx.setLineDash([]); }
-        if(B.phase==='rings') eyes(cx,top+300,120,'sleep',0,0,false); else eyes(cx,top+300,120,B.phase==='ending'?'happy':'shy',0,0,false);
+        if(B.phase==='rings') eyes(cx,top+300,120,'sleep',0,0,false); else if(sh<0.6) eyes(cx,top+Math.min(300,(gy-top)*0.4),120,B.phase==='ending'?'happy':'shy',0,0,false);
         for(const o of rings){ if(!o.alive) continue; ctx.save(); ctx.translate(o.x,o.y); const c=COMPS[o.need]; ctx.fillStyle=o.col; rr(-o.w/2,-o.h/2,o.w,o.h,30); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=4; ctx.stroke();
           ctx.fillStyle=c.in; ctx.globalAlpha=0.85; for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.arc(i*60,0,13,0,TAU); ctx.fill(); } ctx.globalAlpha=1;
           if(o.flash>0){ ctx.strokeStyle='rgba(255,255,255,'+o.flash+')'; ctx.lineWidth=8; rr(-o.w/2-6,-o.h/2-6,o.w+12,o.h+12,34); ctx.stroke(); o.flash-=0.04; }
@@ -515,7 +515,7 @@ function stepCapture(dt){ const C=MECH.captured; if(!C) return; C.t+=dt;
 // ════════ 엔딩: 불을 살리고, 큰 초가 집집의 작은 등불로 나뉘고, 잔치가 열린다 ════════
 const ENDING=L2(['Chorong. The name that had leaked out through the crack had been carried all the way here in the candle wax.','The friends sang the name, and then the whole land sang it. The empty bar of the song was finally filled.','Granny Candle-Stub came and passed her little flame to the Great Candle\'s wick.','After a long while, the Great Candle split itself into many little candles.','Every Mallang carried one home. That night, a light came on in every house.','The land was brighter and warmer than it had ever been with one big fire.','At the party, Chorong\'s new shell had a crack again. Through it, the light inside glowed like a lantern.'],
   ['초롱. 금 사이로 새어 나갔던 이름이 촛농에 묻어 여기까지 실려 와 있었던 것입니다.','친구들이 그 이름을 따라 불렀고, 온 나라의 말랑이가 따라 불렀습니다. 비어 있던 노래의 한 마디가 채워졌습니다.','몽당초 할멈이 다가와 제 작은 불을 큰 초의 심지에 옮겨 주었습니다.','큰 초는 오래 생각한 끝에 스스로 수많은 작은 초로 나뉘었습니다.','말랑이들은 작은 초를 하나씩 안고 집으로 돌아갔고, 그날 밤 집집마다 불이 켜졌습니다.','큰 불 하나가 있던 때보다 나라는 더 밝고 따뜻했습니다.','잔치에서 다시 입은 초롱의 껍질에는 이번에도 금이 하나 가 있었고, 그 틈으로 속의 빛이 등불처럼 새어 나왔습니다.']);
-function startEnding(B){ B.phase='ending'; B.t=0; PROG.ended=true; saveProg(); if(press){ press=null; pressStop(); }
+function startEnding(B){ B.phase='ending'; B.t=0; PROG.ended=true; saveProg(); if(press){ press=null; pressStop(); } uiEl.hidden=true; rescueEl.hidden=true;
   const lines=ENDING[LANG]||ENDING.en; capQ=[]; capQ.push(...lines); clearTimeout(capTimer); capEl.textContent=capQ.shift(); capEl.style.opacity=1; capTimer=setTimeout(capNext,5200);
   playSting(); if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.5); say('wow',true);
   const E=MECH.ending={t:0,cands:[],lights:[],done:false};
@@ -528,7 +528,8 @@ function startEnding(B){ B.phase='ending'; B.t=0; PROG.ended=true; saveProg(); i
   E.screen=()=>{ const k=clamp((E.t-18)/4,0,1); if(k<=0) return; ctx.fillStyle='rgba(40,28,60,'+(0.35*k)+')'; ctx.fillRect(0,0,W,H);
     for(const l of E.lights){ const x=W/2+l.x*W*0.48, y=H*l.y+Math.sin(l.t*2+l.x*9)*3, a=Math.min(1,l.t*2); const g=ctx.createRadialGradient(x,y,1,x,y,26); g.addColorStop(0,'rgba(255,200,110,'+(0.9*a)+')'); g.addColorStop(1,'rgba(255,200,110,0)'); ctx.fillStyle=g; ctx.fillRect(x-26,y-26,52,52); ctx.fillStyle='rgba(255,236,190,'+a+')'; ctx.beginPath(); ctx.arc(x,y,2.4,0,TAU); ctx.fill(); } };
   MECH.finale={step:E.step,draw:E.draw}; }
-function showEndCard(){ const el=document.getElementById('endcard'); el.hidden=false; document.getElementById('endT').textContent=tr('theEnd'); document.getElementById('endS').textContent=tr('thanks'); }
+function endFocus(){ const B=MECH.boss; const t=MECH.ending.t; return {x:B.cx,y:gY(B.cx)-lerp(700,420,clamp((t-14)/6,0,1)),vx:0,vy:0}; }
+function showEndCard(){ capQ=[]; clearTimeout(capTimer); capEl.style.opacity=0; const el=document.getElementById('endcard'); el.hidden=false; document.getElementById('endT').textContent=tr('theEnd'); document.getElementById('endS').textContent=tr('thanks'); }
 
 // ════════ 진행, 결과, 다음 스테이지 ════════
 loadBest=function(){ const id=LV?LV.id:'s11', s=PROG.st[id]||{}; return {v:s.b||0,t:s.t||0}; };
