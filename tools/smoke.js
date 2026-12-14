@@ -11,7 +11,7 @@ const minutes = +process.argv[2] || 5;
   const errors = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', e => errors.push('PAGEERR ' + e.message));
-  await page.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
+  await page.goto('file://' + path.resolve(__dirname, '..', 'index.html') + '#play');
   await page.waitForTimeout(300);
   await page.mouse.click(400, 300);          // 첫 입력: 왁스를 깨고 나온다
   await page.waitForTimeout(300);
