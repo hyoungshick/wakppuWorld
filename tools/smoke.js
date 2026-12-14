@@ -23,7 +23,7 @@ const minutes = +process.argv[2] || 5;
         mode = Math.random(); left = 20 + Math.random() * 140 | 0;
         if (g.press) g.up();
         if (mode < 0.75) g.hold(body().x + (Math.random() < 0.8 ? 1 : -1) * (40 + Math.random() * 160));
-        else if (mode < 0.8 && g.state === 'shell') g.scatterShell(false);
+        else if (mode < 0.8 && g.state === 'shell') g.burstShell(false);
       }
       if (g.press && mode < 0.5) g.press.wx = body().x + 110;
       g.step(1 / 120);
