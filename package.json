@@ -1,0 +1,17 @@
+{
+  "name": "wakppu-world",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wakppu: a squishy, crunchy side-scrolling action game by HERSOFT",
+  "scripts": {
+    "build:www": "node scripts/sync-mobile.js",
+    "mobile:sync": "npm run build:www && npx cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  }
+}

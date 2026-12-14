@@ -1,0 +1,12 @@
+{
+  "appId": "com.hersoft.wakppu",
+  "appName": "Wakppu",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": {
+    "backgroundColor": "#f5efe4",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
