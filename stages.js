@@ -49,7 +49,7 @@ defStage('s12',{en:'Village Back Road',ko:'마을 뒷길'},{
     .up(500,70).flat(300).mark('g2').flat(500).waves(2,1000,60).mark('c2').flat(900).mark('sp3').flat(300).down(900,150).flat(400).mark('g3').flat(450).mark('sp4').flat(400)
     .mark('c3').flat(1100).step(70).flat(700).mark('g4').flat(500).mark('sp5').flat(300).down(1300,190).flat(600).mark('c4').flat(1500); extTB(t,5000); t.flat(900); return t; },
   tap:null, lift:[0,0],
-  story:{start:L2('The village was empty. Wax had paved its back road shut.','마을은 텅 비어 있었고, 뒷길은 왁스로 덮여 있었습니다.'),tap:L2('Tap Wakppu Ball to crack its own shell and squeeze through.','왁뿌볼을 톡 치면 스스로 껍질을 깨고 납작하게 지나갈 수 있습니다.'),
+  story:{start:L2('The village was empty. Wax had paved its back road shut.','마을은 텅 비어 있었고, 뒷길은 왁스로 덮여 있었습니다.'),tap:L2('Roll straight under a low gap and the shell squishes flat to slip through. You can also tap to pop it.','낮은 틈은 그대로 굴러 들어가면 껍질이 납작하게 눌리며 빠져나갑니다. 톡 쳐서 껍질을 깨도 됩니다.'),
     friend:L2('A shell broke, and a little song rang out.','껍질이 부서지자 짧은 노래가 울렸습니다.'),hidden:L2('A sleeping friend woke up!','잠들어 있던 친구가 깨어났습니다.'),
     exit:L2('The first friends of the village were free again.','마을의 첫 친구들이 다시 자유로워졌습니다.')},
   build(M){ spring(300); hid(160,0); GL(500,880,4);

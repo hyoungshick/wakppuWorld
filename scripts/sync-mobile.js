@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const www = path.join(root, 'www');
 fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(www, { recursive: true });
-for (const f of ['index.html', 'world.js', 'stages.js', 'comps.js', 'art.js', 'manifest.webmanifest', 'privacy.html']) {
+for (const f of ['index.html', 'world.js', 'stages.js', 'comps.js', 'crumble.js', 'art.js', 'manifest.webmanifest', 'privacy.html']) {
   if (fs.existsSync(path.join(root, f))) fs.copyFileSync(path.join(root, f), path.join(www, f));
 }
 for (const dir of ['icons', 'audio']) {

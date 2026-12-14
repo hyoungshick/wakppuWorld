@@ -79,7 +79,7 @@ function stepSkill(dt){ const A=SK.act; const f=focus(); if(Math.abs(f.vx||0)>40
   else if(A.kind==='float'){ const up=G*0.8*dt; if(state==='shell'){ ball.vy-=up; if(ball.vy>170) ball.vy=170; } else for(const q of drops){ q.vy-=up; if(q.vy>150) q.vy=150; }
     if(Math.random()<dt*30){ const c=['#ff9fb8','#ffd27a','#9fe0b5','#8fc6ff','#c7a2ff'][(Math.random()*5)|0]; parts.push({x:f.x+rnd(-20,20),y:f.y+rnd(10,30),vx:rnd(-30,30),vy:rnd(20,60),life:0.9,max:0.9,col:c,size:rnd(5,9)}); } }
   if(A.t<=0||state==='respawn'||state==='trapped') SK.act=null; }
-{ const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepSkill(dt); stepQuips(dt); }; }
+{ const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepSkill(dt); stepQuips(dt); stepSqueeze(dt); }; }
 
 // ───────── 성격: 말풍선과 혼잣말
 function bubble(text,t){ SK.bub={text,t:t||1.6,max:t||1.6}; }
