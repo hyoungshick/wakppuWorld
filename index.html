@@ -414,7 +414,7 @@ let titleOn=true;
 const capEl=document.getElementById('cap'); let capQ=[], capTimer=0;
 function capNext(){ clearTimeout(capTimer); if(!capQ.length){ capEl.style.opacity=0; return; } capEl.textContent=capQ.shift(); capEl.style.opacity=1; capTimer=setTimeout(capNext,3600); }
 function story(key){ if(!LV||!LV.story||stage.seen[key]||!LV.story[key])return; stage.seen[key]=1; const idle=!capQ.length&&capEl.style.opacity!=='1'; const ln=LV.story[key]; capQ.push(...(ln[LANG]||ln.ko||ln)); if(idle) capNext(); }
-function loadLevel(id){
+function loadLevel(id){ if(bgm&&AC) bgm.g.gain.setTargetAtTime(SMP.bgm_stage.gain??0.8,AC.currentTime,0.3);
   LV=LEVELS[id]; LV.id=id; setTerrain(LV.cps,LV.len);
   waxes=[];rocks=[];springs=[];pickups=[];shards=[];parts=[];friends=[];bursts=[];splats=[];
   lock[0]=2;lock[N-1]=2; LV.build(); rocks.push({x:-60,y:-400,w:90,h:1400},{x:LEN-40,y:-400,w:90,h:1400});
@@ -427,7 +427,7 @@ function clearStage(){
   if(stage.cleared)return; stage.cleared=true; stage.clearT=T; slowT=0.9; if(press){press=null;pressStop();}
   confetti(70);
   const f=focus(); sparkle(f.x,f.y,24); bursts.push({x:f.x,y:f.y,t:0,r:120,ring:true,gold:true}); fever=1; feverT=T;
-  if(AC){ const q=qt(); [0,2,4,7,9].forEach((n,i)=>bell(n,q+i*S16*2,0.2)); } vib([20,40,20,40,60]); capQ=[]; story('exit'); capNext(); say('yahoo',true); setTimeout(()=>{ if(stage.cleared) say('giggle',true); },650);
+  if(AC){ const q=qt(); [0,2,4,7,9].forEach((n,i)=>bell(n,q+i*S16*2,0.2)); } vib([20,40,20,40,60]); capQ=[]; story('exit'); capNext(); if(hasS('sting_clear')){ playS('sting_clear',{dest:mus}); if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.15); } say('yahoo',true); setTimeout(()=>{ if(stage.cleared) say('giggle',true); },650);
   const got=[true,stage.maxSize>=20,stage.hidden>=3], sec=Math.round(T-stage.t0);
   setTimeout(()=>{ if(stage.cleared) showResult(got,sec); },1900);
 }
@@ -553,9 +553,21 @@ function audioInit(){
     sfx=AC.createGain(); sfx.gain.value=1; sfx.connect(master);
     mus=AC.createGain(); mus.gain.value=0.55; mus.connect(master);
     noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate); const ch=noiseBuf.getChannelData(0); for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
-    beat0=AC.currentTime+0.15; nextT=beat0; stepIdx=0; setInterval(schedule,40);
+    beat0=AC.currentTime+0.15; nextT=beat0; stepIdx=0; setInterval(schedule,40); loadSamples();
   }catch(e){AC=null;}
 }
+// ───────── 음원 파일: audio/manifest.json에 적힌 소리가 있으면 합성음 대신 쓰고, 없으면 합성음이 그대로 난다
+let SMP={}, smpLoad=null, bgm=null;
+function loadSamples(){ if(!AC||smpLoad) return; smpLoad=fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(async m=>{ if(!m||!m.sounds) return;
+    await Promise.all(Object.entries(m.sounds).map(async([k,e])=>{ const it={...e,bufs:[]}; for(const f of (e.files||[])){ try{ const ab=await (await fetch('audio/'+f)).arrayBuffer(); it.bufs.push(await new Promise((ok,no)=>AC.decodeAudioData(ab,ok,no))); }catch(_){ } } if(it.bufs.length) SMP[k]=it; }));
+    startBgm(); }).catch(()=>{}); }
+function hasS(k){ return !!(SMP[k]&&SMP[k].bufs.length); }
+function playS(k,o){ const it=SMP[k]; if(!AC||!it) return 0; o=o||{}; const b=it.bufs[(Math.random()*it.bufs.length)|0], src=AC.createBufferSource(), g=AC.createGain(); const pv=it.pitchVar??0.04;
+  src.buffer=b; src.playbackRate.value=(o.rate||1)*(1+rnd(-pv,pv)); g.gain.value=(it.gain??1)*(o.vol??1); src.connect(g).connect(o.dest||sfx); src.start(o.t||AC.currentTime); return b.duration/src.playbackRate.value; }
+// 배경음악은 다음 마디 첫 박에 첫 강박이 오도록 맞춰 시작해서, 박자 판정과 음악이 같은 박에 놓이게 한다
+function startBgm(){ const it=SMP.bgm_stage; if(!it||bgm) return; const b=it.bufs[0], src=AC.createBufferSource(), g=AC.createGain(); const rate=BPM/(it.bpm||BPM);
+  src.buffer=b; src.loop=true; src.loopStart=it.loopStart??0; src.loopEnd=it.loopEnd??b.duration; src.playbackRate.value=rate; g.gain.value=it.gain??0.8; src.connect(g).connect(mus);
+  const bar=BEAT*4, tb=beat0+Math.ceil((AC.currentTime+0.1-beat0)/bar)*bar; src.start(tb,it.downbeat??0); bgm={src,g,t0:tb}; }
 function env(g,t,a,peak,dcy){g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(Math.max(peak,0.0002),t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dcy);}
 function noise(t,dur,type,f,q,peak,dest){ if(!AC)return; const s=AC.createBufferSource(); s.buffer=noiseBuf; s.loop=true; const fl=AC.createBiquadFilter(); fl.type=type; fl.frequency.value=f; fl.Q.value=q; const g=AC.createGain(); env(g,t,0.001,peak,dur); s.connect(fl).connect(g).connect(dest||sfx); s.start(t,Math.random()*0.9); s.stop(t+dur+0.06); return fl; }
 function tone(t,dur,type,f0,f1,peak,dest){ if(!AC)return; const o=AC.createOscillator(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur); const g=AC.createGain(); env(g,t,0.004,peak,dur); o.connect(g).connect(dest||sfx); o.start(t); o.stop(t+dur+0.06); }
@@ -619,7 +631,9 @@ function syl(t,v,f0,f1,dur,vol,c){ const F=VOW[v], end=t+dur+0.12;
   o.start(t); o2.start(t); vb.start(t); o.stop(end); o2.stop(end); vb.stop(end);
   if(c==='p') noise(t,0.012,'bandpass',1700,1,vol*1.2); else if(c==='h') noise(Math.max(0,t-0.012),0.035,'bandpass',3000,1.4,vol*0.6); else if(c==='y') tone(t,0.03,'sine',f0*1.6,f0,vol*0.4); }
 function say(k,force){ if(!AC)return; const P=PHR[k]; if(!P)return; if(!force&&(T-(lastSay[k]??-9)<P.cd||T-lastAny<0.22))return; lastSay[k]=T; lastAny=T;
-  const pf=(1+rnd(-0.05,0.05))*(1-Math.min(0.14,(curSize()-1)*0.007)); let t=AC.currentTime+0.01, off=0;
+  const pf=(1+rnd(-0.05,0.05))*(1-Math.min(0.14,(curSize()-1)*0.007));
+  if(hasS('vo_'+k)){ const d=playS('vo_'+k,{rate:pf}); talk.push([T,T+d*0.9]); if(talk.length>20) talk.splice(0,talk.length-20); return; }
+  let t=AC.currentTime+0.01, off=0;
   for(const q of P.s){ syl(t+off,q[0],q[1]*pf,q[2]*pf,q[3],P.v,q[4]); talk.push([T+off,T+off+q[3]+0.04]); off+=q[3]+(q[5]??0.02); }
   if(talk.length>20) talk.splice(0,talk.length-20); }
 function mouthAmt(){ for(const s of talk) if(T>=s[0]&&T<=s[1]) return 0.55+0.45*Math.sin((T-s[0])/(s[1]-s[0])*Math.PI); return 0; }
@@ -635,6 +649,7 @@ const LEAD=['e5 . g5 . c6 . g5 . e5 . . . g5 . . .','e5 . a5 . c6 . a5 . e5 . . 
 const BASS=[0,3,6,8,11,14];
 function playStep(i,t){
   const s=i%16, bar=(i>>4)%4, ch=CH[bar], lv=Math.max(fever,Math.min(1,(curSize()-1)/12));
+  if(bgm){ if(fever>0.5&&(s===4||s===12)) noise(t,0.05,'bandpass',1700,1.2,0.06+fever*0.05,mus); if(fever>0.75&&s%2===1) noise(t,0.01,'highpass',8500,0.7,0.02,mus); return; }
   if(s%4===0) tone(t,0.09,'sine',130,46,0.13+lv*0.07,mus);                      // 북: 박마다
   if(s%4===2) noise(t,0.018,'highpass',7000,0.7,0.03+lv*0.02,mus);              // 엇박
   if(lv>0.5&&s%2===1) noise(t,0.01,'highpass',8500,0.7,0.018,mus);
@@ -1344,7 +1359,7 @@ window.addEventListener('resize',()=>{ if(RES.on){ fitResult(); resizeFx(); } if
 document.getElementById('bLang').onclick=toggleLang; document.getElementById('bLang1').onclick=toggleLang;
 loadLevel('s11'); applyLang(); requestAnimationFrame(()=>fitCard('tcard'));
 if(location.hash==='#play'||location.hash==='#s11'){ titleOn=false; titleEl.hidden=true; uiEl.hidden=false; loadLevel(location.hash.slice(1)); }
-window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes(){return waxes;},stats,cam,get press(){return press;},step,gY,s2wx,w2s,get T(){return T;},get d(){return d;},get LEN(){return LEN;},get LV(){return LV;},stage,say,get springs(){return springs;},loadLevel,
+window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes(){return waxes;},stats,cam,get press(){return press;},step,gY,s2wx,w2s,get T(){return T;},get d(){return d;},get LEN(){return LEN;},get LV(){return LV;},stage,say,get smp(){return SMP;},get bgm(){return bgm;},get springs(){return springs;},loadLevel,
   hold(wx){press={id:-1,sx:0,sy:0,sx0:0,sy0:0,t0:0,hold:0,moved:true,wx,pwx:wx,pv:0,depth:0,mergeT:0,ticked:false,vibT:0,fixed:true};},
   up(){const p=press;press=null;if(p)doRelease(p);},breakOut,toShell,burstShell,hurtShell,hud,setPause,RES,finishResult,clearStage,get paused(){return paused;},get fever(){return fever;},beatErr,get BEAT(){return BEAT;},get respawn(){return respawn;},get lastSp(){return lastSp;},get pickups(){return pickups;}};
 requestAnimationFrame(frame);

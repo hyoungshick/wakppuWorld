@@ -158,3 +158,11 @@ node tools/stage11.js
 ## 언어
 
 메뉴와 자막은 영어와 한국어를 지원합니다. 기본은 영어이고, 처음 화면 오른쪽 위나 일시정지 메뉴의 지구본 버튼으로 바꿉니다. 고른 언어는 기기에 기억합니다(`wakppu.lang`). 새 문구는 `I18N` 표의 en, ko에 함께 넣고, HTML에는 `data-t` 속성으로 연결합니다.
+
+## Gemini와 함께 작업하기
+
+음원은 Gemini가 만들고 Claude가 게임에 넣습니다. 지시는 저장소 안의 Markdown 파일로 주고받습니다.
+
+- `GEMINI.md`: Gemini CLI가 이 저장소에서 자동으로 읽는 규칙입니다. Gemini는 `audio/inbox/`와 보고서만 고치고, `main`이 아닌 작업 브랜치에 올립니다.
+- `tasks/gemini-*.md`: Gemini에게 주는 작업 지시서입니다. 첫 작업은 `tasks/gemini-audio-01.md`(배경음악, 타이틀, 클리어 팡파르, 초롱이 목소리 12종)입니다.
+- `audio/manifest.json`: 게임이 실제로 쓰는 음원 목록입니다. 목록에 있는 소리는 파일로 재생하고, 없는 소리는 지금의 합성음으로 냅니다. 형식은 `audio/README.md`에 있습니다.
