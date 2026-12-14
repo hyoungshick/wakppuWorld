@@ -1,6 +1,6 @@
 # Task gemini-audio-01: first audio pass
 
-Status: open
+Status: delivered
 Assigned to: Gemini
 Branch: `gemini/audio-01` (create it from `main`)
 Deliver to: `audio/inbox/` and `tasks/gemini-audio-01-report.md`
