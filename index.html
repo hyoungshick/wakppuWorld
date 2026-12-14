@@ -48,7 +48,28 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .card .tog button[aria-pressed="false"]{color:#a59c90;background:#f4efe6;box-shadow:0 2px 0 rgba(120,108,94,.15)}
 .card .tog button[aria-pressed="false"] .x{display:inline}
 .card .share{display:flex;justify-content:center;opacity:.85}
-#title .card button{flex-direction:column;gap:6px;min-width:150px}
+#title.tscreen{background:linear-gradient(to top,rgba(246,239,226,.78),rgba(246,239,226,0) 42%),linear-gradient(to bottom,rgba(246,239,226,.55),rgba(246,239,226,0) 30%);backdrop-filter:none;-webkit-backdrop-filter:none;display:block}
+.tlogo{position:absolute;left:50%;top:calc(4vh + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:.02em;font:900 clamp(56px,15vh,120px)/1 "Arial Rounded MT Bold","Nunito","Baloo 2",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:.02em;white-space:nowrap;pointer-events:none;animation:tlogoIn .7s cubic-bezier(.2,1.6,.4,1) both}
+.tlogo b{position:relative;display:inline-block;color:#fff8ea;text-shadow:6.5px 0.0px 0 #e9862f,6.0px 2.5px 0 #e9862f,4.6px 4.6px 0 #e9862f,2.5px 6.0px 0 #e9862f,0.0px 6.5px 0 #e9862f,-2.5px 6.0px 0 #e9862f,-4.6px 4.6px 0 #e9862f,-6.0px 2.5px 0 #e9862f,-6.5px 0.0px 0 #e9862f,-6.0px -2.5px 0 #e9862f,-4.6px -4.6px 0 #e9862f,-2.5px -6.0px 0 #e9862f,-0.0px -6.5px 0 #e9862f,2.5px -6.0px 0 #e9862f,4.6px -4.6px 0 #e9862f,6.0px -2.5px 0 #e9862f,0 12px 0 #c4672a,5px 11px 0 #c4672a,-5px 11px 0 #c4672a,0 18px 22px rgba(140,90,40,.3);animation:tbob .952s ease-in-out infinite}
+.tlogo b:nth-child(2n){animation-delay:-.24s}.tlogo b:nth-child(3n){animation-delay:-.48s}
+.tlogo b::after{content:attr(data-c);position:absolute;left:0;top:0;text-shadow:none;background:linear-gradient(#fffefa 0 44%,#ffe7c0 56%,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes tbob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+@keyframes tlogoIn{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.tcenter{position:absolute;left:50%;bottom:calc(5vh + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.tplay{width:clamp(88px,22vh,124px);height:clamp(88px,22vh,124px);border-radius:50%;border:5px solid #fffaf0;background:radial-gradient(circle at 35% 30%,#ffd36b,#f5a524 62%,#e08a12);box-shadow:0 7px 0 #c2700e,0 14px 26px rgba(150,90,20,.35),inset 0 -6px 0 rgba(190,100,10,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:tpulse .952s ease-in-out infinite;padding:0}
+.tplay svg{width:52%;height:52%;margin-left:8%;filter:drop-shadow(0 3px 0 rgba(170,90,10,.45))}
+.tplay:active{transform:translateY(5px) scale(.97);box-shadow:0 2px 0 #c2700e,0 6px 12px rgba(150,90,20,.3)}
+@keyframes tpulse{0%,100%{transform:scale(1)}12%{transform:scale(1.07)}30%{transform:scale(.99)}}
+.tprog{display:flex;align-items:center;gap:6px;background:rgba(255,250,240,.95);border:2px solid #eadbc4;border-radius:999px;padding:4px 12px 4px 6px;font:900 15px/1 system-ui,sans-serif;color:#5d554b;box-shadow:0 3px 0 rgba(150,120,90,.18)}
+.tprog i{display:flex;width:22px;height:22px}.tprog i svg{width:22px;height:22px}
+.ticon{position:absolute;bottom:calc(5vh + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:#fffaf0;border:3px solid #eadbc4;box-shadow:0 5px 0 rgba(150,120,90,.22),0 10px 20px rgba(120,100,80,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ticon svg{width:30px;height:30px}.ticon:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(150,120,90,.22)}
+.ticon.tl{left:calc(18px + env(safe-area-inset-left))}.ticon.tr{right:calc(18px + env(safe-area-inset-right))}
+.tmark{position:absolute;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);font:800 10px/1 system-ui,sans-serif;letter-spacing:.3em;color:rgba(120,100,80,.45);pointer-events:none}
+#settings .card .tog button{width:74px}
+.sclose{position:absolute;top:10px;right:10px;width:38px!important;height:38px;padding:0!important;border-radius:50%!important}
+.sclose svg{width:18px!important;height:18px!important}
+#settings .card .lang{position:static;flex-direction:row;width:auto!important;padding:9px 16px;gap:8px;font-size:13px}
 .card .lang{position:absolute;top:12px;right:12px;padding:7px 11px;font-size:12px;gap:6px;box-shadow:0 2px 0 rgba(120,108,94,.2)}
 .card .lang svg{width:16px;height:16px}
 #title .card .lang{flex-direction:row;min-width:0}
@@ -131,10 +152,21 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div id="sa"></div>
 <div id="note" style="opacity:0"></div>
 <div id="cap" style="opacity:0"></div>
-<div id="title" class="ov"><div class="card hasrib" id="tcard">
-  <div class="ribbon static big"><span data-t="logo">왁뿌</span></div>
-  <button class="lang" id="bLang1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#5d554b" stroke-width="2"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="#5d554b" stroke-width="1.8"/></svg><span>English</span></button><p data-th="desc">말랑한 땅을 꾹 눌러 굴리고, 떼어서 쏘아 올려 왁스를 부숩니다.<br>가로 화면에서 소리를 켜고 하면 더 좋습니다.</p>
-  <div class="row"><button class="main" id="bS11"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="#5d554b" stroke="#5d554b" stroke-width="2" stroke-linejoin="round"/></svg><span data-t="s11">1-1 금 간 아침</span><small id="best11">도장 0/3</small></button><button id="bPlay"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="8" height="9" rx="2.5" fill="#f4c2c9" stroke="#c98a95" stroke-width="1.5"/><circle cx="16.5" cy="15.5" r="4.5" fill="#c4dbf5" stroke="#8aa6c8" stroke-width="1.5"/><path d="M12 2v5M9.5 4.5h5" stroke="#5d554b" stroke-width="2.2" stroke-linecap="round"/></svg><span data-t="play">놀이터</span><small data-t="playSub">자유롭게 굴리고 부수기</small></button></div>
+<div id="title" class="ov tscreen">
+  <div class="tlogo" id="tlogo" data-tlogo="1"></div>
+  <div class="tcenter">
+    <button class="tplay" id="bS11" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6l11-6.8z" fill="#fffaf0" stroke="#fffaf0" stroke-width="2.4" stroke-linejoin="round"/></svg></button>
+    <div class="tprog"><i><svg viewBox="0 0 24 24"><path d="M12 2.5l2.4 1.7 2.9-.3 1.2 2.7 2.6 1.4-.4 2.9 1.4 2.6-1.9 2.2.1 2.9-2.8.9-1.5 2.5-2.9-.6L12 21.5l-2.3-1.9-2.9.6-1.5-2.5-2.8-.9.1-2.9-1.9-2.2 1.4-2.6-.4-2.9 2.6-1.4 1.2-2.7 2.9.3z" fill="#e8705f" stroke="#b9493c" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 7.5c2.1 2.4 2.7 4 2.7 5.3a2.7 2.7 0 0 1-5.4 0c0-1.3.6-2.9 2.7-5.3z" fill="#fff4dc"/></svg></i><span id="best11">0/3</span></div>
+  </div>
+  <button class="ticon tl" id="bPlay" aria-label="Playground"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="8" height="9" rx="2.5" fill="#f4c2c9" stroke="#c98a95" stroke-width="1.5"/><circle cx="16.5" cy="15.5" r="4.5" fill="#c4dbf5" stroke="#8aa6c8" stroke-width="1.5"/><path d="M12 2v5M9.5 4.5h5" stroke="#5d554b" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <button class="ticon tr" id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="none" stroke="#5d554b" stroke-width="2"/><path d="M10.3 2.8h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z" fill="none" stroke="#5d554b" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+  <div class="tmark">HERSOFT</div>
+</div>
+<div id="settings" class="ov" hidden><div class="card hasrib" id="scard" style="width:min(380px,90vw)">
+  <div class="ribbon static"><span data-t="settings">Settings</span></div>
+  <button class="sclose" id="bSetX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#5d554b" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <div class="row tog" id="stog"></div>
+  <div class="row tog"><button class="lang" id="bLang1" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#5d554b" stroke-width="2"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="#5d554b" stroke-width="1.8"/></svg><span>English</span></button></div>
 </div></div>
 <div id="pause" class="ov" hidden><div class="card hasrib" id="pcard" style="width:min(380px,90vw)">
   <div class="ribbon static"><span data-t="paused">잠깐 쉬는 중</span></div>
@@ -171,21 +203,23 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 'use strict';
 // ───────── 말: 영어와 한국어. 기본은 영어이고, 고른 말은 기기에 기억한다
 const I18N={
- en:{title:'Wakppu',logo:'WAKPPU',desc:'Press the squishy ground to roll, let go to launch, and smash the wax!<br>Best played sideways with sound on.',s11:'1-1 Cracked Morning',play:'Playground',playSub:'Roll and smash freely',
+ en:{title:'Wakppu',logo:'WAKPPU',settings:'Settings',desc:'Press the squishy ground to roll, let go to launch, and smash the wax!<br>Best played sideways with sound on.',s11:'1-1 Cracked Morning',play:'Playground',playSub:'Roll and smash freely',
   paused:'Paused',resume:'Resume',spring:'Back to Spring',restart:'Restart',refill:'Refill Wax',homeS:'Home',sndOn:'Sound On',sndOff:'Sound Off',vibOn:'Haptics On',vibOff:'Haptics Off',full:'Fullscreen',lang:'English',
   rescue:'Back to Spring',clear:'Stage Clear!',goal:'Reach Goal',size:'Size',hidden:'Hidden Friends',newT:'NEW!',best:'BEST!',retry:'Retry',home:'Home',stamps:'Stamps',route:n=>'Stamps '+n+'/3 · 1-2 coming soon',
   goalT:'GOAL!',combo:n=>n+' Combo!',rotate:'Turn your phone sideways for a wider view',novib:"This device or browser can't vibrate",refilled:'Wax refilled',toSpring:'Back at the nearest wax spring',nofull:'Fullscreen is not available here'},
- ko:{title:'왁뿌',logo:'왁뿌',desc:'말랑한 땅을 꾹 눌러 굴리고, 떼어서 쏘아 올려 왁스를 부숩니다.<br>가로 화면에서 소리를 켜고 하면 더 좋습니다.',s11:'1-1 금 간 아침',play:'놀이터',playSub:'자유롭게 굴리고 부수기',
+ ko:{title:'왁뿌',logo:'왁뿌',settings:'설정',desc:'말랑한 땅을 꾹 눌러 굴리고, 떼어서 쏘아 올려 왁스를 부숩니다.<br>가로 화면에서 소리를 켜고 하면 더 좋습니다.',s11:'1-1 금 간 아침',play:'놀이터',playSub:'자유롭게 굴리고 부수기',
   paused:'잠깐 쉬는 중',resume:'계속하기',spring:'샘에서 다시',restart:'처음부터',refill:'왁스 채우기',homeS:'처음 화면',sndOn:'소리 켬',sndOff:'소리 끔',vibOn:'진동 켬',vibOff:'진동 끔',full:'전체 화면',lang:'한국어',
   rescue:'샘에서 다시 시작',clear:'스테이지 클리어',goal:'출구 도착',size:'크기',hidden:'숨은 친구',newT:'새 도장',best:'최고 기록',retry:'다시 하기',home:'처음으로',stamps:'도장',route:n=>'도장 '+n+'/3 · 다음 1-2 마을 뒷길은 준비 중',
   goalT:'도착!',combo:n=>n+'연속!',rotate:'휴대폰을 가로로 돌리면 더 넓게 보입니다',novib:'이 기기나 브라우저는 진동을 지원하지 않습니다',refilled:'왁스를 다시 채웠습니다',toSpring:'가까운 왁스 샘으로 돌아왔습니다',nofull:'이 화면에서는 전체 화면을 쓸 수 없습니다'}};
 let LANG='en'; try{ const l=localStorage.getItem('wakppu.lang'); if(l==='en'||l==='ko') LANG=l; }catch(_){ }
 function tr(k,...a){ const v=(I18N[LANG]||I18N.en)[k]; return typeof v==='function'?v(...a):(v??k); }
-function applyLang(){ document.documentElement.lang=LANG; document.title=tr('title');
+function renderLogo(){ const el=document.getElementById('tlogo'); if(!el) return; el.innerHTML=[...tr('logo')].map(c=>'<b data-c="'+c+'">'+c+'</b>').join(''); }
+function applyLang(){ document.documentElement.lang=LANG; document.title=tr('title'); renderLogo(); syncSet();
   document.querySelectorAll('[data-t]').forEach(e=>{ e.textContent=tr(e.dataset.t); }); document.querySelectorAll('[data-th]').forEach(e=>{ e.innerHTML=tr(e.dataset.th); });
   const sb=document.getElementById('bSnd'), vb=document.getElementById('bVib'); if(sb) sb.querySelector('span').textContent=tr(sndOn?'sndOn':'sndOff'); if(vb) vb.querySelector('span').textContent=tr(vibOn?'vibOn':'vibOff');
   for(const id of ['bLang','bLang1']){ const b=document.getElementById(id); if(b) b.querySelector('span').textContent=tr('lang'); }
   if(typeof showBest==='function') showBest(); if(typeof fitCard==='function'){ fitCard('tcard'); if(paused) fitCard('pcard'); } }
+function syncSet(){ for(const id of ['bSnd','bVib','bFull']){ const o=document.getElementById(id), c=document.getElementById('s_'+id); if(o&&c){ c.setAttribute('aria-pressed',o.getAttribute('aria-pressed')||'true'); c.querySelector('span').textContent=o.querySelector('span').textContent; } } }
 function toggleLang(){ LANG=LANG==='en'?'ko':'en'; try{ localStorage.setItem('wakppu.lang',LANG); }catch(_){ } applyLang(); }
 // ───────── 기본 도구
 const TAU=Math.PI*2;
@@ -418,7 +452,7 @@ const LEVELS={
 const stage={cols:[],hidden:0,maxSize:1,t0:0,cleared:false,clearT:0,seen:{},sx:0,st:0,wore:false};
 let titleOn=true;
 const capEl=document.getElementById('cap'); let capQ=[], capTimer=0;
-function capNext(){ clearTimeout(capTimer); if(!capQ.length){ capEl.style.opacity=0; return; } capEl.textContent=capQ.shift(); capEl.style.opacity=1; capTimer=setTimeout(capNext,3600); }
+function capNext(){ clearTimeout(capTimer); if(titleOn){ capEl.style.opacity=0; return; } if(!capQ.length){ capEl.style.opacity=0; return; } capEl.textContent=capQ.shift(); capEl.style.opacity=1; capTimer=setTimeout(capNext,3600); }
 function story(key){ if(!LV||!LV.story||stage.seen[key]||!LV.story[key])return; stage.seen[key]=1; const idle=!capQ.length&&capEl.style.opacity!=='1'; const ln=LV.story[key]; capQ.push(...(ln[LANG]||ln.ko||ln)); if(idle) capNext(); }
 function loadLevel(id){ stopSting(); setTimeout(mixBgm,0);
   LV=LEVELS[id]; LV.id=id; setTerrain(LV.cps,LV.len);
@@ -439,7 +473,7 @@ function clearStage(){
 }
 function loadBest(){ let v=0,t=0; try{ v=+localStorage.getItem('wakppu.s11')||0; t=+localStorage.getItem('wakppu.s11.t')||0; }catch(_){ } return {v,t}; }
 function saveBest(got,sec){ const o=loadBest(); const now=o.v|(got[0]?1:0)|(got[1]?2:0)|(got[2]?4:0), best=!o.t||sec<o.t; try{ localStorage.setItem('wakppu.s11',now); if(best) localStorage.setItem('wakppu.s11.t',sec); }catch(_){ } showBest(); return {newBits:now&~o.v, best:best&&!!o.t, first:!o.v}; }
-function showBest(){ const v=loadBest().v; document.getElementById('best11').textContent=tr('stamps')+' '+((v&1)+((v>>1)&1)+((v>>2)&1))+'/3'; }
+function showBest(){ const v=loadBest().v; document.getElementById('best11').textContent=((v&1)+((v>>1)&1)+((v>>2)&1))+'/3'; }
 // 색종이: 왁스 조각과 반짝이가 위에서 흩날린다
 function confetti(n){ const k=S*cam.z, x0=cam.x-W/2/k, y0=cam.y-H*0.62/k-40; const cols=['#f6b860','#f4c2c9','#c4dbf5','#c6ead2','#ffe58a','#d9c8f2','#fbefd9'];
   for(let i=0;i<n;i++) parts.push({x:x0+Math.random()*W/k,y:y0-Math.random()*220,vx:rnd(-60,60),vy:rnd(40,160),life:rnd(2.6,4),max:4,col:pick(cols),size:rnd(5,9),g:240,star:false,conf:true,ph:rnd(TAU),spin:rnd(4,9)}); }
@@ -1227,8 +1261,8 @@ function render(dt){
   const f=focus(); const sp=Math.hypot(f.vx||0,f.vy||0);
   { const bp=beatNow(); PULSE=Math.exp(-(bp-Math.floor(bp))*5.5); }
   if(state==='flesh'||state==='shell') stats.moved=Math.max(stats.moved,Math.abs(f.x-LV.start));
-  const zt=stage.cleared?1.32:lerp(1,0.76,clamp((sp-250)/700,0,1)); cam.z+=(zt-cam.z)*Math.min(1,dt*2.2);
-  const lead=clamp((f.vx||0)*0.3,-200,200);
+  const zt=titleOn?1.3:stage.cleared?1.32:lerp(1,0.76,clamp((sp-250)/700,0,1)); cam.z+=(zt-cam.z)*Math.min(1,dt*2.2);
+  const lead=clamp((f.vx||0)*0.3,-200,200)+(titleOn?W*0.2/(S*cam.z):0);
   cam.x+=(f.x+lead-cam.x)*Math.min(1,dt*5); { const hw=W/2/(S*cam.z); cam.x=clamp(cam.x,hw+8,LEN-hw-8); } const gyf=gY(clamp(f.x,0,LEN)); const ty=Math.min(gyf-110,f.y+150); cam.y+=(ty-cam.y)*Math.min(1,dt*4);
   shake*=Math.exp(-14*dt);
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -1376,6 +1410,8 @@ document.getElementById('bAgain').onclick=()=>startLevel('s11'); document.getEle
 document.getElementById('result').addEventListener('pointerdown',e=>{ if(RES.on&&RES.step<9&&!e.target.closest('button')) finishResult(); });
 window.addEventListener('resize',()=>{ if(RES.on){ fitResult(); resizeFx(); } if(paused) fitCard('pcard'); if(titleOn) fitCard('tcard'); }); document.getElementById('bHome').onclick=toTitle;
 document.getElementById('bLang').onclick=toggleLang; document.getElementById('bLang1').onclick=toggleLang;
+{ const st=document.getElementById('stog'); for(const id of ['bSnd','bVib','bFull']){ const o=document.getElementById(id), c=o.cloneNode(true); c.id='s_'+id; c.onclick=()=>{ o.click(); syncSet(); }; st.appendChild(c); }
+  const se=document.getElementById('settings'); document.getElementById('bSet').onclick=()=>{ audioInit(); syncSet(); se.hidden=false; fitCard('scard'); }; document.getElementById('bSetX').onclick=()=>{ se.hidden=true; }; se.addEventListener('pointerdown',e=>{ if(e.target===se) se.hidden=true; }); }
 loadLevel('s11'); applyLang(); requestAnimationFrame(()=>fitCard('tcard'));
 if(location.hash==='#play'||location.hash==='#s11'){ titleOn=false; titleEl.hidden=true; uiEl.hidden=false; loadLevel(location.hash.slice(1)); }
 window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes(){return waxes;},stats,cam,get press(){return press;},step,gY,s2wx,w2s,get T(){return T;},get d(){return d;},get LEN(){return LEN;},get LV(){return LV;},stage,say,get smp(){return SMP;},get bgm(){return bgm;},get titleSrc(){return titleSrc;},get stingSrc(){return stingSrc;},get springs(){return springs;},loadLevel,
