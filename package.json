@@ -2,7 +2,7 @@
   "name": "wakppu-world",
   "version": "1.0.0",
   "private": true,
-  "description": "Wakppu: a squishy, crunchy side-scrolling action game by HERSOFT",
+  "description": "Wak & Roll: a squishy, crunchy side-scrolling action game by HERSOFT",
   "scripts": {
     "build:www": "node scripts/sync-mobile.js",
     "mobile:sync": "npm run build:www && npx cap sync android"

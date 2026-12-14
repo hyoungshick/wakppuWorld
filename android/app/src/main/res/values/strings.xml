@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Wakppu</string>
-    <string name="title_activity_main">Wakppu</string>
+    <string name="app_name">Wak &amp; Roll</string>
+    <string name="title_activity_main">Wak &amp; Roll</string>
     <string name="package_name">com.hersoft.wakppu</string>
     <string name="custom_url_scheme">com.hersoft.wakppu</string>
 </resources>

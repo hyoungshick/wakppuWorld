@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Wakppu</title>
+<title>Wak &amp; Roll</title>
 <meta name="theme-color" content="#f5efe4">
 <meta name="description" content="Press the squishy ground, launch a wax-wrapped jelly, and crunch the wax army to free your friends. A side-scrolling action game by HERSOFT.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -52,6 +52,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #title.tscreen{background:linear-gradient(to top,rgba(255,236,240,.45),rgba(255,236,240,0) 30%),radial-gradient(ellipse at 50% 18%,rgba(255,250,240,.45),rgba(255,250,240,0) 45%);backdrop-filter:none;-webkit-backdrop-filter:none;display:block}
 .tlogo{position:absolute;left:50%;top:calc(4vh + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:.02em;font:900 clamp(56px,15vh,120px)/1 "Arial Rounded MT Bold","Nunito","Baloo 2",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:.02em;white-space:nowrap;pointer-events:none;animation:tlogoIn .7s cubic-bezier(.2,1.6,.4,1) both}
 .tlogo b{position:relative;display:inline-block;color:#fff8ea;text-shadow:6.5px 0.0px 0 #e9862f,6.0px 2.5px 0 #e9862f,4.6px 4.6px 0 #e9862f,2.5px 6.0px 0 #e9862f,0.0px 6.5px 0 #e9862f,-2.5px 6.0px 0 #e9862f,-4.6px 4.6px 0 #e9862f,-6.0px 2.5px 0 #e9862f,-6.5px 0.0px 0 #e9862f,-6.0px -2.5px 0 #e9862f,-4.6px -4.6px 0 #e9862f,-2.5px -6.0px 0 #e9862f,-0.0px -6.5px 0 #e9862f,2.5px -6.0px 0 #e9862f,4.6px -4.6px 0 #e9862f,6.0px -2.5px 0 #e9862f,0 12px 0 #c4672a,5px 11px 0 #c4672a,-5px 11px 0 #c4672a,0 18px 22px rgba(140,90,40,.3);animation:tbob .952s ease-in-out infinite}
+.tlogo b.amp{font-size:.6em;margin:0 .1em;transform:translateY(-.12em) rotate(-8deg)}
+.tlogo b.amp::after{background-image:linear-gradient(#fff 0 40%,#ffd0e2 60%,#ffb0cc)}
 .tlogo b:nth-child(2n){animation-delay:-.24s}.tlogo b:nth-child(3n){animation-delay:-.48s}
 .tlogo b::after{content:attr(data-c);position:absolute;left:0;top:0;text-shadow:none;background:linear-gradient(#fffefa 0 44%,#ffe7c0 56%,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes tbob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
@@ -204,17 +206,17 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 'use strict';
 // ───────── 말: 영어와 한국어. 기본은 영어이고, 고른 말은 기기에 기억한다
 const I18N={
- en:{title:'Wakppu',logo:'WAKPPU',settings:'Settings',desc:'Press the squishy ground to roll, let go to launch, and smash the wax!<br>Best played sideways with sound on.',s11:'1-1 Cracked Morning',play:'Playground',playSub:'Roll and smash freely',
+ en:{title:'Wak & Roll',logo:'WAK&ROLL',settings:'Settings',desc:'Press the squishy ground to roll, let go to launch, and smash the wax!<br>Best played sideways with sound on.',s11:'1-1 Cracked Morning',play:'Playground',playSub:'Roll and smash freely',
   paused:'Paused',resume:'Resume',spring:'Back to Spring',restart:'Restart',refill:'Refill Wax',homeS:'Home',sndOn:'Sound On',sndOff:'Sound Off',vibOn:'Haptics On',vibOff:'Haptics Off',full:'Fullscreen',lang:'English',
   rescue:'Back to Spring',clear:'Stage Clear!',goal:'Reach Goal',size:'Size',hidden:'Hidden Friends',newT:'NEW!',best:'BEST!',retry:'Retry',home:'Home',stamps:'Stamps',route:n=>'Stamps '+n+'/3 · 1-2 coming soon',
   goalT:'GOAL!',combo:n=>n+' Combo!',rotate:'Turn your phone sideways for a wider view',novib:"This device or browser can't vibrate",refilled:'Wax refilled',toSpring:'Back at the nearest wax spring',nofull:'Fullscreen is not available here'},
- ko:{title:'왁뿌',logo:'왁뿌',settings:'설정',desc:'말랑한 땅을 꾹 눌러 굴리고, 떼어서 쏘아 올려 왁스를 부숩니다.<br>가로 화면에서 소리를 켜고 하면 더 좋습니다.',s11:'1-1 금 간 아침',play:'놀이터',playSub:'자유롭게 굴리고 부수기',
+ ko:{title:'Wak & Roll',logo:'WAK&ROLL',settings:'설정',desc:'말랑한 땅을 꾹 눌러 굴리고, 떼어서 쏘아 올려 왁스를 부숩니다.<br>가로 화면에서 소리를 켜고 하면 더 좋습니다.',s11:'1-1 금 간 아침',play:'놀이터',playSub:'자유롭게 굴리고 부수기',
   paused:'잠깐 쉬는 중',resume:'계속하기',spring:'샘에서 다시',restart:'처음부터',refill:'왁스 채우기',homeS:'처음 화면',sndOn:'소리 켬',sndOff:'소리 끔',vibOn:'진동 켬',vibOff:'진동 끔',full:'전체 화면',lang:'한국어',
   rescue:'샘에서 다시 시작',clear:'스테이지 클리어',goal:'출구 도착',size:'크기',hidden:'숨은 친구',newT:'새 도장',best:'최고 기록',retry:'다시 하기',home:'처음으로',stamps:'도장',route:n=>'도장 '+n+'/3 · 다음 1-2 마을 뒷길은 준비 중',
   goalT:'도착!',combo:n=>n+'연속!',rotate:'휴대폰을 가로로 돌리면 더 넓게 보입니다',novib:'이 기기나 브라우저는 진동을 지원하지 않습니다',refilled:'왁스를 다시 채웠습니다',toSpring:'가까운 왁스 샘으로 돌아왔습니다',nofull:'이 화면에서는 전체 화면을 쓸 수 없습니다'}};
 let LANG='en'; try{ const l=localStorage.getItem('wakppu.lang'); if(l==='en'||l==='ko') LANG=l; }catch(_){ }
 function tr(k,...a){ const v=(I18N[LANG]||I18N.en)[k]; return typeof v==='function'?v(...a):(v??k); }
-function renderLogo(){ const el=document.getElementById('tlogo'); if(!el) return; el.innerHTML=[...tr('logo')].map(c=>'<b data-c="'+c+'">'+c+'</b>').join(''); }
+function renderLogo(){ const el=document.getElementById('tlogo'); if(!el) return; el.innerHTML=[...tr('logo')].map(c=>c==='&'?'<b class="amp" data-c="&amp;">&amp;</b>':'<b data-c="'+c+'">'+c+'</b>').join(''); }
 function applyLang(){ document.documentElement.lang=LANG; document.title=tr('title'); renderLogo(); syncSet();
   document.querySelectorAll('[data-t]').forEach(e=>{ e.textContent=tr(e.dataset.t); }); document.querySelectorAll('[data-th]').forEach(e=>{ e.innerHTML=tr(e.dataset.th); });
   const sb=document.getElementById('bSnd'), vb=document.getElementById('bVib'); if(sb) sb.querySelector('span').textContent=tr(sndOn?'sndOn':'sndOff'); if(vb) vb.querySelector('span').textContent=tr(vibOn?'vibOn':'vibOff');

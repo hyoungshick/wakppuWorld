@@ -1,6 +1,6 @@
 {
   "appId": "com.hersoft.wakppu",
-  "appName": "Wakppu",
+  "appName": "Wak & Roll",
   "webDir": "www",
   "server": { "androidScheme": "https" },
   "android": {
