@@ -1,4 +1,4 @@
-# Wakppu World: notes for Gemini
+# Wak & Roll (wakppuWorld): notes for Gemini
 
 Wakppu is a cute, fast, rhythmic side-scrolling action game for smartphones, built as one HTML5 file (`index.html`). The player presses squishy ground to roll a small jelly creature (Chorong) wrapped in a wax shell, launches it on release, and smashes wax. The beat runs at 126 BPM, and releasing on the beat gives a boost, so all music must sit on that grid.
 

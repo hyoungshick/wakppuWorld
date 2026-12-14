@@ -144,7 +144,7 @@ function stepScales(dt){ for(const s of MECH.scales){ const on=state==='shell'&&
     if(on&&!s.open&&ball.size<s.need) ball.vx*=1-3*dt;
     const heavy=on&&ball.size>=s.need, tgt=s.open?52:heavy?52:on?12:0; s.down+=(tgt-s.down)*Math.min(1,dt*6); s.pan.y=Math.max(gY(s.x-92),gY(s.x+92))-3+s.down;
     if(on&&!heavy){ s.wob+=dt; if(s.wob>0.5){ s.wob=0; s.pan.y-=2; sndTock(0.5); } }
-    if(heavy&&!s.open){ s.hold+=dt; if(s.hold>0.1){ s.open=true; story('scale'); sndThud(1); sndCreak(); shake=Math.max(shake,10); vib([30,40,50]); sparkle(s.x,s.pan.y,14); } } else if(!heavy) s.hold=0;
+    if(heavy&&!s.open){ s.hold+=dt; if(s.hold>=0){ s.open=true; story('scale'); sndThud(1); sndCreak(); shake=Math.max(shake,10); vib([30,40,50]); sparkle(s.x,s.pan.y,14); } } else if(!heavy) s.hold=0;
     const gt=s.open?s.gy0-620:s.gy0; s.gate.y+=(gt-s.gate.y)*Math.min(1,dt*3); } }
 
 // ───────── 구슬: 비탈을 구르고, 눌러 만든 구덩이로 모이며, 빠르게 부딪치면 왁스를 부순다
@@ -220,7 +220,7 @@ function stepMech(dt){
   // 동료 샘: 그 샘에서 껍질을 입거나 지나가면 함께 들어가는 동료가 바뀐다
   if(state==='shell') for(const s of springs) if(s.comp&&s.comp!==COMPID&&Math.abs(ball.x-s.x)<60&&ball.y>gY(s.x)-320) setComp(s.comp,true);
   // 바닥 없는 골짜기
-  if((state==='shell'||state==='flesh')&&focus().y>MECH.pitY) fallPit();
+  if((state==='shell'||state==='flesh')){ const f=focus(); if(LV&&LV.pitY){ if(f.y>MECH.pitY) fallPit(); } else { let rim=1e9; for(let dx=-900;dx<=900;dx+=100) rim=Math.min(rim,gB(clamp(f.x+dx,0,LEN))); if(f.y>rim+560){ MECH.pitY=rim+560; fallPit(); } } }
   if(LV.dark) MECH.dark+=((MECH.chase&&MECH.chase.active&&!MECH.chase.done?1:0.35)-MECH.dark)*Math.min(1,dt*2);
 }
 

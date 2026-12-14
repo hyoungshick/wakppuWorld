@@ -19,18 +19,9 @@ function worldOf(id){ for(let w=0;w<5;w++) if(ORDER[w].includes(id)) return w+1;
 function nextOf(id){ for(let w=0;w<5;w++){ const i=ORDER[w].indexOf(id); if(i>=0) return i<4?ORDER[w][i+1]:(w<4?ORDER[w+1][0]:null); } return null; }
 
 // 스테이지 등록
-function defStage(id,name,o){ const w=worldOf(id); const tb=o.terrain(); const cps=cpsOf(tb,800);
+function defStage(id,name,o){ const w=worldOf(id); EXT_W=w; EXT_ID=id; const tb=o.terrain(); const cps=cpsOf(tb,800);
   LEVELS[id]=Object.assign({world:w,name,len:Math.ceil(tb.x+800),cps,start:o.start||420,exit:o.boss?null:Math.round(tb.x-420),respawn:false,burst:true,lift:[0,0],tap:null,music:MUSIC[w],M:tb.M,build:()=>o.build(tb.M,tb)},o);
   LEVELS[id].build=()=>{ o.build(tb.M,tb); fillExt(tb.M,w); }; delete LEVELS[id].terrain; }
-// 섞기 구간: 언덕, 턱, 물결로 속도를 끊고, 그 월드의 기믹과 병사를 섞어 둔다
-function extTB(t,L){ const x0=t.x; let i=0; while(t.x-x0<L){ const k=i%4; if(k===0) t.up(260,70).flat(260).down(260,70).flat(200); else if(k===1) t.flat(200).step(80).flat(380).drop(80).flat(200); else if(k===2) t.waves(2,760,55).flat(240); else t.down(400,60).flat(300).up(300,60).flat(200); i++; }
-  (t.M.ext=t.M.ext||[]).push([x0,t.x]); return t; }
-function fillExt(M,w){ for(const [x0,x1] of (M.ext||[])){ spring(x0+120); spring((x0+x1)/2|0); let n=0;
-    for(let x=x0+420;x<x1-250;x+=360,n++){ const r=n%6;
-      if(r===0) block(x,52,64); else if(r===1) orb(x,120+(n%2)*50,30,{loot:n%4===1?1:0}); else if(r===3) cluster0(x); else if(r===5) block(x,54,80);
-      else { if(w===1) soldier(x,{range:24}); else if(w===2) (n%2?dripper(x,280,2,(n%4)*0.25):soldier(x,{range:20})); else if(w===3) (n%2?wick(x,-1,{range:12}):soldier(x,{range:20})); else if(w===4) (n%2?frost(x,{range:20}):soldier(x,{range:20})); else (n%2?beatGate(x,70,260,2,(n%4)*0.25):soldier(x,{range:20})); } }
-    GL(x0+200,x1-150,Math.max(4,((x1-x0)/220)|0),46);
-    if(w===3) zone('ice',x0+200,x0+700); if(w===4) zone('bouncy',x1-700,x1-300); if(w===2) zone('slow',x0+900,x0+1300); } }
 function cluster0(x){ tower(x-40,2,50,40); orb(x+50,150,28); }
 function hid(x,up){ return cage(x,up||0); }
 function GL(x0,x1,n,up){ arc(x0,x1,n,up==null?46:up,0); }
@@ -146,13 +137,13 @@ defStage('s23',{en:'Swamp Scales',ko:'늪 위의 저울'},{
 
 defStage('s24',{en:'Rising Swamp',ko:'차오르는 늪'},{
   terrain(){ const t=TB(1900); t.flat(900).mark('sp0').flat(300).mark('ch');
-    for(let i=1;i<=4;i++){ t.flat(300).step(100).flat(320).mark('a'+i).flat(300).mark('b'+i).flat(220).cliff(240+i*15).flat(120).mark('top'+i).flat(420); }
+    for(let i=1;i<=4;i++){ t.flat(300).step(100).flat(320).mark('a'+i).flat(300).mark('b'+i).flat(220).cliff(240+i*8).flat(120).mark('top'+i).flat(420); }
     t.mark('end').flat(500).mark('sp4').flat(1400); return t; },
   pitY:3400,
   story:{start:L2('Wax began to fill the swamp from below.','왁스가 늪을 메우기 시작했습니다.'),chase:L2('The swamp is rising! Burst your shell and climb the sticky cliffs!','늪이 차오릅니다! 껍질을 터뜨리고 끈적한 절벽을 오르세요!'),safe:L2('High above, the sticky wax could not reach.','높은 곳까지는 끈적한 왁스가 닿지 못했습니다.'),
     exit:L2('Beyond the swamp, a big slurping sound was heard.','늪 너머에서 커다랗게 후루룩 하는 소리가 들렸습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,4);
-    chase('rise',M.ch,M.end,{v:50,acc:1,vmax:95,lag:640});
+    chase('rise',M.ch,M.end,{v:50,acc:1,vmax:78,lag:800});
     for(let i=1;i<=4;i++){ cliffWall(M['cliff'+i]); spring(M['top'+i]); GA(M['a'+i]-250,M['a'+i]+250,5,60,40); if(i%2) soldier(M['a'+i]+120,{range:16}); else dripper(M['a'+i]+150,260,2,0); orb(M['b'+i],220,28,{loot:1}); }
     hid(M.a2+60,330); hid(M.top3+260,0);
     spring(M.sp4); cluster(M.sp4+500); GL(M.sp4+200,M.sp4+1100,6); }
@@ -556,7 +547,7 @@ showResult=function(got,sec){ _showResult(got,sec);
   document.querySelector('#rleft .rname, .rname').textContent=(LV.boss?tr('bossT')+' · ':LV.world+'-'+(ORDER[LV.world-1].indexOf(LV.id)+1)+' ')+nm(LV.name);
   const n=nextOf(LV.id), nb=document.getElementById('bNext'); nb.style.display=(LV.id==='b5'||!n||!unlocked(n))?'none':''; };
 const _clearStage=clearStage;
-clearStage=function(){ if(LV.boss){ stage.hidden=stage.noFall?3:0; stage.maxSize=Math.max(stage.maxSize,(T-stage.t0)<120?20:1); } if(LV.id==='b5') return; _clearStage(); };
+clearStage=function(){ if(LV.boss){ stage.maxSize=stage.noFall?20:1; stage.hidden=(T-stage.t0)<120?3:0; } if(LV.id==='b5') return; _clearStage(); };
 
 // ════════ 스테이지 불러오기에 기믹 붙이기 ════════
 const _loadLevel=loadLevel;

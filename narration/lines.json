@@ -1,0 +1,1382 @@
+[
+ {
+  "key": "nar_en_2c513963",
+  "lang": "en",
+  "where": "book.open.0",
+  "text": "Long ago, in a soft and squishy land, lived the Mallangs. Each one had a name, and every name had its own little song."
+ },
+ {
+  "key": "nar_ko_59e422fd",
+  "lang": "ko",
+  "where": "book.open.0",
+  "text": "옛날 옛적, 말랑하고 폭신한 나라에 말랑이들이 살았습니다. 말랑이마다 이름이 있었고, 이름마다 저만의 짧은 노래가 있었습니다."
+ },
+ {
+  "key": "nar_en_6952609c",
+  "lang": "en",
+  "where": "book.open.1",
+  "text": "On the highest mountain burned the Great Candle, and its warm light reached every house."
+ },
+ {
+  "key": "nar_ko_5267b2ef",
+  "lang": "ko",
+  "where": "book.open.1",
+  "text": "가장 높은 산 꼭대기에는 큰 초가 타고 있었고, 그 따뜻한 빛은 집집마다 닿았습니다."
+ },
+ {
+  "key": "nar_en_69cabd84",
+  "lang": "en",
+  "where": "book.open.2",
+  "text": "But the Great Candle grew afraid of burning down. So it began to gather the wax of the whole land."
+ },
+ {
+  "key": "nar_ko_2d3ae0ca",
+  "lang": "ko",
+  "where": "book.open.2",
+  "text": "그런데 큰 초는 타서 작아지는 것이 무서워졌습니다. 그래서 온 나라의 왁스를 긁어모으기 시작했습니다."
+ },
+ {
+  "key": "nar_en_fc93a869",
+  "lang": "en",
+  "where": "book.open.3",
+  "text": "Wax poured down the hills. Every Mallang it covered forgot its name, and marched away in the wax army."
+ },
+ {
+  "key": "nar_ko_cbc900e6",
+  "lang": "ko",
+  "where": "book.open.3",
+  "text": "왁스는 언덕을 타고 흘러내렸고, 왁스에 덮인 말랑이들은 제 이름을 잊은 채 왁스 군단이 되어 행진했습니다."
+ },
+ {
+  "key": "nar_en_56dd9ef0",
+  "lang": "en",
+  "where": "book.open.4",
+  "text": "At the very end of the line walked one little Mallang in a cracked shell. Its name had slipped out through the crack, but it was still awake."
+ },
+ {
+  "key": "nar_ko_ae6dabd6",
+  "lang": "ko",
+  "where": "book.open.4",
+  "text": "행렬의 맨 끝에는 금 간 껍질을 입은 작은 말랑이가 걸어가고 있었습니다. 이름은 금 사이로 새어 나가 버렸지만, 그 말랑이는 깨어 있었습니다."
+ },
+ {
+  "key": "nar_en_31dcb536",
+  "lang": "en",
+  "where": "book.open.5",
+  "text": "And one morning, the crack split wide open..."
+ },
+ {
+  "key": "nar_ko_19e9f89d",
+  "lang": "ko",
+  "where": "book.open.5",
+  "text": "그리고 어느 아침, 그 금이 쩍 벌어졌습니다..."
+ },
+ {
+  "key": "nar_en_96f7e0b4",
+  "lang": "en",
+  "where": "book.end.0",
+  "text": "Chorong. The name that had leaked out through the crack had been carried all the way here in the candle wax."
+ },
+ {
+  "key": "nar_ko_43c0639d",
+  "lang": "ko",
+  "where": "book.end.0",
+  "text": "초롱. 금 사이로 새어 나갔던 이름이 촛농에 묻어 여기까지 실려 와 있었던 것입니다."
+ },
+ {
+  "key": "nar_en_3e1aba07",
+  "lang": "en",
+  "where": "book.end.1",
+  "text": "The friends sang the name, and then the whole land sang it. The empty bar of the song was finally filled."
+ },
+ {
+  "key": "nar_ko_76ea47a8",
+  "lang": "ko",
+  "where": "book.end.1",
+  "text": "친구들이 그 이름을 따라 불렀고, 온 나라의 말랑이가 따라 불렀습니다. 비어 있던 노래의 한 마디가 채워졌습니다."
+ },
+ {
+  "key": "nar_en_803accd5",
+  "lang": "en",
+  "where": "book.end.2",
+  "text": "Granny Candle-Stub came and passed her little flame to the Great Candle's wick."
+ },
+ {
+  "key": "nar_ko_4c781791",
+  "lang": "ko",
+  "where": "book.end.2",
+  "text": "몽당초 할멈이 다가와 제 작은 불을 큰 초의 심지에 옮겨 주었습니다."
+ },
+ {
+  "key": "nar_en_8d721720",
+  "lang": "en",
+  "where": "book.end.3",
+  "text": "After a long while, the Great Candle split itself into many little candles."
+ },
+ {
+  "key": "nar_ko_3e5b08ba",
+  "lang": "ko",
+  "where": "book.end.3",
+  "text": "큰 초는 오래 생각한 끝에 스스로 수많은 작은 초로 나뉘었습니다."
+ },
+ {
+  "key": "nar_en_cbbbdfb6",
+  "lang": "en",
+  "where": "book.end.4",
+  "text": "Every Mallang carried one home. That night, a light came on in every house."
+ },
+ {
+  "key": "nar_ko_75be430a",
+  "lang": "ko",
+  "where": "book.end.4",
+  "text": "말랑이들은 작은 초를 하나씩 안고 집으로 돌아갔고, 그날 밤 집집마다 불이 켜졌습니다."
+ },
+ {
+  "key": "nar_en_99f77fad",
+  "lang": "en",
+  "where": "book.end.5",
+  "text": "The land was brighter and warmer than it had ever been with one big fire."
+ },
+ {
+  "key": "nar_ko_fd2330ac",
+  "lang": "ko",
+  "where": "book.end.5",
+  "text": "큰 불 하나가 있던 때보다 나라는 더 밝고 따뜻했습니다."
+ },
+ {
+  "key": "nar_en_ff60878c",
+  "lang": "en",
+  "where": "book.end.6",
+  "text": "At the party, Chorong's new shell had a crack again. Through it, the light inside glowed like a lantern."
+ },
+ {
+  "key": "nar_ko_5e543db4",
+  "lang": "ko",
+  "where": "book.end.6",
+  "text": "잔치에서 다시 입은 초롱의 껍질에는 이번에도 금이 하나 가 있었고, 그 틈으로 속의 빛이 등불처럼 새어 나왔습니다."
+ },
+ {
+  "key": "nar_en_3888d77d",
+  "lang": "en",
+  "where": "s11.start.0",
+  "text": "At the very end of the wax army's line, one little Mallang was still awake inside a cracked shell."
+ },
+ {
+  "key": "nar_ko_cca70abc",
+  "lang": "ko",
+  "where": "s11.start.0",
+  "text": "군단의 맨 끝 줄, 금이 간 껍질 속에서 혼자만 깨어 있는 말랑이가 있었습니다."
+ },
+ {
+  "key": "nar_en_c1dfe30",
+  "lang": "en",
+  "where": "s11.out.0",
+  "text": "One morning the crack split open, and the shell broke with a crunch!"
+ },
+ {
+  "key": "nar_ko_fdb190aa",
+  "lang": "ko",
+  "where": "s11.out.0",
+  "text": "어느 아침, 그 금이 벌어지더니 껍질이 바사삭 깨졌습니다."
+ },
+ {
+  "key": "nar_en_2f913073",
+  "lang": "en",
+  "where": "s11.shell.0",
+  "text": "Granny Candle-Stub asked its name, but no sound came out. The name had leaked away through the crack."
+ },
+ {
+  "key": "nar_en_cb1562d5",
+  "lang": "en",
+  "where": "s11.shell.1",
+  "text": "Reading the stamp on a shell piece, Granny decided to call it Wakppu Ball until it found its real name."
+ },
+ {
+  "key": "nar_en_c21c6800",
+  "lang": "en",
+  "where": "s11.shell.2",
+  "text": "She had never seen a Mallang that wore wax and still remembered itself."
+ },
+ {
+  "key": "nar_ko_871835d2",
+  "lang": "ko",
+  "where": "s11.shell.0",
+  "text": "몽당초 할멈이 이름을 물었지만 아무 소리도 나오지 않았습니다. 이름은 금 사이로 새어 나가 버린 것입니다."
+ },
+ {
+  "key": "nar_ko_c3eb2ae7",
+  "lang": "ko",
+  "where": "s11.shell.1",
+  "text": "할멈은 껍질 조각의 도장을 읽고, 이름을 찾을 때까지 왁뿌볼이라고 부르기로 했습니다."
+ },
+ {
+  "key": "nar_ko_6d90f053",
+  "lang": "ko",
+  "where": "s11.shell.2",
+  "text": "왁스를 입고도 저를 잊지 않는 말랑이는 처음 본다고 했습니다."
+ },
+ {
+  "key": "nar_en_1a489f3c",
+  "lang": "en",
+  "where": "s11.friend.0",
+  "text": "As the shell broke, a tiny song rang out, and the friend remembered its name."
+ },
+ {
+  "key": "nar_ko_e91035cc",
+  "lang": "ko",
+  "where": "s11.friend.0",
+  "text": "껍질이 부서지자 짧은 노래 한 마디가 울렸고, 친구는 제 이름을 떠올렸습니다."
+ },
+ {
+  "key": "nar_en_b2259d57",
+  "lang": "en",
+  "where": "s11.hidden.0",
+  "text": "A friend who had been fast asleep woke up!"
+ },
+ {
+  "key": "nar_ko_ccd164fa",
+  "lang": "ko",
+  "where": "s11.hidden.0",
+  "text": "깊이 잠들어 있던 친구가 깨어났습니다."
+ },
+ {
+  "key": "nar_en_3a1c7d1c",
+  "lang": "en",
+  "where": "s11.view.0",
+  "text": "Over the hill, the village lanterns came into view."
+ },
+ {
+  "key": "nar_ko_6fed0c02",
+  "lang": "ko",
+  "where": "s11.view.0",
+  "text": "언덕 너머로 마을의 등불이 보였습니다."
+ },
+ {
+  "key": "nar_en_d4025fc2",
+  "lang": "en",
+  "where": "s11.exit.0",
+  "text": "The friends went home humming, and Wakppu Ball watched them go for a long while."
+ },
+ {
+  "key": "nar_ko_6e8f9ae0",
+  "lang": "ko",
+  "where": "s11.exit.0",
+  "text": "친구들은 콧노래를 부르며 마을로 돌아갔고, 왁뿌볼은 그 뒷모습을 오래 바라보았습니다."
+ },
+ {
+  "key": "nar_en_1197d263",
+  "lang": "en",
+  "where": "s11.wall.0",
+  "text": "The road was blocked by a wall too high to roll over. Press the ground in front, then let go!"
+ },
+ {
+  "key": "nar_ko_892ee94a",
+  "lang": "ko",
+  "where": "s11.wall.0",
+  "text": "굴러서는 못 넘는 벽이 길을 막고 있었습니다. 앞의 땅을 꾹 눌렀다가 떼어 보세요!"
+ },
+ {
+  "key": "nar_en_6b03f98",
+  "lang": "en",
+  "where": "s12.start.0",
+  "text": "The village was empty. Wax had paved its back road shut."
+ },
+ {
+  "key": "nar_ko_f46e8ef3",
+  "lang": "ko",
+  "where": "s12.start.0",
+  "text": "마을은 텅 비어 있었고, 뒷길은 왁스로 덮여 있었습니다."
+ },
+ {
+  "key": "nar_en_110a4eff",
+  "lang": "en",
+  "where": "s12.tap.0",
+  "text": "Roll straight under a low gap and the shell squishes flat to slip through. You can also tap to pop it."
+ },
+ {
+  "key": "nar_ko_f392f25a",
+  "lang": "ko",
+  "where": "s12.tap.0",
+  "text": "낮은 틈은 그대로 굴러 들어가면 껍질이 납작하게 눌리며 빠져나갑니다. 톡 쳐서 껍질을 깨도 됩니다."
+ },
+ {
+  "key": "nar_en_1e89c984",
+  "lang": "en",
+  "where": "s12.friend.0",
+  "text": "A shell broke, and a little song rang out."
+ },
+ {
+  "key": "nar_ko_aed61570",
+  "lang": "ko",
+  "where": "s12.friend.0",
+  "text": "껍질이 부서지자 짧은 노래가 울렸습니다."
+ },
+ {
+  "key": "nar_en_25bd2f11",
+  "lang": "en",
+  "where": "s12.hidden.0",
+  "text": "A sleeping friend woke up!"
+ },
+ {
+  "key": "nar_ko_79dcc4bc",
+  "lang": "ko",
+  "where": "s12.hidden.0",
+  "text": "잠들어 있던 친구가 깨어났습니다."
+ },
+ {
+  "key": "nar_en_8ae7816",
+  "lang": "en",
+  "where": "s12.exit.0",
+  "text": "The first friends of the village were free again."
+ },
+ {
+  "key": "nar_ko_a0793e27",
+  "lang": "ko",
+  "where": "s12.exit.0",
+  "text": "마을의 첫 친구들이 다시 자유로워졌습니다."
+ },
+ {
+  "key": "nar_en_6896e19e",
+  "lang": "en",
+  "where": "s13.start.0",
+  "text": "The army had paved the road with hard wax. You can't press it."
+ },
+ {
+  "key": "nar_ko_1392f09c",
+  "lang": "ko",
+  "where": "s13.start.0",
+  "text": "군단이 깔아 놓은 왁스 길은 딱딱해서 눌리지 않습니다."
+ },
+ {
+  "key": "nar_en_922e466f",
+  "lang": "en",
+  "where": "s13.pave.0",
+  "text": "Crack the paving to bring the soft ground back."
+ },
+ {
+  "key": "nar_ko_865b1d4b",
+  "lang": "ko",
+  "where": "s13.pave.0",
+  "text": "포장을 깨면 말랑한 땅이 돌아옵니다."
+ },
+ {
+  "key": "nar_en_10436b4",
+  "lang": "en",
+  "where": "s13.exit.0",
+  "text": "Behind the paved road, the army's march went on toward the swamp."
+ },
+ {
+  "key": "nar_ko_facaaac0",
+  "lang": "ko",
+  "where": "s13.exit.0",
+  "text": "포장된 길 너머로 군단의 행군로가 늪까지 이어져 있었습니다."
+ },
+ {
+  "key": "nar_en_4cec4347",
+  "lang": "en",
+  "where": "s14.start.0",
+  "text": "The Great Candle noticed Wakppu Ball."
+ },
+ {
+  "key": "nar_ko_21481b01",
+  "lang": "ko",
+  "where": "s14.start.0",
+  "text": "큰 초가 왁뿌볼을 알아챘습니다."
+ },
+ {
+  "key": "nar_en_1b1d5634",
+  "lang": "en",
+  "where": "s14.chase.0",
+  "text": "Hot wax is pouring down from behind! Keep rolling!"
+ },
+ {
+  "key": "nar_ko_c5dae409",
+  "lang": "ko",
+  "where": "s14.chase.0",
+  "text": "뒤에서 뜨거운 촛농이 밀려옵니다. 멈추지 말고 굴러가세요!"
+ },
+ {
+  "key": "nar_en_3ef819ac",
+  "lang": "en",
+  "where": "s14.safe.0",
+  "text": "The wave of wax cooled at the bottom of the hill."
+ },
+ {
+  "key": "nar_ko_15cee4a9",
+  "lang": "ko",
+  "where": "s14.safe.0",
+  "text": "촛농 물결은 언덕 아래에서 식어 굳었습니다."
+ },
+ {
+  "key": "nar_en_b156b6f1",
+  "lang": "en",
+  "where": "s14.exit.0",
+  "text": "At the end of the hill, someone big was waiting."
+ },
+ {
+  "key": "nar_ko_9e1be776",
+  "lang": "ko",
+  "where": "s14.exit.0",
+  "text": "언덕 끝에서 커다란 누군가가 기다리고 있었습니다."
+ },
+ {
+  "key": "nar_en_91d85007",
+  "lang": "en",
+  "where": "s21.start.0",
+  "text": "In the swamp, everything stuck and slowed down."
+ },
+ {
+  "key": "nar_ko_8aef116e",
+  "lang": "ko",
+  "where": "s21.start.0",
+  "text": "늪에서는 무엇이든 달라붙고 느려졌습니다."
+ },
+ {
+  "key": "nar_en_2adf53b2",
+  "lang": "en",
+  "where": "s21.wall.0",
+  "text": "Squish into a sticky wall, then press and let go to climb."
+ },
+ {
+  "key": "nar_ko_b8ff7d98",
+  "lang": "ko",
+  "where": "s21.wall.0",
+  "text": "속살로 끈적한 벽에 붙은 채 눌렀다 떼면 위로 뛰어오릅니다."
+ },
+ {
+  "key": "nar_en_e66c88d5",
+  "lang": "en",
+  "where": "s21.exit.0",
+  "text": "Sparkle and Wakppu Ball learned to climb walls together."
+ },
+ {
+  "key": "nar_ko_41b389ae",
+  "lang": "ko",
+  "where": "s21.exit.0",
+  "text": "반짝이와 왁뿌볼은 벽에 붙어 오르는 법을 익혔습니다."
+ },
+ {
+  "key": "nar_en_9fd4403f",
+  "lang": "en",
+  "where": "s22.start.0",
+  "text": "Wax-carrier soldiers hung from the roots, dripping hot wax."
+ },
+ {
+  "key": "nar_ko_d9a74355",
+  "lang": "ko",
+  "where": "s22.start.0",
+  "text": "천장에는 촛농이들이 매달려 뜨거운 촛농을 떨어뜨렸습니다."
+ },
+ {
+  "key": "nar_en_3fef4b45",
+  "lang": "en",
+  "where": "s22.drip.0",
+  "text": "Drops fall on the beat. Read the rhythm, or launch up and smash them."
+ },
+ {
+  "key": "nar_ko_1a8e111f",
+  "lang": "ko",
+  "where": "s22.drip.0",
+  "text": "촛농은 박자에 맞춰 떨어집니다. 틈을 보아 지나가거나 아래에서 쏘아 맞히세요."
+ },
+ {
+  "key": "nar_en_4448b8ff",
+  "lang": "en",
+  "where": "s22.exit.0",
+  "text": "Past the wax rain, the swamp opened wide."
+ },
+ {
+  "key": "nar_ko_62bac299",
+  "lang": "ko",
+  "where": "s22.exit.0",
+  "text": "촛농 비를 지나자 늪이 넓게 펼쳐졌습니다."
+ },
+ {
+  "key": "nar_en_621b32cb",
+  "lang": "en",
+  "where": "s23.start.0",
+  "text": "Across the swamp, friends were trapped behind wooden gates."
+ },
+ {
+  "key": "nar_ko_d32893e3",
+  "lang": "ko",
+  "where": "s23.start.0",
+  "text": "저울 너머에 갇힌 친구들이 보였습니다."
+ },
+ {
+  "key": "nar_en_d031440b",
+  "lang": "en",
+  "where": "s23.scale.0",
+  "text": "The scale tipped and the gate creaked open!"
+ },
+ {
+  "key": "nar_ko_583f8894",
+  "lang": "ko",
+  "where": "s23.scale.0",
+  "text": "저울이 기울고 문이 삐걱 열렸습니다!"
+ },
+ {
+  "key": "nar_en_b6ea81e0",
+  "lang": "en",
+  "where": "s23.heavy.0",
+  "text": "Only a big shell is heavy enough to tip the scale. Grow first!"
+ },
+ {
+  "key": "nar_ko_fc47bfa",
+  "lang": "ko",
+  "where": "s23.heavy.0",
+  "text": "큰 껍질만 저울을 누를 수 있습니다. 먼저 몸을 키우세요!"
+ },
+ {
+  "key": "nar_en_dbb0f2f8",
+  "lang": "en",
+  "where": "s23.exit.0",
+  "text": "The scales were tipped, and the gates stayed open."
+ },
+ {
+  "key": "nar_ko_51f9b7d8",
+  "lang": "ko",
+  "where": "s23.exit.0",
+  "text": "저울은 기울었고 문은 열린 채로 남았습니다."
+ },
+ {
+  "key": "nar_en_892c51e0",
+  "lang": "en",
+  "where": "s24.start.0",
+  "text": "Wax began to fill the swamp from below."
+ },
+ {
+  "key": "nar_ko_2e667090",
+  "lang": "ko",
+  "where": "s24.start.0",
+  "text": "왁스가 늪을 메우기 시작했습니다."
+ },
+ {
+  "key": "nar_en_710c018",
+  "lang": "en",
+  "where": "s24.chase.0",
+  "text": "The swamp is rising! Burst your shell and climb the sticky cliffs!"
+ },
+ {
+  "key": "nar_ko_a9c643b1",
+  "lang": "ko",
+  "where": "s24.chase.0",
+  "text": "늪이 차오릅니다! 껍질을 터뜨리고 끈적한 절벽을 오르세요!"
+ },
+ {
+  "key": "nar_en_71cf097f",
+  "lang": "en",
+  "where": "s24.safe.0",
+  "text": "High above, the sticky wax could not reach."
+ },
+ {
+  "key": "nar_ko_c67288c5",
+  "lang": "ko",
+  "where": "s24.safe.0",
+  "text": "높은 곳까지는 끈적한 왁스가 닿지 못했습니다."
+ },
+ {
+  "key": "nar_en_41245428",
+  "lang": "en",
+  "where": "s24.exit.0",
+  "text": "Beyond the swamp, a big slurping sound was heard."
+ },
+ {
+  "key": "nar_ko_8c3cc74a",
+  "lang": "ko",
+  "where": "s24.exit.0",
+  "text": "늪 너머에서 커다랗게 후루룩 하는 소리가 들렸습니다."
+ },
+ {
+  "key": "nar_en_f1a38ada",
+  "lang": "en",
+  "where": "s31.start.0",
+  "text": "In the valley, marbles rolled down like a landslide."
+ },
+ {
+  "key": "nar_ko_d873a1fc",
+  "lang": "ko",
+  "where": "s31.start.0",
+  "text": "골짜기에서는 구슬이 사태처럼 굴러 내렸습니다."
+ },
+ {
+  "key": "nar_en_236df8e3",
+  "lang": "en",
+  "where": "s31.marble.0",
+  "text": "Press a dip in the ground. The marbles gather there and roll along with you."
+ },
+ {
+  "key": "nar_ko_24c366d6",
+  "lang": "ko",
+  "where": "s31.marble.0",
+  "text": "땅을 눌러 구덩이를 만들면 구슬이 모여 함께 흘러 내려갑니다."
+ },
+ {
+  "key": "nar_en_582ec78d",
+  "lang": "en",
+  "where": "s31.exit.0",
+  "text": "Torr could roll through anything."
+ },
+ {
+  "key": "nar_ko_8dadbcd3",
+  "lang": "ko",
+  "where": "s31.exit.0",
+  "text": "또르는 무거워서 무엇이든 밀고 나갔습니다."
+ },
+ {
+  "key": "nar_en_d73d9064",
+  "lang": "en",
+  "where": "s32.start.0",
+  "text": "Soldiers with pointy wicks guarded the valley in rows."
+ },
+ {
+  "key": "nar_ko_2c0d952",
+  "lang": "ko",
+  "where": "s32.start.0",
+  "text": "뾰족한 심지를 든 병사들이 줄지어 길을 지켰습니다."
+ },
+ {
+  "key": "nar_en_3f00984c",
+  "lang": "en",
+  "where": "s32.wick.0",
+  "text": "Never hit a wick from the front. Come from above, or send the marbles at them!"
+ },
+ {
+  "key": "nar_ko_eb799a2f",
+  "lang": "ko",
+  "where": "s32.wick.0",
+  "text": "심지 창을 정면으로 들이받지 마세요. 위에서 맞히거나 구슬을 굴려 보내세요!"
+ },
+ {
+  "key": "nar_en_c047fa5e",
+  "lang": "en",
+  "where": "s32.exit.0",
+  "text": "Wakppu Ball grew bolder and bolder."
+ },
+ {
+  "key": "nar_ko_67d62831",
+  "lang": "ko",
+  "where": "s32.exit.0",
+  "text": "왁뿌볼은 점점 대담해졌습니다."
+ },
+ {
+  "key": "nar_en_53ab7638",
+  "lang": "en",
+  "where": "s33.start.0",
+  "text": "A long valley with no bottom lay ahead."
+ },
+ {
+  "key": "nar_ko_11ba4466",
+  "lang": "ko",
+  "where": "s33.start.0",
+  "text": "바닥이 없는 긴 골짜기가 앞을 막았습니다."
+ },
+ {
+  "key": "nar_en_2d390467",
+  "lang": "en",
+  "where": "s33.air.0",
+  "text": "Smash wax in mid-air to bounce again. Chain across!"
+ },
+ {
+  "key": "nar_ko_68ac0fe8",
+  "lang": "ko",
+  "where": "s33.air.0",
+  "text": "공중에서 왁스를 부수면 다시 튀어 오릅니다. 이어서 건너세요!"
+ },
+ {
+  "key": "nar_en_3d5a3a8c",
+  "lang": "en",
+  "where": "s33.exit.0",
+  "text": "Wakppu Ball crossed the valley without touching the ground."
+ },
+ {
+  "key": "nar_ko_400959b",
+  "lang": "ko",
+  "where": "s33.exit.0",
+  "text": "왁뿌볼은 땅에 닿지 않고 골짜기를 건넜습니다."
+ },
+ {
+  "key": "nar_en_156c839e",
+  "lang": "en",
+  "where": "s34.start.0",
+  "text": "The bridge across the valley started to crumble."
+ },
+ {
+  "key": "nar_ko_61897890",
+  "lang": "ko",
+  "where": "s34.start.0",
+  "text": "골짜기를 잇는 다리가 무너지기 시작했습니다."
+ },
+ {
+  "key": "nar_en_7c8c069b",
+  "lang": "en",
+  "where": "s34.chase.0",
+  "text": "Run!"
+ },
+ {
+  "key": "nar_ko_e1a2d54a",
+  "lang": "ko",
+  "where": "s34.chase.0",
+  "text": "달려요!"
+ },
+ {
+  "key": "nar_en_a7d7e150",
+  "lang": "en",
+  "where": "s34.safe.0",
+  "text": "...but the army was waiting at the end of the bridge."
+ },
+ {
+  "key": "nar_ko_c955580d",
+  "lang": "ko",
+  "where": "s34.safe.0",
+  "text": "하지만 다리 끝에서 군단이 기다리고 있었습니다."
+ },
+ {
+  "key": "nar_en_468c6433",
+  "lang": "en",
+  "where": "s34.caught.0",
+  "text": "Wakppu Ball was sealed in wax thicker than ever. Not a single crack."
+ },
+ {
+  "key": "nar_ko_966cf21b",
+  "lang": "ko",
+  "where": "s34.caught.0",
+  "text": "왁뿌볼은 전보다 훨씬 두꺼운 왁스 속에 갇히고 말았습니다. 이번에는 금 하나 없었습니다."
+ },
+ {
+  "key": "nar_en_fb9517b5",
+  "lang": "en",
+  "where": "s34.rescue.0",
+  "text": "Then the friends came running. Smash the shell three times!"
+ },
+ {
+  "key": "nar_ko_fd2ae4fa",
+  "lang": "ko",
+  "where": "s34.rescue.0",
+  "text": "그때 친구들이 달려왔습니다. 껍질을 세 번 부수세요!"
+ },
+ {
+  "key": "nar_en_e4606b93",
+  "lang": "en",
+  "where": "s34.freed.0",
+  "text": "The shell broke on the third hit, but no song rang out. There had never been a name inside."
+ },
+ {
+  "key": "nar_ko_96842955",
+  "lang": "ko",
+  "where": "s34.freed.0",
+  "text": "세 번째에 껍질이 깨졌지만 아무 노래도 울리지 않았습니다. 그 껍질 속에는 처음부터 이름이 없었으니까요."
+ },
+ {
+  "key": "nar_en_fa2e60a9",
+  "lang": "en",
+  "where": "s34.exit.0",
+  "text": "The friends sat quietly close beside Wakppu Ball."
+ },
+ {
+  "key": "nar_ko_9592f812",
+  "lang": "ko",
+  "where": "s34.exit.0",
+  "text": "친구들은 말없이 왁뿌볼 곁에 붙어 앉았습니다."
+ },
+ {
+  "key": "nar_en_450b932d",
+  "lang": "en",
+  "where": "s41.start.0",
+  "text": "Mallang Forest bounced back wherever you stepped."
+ },
+ {
+  "key": "nar_ko_947d6901",
+  "lang": "ko",
+  "where": "s41.start.0",
+  "text": "말랑이 숲은 밟으면 튕겨 오르는 숲이었습니다."
+ },
+ {
+  "key": "nar_en_15fb8903",
+  "lang": "en",
+  "where": "s41.bounce.0",
+  "text": "Press the pink ground and let go to fly far higher than usual."
+ },
+ {
+  "key": "nar_ko_1348a6d1",
+  "lang": "ko",
+  "where": "s41.bounce.0",
+  "text": "분홍 바닥을 눌렀다 떼면 평소보다 훨씬 높이 튀어 오릅니다."
+ },
+ {
+  "key": "nar_en_98a5a3ce",
+  "lang": "en",
+  "where": "s41.exit.0",
+  "text": "Chewy bounced the highest of all."
+ },
+ {
+  "key": "nar_ko_aea90643",
+  "lang": "ko",
+  "where": "s41.exit.0",
+  "text": "쫀득이가 누구보다 높이 튀어 올랐습니다."
+ },
+ {
+  "key": "nar_en_a7002a2c",
+  "lang": "en",
+  "where": "s42.start.0",
+  "text": "Squishy launchers were growing between the trees."
+ },
+ {
+  "key": "nar_ko_3dca5ec8",
+  "lang": "ko",
+  "where": "s42.start.0",
+  "text": "나무 사이에 스퀴시 발사대가 자라 있었습니다."
+ },
+ {
+  "key": "nar_en_5008f44d",
+  "lang": "en",
+  "where": "s42.frost.0",
+  "text": "Frost soldiers freeze soft jelly. Keep your shell on!"
+ },
+ {
+  "key": "nar_ko_23f471c1",
+  "lang": "ko",
+  "where": "s42.frost.0",
+  "text": "서리 병사에 속살로 닿으면 얼어붙습니다. 껍질을 입고 지나가세요!"
+ },
+ {
+  "key": "nar_en_9b375ec2",
+  "lang": "en",
+  "where": "s42.exit.0",
+  "text": "Where the frost soldiers passed, the forest had turned white."
+ },
+ {
+  "key": "nar_ko_ea8f0080",
+  "lang": "ko",
+  "where": "s42.exit.0",
+  "text": "서리 병사가 지나간 자리는 하얗게 얼어 있었습니다."
+ },
+ {
+  "key": "nar_en_1705582d",
+  "lang": "en",
+  "where": "s43.start.0",
+  "text": "Deeper in, the forest ground was cold and hard."
+ },
+ {
+  "key": "nar_ko_1a505496",
+  "lang": "ko",
+  "where": "s43.start.0",
+  "text": "숲은 깊이 들어갈수록 땅이 식어서 굳어 있었습니다."
+ },
+ {
+  "key": "nar_en_f1564e8b",
+  "lang": "en",
+  "where": "s43.candle.0",
+  "text": "Light the little candle to warm the ground again."
+ },
+ {
+  "key": "nar_ko_728a61ec",
+  "lang": "ko",
+  "where": "s43.candle.0",
+  "text": "몽당초에 불을 붙이면 굳은 땅이 다시 말랑해집니다."
+ },
+ {
+  "key": "nar_en_aa01bf0f",
+  "lang": "en",
+  "where": "s43.why.0",
+  "text": "The forest was cold because the fire at the top had grown small."
+ },
+ {
+  "key": "nar_ko_22b4bc26",
+  "lang": "ko",
+  "where": "s43.why.0",
+  "text": "숲이 식는 까닭은 꼭대기의 불이 작아졌기 때문이었습니다."
+ },
+ {
+  "key": "nar_en_20195c76",
+  "lang": "en",
+  "where": "s43.exit.0",
+  "text": "Warm light spread through the forest again."
+ },
+ {
+  "key": "nar_ko_a365b920",
+  "lang": "ko",
+  "where": "s43.exit.0",
+  "text": "숲에 다시 따뜻한 빛이 번졌습니다."
+ },
+ {
+  "key": "nar_en_50438261",
+  "lang": "en",
+  "where": "s44.start.0",
+  "text": "Through the trees, Wakppu Ball looked up at the Great Candle's flame for the first time. It was not raging. It was trembling."
+ },
+ {
+  "key": "nar_ko_b2fb8944",
+  "lang": "ko",
+  "where": "s44.start.0",
+  "text": "나무 사이로 큰 초의 불꽃을 처음 올려다보았습니다. 불꽃은 무섭게 타오르지 않고 가물가물 떨리고 있었습니다."
+ },
+ {
+  "key": "nar_en_e00ca735",
+  "lang": "en",
+  "where": "s44.chase.0",
+  "text": "Darkness is coming from behind! Follow the little candles!"
+ },
+ {
+  "key": "nar_ko_4f010f9",
+  "lang": "ko",
+  "where": "s44.chase.0",
+  "text": "어둠이 뒤에서 밀려옵니다! 몽당초 불빛을 따라 달리세요!"
+ },
+ {
+  "key": "nar_en_17a2596d",
+  "lang": "en",
+  "where": "s44.safe.0",
+  "text": "The little candles held back the dark."
+ },
+ {
+  "key": "nar_ko_b612bc53",
+  "lang": "ko",
+  "where": "s44.safe.0",
+  "text": "몽당초들이 어둠을 막아 주었습니다."
+ },
+ {
+  "key": "nar_en_c8e043a5",
+  "lang": "en",
+  "where": "s44.exit.0",
+  "text": "Ahead stood a big Mallang wearing a wax crown."
+ },
+ {
+  "key": "nar_ko_d3e62bd1",
+  "lang": "ko",
+  "where": "s44.exit.0",
+  "text": "앞에는 왁스 왕관을 쓴 커다란 말랑이가 서 있었습니다."
+ },
+ {
+  "key": "nar_en_a8418e",
+  "lang": "en",
+  "where": "s51.start.0",
+  "text": "The tower was stacked with giant keycaps."
+ },
+ {
+  "key": "nar_ko_f3629f19",
+  "lang": "ko",
+  "where": "s51.start.0",
+  "text": "탑은 커다란 키캡으로 쌓여 있었습니다."
+ },
+ {
+  "key": "nar_en_da0b820",
+  "lang": "en",
+  "where": "s51.key.0",
+  "text": "Press a keycap: click, click. Let go and it pops you up!"
+ },
+ {
+  "key": "nar_ko_2714cc22",
+  "lang": "ko",
+  "where": "s51.key.0",
+  "text": "키캡을 누르면 딸깍딸깍 들어가고, 떼면 위에 있는 것을 튕겨 올립니다!"
+ },
+ {
+  "key": "nar_en_d9268c12",
+  "lang": "en",
+  "where": "s51.exit.0",
+  "text": "Rainbow's colors chimed like a keyboard."
+ },
+ {
+  "key": "nar_ko_c729309",
+  "lang": "ko",
+  "where": "s51.exit.0",
+  "text": "무지개의 색이 건반처럼 울렸습니다."
+ },
+ {
+  "key": "nar_en_d90869c1",
+  "lang": "en",
+  "where": "s52.start.0",
+  "text": "The whole tower moved to the army's march."
+ },
+ {
+  "key": "nar_ko_9dfcb54a",
+  "lang": "ko",
+  "where": "s52.start.0",
+  "text": "탑 전체가 행진곡에 맞춰 움직였습니다."
+ },
+ {
+  "key": "nar_en_c35945d9",
+  "lang": "en",
+  "where": "s52.beat.0",
+  "text": "The gates rise and fall on the beat. Listen, then roll through."
+ },
+ {
+  "key": "nar_ko_e66452f9",
+  "lang": "ko",
+  "where": "s52.beat.0",
+  "text": "문은 박자에 맞춰 오르내립니다. 박자를 듣고 지나가세요."
+ },
+ {
+  "key": "nar_en_2082bac",
+  "lang": "en",
+  "where": "s52.exit.0",
+  "text": "The march grew louder above."
+ },
+ {
+  "key": "nar_ko_d261031a",
+  "lang": "ko",
+  "where": "s52.exit.0",
+  "text": "위에서 행진곡이 점점 크게 들렸습니다."
+ },
+ {
+  "key": "nar_en_2b35489b",
+  "lang": "en",
+  "where": "s53.start.0",
+  "text": "Soldiers climbed the stairs in an endless line."
+ },
+ {
+  "key": "nar_ko_d0921a70",
+  "lang": "ko",
+  "where": "s53.start.0",
+  "text": "병사들이 끝없이 줄지어 계단을 오르고 있었습니다."
+ },
+ {
+  "key": "nar_en_30e92e42",
+  "lang": "en",
+  "where": "s53.march.0",
+  "text": "Chain them all! Every freed friend joins the song."
+ },
+ {
+  "key": "nar_ko_a6cdefa6",
+  "lang": "ko",
+  "where": "s53.march.0",
+  "text": "연달아 풀어 주세요! 풀려난 말랑이들이 뒤따르며 노래가 커집니다."
+ },
+ {
+  "key": "nar_en_d1a935a7",
+  "lang": "en",
+  "where": "s53.exit.0",
+  "text": "By the top of the tower, the whole land was singing. Only one bar of the song was missing."
+ },
+ {
+  "key": "nar_ko_ecd531a6",
+  "lang": "ko",
+  "where": "s53.exit.0",
+  "text": "탑을 다 올랐을 때에는 온 나라의 말랑이가 함께 노래하고 있었습니다. 그 노래에는 꼭 한 마디가 비어 있었습니다."
+ },
+ {
+  "key": "nar_en_b9307c24",
+  "lang": "en",
+  "where": "s54.start.0",
+  "text": "Wax was pouring down the tower like a waterfall."
+ },
+ {
+  "key": "nar_ko_33d77d1",
+  "lang": "ko",
+  "where": "s54.start.0",
+  "text": "탑 위에서 촛농이 폭포처럼 쏟아지고 있었습니다."
+ },
+ {
+  "key": "nar_en_38ead7eb",
+  "lang": "en",
+  "where": "s54.chase.0",
+  "text": "Climb against the falls! Switch friends at each spring."
+ },
+ {
+  "key": "nar_ko_fd52d17b",
+  "lang": "ko",
+  "where": "s54.chase.0",
+  "text": "폭포를 거슬러 오르세요! 샘마다 동료가 바뀝니다."
+ },
+ {
+  "key": "nar_en_1e2f5a1d",
+  "lang": "en",
+  "where": "s54.safe.0",
+  "text": "They reached the door at the very top."
+ },
+ {
+  "key": "nar_ko_b7f1d0ee",
+  "lang": "ko",
+  "where": "s54.safe.0",
+  "text": "꼭대기 문 앞에 닿았습니다."
+ },
+ {
+  "key": "nar_en_43450737",
+  "lang": "en",
+  "where": "s54.exit.0",
+  "text": "Behind the door, the Great Candle was waiting."
+ },
+ {
+  "key": "nar_ko_bb9621c0",
+  "lang": "ko",
+  "where": "s54.exit.0",
+  "text": "문 너머에서 큰 초가 기다리고 있었습니다."
+ },
+ {
+  "key": "nar_en_d0f83e07",
+  "lang": "en",
+  "where": "b1.start.0",
+  "text": "The Balloon General blocked the end of the hill, wrapped in three layers of wax."
+ },
+ {
+  "key": "nar_ko_8aebf95b",
+  "lang": "ko",
+  "where": "b1.start.0",
+  "text": "언덕 끝에서 풍선 대장이 세 겹의 왁스를 두르고 길을 막았습니다."
+ },
+ {
+  "key": "nar_en_d7bdd310",
+  "lang": "en",
+  "where": "b1.l1.0",
+  "text": "When it lands, dash straight into it!"
+ },
+ {
+  "key": "nar_ko_fd882067",
+  "lang": "ko",
+  "where": "b1.l1.0",
+  "text": "땅에 내려앉을 때 돌진해서 들이받으세요!"
+ },
+ {
+  "key": "nar_en_3e0f70e9",
+  "lang": "en",
+  "where": "b1.l2.0",
+  "text": "Now launch up into its belly from below!"
+ },
+ {
+  "key": "nar_ko_c8e7e538",
+  "lang": "ko",
+  "where": "b1.l2.0",
+  "text": "이번에는 아래에서 쏘아 올려 배를 맞히세요!"
+ },
+ {
+  "key": "nar_en_65cf8842",
+  "lang": "en",
+  "where": "b1.l3.0",
+  "text": "It's dizzy! Hit it any way you can!"
+ },
+ {
+  "key": "nar_ko_8e89437d",
+  "lang": "ko",
+  "where": "b1.l3.0",
+  "text": "어지러워합니다! 아무렇게나 맞히세요!"
+ },
+ {
+  "key": "nar_en_df4b7da0",
+  "lang": "en",
+  "where": "b1.defeat.0",
+  "text": "From inside the last layer came a Mallang full of sparkles, singing its name: Sparkle!"
+ },
+ {
+  "key": "nar_ko_5c454936",
+  "lang": "ko",
+  "where": "b1.defeat.0",
+  "text": "마지막 겹 속에서 반짝이를 가득 품은 말랑이가 나와 제 이름을 노래했습니다. 반짝이였습니다."
+ },
+ {
+  "key": "nar_en_d07eef27",
+  "lang": "en",
+  "where": "b1.exit.0",
+  "text": "Sparkle became the first friend to ride inside Wakppu Ball's shell. It was warm in there."
+ },
+ {
+  "key": "nar_ko_9d10b36d",
+  "lang": "ko",
+  "where": "b1.exit.0",
+  "text": "반짝이는 왁뿌볼의 첫 동료가 되었습니다. 껍질 안은 따뜻했고 저를 잊지도 않았습니다."
+ },
+ {
+  "key": "nar_en_ca54f5cf",
+  "lang": "en",
+  "where": "b2.start.0",
+  "text": "The Great Slurp of the swamp wanted to swallow everything."
+ },
+ {
+  "key": "nar_ko_256b444f",
+  "lang": "ko",
+  "where": "b2.start.0",
+  "text": "늪의 대장 큰 슬랑이는 무엇이든 삼키려 들었습니다."
+ },
+ {
+  "key": "nar_en_789f4835",
+  "lang": "en",
+  "where": "b2.tip.0",
+  "text": "Cling to the walls to dodge. When it opens wide, launch into the hard core!"
+ },
+ {
+  "key": "nar_ko_581a48d6",
+  "lang": "ko",
+  "where": "b2.tip.0",
+  "text": "벽에 붙어 덮치기를 피하고, 입을 크게 벌리면 몸속의 굳은 핵을 쏘아 맞히세요!"
+ },
+ {
+  "key": "nar_en_f553d3c6",
+  "lang": "en",
+  "where": "b2.defeat.0",
+  "text": "The core cracked, and out rolled a round little Mallang: Torr! Wakppu Ball tried to sing along, but only a breath came out."
+ },
+ {
+  "key": "nar_ko_39dbce0f",
+  "lang": "ko",
+  "where": "b2.defeat.0",
+  "text": "핵이 깨지자 구슬처럼 동글동글한 말랑이가 또르르 굴러 나왔습니다. 또르였습니다. 왁뿌볼도 따라 불러 보았지만 이번에도 바람 소리만 났습니다."
+ },
+ {
+  "key": "nar_en_f98f98c0",
+  "lang": "en",
+  "where": "b2.exit.0",
+  "text": "Torr joined the journey."
+ },
+ {
+  "key": "nar_ko_bc9b35dd",
+  "lang": "ko",
+  "where": "b2.exit.0",
+  "text": "또르가 길동무가 되었습니다."
+ },
+ {
+  "key": "nar_en_297229b7",
+  "lang": "en",
+  "where": "b3.start.0",
+  "text": "At the end of the valley coiled the Marble Serpent, a long string of marbles."
+ },
+ {
+  "key": "nar_ko_59779bd1",
+  "lang": "ko",
+  "where": "b3.start.0",
+  "text": "골짜기 끝에는 구슬을 줄줄이 꿴 구슬 뱀이 있었습니다."
+ },
+ {
+  "key": "nar_en_ed23e520",
+  "lang": "en",
+  "where": "b3.tip.0",
+  "text": "Jump over the marbles, then smash the wax knot on its tail!"
+ },
+ {
+  "key": "nar_ko_5b176b4",
+  "lang": "ko",
+  "where": "b3.tip.0",
+  "text": "굴러오는 구슬 줄을 뛰어넘고, 꼬리의 왁스 매듭을 부수세요!"
+ },
+ {
+  "key": "nar_en_d7ca9dc5",
+  "lang": "en",
+  "where": "b3.defeat.0",
+  "text": "The last knot broke. The string holding the marbles was a long, stretched-out Mallang: Chewy!"
+ },
+ {
+  "key": "nar_ko_dd89ee40",
+  "lang": "ko",
+  "where": "b3.defeat.0",
+  "text": "꼬리의 왁스 매듭을 부수고 보니, 구슬을 꿰고 있던 줄은 길게 늘어난 말랑이 쫀득이였습니다."
+ },
+ {
+  "key": "nar_en_6a2de9ee",
+  "lang": "en",
+  "where": "b3.exit.0",
+  "text": "Chewy bounced along with the group."
+ },
+ {
+  "key": "nar_ko_5d3aa4fd",
+  "lang": "ko",
+  "where": "b3.exit.0",
+  "text": "쫀득이가 통통 튀며 일행에 합류했습니다."
+ },
+ {
+  "key": "nar_en_bd7dfece",
+  "lang": "en",
+  "where": "b4.start.0",
+  "text": "King Mallang wore a crown of wax and bounced everything away."
+ },
+ {
+  "key": "nar_ko_ed82e714",
+  "lang": "ko",
+  "where": "b4.start.0",
+  "text": "왕말랑이는 왁스 왕관을 쓰고 무엇이든 튕겨 냈습니다."
+ },
+ {
+  "key": "nar_en_148e0245",
+  "lang": "en",
+  "where": "b4.tip.0",
+  "text": "Bounce off its belly to reach the crown on top!"
+ },
+ {
+  "key": "nar_ko_f78e088",
+  "lang": "ko",
+  "where": "b4.tip.0",
+  "text": "튕겨 내는 배를 발판 삼아 머리 위 왕관을 부수세요!"
+ },
+ {
+  "key": "nar_en_98dc45e5",
+  "lang": "en",
+  "where": "b4.defeat.0",
+  "text": "The crown shattered, and Rainbow flowed out. Now there were five of them."
+ },
+ {
+  "key": "nar_ko_5ea40ca7",
+  "lang": "ko",
+  "where": "b4.defeat.0",
+  "text": "왕관이 깨지자 그 안에 갇혀 있던 무지개가 흘러나왔습니다. 일행은 다섯이 되었습니다."
+ },
+ {
+  "key": "nar_en_9c679994",
+  "lang": "en",
+  "where": "b4.exit.0",
+  "text": "Ahead, the Click Tower rose up to the top of the land."
+ },
+ {
+  "key": "nar_ko_43ca6fbc",
+  "lang": "ko",
+  "where": "b4.exit.0",
+  "text": "앞에는 나라 꼭대기까지 이어진 딸깍 탑이 솟아 있었습니다."
+ },
+ {
+  "key": "nar_en_44c9ac09",
+  "lang": "en",
+  "where": "b5.start.0",
+  "text": "At the top stood the Great Candle, wrapped in layer upon layer of wax, as big as a mountain."
+ },
+ {
+  "key": "nar_ko_4b691c6d",
+  "lang": "ko",
+  "where": "b5.start.0",
+  "text": "꼭대기의 큰 초는 긁어모은 왁스를 겹겹이 두르고 산처럼 커져 있었습니다."
+ },
+ {
+  "key": "nar_en_c18e772b",
+  "lang": "en",
+  "where": "b5.tip.0",
+  "text": "Each layer gives way to a different friend. Step into a colored spring to switch!"
+ },
+ {
+  "key": "nar_ko_c4ce9279",
+  "lang": "ko",
+  "where": "b5.tip.0",
+  "text": "겹마다 부서지는 동료가 다릅니다. 색깔 샘에 들어가 동료를 바꾸세요!"
+ },
+ {
+  "key": "nar_en_32d36997",
+  "lang": "en",
+  "where": "b5.wick.0",
+  "text": "When the thick layers fell, everyone saw it: a tiny flame, bean-sized, about to go out."
+ },
+ {
+  "key": "nar_ko_b9d5b1ed",
+  "lang": "ko",
+  "where": "b5.wick.0",
+  "text": "두꺼운 겹이 모두 떨어졌을 때 모두가 보았습니다. 심지 끝에서 불꽃이 콩알만 하게 남아 꺼져 가고 있었습니다."
+ },
+ {
+  "key": "nar_en_ec58f5a9",
+  "lang": "en",
+  "where": "b5.why.0",
+  "text": "The Great Candle had gathered wax so it would never shrink. But that very wax was smothering its fire."
+ },
+ {
+  "key": "nar_ko_f7972a4e",
+  "lang": "ko",
+  "where": "b5.why.0",
+  "text": "큰 초는 작아지지 않으려고 왁스를 모았지만, 바로 그 왁스가 제 불을 덮어 끄고 있었던 것입니다."
+ },
+ {
+  "key": "nar_en_580319cb",
+  "lang": "en",
+  "where": "b5.tap.0",
+  "text": "Tap Wakppu Ball. Show what really keeps you safe."
+ },
+ {
+  "key": "nar_ko_810e38a",
+  "lang": "ko",
+  "where": "b5.tap.0",
+  "text": "왁뿌볼을 톡 치세요. 지켜 주는 것이 무엇인지 보여 줄 때입니다."
+ }
+]

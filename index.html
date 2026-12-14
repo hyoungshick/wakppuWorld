@@ -471,7 +471,7 @@ function clearStage(){
   confetti(70);
   const f=focus(); sparkle(f.x,f.y,24); bursts.push({x:f.x,y:f.y,t:0,r:120,ring:true,gold:true}); fever=1; feverT=T;
   if(AC){ const q=qt(); [0,2,4,7,9].forEach((n,i)=>bell(n,q+i*S16*2,0.2)); } vib([20,40,20,40,60]); capQ=[]; story('exit'); capNext(); playSting(); mixBgm(); say('yahoo',true); setTimeout(()=>{ if(stage.cleared) say('giggle',true); },650);
-  const got=[true,stage.maxSize>=20,stage.hidden>=3], sec=Math.round(T-stage.t0);
+  const got=[true,typeof chalOK==='function'?chalOK():stage.maxSize>=20,stage.hidden>=3], sec=Math.round(T-stage.t0);
   setTimeout(()=>{ if(stage.cleared) showResult(got,sec); },1900);
 }
 function loadBest(){ let v=0,t=0; try{ v=+localStorage.getItem('wakppu.s11')||0; t=+localStorage.getItem('wakppu.s11.t')||0; }catch(_){ } return {v,t}; }
@@ -1331,8 +1331,7 @@ function render(dt){
   // 박자 고리: 누르고 있으면 고리가 손가락 자리로 좁혀 오고, 닿는 순간이 박자다
   if(press&&state!=='trapped'&&press.depth>14){ const bp=beatNow(), bf=bp-Math.floor(bp), near=bf>0.8||bf<0.12, py=gY(press.wx); ctx.strokeStyle='rgba(255,255,255,.6)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(press.wx,py,13,0,TAU); ctx.stroke(); ctx.strokeStyle=near?'rgba(255,200,80,.95)':'rgba(255,255,255,.5)'; ctx.lineWidth=near?4.5:2.2; ctx.beginPath(); ctx.arc(press.wx,py,13+50*(1-bf),0,TAU); ctx.stroke(); }
   // 예상 궤적
-  if(press&&hitstop<=0){ const pts=predict(); if(pts){ for(let i=0;i<pts.length;i++){ ctx.fillStyle='rgba(110,98,86,'+(0.55*(1-i/pts.length))+')'; ctx.beginPath(); ctx.arc(pts[i][0],pts[i][1],4.5-i*0.12,0,TAU); ctx.fill(); } }
-  }
+  if(typeof drawPredict==='function') drawPredict();
   ctx.setTransform(DPR,0,0,DPR,0,0);
   drawAtmos(dt);
   drawMechScreen();
@@ -1449,10 +1448,16 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
   up(){const p=press;press=null;if(p)doRelease(p);},breakOut,toShell,burstShell,hurtShell,hud,setPause,RES,finishResult,clearStage,get paused(){return paused;},get fever(){return fever;},beatErr,get BEAT(){return BEAT;},get respawn(){return respawn;},get lastSp(){return lastSp;},get pickups(){return pickups;}};
 </script>
 <script src="world.js"></script>
+<script src="setpieces.js"></script>
 <script src="stages.js"></script>
 <script src="comps.js"></script>
 <script src="crumble.js"></script>
+<script src="foes.js"></script>
+<script src="play.js"></script>
+<script src="tutorial.js"></script>
 <script src="art.js"></script>
+<script src="narr.js"></script>
+<script src="book.js"></script>
 <script>requestAnimationFrame(frame);</script>
 </body>
 </html>

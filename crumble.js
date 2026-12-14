@@ -1,6 +1,6 @@
 // ════════ 야금야금 깨지는 왁스: 실제 왁뿌처럼 잔금이 번지고, 조각이 들려서 떨어진다 ════════
 'use strict';
-const CRB={split:0.66, tick:0};
+const CRB={split:0.5, tick:0};
 const WAXC=['#fbf0dc','#f8e9d0','#fff6e8'];
 
 // ───────── 소리: 바스락거리는 잔금, 마지막에 껍질이 벗겨지는 소리와 속살의 말랑한 소리
@@ -25,16 +25,16 @@ function crackNet(a0){ const C=[]; let id=0;
       if(depth<3&&Math.random()<0.22) grow(x,y,dir+(Math.random()<0.5?1:-1)*rnd(0.7,1.3),len*rnd(0.25,0.5),depth+1,start+L/me.spd,w*0.7); }
     me.len=L; C.push(me); }
   grow(Math.cos(a0)*0.97,Math.sin(a0)*0.97,a0+Math.PI+rnd(-0.3,0.3),rnd(1.2,1.6),0,0,2.2);
-  for(let k=0;k<4;k++){ const a=a0+rnd(1,5.3), st=0.08+k*0.1+rnd(0,0.06); grow(Math.cos(a)*0.97,Math.sin(a)*0.97,a+Math.PI+rnd(-0.7,0.7),rnd(0.5,1.1),1,st,1.6); }
+  for(let k=0;k<4;k++){ const a=a0+rnd(1,5.3), st=0.06+k*0.075+rnd(0,0.05); grow(Math.cos(a)*0.97,Math.sin(a)*0.97,a+Math.PI+rnd(-0.7,0.7),rnd(0.5,1.1),1,st,1.6); }
   return C; }
 
 // ───────── 톡 치면 시작. 더 치면 더 빨리 번진다
 startSelfBurst=function(){ const b=ball; if(b.crumb){ b.crumb.t+=0.12; sndCrackle(6,0.05,1); vib(6); b.sq=Math.max(b.sq,0.25); return; }
   const a=Math.atan2(-1,(Math.random()-0.5))-b.ang; b.crumb={t:0,net:crackNet(a),flakes:0}; b.breakT=-1; setFace('shock',0.6); say('strain',true); b.sq=0.3; sndCrackle(8,0.06,1); vib(8); };
 function crumbPt(b,p){ const c=Math.cos(b.ang), s=Math.sin(b.ang), x=p[0]*b.r, y=p[1]*b.r; return [b.x+x*c-y*s, b.y+x*s+y*c]; }
-function flake(x,y,vx,vy,sz){ const q=sz||rnd(2.5,5), k=rnd(0.4,1); shards.push({pts:[[-q,-q*0.4*k],[q*0.8,-q*0.5],[q,q*0.3],[-q*0.6,q*0.5*k]],x,y,vx,vy,ang:rnd(TAU),va:rnd(-14,14),life:rnd(1.6,2.6),col:pick(WAXC),alpha:0.95,rest:false,rad:q*0.6}); if(shards.length>320) shards.splice(0,shards.length-320); }
+function flake(x,y,vx,vy,sz){ const q=sz||rnd(2.5,5), k=rnd(0.4,1); shards.push({mine:true,pts:[[-q,-q*0.4*k],[q*0.8,-q*0.5],[q,q*0.3],[-q*0.6,q*0.5*k]],x,y,vx,vy,ang:rnd(TAU),va:rnd(-14,14),life:rnd(1.6,2.6),col:pick(WAXC),alpha:0.95,rest:false,rad:q*0.6}); if(shards.length>320) shards.splice(0,shards.length-320); }
 stepSelfBurst=function(dt){ const b=ball, C=b.crumb; if(!C) return; if(state!=='shell'){ b.crumb=null; return; }
-  C.t+=dt; let grew=0;
+  C.t+=dt; let grew=0; b.vx*=1-2.2*dt;
   for(const c of C.net){ const want=clamp((C.t-c.start)*c.spd,0,c.len); if(want>c.shown){ grew+=want-c.shown; c.shown=want;
       // 금 끝에서 부스러기가 들려 떨어진다
       if(want-c.tip>0.22){ c.tip=want; let i=1; while(i<c.lens.length-1&&c.lens[i]<want) i++; const w=crumbPt(b,c.pts[i]); flake(w[0],w[1],rnd(-50,50)+b.vx*0.3,-rnd(10,90)+b.vy*0.2); C.flakes++; } } }
@@ -47,7 +47,7 @@ function crumbleFinal(b){ const r=b.r, n=8+((Math.random()*3)|0), A=[]; for(let 
     for(let j=0;j<=4;j++){ const a=a0+(a1-a0)*j/4; P.push([Math.cos(a)*r,Math.sin(a)*r]); } for(let j=4;j>=0;j--){ const a=a0+(a1-a0)*j/4; P.push([Math.cos(a)*ri*(1+rnd(-0.05,0.05)),Math.sin(a)*ri*(1+rnd(-0.05,0.05))]); }
     let mx=0,my=0; for(const p of P){ mx+=p[0]; my+=p[1]; } mx/=P.length; my/=P.length;
     const up=Math.sin(am)<0, sp=rnd(50,130);
-    shards.push({pts:P.map(p=>[p[0]-mx,p[1]-my]),x:b.x+mx,y:b.y+my,vx:Math.cos(am)*sp+b.vx*0.35,vy:Math.sin(am)*sp*(up?0.6:0.3)-rnd(20,90)+b.vy*0.25,ang:0,va:rnd(-3.5,3.5),life:rnd(2.6,3.6),col:pick(WAXC),alpha:0.97,rest:false,rad:Math.max(5,r*0.22)}); }
+    shards.push({mine:true,pts:P.map(p=>[p[0]-mx,p[1]-my]),x:b.x+mx,y:b.y+my,vx:Math.cos(am)*sp+b.vx*0.35,vy:Math.sin(am)*sp*(up?0.6:0.3)-rnd(20,90)+b.vy*0.25,ang:0,va:rnd(-3.5,3.5),life:rnd(2.6,3.6),col:pick(WAXC),alpha:0.97,rest:false,rad:Math.max(5,r*0.22)}); }
   for(let k=0;k<14;k++){ const a=rnd(TAU), rr=r*rnd(0.75,1); flake(b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,Math.cos(a)*rnd(20,90)+b.vx*0.3,-rnd(30,140)); }
   puff(b.x,b.y,10,'rgba(255,250,240,.55)',80,0.6,4,60);
   sndPeel(1); vib([8,14,6,10,12,18,20]); shake=Math.max(shake,2.5); stop(0.04); setFace('happy',1.2);

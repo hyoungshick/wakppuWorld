@@ -1,0 +1,111 @@
+// ════════ 게임성 보강: 스테이지 도전, 정확한 궤적, 박자 판정, 콤보와 피버, 연쇄 파괴, 숨은 친구 배치 ════════
+'use strict';
+Object.assign(I18N.en,{perfectJ:'PERFECT',greatJ:'GREAT',feverT:'FEVER!',chalPfx:'Challenge'});
+Object.assign(I18N.ko,{perfectJ:'완벽!',greatJ:'좋아!',feverT:'피버!',chalPfx:'도전'});
+
+// ───────── 스테이지 기록
+const GSX={maxCombo:0,burstBest:0,perfects:0,resp:0,caught:0,lastState:''};
+{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{maxCombo:0,burstBest:0,perfects:0,resp:0,caught:0,lastState:''}); FV.on=false; FV.t=0; _ll(id); placeHidden(LEVELS[id]); }; }
+// ───────── 스테이지별 특별 도전(세 번째 도장 자리였던 크기 20을 대신한다)
+const L2c=(en,ko)=>({en,ko});
+const CHAL={
+  s11:{l:L2c('10 combo','10연속 격파'),t:()=>GSX.maxCombo>=10},
+  s12:{l:L2c('5 wax in one burst','한 번 터뜨려 왁스 5개'),t:()=>GSX.burstBest>=5},
+  s13:{l:L2c('Break 80% of the paving','포장 80% 깨기'),t:()=>{ let a=0,b=0; for(const o of waxes) if(o.type==='plate'){ a++; if(!o.alive) b++; } return a>0&&b/a>=0.8; }},
+  s14:{l:L2c('Never caught by the wax','촛농에 안 잡히기'),t:()=>GSX.caught===0},
+  s21:{l:L2c('No respawn','다시 시작 없이'),t:()=>GSX.resp===0},
+  s22:{l:L2c('5 on-beat launches','박자 맞춰 5번'),t:()=>GSX.perfects>=5},
+  s23:{l:L2c('Open every gate','저울 문 모두 열기'),t:()=>MECH.scales.length>0&&MECH.scales.every(s=>s.open)},
+  s24:{l:L2c('Never caught by the swamp','늪에 안 잡히기'),t:()=>GSX.caught===0},
+  s31:{l:L2c('15 combo','15연속 격파'),t:()=>GSX.maxCombo>=15},
+  s32:{l:L2c('No respawn','다시 시작 없이'),t:()=>GSX.resp===0},
+  s33:{l:L2c('No fall','한 번도 안 떨어지기'),t:()=>GSX.resp===0},
+  s34:{l:L2c('8 on-beat launches','박자 맞춰 8번'),t:()=>GSX.perfects>=8},
+  s41:{l:L2c('12 combo','12연속 격파'),t:()=>GSX.maxCombo>=12},
+  s42:{l:L2c('4 wax in one burst','한 번 터뜨려 왁스 4개'),t:()=>GSX.burstBest>=4},
+  s43:{l:L2c('Light every candle','몽당초 모두 켜기'),t:()=>MECH.candles.length>0&&MECH.candles.every(c=>c.lit)},
+  s44:{l:L2c('Outrun the dark','어둠에 안 잡히기'),t:()=>GSX.caught===0},
+  s51:{l:L2c('6 on-beat launches','박자 맞춰 6번'),t:()=>GSX.perfects>=6},
+  s52:{l:L2c('No respawn','다시 시작 없이'),t:()=>GSX.resp===0},
+  s53:{l:L2c('20 combo','20연속 격파'),t:()=>GSX.maxCombo>=20},
+  s54:{l:L2c('No respawn','다시 시작 없이'),t:()=>GSX.resp===0} };
+function chalOf(id){ return CHAL[id]||{l:L2c('No respawn','다시 시작 없이'),t:()=>GSX.resp===0}; }
+// 클리어 판정: [출구, 특별 도전, 숨은 친구 셋]. 보스는 [출구, 다시 시작 없이, 2분 안에]
+function chalOK(){ if(LV&&!LV.boss&&LV.id!=='play') return !!chalOf(LV.id).t(); return stage.maxSize>=20; }
+showResult=(function(_sr){ return function(got,sec){ _sr(got,sec); if(LV&&!LV.boss&&LV.id!=='play'){ const c=chalOf(LV.id); document.getElementById('st1l').textContent=nm(c.l); } }; })(showResult);
+
+// ───────── 죽음과 붙잡힘 세기
+function stepRecords(){ if(combo>GSX.maxCombo) GSX.maxCombo=combo; if(state==='respawn'&&GSX.lastState!=='respawn'){ GSX.resp++; if(MECH.chase&&MECH.chase.active&&!MECH.chase.done) GSX.caught++; } GSX.lastState=state; }
+
+// ───────── 한 번 터뜨려 깬 왁스 수
+burstShell=(function(_bs){ return function(byHit,ix,iy){ const b0=stats.broken; const r=_bs(byHit,ix,iy); if(!byHit){ const n=stats.broken-b0; if(n>GSX.burstBest) GSX.burstBest=n; } return r; }; })(burstShell);
+
+// ───────── 박자 판정: PERFECT(±50ms), GREAT(±100ms). 놓쳐도 벌점은 없다
+const JUDGE=[];
+doRelease=(function(_dr){ return function(p){ const err=Math.abs(beatErr())*BEAT, pre=state; const dn=_dr(p); const f=focus();
+    if(dn>0.2&&(pre==='shell'||pre==='flesh')&&(f.vy||0)<-200){ let k=''; if(err<0.05) k='perfectJ'; else if(err<0.1) k='greatJ';
+      if(k){ JUDGE.push({x:f.x,y:f.y-60,t:0,k}); if(k==='perfectJ'){ GSX.perfects++; fever=Math.min(1,fever+0.15); feverT=T; FV.g=Math.min(1,(FV.g||0)+0.08); } else { fever=Math.min(1,fever+0.06); feverT=T; } } }
+    return dn; }; })(doRelease);
+
+// ───────── 궤적 예측: 실제 발사와 같은 배율(박자 보너스, 동료, 튕기는 땅)을 쓴다
+predict=(function(_pr){ return function(){ if(!press||press.hold<0.1) return null;
+  const src=state==='shell'?ball:(state==='flesh'&&drops.length?drops.reduce((a,b)=>b.m>a.m?b:a):null); if(!src||src.gT>0.13||Math.abs(src.x-press.wx)>330) return null;
+  const dn=press.depth/DMAX, ob=dn>0.2&&Math.abs(beatErr())*BEAT<0.09, m=(ob?1.12:1)*kickMul(src);
+  const kk=ledgeAssist(src,press.wx,kickOf(src.x,press.wx,press.depth),dn); const D=d.slice(), V=vd.slice();
+  const b={x:src.x,y:src.y,vx:src.vx+kk[0]*m,vy:Math.min(src.vy,0)+kk[1]*m,r:src.r,on:true,dent:0}; const pts=[]; let left=false, land=null, hit=null; const e=state==='shell'?0.12:0.02;
+  for(let s=0;s<130;s++){ stepTerrain(D,V,null,0,[],STEP); b.vy+=G*STEP; b.x+=b.vx*STEP; b.y+=b.vy*STEP; const c=collideGround(b,D,V,e);
+    if(!c) left=true; else if(left&&s>8){ land=[b.x,b.y+b.r]; break; }
+    if(left&&!hit&&s%2===0){ for(const o of waxes){ if(!o.alive||o.type==='plate'||Math.abs(o.x-b.x)>200) continue; if(hitTest(b,o)){ const sp=Math.hypot(b.vx,b.vy)*(1+src.size*0.02||1)*1.45*SKIN.pw; hit={o,ok:o.type==='soldier'?sp>o.thr&&!o.wick:sp>o.thr}; break; } } if(hit) break; }
+    if(left&&s%6===0) pts.push([b.x,b.y]); }
+  pts.on=ob; pts.land=land; pts.hit=hit; return pts; }; })(predict);
+function drawPredict(){ if(!press||hitstop>0) return; const pts=predict(); if(!pts) return; const gold=pts.on;
+  for(let i=0;i<pts.length;i++){ ctx.fillStyle=gold?'rgba(240,170,40,'+(0.85*(1-i/pts.length))+')':'rgba(110,98,86,'+(0.55*(1-i/pts.length))+')'; ctx.beginPath(); ctx.arc(pts[i][0],pts[i][1],(gold?5.2:4.5)-i*0.12,0,TAU); ctx.fill(); }
+  if(pts.land){ ctx.fillStyle=gold?'rgba(240,170,40,.35)':'rgba(90,70,60,.22)'; ctx.beginPath(); ctx.ellipse(pts.land[0],gY(pts.land[0])+1,26,6,0,0,TAU); ctx.fill(); }
+  if(pts.hit){ const o=pts.hit.o, rad=(o.round?o.r:Math.max(o.w,o.h)/2)+10; ctx.strokeStyle=pts.hit.ok?'rgba(80,200,120,.95)':'rgba(236,90,90,.95)'; ctx.lineWidth=4; ctx.setLineDash([8,6]); ctx.lineDashOffset=-T*40; ctx.beginPath(); ctx.arc(o.x,o.y,rad,0,TAU); ctx.stroke(); ctx.setLineDash([]); } }
+
+// ───────── 콤보 단계와 피버
+const FV={on:false,t:0,g:0,lastBeat:-1};
+function stepCombo(dt){ const f=focus();
+  // 10콤보: 빨라지고 음악 위에 종소리가 얹힌다
+  if(combo>=10&&state==='shell'){ const sp=Math.hypot(ball.vx,ball.vy); if(sp<900&&ball.on) ball.vx+=Math.sign(ball.vx||1)*120*dt; }
+  if((combo>=10||FV.on)&&AC){ const bi=Math.floor(beatNow()); if(bi!==FV.lastBeat){ FV.lastBeat=bi; const q=qt(); const sc=[0,4,7,9,11,7,4,2]; bell(sc[bi%8]+(FV.on?7:0),q,FV.on?0.09:0.06); } }
+  // 15콤보: 둘레의 씨앗이 저절로 끌려온다
+  if(combo>=15||FV.on) for(const p of pickups){ if(p.alive&&!p.free&&Math.hypot(p.x-f.x,p.y-f.y)<520){ p.free=true; p.t=0.45; p.vx=(f.x-p.x)*1.2; p.vy=(f.y-p.y)*1.2-150; } }
+  // 20콤보: 피버
+  if(!FV.on&&combo>=20&&state==='shell'){ FV.on=true; FV.t=6.5; say('yahoo',true); bubble(tr('feverT'),1.2); shake=Math.max(shake,8); vib([20,30,20,30,60]); if(AC){ const q=qt(); [0,4,7,12,16].forEach((n,i)=>bell(n,q+i*S16,0.18)); } }
+  if(FV.on){ FV.t-=dt; if(state!=='shell'||FV.t<=0){ FV.on=false; } else { ball.inv=Math.max(ball.inv,0.12); if(ball.cracks>0&&Math.random()<dt){ ball.cracks--; ball.crk.pop(); }
+      for(const o of waxes){ if(o.alive&&o.type==='thick'&&Math.abs(o.x-ball.x)<o.w/2+ball.r+20&&Math.abs(o.y-ball.y)<o.h/2+ball.r+20) o.hp=1; }
+      if(Math.random()<dt*40) parts.push({x:ball.x+rnd(-ball.r,ball.r),y:ball.y+rnd(-ball.r,ball.r),vx:-ball.vx*0.2+rnd(-40,40),vy:rnd(-60,20),life:0.5,max:0.5,col:pick(['#ffd65a','#fff2b0','#ffb84d']),size:rnd(3,6),star:true,g:0}); } } }
+function drawComboTrail(){ if(state!=='shell') return; const lvl=FV.on?3:combo>=10?2:combo>=5?1:0; if(!lvl) return; const tr0=ball.trail||[]; if(tr0.length<3) return;
+  const cols=lvl===3?['#ffd65a','#ffb84d','#fff2b0']:lvl===2?['#ff9fc8','#8fd0ff','#ffe58a','#b7a2ff']:['#ffe3a0','#ffd0e2'];
+  for(let i=0;i<tr0.length-1;i++){ ctx.globalAlpha=0.12+i*0.06; ctx.fillStyle=cols[i%cols.length]; ctx.beginPath(); ctx.arc(tr0[i][0],tr0[i][1],ball.r*(0.75+i*0.035),0,TAU); ctx.fill(); } ctx.globalAlpha=1;
+  if(FV.on){ ctx.strokeStyle='rgba(255,210,90,'+(0.55+0.3*PULSE)+')'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r+8+3*PULSE,0,TAU); ctx.stroke(); } }
+function drawFeverScreen(dt){ for(let i=JUDGE.length-1;i>=0;i--){ const j=JUDGE[i]; j.t+=dt; if(j.t>0.9){ JUDGE.splice(i,1); continue; } const p=w2s(j.x,j.y-j.t*40), a=1-Math.max(0,(j.t-0.5)/0.4), s=j.t<0.08?j.t/0.08*1.25:1.25-Math.min(0.25,(j.t-0.08)*2);
+    ctx.save(); ctx.globalAlpha=a; ctx.translate(p[0],p[1]); ctx.scale(s,s); ctx.font='900 '+(j.k==='perfectJ'?20:16)+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; ctx.textAlign='center'; ctx.lineWidth=5; ctx.strokeStyle='#fffaf0'; ctx.strokeText(tr(j.k),0,0); ctx.fillStyle=j.k==='perfectJ'?'#f0a020':'#5aa58f'; ctx.fillText(tr(j.k),0,0); ctx.restore(); }
+  if(FV.on){ ctx.save(); ctx.globalAlpha=0.35+0.2*PULSE; const g=ctx.createLinearGradient(0,0,W*0.08,0); g.addColorStop(0,'rgba(255,200,80,.9)'); g.addColorStop(1,'rgba(255,200,80,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W*0.08,H); ctx.save(); ctx.translate(W,0); ctx.scale(-1,1); ctx.fillRect(0,0,W*0.08,H); ctx.restore();
+    ctx.strokeStyle='rgba(255,240,200,.7)'; ctx.lineWidth=2; for(let i=0;i<10;i++){ const y=(hsh(i*3.3)*H+T*900*(0.6+hsh(i)))%H; ctx.beginPath(); ctx.moveTo(W*0.02,y); ctx.lineTo(W*0.02+40,y); ctx.moveTo(W*0.98,y); ctx.lineTo(W*0.98-40,y); ctx.stroke(); } ctx.restore();
+    ctx.save(); ctx.font='900 22px system-ui'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeStyle='#fffaf0'; ctx.strokeText(tr('feverT')+' '+Math.ceil(FV.t),W/2,H-24); ctx.fillStyle='#f0a020'; ctx.fillText(tr('feverT')+' '+Math.ceil(FV.t),W/2,H-24); ctx.restore(); } }
+
+// ───────── 연쇄 파괴: 빠르게 튄 왁스 조각이 다른 왁스를 깬다. 한 번의 정확한 발사로 탑이 통째로 무너진다
+shatter=(function(_sh){ return function(o,ix,iy,bvx,bvy,opt){ const n0=shards.length; const r=_sh(o,ix,iy,bvx,bvy,opt); for(let i=n0;i<shards.length;i++){ shards[i].chain=1; shards[i].src=o; } return r; }; })(shatter);
+function stepChain(){ const f=focus(); let k=0;
+  for(const s of shards){ if(!s.chain||s.rest||k>60) continue; const sp=Math.hypot(s.vx,s.vy); if(sp<330) continue; k++;
+    for(const o of waxes){ if(!o.alive||o===s.src||o.boss||o.type==='plate'||o.type==='cage'||o.kind||Math.abs(o.x-s.x)>140) continue; const hh=o.round?{dx:s.x-o.x,dy:s.y-o.y,r:o.r}:null;
+      const inside=o.round?hh.dx*hh.dx+hh.dy*hh.dy<(o.r+4)*(o.r+4):Math.abs(s.x-o.x)<o.w/2+4&&Math.abs(s.y-o.y)<o.h/2+4; if(!inside) continue;
+      s.chain=0; s.vx*=0.3; s.vy*=-0.3; o.hp-=1; if(o.hp<=0) shatter(o,s.x,s.y,s.vx*2,s.vy*2-100); else { crackStage(o,s.x,s.y); } break; } } }
+
+// ───────── 숨은 친구: 출발점 왼쪽에 두지 않고, 갈림길 위나 높은 곳에 둔다. 스테이지마다 꼭 셋
+function placeHidden(L){ if(!L||L.boss||L.id==='s11'||L.id==='play') return;
+  const cages=waxes.filter(o=>o.alive&&o.type==='cage'&&o.hidden);
+  const spots=[]; for(const p of (L.M.pieces||[])){ if(p.k==='fork') spots.unshift({x:p.x0+1180,up:420}); else if(p.k==='bowl'||p.k==='ramp'||p.k==='steps'||p.k==='waves') spots.push({x:(p.x0+p.x1)/2,up:360}); }
+  if(!spots.length) spots.push({x:LEN*0.55,up:360});
+  const left=cages.filter(o=>o.x<L.start); let si=0;
+  for(const o of left){ const sp=spots[(si++)%spots.length]; moveCage(o,sp.x,sp.up); }
+  let all=waxes.filter(o=>o.alive&&o.type==='cage'&&o.hidden);
+  while(all.length>3){ const o=all[all.length-1]; o.alive=false; waxes.splice(waxes.indexOf(o),1); all.pop(); }
+  while(all.length<3){ const sp=spots[(si++)%spots.length]; const o=cage(sp.x,sp.up); all.push(o); } }
+function moveCage(o,x,up){ o.x=o.x0=x; o.up=up; const y=gY(x)-up; o.y=o.y0=y; o.float=up>0; }
+
+{ const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepRecords(); stepCombo(dt); stepChain(); }; }
+{ const _mf=drawMechFront; drawMechFront=function(x0,x1){ drawComboTrail(); _mf(x0,x1); }; }
+{ const _ms=drawMechScreen; drawMechScreen=function(){ _ms(); drawFeverScreen(1/60); }; }
