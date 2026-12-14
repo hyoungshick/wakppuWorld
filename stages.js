@@ -218,9 +218,9 @@ defStage('s41',{en:'Bouncy Woods',ko:'튕기는 숲'},{
   story:{start:L2('Mallang Forest bounced back wherever you stepped.','말랑이 숲은 밟으면 튕겨 오르는 숲이었습니다.'),bounce:L2('Press the pink ground and let go to fly far higher than usual.','분홍 바닥을 눌렀다 떼면 평소보다 훨씬 높이 튀어 오릅니다.'),
     exit:L2('Chewy bounced the highest of all.','쫀득이가 누구보다 높이 튀어 올랐습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); at(M.b1-200,()=>story('bounce'));
-    zone('bouncy',M.b1,M.ledge1-6); wall(M.ledge1,gY(M.ledge1)-300,360,260); orb(M.ledge1+130,520,30,{friend:1}); GA(M.b1+100,M.ledge1+200,6,300,120);
+    zone('bouncy',M.b1,M.ledge1-6); wall(M.ledge1,gY(M.ledge1)-240,300,260); orb(M.ledge1+130,520,30,{friend:1}); GA(M.b1+100,M.ledge1+200,6,300,120);
     spring(M.sp1); zone('bouncy',M.b2,M.b2+400); orb(M.b2+200,420,30); orb(M.b2+330,520,30,{loot:2}); hid(M.b2+260,640); GL(M.b2+500,M.sp2,6);
-    spring(M.sp2); zone('bouncy',M.b3,M.ledge2-6); wall(M.ledge2,gY(M.ledge2)-330,390,300); soldier(M.ledge2+600,{range:30}); GA(M.b3+100,M.ledge2+250,7,380,100); tower(M.ledge2+800,4,56,42);
+    spring(M.sp2); zone('bouncy',M.b3,M.ledge2-6); wall(M.ledge2,gY(M.ledge2)-270,330,300); soldier(M.ledge2+600,{range:30}); GA(M.b3+100,M.ledge2+250,7,380,100); tower(M.ledge2+800,4,56,42);
     spring(M.sp3); zone('bouncy',M.b4,M.b4+1200); for(let i=0;i<4;i++) orb(M.b4+150+i*280,350+(i%2)*120,30,{friend:i===2?1:0}); hid(M.b4+1300,0); thick(M.b4+1300,90,110,2,{friend:0});
     spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+200,M.sp4+1500,8); }
 });
@@ -467,7 +467,9 @@ defBoss('b5',{music:'bgm_stage_alt1',
     const B={o:rings[0],rings,body,cx,phase:'rings',t:0,drop:2,lump:null,shard:null,shellCol:'#efe3cf',
       step(dt){ B.t+=dt; const f=focus();
         if(B.phase==='rings'){ B.drop-=dt; if(B.drop<=0){ B.drop=1.3; const x=f.x+rnd(-260,260); MECH.hot.push({x,y:gy-1100,vy:200,r:12,life:4}); }
-          if(rings.every(o=>!o.alive)){ B.phase='wick'; B.t=0; story('wick'); setTimeout(()=>story('why'),4200); setTimeout(()=>{ if(B.phase==='wick'){ B.phase='wait'; story('tap'); LV.tap=[0,1e9]; stats.scattered=false; } },9000); } }
+          if(rings.every(o=>!o.alive)){ B.phase='wick'; B.t=0; story('wick'); } }
+        if(B.phase==='wick'){ if(B.t>4.2&&!B.why){ B.why=true; story('why'); } if(B.t>9){ B.phase='wait'; story('tap'); LV.tap=[0,1e9]; stats.scattered=false; } }
+        if(B.phase==='name'){ B.nameT=(B.nameT||0)+dt; if(B.nameT>2.6) startEnding(B); }
         if(B.shard){ const s=B.shard; s.t+=dt; const k=Math.min(1,s.t/0.9), e=k*k*(3-2*k); s.x=lerp(s.x0,cx,e); s.y=lerp(s.y0,gy-1030,e)-Math.sin(k*Math.PI)*260;
           if(k>=1){ B.shard=null; finaleName(B); } } },
       draw(){ const top=gy-980; ctx.save();
@@ -497,7 +499,7 @@ function finaleName(B){ B.lump=false; B.phase='name'; B.t=0; const cx=B.cx, y=gY
   bursts.push({x:cx,y,t:0,r:200,ring:true,gold:true}); sparkle(cx,y,40); sndCrack(1,1); stop(0.25); shake=Math.max(shake,14); vib([30,40,30,40,120]);
   // 이름의 노래: 처음 듣는데도 한 번도 잊은 적이 없는 노래
   if(AC){ const q=qt()+S16*2; [4,5,7,9,7].forEach((n,i)=>bell(n,q+i*S16*2,0.26)); }
-  setTimeout(()=>startEnding(B),2600); }
+  B.nameT=0; }
 
 // ════════ 3-4의 갇힘과 구출: 동료가 되어 왁뿌볼을 가둔 껍질을 세 번 부순다 ════════
 function captureHero(x){ if(state!=='shell'&&state!=='flesh') return; const keep=curSize(), prev=COMPID, hx=x+60;
@@ -640,7 +642,7 @@ const _toTitle=toTitle; toTitle=function(){ document.getElementById('map').hidde
 // ════════ 시작 ════════
 loadLevel('s11'); applyLang(); showBest(); requestAnimationFrame(()=>fitCard('tcard'));
 { const hs=location.hash.slice(1); if(hs&&LEVELS[hs]){ titleOn=false; titleEl.hidden=true; uiEl.hidden=false; loadLevel(hs); } }
-Object.defineProperties(window.__g,Object.getOwnPropertyDescriptors({MECH,LEVELS,ORDER,PROG,setComp,get COMPID(){return COMPID;},openMap,startLevel:id=>startLevel(id),unlocked,captureHero,finaleBurst,get rocks(){return rocks;}}));
+Object.defineProperties(window.__g,Object.getOwnPropertyDescriptors({burstShell:(a,b,c)=>burstShell(a,b,c),MECH,LEVELS,ORDER,PROG,setComp,get COMPID(){return COMPID;},openMap,startLevel:id=>startLevel(id),unlocked,captureHero,finaleBurst,get rocks(){return rocks;}}));
 
 // ════════ 보스 체력 표시: 가운데 위, 이름과 남은 겹 ════════
 function bossLeft(){ const B=MECH.boss; if(!B) return [0,1];
