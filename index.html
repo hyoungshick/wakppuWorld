@@ -49,7 +49,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .card .tog button[aria-pressed="false"] .x{display:inline}
 .card .share{display:flex;justify-content:center;opacity:.85}
 #title.tscreen[hidden]{display:none}
-#title.tscreen{background:linear-gradient(to top,rgba(246,239,226,.78),rgba(246,239,226,0) 42%),linear-gradient(to bottom,rgba(246,239,226,.55),rgba(246,239,226,0) 30%);backdrop-filter:none;-webkit-backdrop-filter:none;display:block}
+#title.tscreen{background:linear-gradient(to top,rgba(255,236,240,.45),rgba(255,236,240,0) 30%),radial-gradient(ellipse at 50% 18%,rgba(255,250,240,.45),rgba(255,250,240,0) 45%);backdrop-filter:none;-webkit-backdrop-filter:none;display:block}
 .tlogo{position:absolute;left:50%;top:calc(4vh + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:.02em;font:900 clamp(56px,15vh,120px)/1 "Arial Rounded MT Bold","Nunito","Baloo 2",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:.02em;white-space:nowrap;pointer-events:none;animation:tlogoIn .7s cubic-bezier(.2,1.6,.4,1) both}
 .tlogo b{position:relative;display:inline-block;color:#fff8ea;text-shadow:6.5px 0.0px 0 #e9862f,6.0px 2.5px 0 #e9862f,4.6px 4.6px 0 #e9862f,2.5px 6.0px 0 #e9862f,0.0px 6.5px 0 #e9862f,-2.5px 6.0px 0 #e9862f,-4.6px 4.6px 0 #e9862f,-6.0px 2.5px 0 #e9862f,-6.5px 0.0px 0 #e9862f,-6.0px -2.5px 0 #e9862f,-4.6px -4.6px 0 #e9862f,-2.5px -6.0px 0 #e9862f,-0.0px -6.5px 0 #e9862f,2.5px -6.0px 0 #e9862f,4.6px -4.6px 0 #e9862f,6.0px -2.5px 0 #e9862f,0 12px 0 #c4672a,5px 11px 0 #c4672a,-5px 11px 0 #c4672a,0 18px 22px rgba(140,90,40,.3);animation:tbob .952s ease-in-out infinite}
 .tlogo b:nth-child(2n){animation-delay:-.24s}.tlogo b:nth-child(3n){animation-delay:-.48s}
@@ -599,8 +599,13 @@ function audioInit(){
 }
 // ───────── 음원 파일: audio/manifest.json에 적힌 소리가 있으면 합성음 대신 쓰고, 없으면 합성음이 그대로 난다
 let SMP={}, smpLoad=null, bgm=null;
-function loadSamples(){ if(!AC||smpLoad) return; smpLoad=fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(async m=>{ if(!m||!m.sounds) return;
-    await Promise.all(Object.entries(m.sounds).map(async([k,e])=>{ const it={...e,bufs:[]}; for(const f of (e.files||[])){ try{ const ab=await (await fetch('audio/'+f)).arrayBuffer(); it.bufs.push(await new Promise((ok,no)=>AC.decodeAudioData(ab,ok,no))); }catch(_){ } } if(it.bufs.length) SMP[k]=it; }));
+// 짧은 소리와 타이틀 곡은 처음에 받고, 월드 곡은 필요할 때 받아서 메모리를 아낀다
+const LAZY={}; let MANI=null;
+function decodeEntry(k,e){ return Promise.all((e.files||[]).map(async f=>{ try{ const ab=await (await fetch('audio/'+f)).arrayBuffer(); return await new Promise((ok,no)=>AC.decodeAudioData(ab,ok,no)); }catch(_){ return null; } })).then(bs=>{ const it={...e,bufs:bs.filter(Boolean)}; if(it.bufs.length) SMP[k]=it; return SMP[k]; }); }
+function ensureS(k){ if(SMP[k]) return Promise.resolve(SMP[k]); if(!MANI||!MANI.sounds[k]||!AC) return Promise.resolve(null); return LAZY[k]||(LAZY[k]=decodeEntry(k,MANI.sounds[k]).finally(()=>{ delete LAZY[k]; })); }
+function dropS(k){ if(MANI&&MANI.sounds[k]&&MANI.sounds[k].lazy) delete SMP[k]; }
+function loadSamples(){ if(!AC||smpLoad) return; smpLoad=fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(async m=>{ if(!m||!m.sounds) return; MANI=m;
+    await Promise.all(Object.entries(m.sounds).filter(([k,e])=>!e.lazy).map(([k,e])=>decodeEntry(k,e)));
     startBgm(); }).catch(()=>{}); }
 function hasS(k){ return !!(SMP[k]&&SMP[k].bufs.length); }
 function playS(k,o){ const it=SMP[k]; if(!AC||!it) return 0; o=o||{}; const b=it.bufs[(Math.random()*it.bufs.length)|0], src=AC.createBufferSource(), g=AC.createGain(); const pv=it.pitchVar??0.04;
@@ -608,19 +613,21 @@ function playS(k,o){ const it=SMP[k]; if(!AC||!it) return 0; o=o||{}; const b=it
 // 배경음악은 다음 마디 첫 박에 첫 강박이 오도록 맞춰 시작해서, 박자 판정과 음악이 같은 박에 놓이게 한다
 // 주소 끝에 ?bgm=1 또는 ?bgm=2를 붙이면 다른 후보 곡으로 들어 볼 수 있다
 let titleSrc=null, stingSrc=null;
-function bgmKey(){ let n=''; try{ n=new URLSearchParams(location.search).get('bgm')||''; }catch(_){ } return n&&SMP['bgm_stage_alt'+n]?'bgm_stage_alt'+n:'bgm_stage'; }
-function startBgm(){ if(!bgm){ const key=bgmKey(), it=SMP[key]; if(it){ const b=it.bufs[0], src=AC.createBufferSource(), g=AC.createGain(); const rate=BPM/(it.bpm||BPM);
+function bgmKey(){ return 'bgm_w1'; }
+function startBgm(){ if(!bgm){ const key=bgmKey(), it=SMP[key]; if(!it&&MANI){ ensureS(key).then(x=>{ if(x&&!bgm&&bgmKey()===key) startBgm(); }); }
+  if(it){ const b=it.bufs[0], src=AC.createBufferSource(), g=AC.createGain(); const rate=BPM/(it.bpm||BPM);
     src.buffer=b; src.loop=true; src.loopStart=it.loopStart??0; src.loopEnd=it.loopEnd??b.duration; src.playbackRate.value=rate; g.gain.value=0.0001; src.connect(g).connect(mus);
     const bar=BEAT*4, tb=beat0+Math.ceil((AC.currentTime+0.1-beat0)/bar)*bar; src.start(tb,it.downbeat??0); bgm={src,g,key,t0:tb}; } }
   if(!titleSrc&&SMP.bgm_title){ const it=SMP.bgm_title, src=AC.createBufferSource(), g=AC.createGain(); src.buffer=it.bufs[0]; src.loop=true; src.loopStart=it.loopStart??0; src.loopEnd=it.loopEnd??src.buffer.duration;
     g.gain.value=0.0001; src.connect(g).connect(mus); src.start(AC.currentTime+0.05,it.loopStart??0); titleSrc={src,g}; }
   mixBgm(); }
+function stopBgm(){ if(!bgm) return; const k=bgm.key; try{ bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.05); bgm.src.stop(AC.currentTime+0.2); }catch(_){ } bgm=null; setTimeout(()=>{ if(!bgm||bgm.key!==k) dropS(k); },400); }
 // 처음 화면에서는 타이틀 곡, 스테이지에서는 스테이지 곡, 클리어하면 둘 다 줄이고 팡파르를 낸다
 function mixBgm(){ if(!AC) return; const now=AC.currentTime;
   if(bgm) bgm.g.gain.setTargetAtTime(!titleOn&&!stage.cleared?(SMP[bgm.key].gain??0.8):0.0001,now,0.25);
   if(titleSrc) titleSrc.g.gain.setTargetAtTime(titleOn?(SMP.bgm_title.gain??0.8):0.0001,now,0.4); }
-function playSting(){ stopSting(); const it=SMP.sting_clear; if(!AC||!it) return; const src=AC.createBufferSource(), g=AC.createGain(); src.buffer=it.bufs[0]; g.gain.value=it.gain??1; src.connect(g).connect(mus); src.start(AC.currentTime+0.02); stingSrc={src,g}; }
-function stopSting(){ if(!stingSrc||!AC) return; const s=stingSrc; stingSrc=null; s.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.08); try{ s.src.stop(AC.currentTime+0.5); }catch(_){ } }
+function playSting(k,soft){ k=k||'sting_clear'; stopSting(soft); if(!AC) return; const it=SMP[k]; if(!it){ const tok={}; stingSrc=tok; ensureS(k).then(x=>{ if(x&&stingSrc===tok){ stingSrc=null; playSting(k,soft); } }); return; } const src=AC.createBufferSource(), g=AC.createGain(); src.buffer=it.bufs[0]; g.gain.value=it.gain??1; src.connect(g).connect(mus); src.start(AC.currentTime+0.02); stingSrc={src,g}; }
+function stopSting(soft){ if(!stingSrc||!AC) return; const s=stingSrc; stingSrc=null; if(!s.g) return; s.g.gain.setTargetAtTime(0.0001,AC.currentTime,soft?0.9:0.08); try{ s.src.stop(AC.currentTime+(soft?5:0.5)); }catch(_){ } }
 function env(g,t,a,peak,dcy){g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(Math.max(peak,0.0002),t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dcy);}
 function noise(t,dur,type,f,q,peak,dest){ if(!AC)return; const s=AC.createBufferSource(); s.buffer=noiseBuf; s.loop=true; const fl=AC.createBiquadFilter(); fl.type=type; fl.frequency.value=f; fl.Q.value=q; const g=AC.createGain(); env(g,t,0.001,peak,dur); s.connect(fl).connect(g).connect(dest||sfx); s.start(t,Math.random()*0.9); s.stop(t+dur+0.06); return fl; }
 function tone(t,dur,type,f0,f1,peak,dest){ if(!AC)return; const o=AC.createOscillator(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur); const g=AC.createGain(); env(g,t,0.004,peak,dur); o.connect(g).connect(dest||sfx); o.start(t); o.stop(t+dur+0.06); }
@@ -1265,6 +1272,16 @@ function drawHint(){
   if(mode==='holdlift'&&lift>0){ ctx.strokeStyle='rgba(120,108,94,.5)'; ctx.beginPath(); ctx.moveTo(0,-30); ctx.lineTo(0,-52); ctx.moveTo(-7,-45); ctx.lineTo(0,-52); ctx.lineTo(7,-45); ctx.stroke(); }
   ctx.restore();
 }
+function drawBackdrop(k,hz){
+  const sky=ctx.createLinearGradient(0,0,0,H); sky.addColorStop(0,TH.sky[0]); sky.addColorStop(1,TH.sky[1]); ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+  // 먼 배경: 큰 초가 선 꼭대기와 언덕
+  { const tx=W*0.72-cam.x*0.03*k; ctx.save(); ctx.translate(tx,hz+60*k); ctx.scale(TH.big,TH.big); ctx.translate(-tx,-(hz+60*k)); ctx.fillStyle=TH.far; ctx.beginPath(); ctx.moveTo(tx-190*k,hz+60*k); ctx.quadraticCurveTo(tx-30*k,hz-250*k,tx,hz-250*k); ctx.quadraticCurveTo(tx+30*k,hz-250*k,tx+190*k,hz+60*k); ctx.fill();
+    rr(tx-11*k,hz-312*k,22*k,66*k,7*k); ctx.fill(); const fl=1+Math.sin(T*7)*0.1; ctx.fillStyle='rgba(255,196,120,.7)'; ctx.beginPath(); ctx.ellipse(tx,hz-322*k,5*k*fl,9*k*fl,0,0,TAU); ctx.fill(); ctx.restore(); }
+  for(const L of [[0.18,TH.hills[0],90,0.0045,40],[0.4,TH.hills[1],60,0.007,110]]){ ctx.fillStyle=L[1]; ctx.beginPath(); ctx.moveTo(0,H); for(let x=0;x<=W+20;x+=20){ const wx=x/k+cam.x*L[0]; ctx.lineTo(x,hz+L[4]*k-(Math.sin(wx*L[3])*L[2]+Math.sin(wx*L[3]*2.3+1)*L[2]*0.4)*k); } ctx.lineTo(W,H); ctx.fill(); }
+}
+function drawRocks(x0,x1){ for(const r of rocks){ if(r.x+r.w<x0||r.x>x1||r.h>1400||r.pan||r.gate||r.key||r.bgate||r.candle)continue; ctx.fillStyle=TH.rock[0]; rr(r.x,r.y,r.w,r.h,10); ctx.fill(); ctx.strokeStyle=TH.rock[1]; ctx.lineWidth=2; ctx.stroke(); } }
+function drawProps(x0,x1){}
+function drawAtmos(dt){}
 function render(dt){
   const f=MECH.ending?endFocus():focus(); const sp=Math.hypot(f.vx||0,f.vy||0);
   { const bp=beatNow(); PULSE=Math.exp(-(bp-Math.floor(bp))*5.5); }
@@ -1274,12 +1291,8 @@ function render(dt){
   cam.x+=(f.x+lead-cam.x)*Math.min(1,dt*5); { const hw=W/2/(S*cam.z); cam.x=clamp(cam.x,hw+8,LEN-hw-8); } const gyf=gY(clamp(f.x,0,LEN)); const ty=Math.min(gyf-110,f.y+150); cam.y+=(ty-cam.y)*Math.min(1,dt*4);
   shake*=Math.exp(-14*dt);
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  const sky=ctx.createLinearGradient(0,0,0,H); sky.addColorStop(0,TH.sky[0]); sky.addColorStop(1,TH.sky[1]); ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
-  // 먼 배경: 큰 초가 선 꼭대기와 언덕
   const k=S*cam.z; const hz=H*0.62+(560-cam.y)*k*0.25;
-  { const tx=W*0.72-cam.x*0.03*k; ctx.save(); ctx.translate(tx,hz+60*k); ctx.scale(TH.big,TH.big); ctx.translate(-tx,-(hz+60*k)); ctx.fillStyle=TH.far; ctx.beginPath(); ctx.moveTo(tx-190*k,hz+60*k); ctx.quadraticCurveTo(tx-30*k,hz-250*k,tx,hz-250*k); ctx.quadraticCurveTo(tx+30*k,hz-250*k,tx+190*k,hz+60*k); ctx.fill();
-    rr(tx-11*k,hz-312*k,22*k,66*k,7*k); ctx.fill(); const fl=1+Math.sin(T*7)*0.1; ctx.fillStyle='rgba(255,196,120,.7)'; ctx.beginPath(); ctx.ellipse(tx,hz-322*k,5*k*fl,9*k*fl,0,0,TAU); ctx.fill(); ctx.restore(); }
-  for(const L of [[0.18,TH.hills[0],90,0.0045,40],[0.4,TH.hills[1],60,0.007,110]]){ ctx.fillStyle=L[1]; ctx.beginPath(); ctx.moveTo(0,H); for(let x=0;x<=W+20;x+=20){ const wx=x/k+cam.x*L[0]; ctx.lineTo(x,hz+L[4]*k-(Math.sin(wx*L[3])*L[2]+Math.sin(wx*L[3]*2.3+1)*L[2]*0.4)*k); } ctx.lineTo(W,H); ctx.fill(); }
+  drawBackdrop(k,hz);
   const shx=rnd(-1,1)*shake, shy=rnd(-1,1)*shake;
   ctx.setTransform(DPR*k,0,0,DPR*k,DPR*(W/2-cam.x*k+shx),DPR*(H*0.62-cam.y*k+shy));
   const x0=cam.x-W/2/k-60, x1=cam.x+W/2/k+60;
@@ -1288,9 +1301,10 @@ function render(dt){
     const ex=LV.exit, ey=gY(ex); ctx.strokeStyle='#b9a88f'; ctx.lineWidth=9; ctx.lineCap='round'; for(const dx of [-70,70]){ ctx.beginPath(); ctx.moveTo(ex+dx,ey+4); ctx.lineTo(ex+dx,ey-210); ctx.stroke(); }
     ctx.strokeStyle='rgba(150,130,108,.7)'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(ex-70,ey-205); ctx.quadraticCurveTo(ex,ey-150,ex+70,ey-205); ctx.stroke();
     for(let k=0;k<5;k++){ const t=(k+0.5)/5, lx=ex-70+140*t, ly=ey-205+110*t*(1-t)+16, fl=1+Math.sin(T*8+k*2)*0.1; ctx.fillStyle='rgba(255,214,150,.35)'; ctx.beginPath(); ctx.arc(lx,ly,13+3*PULSE,0,TAU); ctx.fill(); ctx.fillStyle='#ffb74d'; ctx.beginPath(); ctx.ellipse(lx,ly,4.5*fl,7*fl,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff1b8'; ctx.beginPath(); ctx.ellipse(lx,ly+1.5,2,3.4,0,0,TAU); ctx.fill(); } }
-  for(const r of rocks){ if(r.x+r.w<x0||r.x>x1||r.h>1400||r.pan||r.gate||r.key||r.bgate||r.candle)continue; ctx.fillStyle=TH.rock[0]; rr(r.x,r.y,r.w,r.h,10); ctx.fill(); ctx.strokeStyle=TH.rock[1]; ctx.lineWidth=2; ctx.stroke(); }
+  drawRocks(x0,x1);
   drawMechBack(x0,x1);
   drawTerrain(x0,x1);
+  drawProps(x0,x1);
   for(const sp of splats){ if(sp.x<x0||sp.x>x1)continue; ctx.globalAlpha=Math.min(1,sp.life)*0.85; ctx.fillStyle=sp.col; ctx.beginPath(); ctx.ellipse(sp.x,gY(sp.x)+1.5,sp.w,3.2,0,0,TAU); ctx.fill(); } ctx.globalAlpha=1;
   for(const o of waxes) if(o.alive&&!o.nodraw&&o.x>x0-140&&o.x<x1+140) drawWax(o);
   drawMechFront(x0,x1);
@@ -1315,6 +1329,7 @@ function render(dt){
   if(press&&hitstop<=0){ const pts=predict(); if(pts){ for(let i=0;i<pts.length;i++){ ctx.fillStyle='rgba(110,98,86,'+(0.55*(1-i/pts.length))+')'; ctx.beginPath(); ctx.arc(pts[i][0],pts[i][1],4.5-i*0.12,0,TAU); ctx.fill(); } }
   }
   ctx.setTransform(DPR,0,0,DPR,0,0);
+  drawAtmos(dt);
   drawMechScreen();
   drawHint();
   if(state==='respawn') veil=Math.min(1,respawn.t/0.28); else veil=Math.max(0,veil-dt*2.6);
@@ -1430,6 +1445,8 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 </script>
 <script src="world.js"></script>
 <script src="stages.js"></script>
+<script src="comps.js"></script>
+<script src="art.js"></script>
 <script>requestAnimationFrame(frame);</script>
 </body>
 </html>

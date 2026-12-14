@@ -13,7 +13,7 @@ const L2=(en,ko)=>({en:[].concat(en),ko:[].concat(ko)});
 function nm(o){ return o?(o[LANG]||o.en):''; }
 
 const ORDER=[['s11','s12','s13','s14','b1'],['s21','s22','s23','s24','b2'],['s31','s32','s33','s34','b3'],['s41','s42','s43','s44','b4'],['s51','s52','s53','s54','b5']];
-const MUSIC=[null,'bgm_stage','bgm_stage_alt1','bgm_stage_alt2','bgm_stage','bgm_stage_alt1'];
+const MUSIC=[null,'bgm_w1','bgm_w2','bgm_w3','bgm_w4','bgm_w5'];
 const BOSS_COMP={b1:'sparkle',b2:'torr',b3:'chewy',b4:'rainbow'};
 function worldOf(id){ for(let w=0;w<5;w++) if(ORDER[w].includes(id)) return w+1; return 1; }
 function nextOf(id){ for(let w=0;w<5;w++){ const i=ORDER[w].indexOf(id); if(i>=0) return i<4?ORDER[w][i+1]:(w<4?ORDER[w+1][0]:null); } return null; }
@@ -42,7 +42,7 @@ function lowGap(x,w){ w=w||40; const gy=gY(x); rocks.push({x:x-w/2,y:gy-760,w,h:
 function cluster(x,big){ tower(x-110,3,52,40); orb(x,150,30,{friend:1}); orb(x+115,175,28,{loot:1}); block(x+100,48,58); if(big){ orb(x-60,250,28,{friend:1}); block(x-210,50,64); } }
 
 // ════════ 월드 1 왁스 언덕: 바삭 ════════
-LEVELS.s11.world=1; LEVELS.s11.name={en:'Cracked Morning',ko:'금 간 아침'}; LEVELS.s11.music='bgm_stage'; LEVELS.s11.burst=false;
+LEVELS.s11.world=1; LEVELS.s11.name={en:'Cracked Morning',ko:'금 간 아침'}; LEVELS.s11.music='bgm_w1'; LEVELS.s11.burst=false;
 
 defStage('s12',{en:'Village Back Road',ko:'마을 뒷길'},{
   terrain(){ const t=TB(560); t.flat(900).down(500,70).flat(500).mark('g1').flat(700).mark('sp1').flat(500).down(700,110).flat(500).mark('c1').flat(800).mark('sp2').flat(300)
@@ -341,7 +341,7 @@ function bossDefeat(B,comp){ if(B.dead) return; B.dead=true; B.o.alive=false; co
   story('defeat'); setTimeout(()=>{ if(LV&&LV.boss&&!stage.cleared) clearStage(); },comp?3600:2000); }
 
 // 1. 풍선 대장: 땅에 내려앉을 때 돌진, 떠 있을 때 아래에서 쏘아 맞히기, 어지러울 때 아무렇게나
-defBoss('b1',{music:'bgm_stage',
+defBoss('b1',{music:'bgm_boss',
   story:{start:L2('The Balloon General blocked the end of the hill, wrapped in three layers of wax.','언덕 끝에서 풍선 대장이 세 겹의 왁스를 두르고 길을 막았습니다.'),l1:L2('When it lands, dash straight into it!','땅에 내려앉을 때 돌진해서 들이받으세요!'),
     l2:L2('Now launch up into its belly from below!','이번에는 아래에서 쏘아 올려 배를 맞히세요!'),l3:L2('It\'s dizzy! Hit it any way you can!','어지러워합니다! 아무렇게나 맞히세요!'),
     defeat:L2('From inside the last layer came a Mallang full of sparkles, singing its name: Sparkle!','마지막 겹 속에서 반짝이를 가득 품은 말랑이가 나와 제 이름을 노래했습니다. 반짝이였습니다.'),
@@ -375,7 +375,7 @@ defBoss('b1',{music:'bgm_stage',
     MECH.boss=B; at(700,()=>story('l1')); }});
 
 // 2. 큰 슬랑이: 뛰어올라 덮치고, 입을 벌리면 몸속의 굳은 핵이 보인다
-defBoss('b2',{music:'bgm_stage_alt1',
+defBoss('b2',{music:'bgm_boss',
   story:{start:L2('The Great Slurp of the swamp wanted to swallow everything.','늪의 대장 큰 슬랑이는 무엇이든 삼키려 들었습니다.'),tip:L2('Cling to the walls to dodge. When it opens wide, launch into the hard core!','벽에 붙어 덮치기를 피하고, 입을 크게 벌리면 몸속의 굳은 핵을 쏘아 맞히세요!'),
     defeat:L2('The core cracked, and out rolled a round little Mallang: Torr! Wakppu Ball tried to sing along, but only a breath came out.','핵이 깨지자 구슬처럼 동글동글한 말랑이가 또르르 굴러 나왔습니다. 또르였습니다. 왁뿌볼도 따라 불러 보았지만 이번에도 바람 소리만 났습니다.'),
     exit:L2('Torr joined the journey.','또르가 길동무가 되었습니다.')},
@@ -402,7 +402,7 @@ defBoss('b2',{music:'bgm_stage_alt1',
     MECH.boss=B; at(600,()=>story('tip')); }});
 
 // 3. 구슬 뱀: 굴러오는 구슬 줄을 뛰어넘고, 지나간 꼬리의 왁스 매듭을 부순다
-defBoss('b3',{music:'bgm_stage_alt2',
+defBoss('b3',{music:'bgm_boss',
   story:{start:L2('At the end of the valley coiled the Marble Serpent, a long string of marbles.','골짜기 끝에는 구슬을 줄줄이 꿴 구슬 뱀이 있었습니다.'),tip:L2('Jump over the marbles, then smash the wax knot on its tail!','굴러오는 구슬 줄을 뛰어넘고, 꼬리의 왁스 매듭을 부수세요!'),
     defeat:L2('The last knot broke. The string holding the marbles was a long, stretched-out Mallang: Chewy!','꼬리의 왁스 매듭을 부수고 보니, 구슬을 꿰고 있던 줄은 길게 늘어난 말랑이 쫀득이였습니다.'),exit:L2('Chewy bounced along with the group.','쫀득이가 통통 튀며 일행에 합류했습니다.')},
   build(M){ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
@@ -425,7 +425,7 @@ defBoss('b3',{music:'bgm_stage_alt2',
     MECH.boss=B; at(600,()=>story('tip')); }});
 
 // 4. 왕말랑이: 튕겨 내는 배를 발판 삼아 머리 위의 왁스 왕관을 부순다
-defBoss('b4',{music:'bgm_stage',
+defBoss('b4',{music:'bgm_boss',
   story:{start:L2('King Mallang wore a crown of wax and bounced everything away.','왕말랑이는 왁스 왕관을 쓰고 무엇이든 튕겨 냈습니다.'),tip:L2('Bounce off its belly to reach the crown on top!','튕겨 내는 배를 발판 삼아 머리 위 왕관을 부수세요!'),
     defeat:L2('The crown shattered, and Rainbow flowed out. Now there were five of them.','왕관이 깨지자 그 안에 갇혀 있던 무지개가 흘러나왔습니다. 일행은 다섯이 되었습니다.'),exit:L2('Ahead, the Click Tower rose up to the top of the land.','앞에는 나라 꼭대기까지 이어진 딸깍 탑이 솟아 있었습니다.')},
   build(M){ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
@@ -451,7 +451,7 @@ defBoss('b4',{music:'bgm_stage',
     MECH.boss=B; at(600,()=>story('tip')); }});
 
 // 5. 큰 초: 다섯 동료를 번갈아 써서 왁스 겹을 부수고, 심지를 드러낸 뒤 이름이 든 마지막 덩이를 부순다
-defBoss('b5',{music:'bgm_stage_alt1',
+defBoss('b5',{music:'bgm_final',
   terrain(){ const t=TB(660); t.flat(500).mark('l').down(300,40).flat(3200).mark('r').up(300,40).flat(500); return t; },
   story:{start:L2('At the top stood the Great Candle, wrapped in layer upon layer of wax, as big as a mountain.','꼭대기의 큰 초는 긁어모은 왁스를 겹겹이 두르고 산처럼 커져 있었습니다.'),
     tip:L2('Each layer gives way to a different friend. Step into a colored spring to switch!','겹마다 부서지는 동료가 다릅니다. 색깔 샘에 들어가 동료를 바꾸세요!'),
@@ -469,7 +469,7 @@ defBoss('b5',{music:'bgm_stage_alt1',
         if(B.phase==='rings'){ B.drop-=dt; if(B.drop<=0){ B.drop=1.3; const x=f.x+rnd(-260,260); MECH.hot.push({x,y:gy-1100,vy:200,r:12,life:4}); }
           if(rings.every(o=>!o.alive)){ B.phase='wick'; B.t=0; story('wick'); } }
         if(B.phase==='wick'){ if(B.t>4.2&&!B.why){ B.why=true; story('why'); } if(B.t>9){ B.phase='wait'; story('tap'); LV.tap=[0,1e9]; stats.scattered=false; } }
-        if(B.phase==='name'){ B.nameT=(B.nameT||0)+dt; if(B.nameT>2.6) startEnding(B); }
+        if(B.phase==='name'){ B.nameT=(B.nameT||0)+dt; if(B.nameT>4.0) startEnding(B); }
         if(B.shard){ const s=B.shard; s.t+=dt; const k=Math.min(1,s.t/0.9), e=k*k*(3-2*k); s.x=lerp(s.x0,cx,e); s.y=lerp(s.y0,gy-1030,e)-Math.sin(k*Math.PI)*260;
           if(k>=1){ B.shard=null; finaleName(B); } } },
       draw(){ const sh=MECH.ending?clamp((MECH.ending.t-12)/3,0,0.88):0, top=gy-980*(1-sh); ctx.save();
@@ -498,7 +498,7 @@ function finaleBurst(){ const B=MECH.boss; if(!B||B.phase!=='wait') return false
 function finaleName(B){ B.lump=false; B.phase='name'; B.t=0; const cx=B.cx, y=gY(cx)-1010;
   bursts.push({x:cx,y,t:0,r:200,ring:true,gold:true}); sparkle(cx,y,40); sndCrack(1,1); stop(0.25); shake=Math.max(shake,14); vib([30,40,30,40,120]);
   // 이름의 노래: 처음 듣는데도 한 번도 잊은 적이 없는 노래
-  if(AC){ const q=qt()+S16*2; [4,5,7,9,7].forEach((n,i)=>bell(n,q+i*S16*2,0.26)); }
+  if(AC){ if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.3); playSting('sting_name'); ensureS('bgm_ending'); }
   B.nameT=0; }
 
 // ════════ 3-4의 갇힘과 구출: 동료가 되어 왁뿌볼을 가둔 껍질을 세 번 부순다 ════════
@@ -517,7 +517,7 @@ const ENDING=L2(['Chorong. The name that had leaked out through the crack had be
   ['초롱. 금 사이로 새어 나갔던 이름이 촛농에 묻어 여기까지 실려 와 있었던 것입니다.','친구들이 그 이름을 따라 불렀고, 온 나라의 말랑이가 따라 불렀습니다. 비어 있던 노래의 한 마디가 채워졌습니다.','몽당초 할멈이 다가와 제 작은 불을 큰 초의 심지에 옮겨 주었습니다.','큰 초는 오래 생각한 끝에 스스로 수많은 작은 초로 나뉘었습니다.','말랑이들은 작은 초를 하나씩 안고 집으로 돌아갔고, 그날 밤 집집마다 불이 켜졌습니다.','큰 불 하나가 있던 때보다 나라는 더 밝고 따뜻했습니다.','잔치에서 다시 입은 초롱의 껍질에는 이번에도 금이 하나 가 있었고, 그 틈으로 속의 빛이 등불처럼 새어 나왔습니다.']);
 function startEnding(B){ B.phase='ending'; B.t=0; PROG.ended=true; saveProg(); if(press){ press=null; pressStop(); } uiEl.hidden=true; rescueEl.hidden=true;
   const lines=ENDING[LANG]||ENDING.en; capQ=[]; capQ.push(...lines); clearTimeout(capTimer); capEl.textContent=capQ.shift(); capEl.style.opacity=1; capTimer=setTimeout(capNext,5200);
-  playSting(); if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.5); say('wow',true);
+  playSting('bgm_ending',true); if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.5); say('wow',true);
   const E=MECH.ending={t:0,cands:[],lights:[],done:false};
   E.step=dt=>{ E.t+=dt; if(E.t>12&&!E.split){ E.split=true; for(let i=0;i<70;i++){ const a=rnd(Math.PI*1.05,Math.PI*1.95); E.cands.push({x:B.cx+rnd(-80,80),y:gY(B.cx)-rnd(200,900),vx:Math.cos(a)*rnd(200,600)*(Math.random()<0.5?-1:1),vy:Math.sin(a)*rnd(300,700),t:0}); } shake=Math.max(shake,10); sndTinkle(); confetti(80); }
     for(const c of E.cands){ c.t+=dt; c.vy+=500*dt; c.x+=c.vx*dt; c.y+=c.vy*dt; const gy=gY(clamp(c.x,0,LEN)); if(c.y>gy-14){ c.y=gy-14; c.vx*=0.7; c.vy=0; } }
@@ -561,12 +561,12 @@ clearStage=function(){ if(LV.boss){ stage.hidden=stage.noFall?3:0; stage.maxSize
 // ════════ 스테이지 불러오기에 기믹 붙이기 ════════
 const _loadLevel=loadLevel;
 loadLevel=function(id){ resetMech(); const L=LEVELS[id]; TH=THEMES[L.world||1]||THEMES[1]; if(!L.lift) L.lift=[0,0];
-  if(LV&&LV.music!==L.music&&bgm){ try{ bgm.src.stop(); }catch(_){ } bgm=null; }
+  if(LV&&LV.music!==L.music&&bgm) stopBgm();
   _loadLevel(id); MECH.pitY=L.pitY||1600;
   if(L.boss) LV.tap=null;
   if(id!=='s11'&&id!=='play'){ setComp(PROG.sel&&PROG.comps.includes(PROG.sel)?PROG.sel:'wakppu'); toShell(L.start,1); stage.wore=true; } else setComp('wakppu');
-  stage.noFall=true; story('start'); if(AC) startBgm(); };
-bgmKey=function(){ let n=''; try{ n=new URLSearchParams(location.search).get('bgm')||''; }catch(_){ } if(n&&SMP['bgm_stage_alt'+n]) return 'bgm_stage_alt'+n; return (LV&&LV.music&&SMP[LV.music])?LV.music:'bgm_stage'; };
+  stage.noFall=true; story('start'); if(AC){ startBgm(); if(id==='b5') ensureS('sting_name'); } };
+bgmKey=function(){ let n=''; try{ n=new URLSearchParams(location.search).get('bgm')||''; }catch(_){ } if(n&&MANI&&MANI.sounds['bgm_w'+n]) return 'bgm_w'+n; return (LV&&LV.music)?LV.music:'bgm_w1'; };
 
 // 터뜨리기: 동료와 기믹을 반영한 판으로 바꾼다
 const _burstShell=burstShell;

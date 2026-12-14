@@ -1,54 +1,121 @@
 {
  "version": 1,
  "sounds": {
-  "bgm_stage": {
+  "bgm_w1": {
    "files": [
-    "bgm_stage.mp3"
+    "bgm_w1.mp3"
    ],
+   "gain": 0.72,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
    "bpm": 126.0,
    "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_w2": {
+   "files": [
+    "bgm_w2.mp3"
+   ],
+   "gain": 0.72,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "bpm": 126.0,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_w3": {
+   "files": [
+    "bgm_w3.mp3"
+   ],
+   "gain": 0.72,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "bpm": 126.0,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_w4": {
+   "files": [
+    "bgm_w4.mp3"
+   ],
+   "gain": 0.72,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "bpm": 126.0,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_w5": {
+   "files": [
+    "bgm_w5.mp3"
+   ],
+   "gain": 0.72,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "bpm": 126.0,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_boss": {
+   "files": [
+    "bgm_boss.mp3"
+   ],
+   "gain": 0.72,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
    "loopStart": 0.3,
    "loopEnd": 30.776190476190475,
-   "gain": 0.7,
-   "source": "inbox/bgm_stage_take3.wav (Lyria 3.5), measured 119.98 BPM, time-stretched to 126"
-  },
-  "bgm_stage_alt1": {
-   "files": [
-    "bgm_stage_alt1.mp3"
-   ],
    "bpm": 126.0,
    "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_final": {
+   "files": [
+    "bgm_final.mp3"
+   ],
+   "gain": 0.72,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
-   "gain": 0.7,
-   "source": "inbox/bgm_stage_take1.wav, measured 120.00 BPM, stretched to 126"
-  },
-  "bgm_stage_alt2": {
-   "files": [
-    "bgm_stage_alt2.mp3"
-   ],
    "bpm": 126.0,
    "downbeat": 0.3,
-   "loopStart": 0.3,
-   "loopEnd": 61.25238095238095,
-   "gain": 0.7,
-   "source": "inbox/bgm_stage_take2.wav, measured 133.00 BPM, stretched to 126"
+   "lazy": true
   },
   "bgm_title": {
    "files": [
     "bgm_title.mp3"
    ],
+   "gain": 0.8,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
    "loopStart": 0.3,
-   "loopEnd": 20.896122448979593,
-   "gain": 0.75,
-   "source": "inbox/bgm_title_take1.wav"
+   "loopEnd": 38.39523809523809
+  },
+  "bgm_ending": {
+   "files": [
+    "bgm_ending.mp3"
+   ],
+   "gain": 0.9,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
+   "lazy": true
   },
   "sting_clear": {
    "files": [
     "sting_clear.mp3"
    ],
-   "gain": 0.85,
-   "source": "inbox/sting_clear_take2.wav, first 20 s with fade"
+   "gain": 0.9,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement"
+  },
+  "sting_name": {
+   "files": [
+    "sting_name.mp3"
+   ],
+   "gain": 0.95,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
+   "lazy": true
   },
   "vo_jump": {
    "files": [

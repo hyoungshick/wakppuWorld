@@ -1,6 +1,6 @@
 # Task gemini-audio-02: world themes, boss music, ending
 
-Status: open
+Status: cancelled (2026-12-15). The soundtrack was rebuilt from one theme in `music/score.py`; do not start this task.
 Assigned to: Gemini
 Branch: `gemini/audio-02` (create it from `main`)
 Deliver to: `audio/inbox/` and `tasks/gemini-audio-02-report.md`
