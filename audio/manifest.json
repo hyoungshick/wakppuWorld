@@ -1,4 +1,143 @@
 {
-  "version": 1,
-  "sounds": {}
+ "version": 1,
+ "sounds": {
+  "bgm_stage": {
+   "files": [
+    "bgm_stage.mp3"
+   ],
+   "bpm": 126.0,
+   "downbeat": 0.3,
+   "loopStart": 0.3,
+   "loopEnd": 30.776190476190475,
+   "gain": 0.7,
+   "source": "inbox/bgm_stage_take3.wav (Lyria 3.5), measured 119.98 BPM, time-stretched to 126"
+  },
+  "bgm_stage_alt1": {
+   "files": [
+    "bgm_stage_alt1.mp3"
+   ],
+   "bpm": 126.0,
+   "downbeat": 0.3,
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "gain": 0.7,
+   "source": "inbox/bgm_stage_take1.wav, measured 120.00 BPM, stretched to 126"
+  },
+  "bgm_stage_alt2": {
+   "files": [
+    "bgm_stage_alt2.mp3"
+   ],
+   "bpm": 126.0,
+   "downbeat": 0.3,
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "gain": 0.7,
+   "source": "inbox/bgm_stage_take2.wav, measured 133.00 BPM, stretched to 126"
+  },
+  "bgm_title": {
+   "files": [
+    "bgm_title.mp3"
+   ],
+   "loopStart": 0.3,
+   "loopEnd": 20.896122448979593,
+   "gain": 0.75,
+   "source": "inbox/bgm_title_take1.wav"
+  },
+  "sting_clear": {
+   "files": [
+    "sting_clear.mp3"
+   ],
+   "gain": 0.85,
+   "source": "inbox/sting_clear_take2.wav, first 20 s with fade"
+  },
+  "vo_jump": {
+   "files": [
+    "vo_jump_2.wav",
+    "vo_jump_3.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.05
+  },
+  "vo_jump2": {
+   "files": [
+    "vo_jump2_1.wav",
+    "vo_jump2_3.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.05
+  },
+  "vo_yahoo": {
+   "files": [
+    "vo_yahoo_3.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.05
+  },
+  "vo_giggle": {
+   "files": [
+    "vo_giggle_1.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.05
+  },
+  "vo_ouch": {
+   "files": [
+    "vo_ouch_1.wav",
+    "vo_ouch_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.05
+  },
+  "vo_pop": {
+   "files": [
+    "vo_pop_1.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.05
+  },
+  "vo_wow": {
+   "files": [
+    "vo_wow_3.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.05
+  },
+  "vo_hehe": {
+   "files": [
+    "vo_hehe_2.wav",
+    "vo_hehe_3.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.05
+  },
+  "vo_sad": {
+   "files": [
+    "vo_sad_1.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.05
+  },
+  "vo_hey": {
+   "files": [
+    "vo_hey_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.05
+  },
+  "vo_strain": {
+   "files": [
+    "vo_strain_1.wav",
+    "vo_strain_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.05
+  },
+  "vo_sleep": {
+   "files": [
+    "vo_sleep_1.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.05
+  }
+ }
 }

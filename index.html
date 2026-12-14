@@ -414,7 +414,7 @@ let titleOn=true;
 const capEl=document.getElementById('cap'); let capQ=[], capTimer=0;
 function capNext(){ clearTimeout(capTimer); if(!capQ.length){ capEl.style.opacity=0; return; } capEl.textContent=capQ.shift(); capEl.style.opacity=1; capTimer=setTimeout(capNext,3600); }
 function story(key){ if(!LV||!LV.story||stage.seen[key]||!LV.story[key])return; stage.seen[key]=1; const idle=!capQ.length&&capEl.style.opacity!=='1'; const ln=LV.story[key]; capQ.push(...(ln[LANG]||ln.ko||ln)); if(idle) capNext(); }
-function loadLevel(id){ if(bgm&&AC) bgm.g.gain.setTargetAtTime(SMP.bgm_stage.gain??0.8,AC.currentTime,0.3);
+function loadLevel(id){ stopSting(); setTimeout(mixBgm,0);
   LV=LEVELS[id]; LV.id=id; setTerrain(LV.cps,LV.len);
   waxes=[];rocks=[];springs=[];pickups=[];shards=[];parts=[];friends=[];bursts=[];splats=[];
   lock[0]=2;lock[N-1]=2; LV.build(); rocks.push({x:-60,y:-400,w:90,h:1400},{x:LEN-40,y:-400,w:90,h:1400});
@@ -427,7 +427,7 @@ function clearStage(){
   if(stage.cleared)return; stage.cleared=true; stage.clearT=T; slowT=0.9; if(press){press=null;pressStop();}
   confetti(70);
   const f=focus(); sparkle(f.x,f.y,24); bursts.push({x:f.x,y:f.y,t:0,r:120,ring:true,gold:true}); fever=1; feverT=T;
-  if(AC){ const q=qt(); [0,2,4,7,9].forEach((n,i)=>bell(n,q+i*S16*2,0.2)); } vib([20,40,20,40,60]); capQ=[]; story('exit'); capNext(); if(hasS('sting_clear')){ playS('sting_clear',{dest:mus}); if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.15); } say('yahoo',true); setTimeout(()=>{ if(stage.cleared) say('giggle',true); },650);
+  if(AC){ const q=qt(); [0,2,4,7,9].forEach((n,i)=>bell(n,q+i*S16*2,0.2)); } vib([20,40,20,40,60]); capQ=[]; story('exit'); capNext(); playSting(); mixBgm(); say('yahoo',true); setTimeout(()=>{ if(stage.cleared) say('giggle',true); },650);
   const got=[true,stage.maxSize>=20,stage.hidden>=3], sec=Math.round(T-stage.t0);
   setTimeout(()=>{ if(stage.cleared) showResult(got,sec); },1900);
 }
@@ -565,9 +565,21 @@ function hasS(k){ return !!(SMP[k]&&SMP[k].bufs.length); }
 function playS(k,o){ const it=SMP[k]; if(!AC||!it) return 0; o=o||{}; const b=it.bufs[(Math.random()*it.bufs.length)|0], src=AC.createBufferSource(), g=AC.createGain(); const pv=it.pitchVar??0.04;
   src.buffer=b; src.playbackRate.value=(o.rate||1)*(1+rnd(-pv,pv)); g.gain.value=(it.gain??1)*(o.vol??1); src.connect(g).connect(o.dest||sfx); src.start(o.t||AC.currentTime); return b.duration/src.playbackRate.value; }
 // 배경음악은 다음 마디 첫 박에 첫 강박이 오도록 맞춰 시작해서, 박자 판정과 음악이 같은 박에 놓이게 한다
-function startBgm(){ const it=SMP.bgm_stage; if(!it||bgm) return; const b=it.bufs[0], src=AC.createBufferSource(), g=AC.createGain(); const rate=BPM/(it.bpm||BPM);
-  src.buffer=b; src.loop=true; src.loopStart=it.loopStart??0; src.loopEnd=it.loopEnd??b.duration; src.playbackRate.value=rate; g.gain.value=it.gain??0.8; src.connect(g).connect(mus);
-  const bar=BEAT*4, tb=beat0+Math.ceil((AC.currentTime+0.1-beat0)/bar)*bar; src.start(tb,it.downbeat??0); bgm={src,g,t0:tb}; }
+// 주소 끝에 ?bgm=1 또는 ?bgm=2를 붙이면 다른 후보 곡으로 들어 볼 수 있다
+let titleSrc=null, stingSrc=null;
+function bgmKey(){ let n=''; try{ n=new URLSearchParams(location.search).get('bgm')||''; }catch(_){ } return n&&SMP['bgm_stage_alt'+n]?'bgm_stage_alt'+n:'bgm_stage'; }
+function startBgm(){ if(!bgm){ const key=bgmKey(), it=SMP[key]; if(it){ const b=it.bufs[0], src=AC.createBufferSource(), g=AC.createGain(); const rate=BPM/(it.bpm||BPM);
+    src.buffer=b; src.loop=true; src.loopStart=it.loopStart??0; src.loopEnd=it.loopEnd??b.duration; src.playbackRate.value=rate; g.gain.value=0.0001; src.connect(g).connect(mus);
+    const bar=BEAT*4, tb=beat0+Math.ceil((AC.currentTime+0.1-beat0)/bar)*bar; src.start(tb,it.downbeat??0); bgm={src,g,key,t0:tb}; } }
+  if(!titleSrc&&SMP.bgm_title){ const it=SMP.bgm_title, src=AC.createBufferSource(), g=AC.createGain(); src.buffer=it.bufs[0]; src.loop=true; src.loopStart=it.loopStart??0; src.loopEnd=it.loopEnd??src.buffer.duration;
+    g.gain.value=0.0001; src.connect(g).connect(mus); src.start(AC.currentTime+0.05,it.loopStart??0); titleSrc={src,g}; }
+  mixBgm(); }
+// 처음 화면에서는 타이틀 곡, 스테이지에서는 스테이지 곡, 클리어하면 둘 다 줄이고 팡파르를 낸다
+function mixBgm(){ if(!AC) return; const now=AC.currentTime;
+  if(bgm) bgm.g.gain.setTargetAtTime(!titleOn&&!stage.cleared?(SMP[bgm.key].gain??0.8):0.0001,now,0.25);
+  if(titleSrc) titleSrc.g.gain.setTargetAtTime(titleOn?(SMP.bgm_title.gain??0.8):0.0001,now,0.4); }
+function playSting(){ stopSting(); const it=SMP.sting_clear; if(!AC||!it) return; const src=AC.createBufferSource(), g=AC.createGain(); src.buffer=it.bufs[0]; g.gain.value=it.gain??1; src.connect(g).connect(mus); src.start(AC.currentTime+0.02); stingSrc={src,g}; }
+function stopSting(){ if(!stingSrc||!AC) return; const s=stingSrc; stingSrc=null; s.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.08); try{ s.src.stop(AC.currentTime+0.5); }catch(_){ } }
 function env(g,t,a,peak,dcy){g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(Math.max(peak,0.0002),t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dcy);}
 function noise(t,dur,type,f,q,peak,dest){ if(!AC)return; const s=AC.createBufferSource(); s.buffer=noiseBuf; s.loop=true; const fl=AC.createBiquadFilter(); fl.type=type; fl.frequency.value=f; fl.Q.value=q; const g=AC.createGain(); env(g,t,0.001,peak,dur); s.connect(fl).connect(g).connect(dest||sfx); s.start(t,Math.random()*0.9); s.stop(t+dur+0.06); return fl; }
 function tone(t,dur,type,f0,f1,peak,dest){ if(!AC)return; const o=AC.createOscillator(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur); const g=AC.createGain(); env(g,t,0.004,peak,dur); o.connect(g).connect(dest||sfx); o.start(t); o.stop(t+dur+0.06); }
@@ -649,6 +661,7 @@ const LEAD=['e5 . g5 . c6 . g5 . e5 . . . g5 . . .','e5 . a5 . c6 . a5 . e5 . . 
 const BASS=[0,3,6,8,11,14];
 function playStep(i,t){
   const s=i%16, bar=(i>>4)%4, ch=CH[bar], lv=Math.max(fever,Math.min(1,(curSize()-1)/12));
+  if(titleOn&&titleSrc) return;
   if(bgm){ if(fever>0.5&&(s===4||s===12)) noise(t,0.05,'bandpass',1700,1.2,0.06+fever*0.05,mus); if(fever>0.75&&s%2===1) noise(t,0.01,'highpass',8500,0.7,0.02,mus); return; }
   if(s%4===0) tone(t,0.09,'sine',130,46,0.13+lv*0.07,mus);                      // 북: 박마다
   if(s%4===2) noise(t,0.018,'highpass',7000,0.7,0.03+lv*0.02,mus);              // 엇박
@@ -1351,7 +1364,7 @@ document.getElementById('bRestart').onclick=()=>{ setPause(false); startLevel(LV
   const rf=document.getElementById('bRefill'), f1=rf.onclick; rf.onclick=()=>{ setPause(false); f1(); }; }
 window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!titleOn&&!stage.cleared) setPause(!paused); });
 function startLevel(id){ audioInit(); titleOn=false; paused=false; pauseEl.hidden=true; titleEl.hidden=true; hideResult(); uiEl.hidden=false; loadLevel(id); }
-function toTitle(){ titleOn=true; paused=false; pauseEl.hidden=true; uiEl.hidden=true; rescueEl.hidden=true; hideResult(); titleEl.hidden=false; if(press){press=null;pressStop();} showBest(); }
+function toTitle(){ titleOn=true; stopSting(); setTimeout(mixBgm,0); paused=false; pauseEl.hidden=true; uiEl.hidden=true; rescueEl.hidden=true; hideResult(); titleEl.hidden=false; if(press){press=null;pressStop();} showBest(); }
 document.getElementById('bS11').onclick=()=>startLevel('s11'); document.getElementById('bPlay').onclick=()=>startLevel('play');
 document.getElementById('bAgain').onclick=()=>startLevel('s11'); document.getElementById('bToTitle').onclick=toTitle;
 document.getElementById('result').addEventListener('pointerdown',e=>{ if(RES.on&&RES.step<9&&!e.target.closest('button')) finishResult(); });
@@ -1359,7 +1372,7 @@ window.addEventListener('resize',()=>{ if(RES.on){ fitResult(); resizeFx(); } if
 document.getElementById('bLang').onclick=toggleLang; document.getElementById('bLang1').onclick=toggleLang;
 loadLevel('s11'); applyLang(); requestAnimationFrame(()=>fitCard('tcard'));
 if(location.hash==='#play'||location.hash==='#s11'){ titleOn=false; titleEl.hidden=true; uiEl.hidden=false; loadLevel(location.hash.slice(1)); }
-window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes(){return waxes;},stats,cam,get press(){return press;},step,gY,s2wx,w2s,get T(){return T;},get d(){return d;},get LEN(){return LEN;},get LV(){return LV;},stage,say,get smp(){return SMP;},get bgm(){return bgm;},get springs(){return springs;},loadLevel,
+window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes(){return waxes;},stats,cam,get press(){return press;},step,gY,s2wx,w2s,get T(){return T;},get d(){return d;},get LEN(){return LEN;},get LV(){return LV;},stage,say,get smp(){return SMP;},get bgm(){return bgm;},get titleSrc(){return titleSrc;},get stingSrc(){return stingSrc;},get springs(){return springs;},loadLevel,
   hold(wx){press={id:-1,sx:0,sy:0,sx0:0,sy0:0,t0:0,hold:0,moved:true,wx,pwx:wx,pv:0,depth:0,mergeT:0,ticked:false,vibT:0,fixed:true};},
   up(){const p=press;press=null;if(p)doRelease(p);},breakOut,toShell,burstShell,hurtShell,hud,setPause,RES,finishResult,clearStage,get paused(){return paused;},get fever(){return fever;},beatErr,get BEAT(){return BEAT;},get respawn(){return respawn;},get lastSp(){return lastSp;},get pickups(){return pickups;}};
 requestAnimationFrame(frame);
