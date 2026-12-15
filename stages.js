@@ -127,11 +127,11 @@ defStage('s23',{en:'Swamp Scales',ko:'늪 위의 저울'},{
   story:{start:L2('Across the swamp, friends were trapped behind wooden gates.','저울 너머에 갇힌 친구들이 보였습니다.'),scale:L2('The scale tipped and the gate creaked open!','저울이 기울고 문이 삐걱 열렸습니다!'),
     heavy:L2('Only a big shell is heavy enough to tip the scale. Grow first!','큰 껍질만 저울을 누를 수 있습니다. 먼저 몸을 키우세요!'),exit:L2('The scales were tipped, and the gates stayed open.','저울은 기울었고 문은 열린 채로 남았습니다.')},
   build(M){ spring(300); hid(140,0); GA(500,980,8,46,40); at(M.s1-300,()=>story('heavy'));
-    scale(M.s1,6,M.s1+500,260); thick(M.s1+760,90,120,2,{friend:2});
-    spring(M.sp1); GA(M.sp1+100,M.sp1+500,6,50,30); scale(M.s2,9,M.s2+600,300); GL(M.s2+700,M.s2+1000,3); hid(M.s2+300,330);
-    spring(M.sp2); dripper(M.sp2+300,280,2,0); GA(M.sp2+100,M.s3-100,6,50,30); scale(M.s3,11,M.s3+520,300);
+    GL(M.s1-620,M.s1-90,7,40); scale(M.s1,6,M.s1+500,260); thick(M.s1+760,90,120,2,{friend:2});
+    spring(M.sp1); GA(M.sp1+100,M.sp1+500,6,50,30); GL(M.s2-520,M.s2-90,6,40); scale(M.s2,9,M.s2+600,300); GL(M.s2+700,M.s2+1000,3); hid(M.s2+300,330);
+    spring(M.sp2); dripper(M.sp2+300,280,2,0); GA(M.sp2+100,M.s3-100,6,50,30); GL(M.s3-520,M.s3-90,6,40); scale(M.s3,11,M.s3+520,300);
     stickyWall(M.w1,gY(M.w1)-300,360,56); rocks.push({x:M.w1+56,y:gY(M.w1)-300,w:240,h:360}); orb(M.w1+180,400,30,{friend:1}); spring(M.sp3); zone('slow',M.sp3+100,M.sp3+400);
-    GA(M.sp3+100,M.s4-100,6,50,30); scale(M.s4,13,M.s4+550,320); hid(M.s4+800,0); thick(M.s4+800,96,120,3,{friend:0});
+    GA(M.sp3+100,M.s4-100,6,50,30); GL(M.s4-520,M.s4-90,6,40); scale(M.s4,13,M.s4+550,320); hid(M.s4+800,0); thick(M.s4+800,96,120,3,{friend:0});
     spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+300,M.sp4+1500,7); }
 });
 

@@ -1,0 +1,66 @@
+// ════════ 말랑이 마을: 구한 친구들이 모여 살고, 구할수록 마을이 살아난다 ════════
+'use strict';
+Object.assign(I18N.en,{village:'Village',vCount:n=>n+' / 60 friends home',vNext:n=>'Next: '+n+' friends',v0:'The village is quiet. Rescue hidden friends to bring them home.',v5:'the first lamp is lit',v10:'friends play in the square',v20:'a band starts to play',v30:'a playground opens',v45:'the village festival begins',v60:'everyone is home, and Chorong gets a crown',vAll:'Everyone is home!',vTap:'Tap a friend to say hello'});
+Object.assign(I18N.ko,{village:'마을',vCount:n=>'돌아온 친구 '+n+' / 60',vNext:n=>'다음: '+n+'명',v0:'마을이 조용합니다. 숨은 친구를 구해 집으로 데려오세요.',v5:'첫 집에 등불이 켜집니다',v10:'친구들이 광장에서 뛰어놉니다',v20:'음악대가 연주를 시작합니다',v30:'놀이터가 열립니다',v45:'마을 축제가 시작됩니다',v60:'모두가 돌아오고, 초롱이가 왕관을 씁니다',vAll:'모두가 집에 돌아왔어요!',vTap:'친구를 누르면 인사해요'});
+const VMILE=[5,10,20,30,45,60];
+const VIL={on:false,t:0,hop:{},n:0,beat:-1};
+function villageCount(){ let q=null; try{ q=new URLSearchParams(location.search).get('vil'); }catch(_){ } if(q!==null&&q!=='') return clamp(+q||0,0,60);
+  let n=0; const H2=PROG.hid||{}; for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; n+=Math.max(H2[id]||0,(stBits(id)&4)?3:0); } return Math.min(60,n); }
+// 클리어할 때 그 판에서 구한 숨은 친구 수를 남긴다(셋을 다 못 구해도 마을에는 온다)
+clearStage=(function(_cs){ return function(){ const was=stage.cleared, id=LV&&LV.id, boss=LV&&LV.boss, h=Math.min(3,stage.hidden|0), n0=villageCount(); const r=_cs();
+    if(!was&&stage.cleared&&id&&!boss&&id!=='play'){ PROG.hid=PROG.hid||{}; if(h>(PROG.hid[id]||0)){ PROG.hid[id]=h; } const n1=villageCount(); if(VMILE.some(m=>n0<m&&n1>=m)) PROG.vnew=1; saveProg(); VIL.n=n1; } return r; }; })(clearStage);
+
+{ const st=document.createElement('style'); st.textContent=`
+#village{position:fixed;inset:0;z-index:6;-webkit-tap-highlight-color:transparent}
+#village[hidden]{display:none}
+#village .vb{position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,252,246,.9);box-shadow:0 4px 0 rgba(90,70,100,.14);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#village .vc{position:absolute;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(255,252,246,.9);border-radius:20px;padding:9px 18px;font:900 15px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#5a4a5e;box-shadow:0 4px 0 rgba(90,70,100,.12);white-space:nowrap}
+#village .vn{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(255,252,246,.88);border-radius:16px;padding:7px 16px;font:700 12.5px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#6a5a72;max-width:90vw;text-align:center;word-break:keep-all}
+#mVil{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));height:46px;border-radius:23px;border:3px solid #eadbc4;background:#fffaf0;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;font:900 14px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#6a5a52;box-shadow:0 4px 0 rgba(150,120,90,.18);cursor:pointer}
+#mVil .dot{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#f0607a;border:2px solid #fff}
+`; document.head.appendChild(st); }
+const vilEl=document.createElement('div'); vilEl.id='village'; vilEl.hidden=true; vilEl.innerHTML='<button class="vb" aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#5d554b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="vc"></div><div class="vn"></div>'; document.body.appendChild(vilEl);
+const HOUSE_SVG='<svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7" fill="none" stroke="#e58aa0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="11" width="12" height="9" rx="2" fill="#fff3e6" stroke="#d9b88f" stroke-width="1.5"/><rect x="10" y="14" width="4" height="4" rx="1" fill="#ffd37a"/></svg>';
+function vilBtn(){ const m=document.getElementById('map'); let b=document.getElementById('mVil'); if(!b){ b=document.createElement('button'); b.id='mVil'; m.appendChild(b); b.onclick=()=>{ audioInit(); openVillage(); }; }
+  b.innerHTML=HOUSE_SVG+'<span>'+villageCount()+'</span>'+(PROG.vnew?'<i class="dot"></i>':''); }
+renderMap=(function(_rm){ return function(){ _rm(); vilBtn(); }; })(renderMap);
+function openVillage(){ VIL.on=true; VIL.t=0; VIL.n=villageCount(); VIL.hop={}; vilEl.hidden=false; document.getElementById('map').hidden=true; if(PROG.vnew){ PROG.vnew=0; saveProg(); }
+  const n=VIL.n, nx=VMILE.find(m=>m>n); vilEl.querySelector('.vc').textContent=tr('vCount',n);
+  vilEl.querySelector('.vn').textContent=n>=60?tr('vAll'):(n===0?tr('v0')+' ':'')+tr('vNext',nx)+' · '+tr('v'+nx)+(n>0?'  ·  '+tr('vTap'):''); }
+function closeVillage(){ VIL.on=false; vilEl.hidden=true; openMap(MAPW); }
+vilEl.querySelector('.vb').onclick=e=>{ e.stopPropagation(); closeVillage(); };
+// 마을 사람 자리: 번호마다 늘 같은 자리
+function vilSpot(i,u){ const fx=(i*0.6180339887+0.11)%1, fy=(i*0.7548776662+0.37)%1; let x=W*(0.06+0.88*fx); const y=H*(0.75+0.17*fy); if(Math.abs(x-W/2)<46*u&&y<H*0.82) x+=(x<W/2?-1:1)*50*u; return [x,y]; }
+vilEl.addEventListener('pointerdown',e=>{ if(e.target.closest('.vb')) return; const u=U(); let best=-1, bd=1e9; const all=Math.min(60,VIL.n)+1;
+  for(let i=0;i<all;i++){ const p=i===all-1?[W/2,H*0.74]:vilSpot(i,u), d=Math.hypot(p[0]-e.clientX,p[1]-e.clientY); if(d<bd){ bd=d; best=i; } }
+  if(best>=0&&bd<60*u+30){ VIL.hop[best]=VIL.t; if(AC){ const q=qt(); bell([0,2,4,7,9,11,12][best%7],q,0.16); } if(best===all-1) say('hehe',true); else if(Math.random()<0.4) say('giggle',true); vib(8); } });
+function drawVillage(dt){ VIL.t+=dt; const t=VIL.t, n=VIL.n, u=U(); ctx.setTransform(DPR,0,0,DPR,0,0);
+  const fest=n>=45; if(fest) bkSky('#ffc7d9','#ffdcc6','#fff0d8'); else if(n>=5) bkSky('#ffd6e8','#ffe9d9','#fff6e2'); else bkSky('#dcd6e8','#e9e2ea','#f3eee6');
+  bkCloud(W*0.18,H*0.16,34*u,n>=5?'rgba(255,255,255,.9)':'rgba(255,255,255,.55)'); bkCloud(W*0.7,H*0.11,28*u,n>=5?'rgba(255,255,255,.9)':'rgba(255,255,255,.55)');
+  bkHills(H*0.5,n>=5?'#f6cfe0':'#ddd3df',26*u,0.006,0); bkHills(H*0.6,n>=5?'#ffd9c6':'#e6dcd6',16*u,0.009,2);
+  // 집: 다섯 명마다 한 집씩 등불이 켜진다
+  const lit=Math.floor(n/5); for(let i=0;i<8;i++) bkHouse(W*(0.08+i*0.12),H*(0.6+(i%2)*0.03),1.25*u,i<lit);
+  ctx.fillStyle=n>=5?'#fbe6cf':'#e9e2d6'; ctx.fillRect(0,H*0.66,W,H*0.34); ctx.fillStyle='rgba(255,255,255,.4)'; ctx.beginPath(); ctx.ellipse(W/2,H*0.8,W*0.42,H*0.12,0,0,TAU); ctx.fill();
+  // 축제: 깃발 줄과 등
+  if(fest){ ctx.strokeStyle='rgba(150,110,120,.6)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,H*0.3); ctx.quadraticCurveTo(W/2,H*0.44,W,H*0.3); ctx.stroke();
+    for(let i=1;i<16;i++){ const k=i/16, x=W*k, y=H*0.3+(H*0.14)*(1-(2*k-1)*(2*k-1)); ctx.fillStyle=FRIENDC[i%7]; ctx.beginPath(); ctx.moveTo(x-9*u,y); ctx.lineTo(x+9*u,y); ctx.lineTo(x+Math.sin(t*3+i)*3,y+20*u); ctx.fill(); }
+    for(let i=0;i<24;i++){ const k=((t*0.2+hsh(i))%1); ctx.fillStyle=FRIENDC[i%7]; ctx.save(); ctx.translate(hsh(i*7)*W,k*H*0.7); ctx.rotate(t*3+i); ctx.fillRect(-4,-2,8,4); ctx.restore(); } }
+  // 음악대(20명): 왼쪽 무대
+  if(n>=20){ const bx=W*0.13, by=H*0.7; ctx.fillStyle='#f4a9b8'; ctx.beginPath(); ctx.roundRect(bx-70*u,by,140*u,14*u,6); ctx.fill(); for(let i=0;i<3;i++){ const j=Math.abs(Math.sin(t*5.5+i*1.2)); bkMallang(bx+(i-1)*42*u,by-18*u-j*10*u,17*u,FRIENDC[(i*2+1)%7],{face:'happy'}); bkNote(bx+(i-1)*42*u+10*u,by-48*u-((t*45+i*23)%60)*u,15*u,1-((t*45+i*23)%60)/60,FRIENDC[(i+3)%7]); }
+    if(AC){ const bi=Math.floor(beatNow()); if(bi!==VIL.beat){ VIL.beat=bi; const q=qt(), sc=[0,4,7,9,7,4,2,4]; bell(sc[bi%8],q,0.05); if(n>=45&&bi%2===0) bell(sc[(bi+2)%8]+12,q+S16*2,0.04); } } }
+  // 놀이터(30명): 오른쪽 시소와 미끄럼틀
+  if(n>=30){ const sx=W*0.87, sy=H*0.72, a=Math.sin(t*2.4)*0.22; ctx.fillStyle='#c9b8f0'; ctx.beginPath(); ctx.moveTo(sx-10*u,sy+14*u); ctx.lineTo(sx,sy-4*u); ctx.lineTo(sx+10*u,sy+14*u); ctx.fill(); ctx.save(); ctx.translate(sx,sy-4*u); ctx.rotate(a); ctx.fillStyle='#ffd27a'; ctx.beginPath(); ctx.roundRect(-58*u,-4*u,116*u,8*u,4); ctx.fill(); ctx.restore();
+    bkMallang(sx-50*u,sy-20*u-Math.sin(a)*50*u,14*u,FRIENDC[2],{face:'happy'}); bkMallang(sx+50*u,sy-20*u+Math.sin(a)*50*u,14*u,FRIENDC[5],{face:'happy'});
+    const lx=W*0.74, ly=H*0.69; ctx.strokeStyle='#8fc6ff'; ctx.lineWidth=7*u; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(lx-26*u,ly-40*u); ctx.quadraticCurveTo(lx,ly-36*u,lx+30*u,ly+8*u); ctx.stroke(); ctx.strokeStyle='#d9b88f'; ctx.lineWidth=4*u; ctx.beginPath(); ctx.moveTo(lx-28*u,ly-40*u); ctx.lineTo(lx-28*u,ly+10*u); ctx.stroke(); }
+  // 친구들
+  const order=[]; for(let i=0;i<Math.min(60,n);i++) order.push(i); order.sort((a,b)=>vilSpot(a,u)[1]-vilSpot(b,u)[1]);
+  for(const i of order){ const p=vilSpot(i,u), play=n>=10, hp=VIL.hop[i]!==undefined?t-VIL.hop[i]:9, tap=hp<0.6?Math.sin(hp/0.6*Math.PI)*34*u:0, j=play?Math.abs(Math.sin(t*(2.4+hsh(i)*1.6)+i))*9*u:0, wx=play?Math.sin(t*0.5+i*2.1)*10*u:0;
+    bkMallang(p[0]+wx,p[1]-j-tap,13*u,FRIENDC[i%7],{face:(play||hp<1)?'happy':'',sq:tap?0:(play?(1-j/(9*u))*0.08:0),blink:((t*0.3+hsh(i))%1)>0.94}); if(hp<0.8) bkNote(p[0]+12*u,p[1]-30*u-hp*40*u,14*u,1-hp/0.8,FRIENDC[(i+3)%7]); }
+  // 주인공: 광장 한가운데
+  { const hp=VIL.hop[Math.min(60,n)]!==undefined?t-VIL.hop[Math.min(60,n)]:9, tap=hp<0.6?Math.sin(hp/0.6*Math.PI)*40*u:0, x=W/2, y=H*0.74-tap-Math.abs(Math.sin(t*2))*4*u, r=30*u;
+    bkMallang(x,y,r,'#8fdcc5',{shell:true,crack:true,glow:n>=5,face:n>0?'happy':''}); if(n>=60) drawCrown(x,y-r*0.95,r*0.5); }
+  if(n===0){ ctx.fillStyle='rgba(120,110,130,.18)'; ctx.fillRect(0,0,W,H); } }
+function drawCrown(x,y,s){ ctx.save(); ctx.translate(x,y); ctx.fillStyle='#ffd23f'; ctx.strokeStyle='#e0a020'; ctx.lineWidth=Math.max(1,s*0.08); ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(-s,0); ctx.lineTo(-s,-s*0.8); ctx.lineTo(-s*0.5,-s*0.35); ctx.lineTo(0,-s); ctx.lineTo(s*0.5,-s*0.35); ctx.lineTo(s,-s*0.8); ctx.lineTo(s,0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle='#ff8fb0'; ctx.beginPath(); ctx.arc(0,-s*0.3,s*0.14,0,TAU); ctx.fill(); ctx.restore(); }
+{ const _r=render; render=function(dt){ if(!VIL.on) return _r(dt); drawVillage(dt); }; }
+// 60명을 모두 구하면 게임 속 주인공도 왕관을 쓴다
+{ let cnt=-1, at=0; const _da=drawAcc; drawAcc=function(x,y,r,A){ _da(x,y,r,A); if(A!=='lantern') return; if(cnt<0||T-at>3||T<at){ cnt=villageCount(); at=T; } if(cnt>=60) drawCrown(x-r*0.42,y-r*0.78,r*0.26); }; }

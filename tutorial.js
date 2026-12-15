@@ -19,7 +19,7 @@ drawHint=(function(_dh){ return function(){ if(LV&&LV.id==='s11'&&state==='shell
           if(lift>0){ ctx.beginPath(); ctx.moveTo(0,-30); ctx.lineTo(0,-52); ctx.moveTo(-7,-45); ctx.lineTo(0,-52); ctx.lineTo(7,-45); ctx.stroke(); } ctx.restore(); return; } } }
     return _dh(); }; })(drawHint);
 // 스킬 버튼을 처음 쓸 수 있게 되면 한 번 짚어 준다
-{ let tip=null; function skillTip(){ if(PROG.seen.skillTip||!SK.ready||skEl.hidden) return; PROG.seen.skillTip=1; saveProg(); tip=document.createElement('div'); tip.textContent=tr('tSkill');
+{ let tip=null; function skillTip(){ if(PROG.seen.skillTip||!SK.ready||SK.g<1||skEl.hidden) return; PROG.seen.skillTip=1; saveProg(); tip=document.createElement('div'); tip.textContent=tr('tSkill');
     Object.assign(tip.style,{position:'fixed',right:'calc(100px + env(safe-area-inset-right))',bottom:'calc(34px + env(safe-area-inset-bottom))',background:'#fffdf8',border:'2px solid '+SKIN.ring,borderRadius:'14px',padding:'7px 12px',font:'800 13px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif',color:'#5d4f66',zIndex:3,boxShadow:'0 4px 0 rgba(80,60,90,.12)',pointerEvents:'none',transition:'opacity .4s'});
     document.body.appendChild(tip); setTimeout(()=>{ tip.style.opacity=0; setTimeout(()=>tip.remove(),500); },4200); }
   (function loop(){ try{ skillTip(); }catch(_){ } requestAnimationFrame(loop); })(); }

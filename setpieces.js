@@ -90,3 +90,5 @@ function afterBuild(L){ if(!L||L.boss) return;
     for(let i=springs.length-1;i>=0;i--){ const s=springs[i]; if(s.x>x&&s.x<x+620&&!s.comp&&!s.keep){ springs.splice(i,1); } }
     if(!WG.lumps.some(q=>q.x>x&&q.x<x+700)) waxField(x+140,x+560,8,14); } }
 { const _ll=loadLevel; loadLevel=function(id){ WG.lumps=[]; WG.meter=0; _ll(id); afterBuild(LEVELS[id]); }; }
+// 내 껍질이 터지며 나온 조각은 줍지 않는다(바로 다시 입어 버리면 속살로 해야 할 일을 못 한다)
+burstShell=(function(_bs){ return function(byHit,ix,iy){ const n0=shards.length; const r=_bs(byHit,ix,iy); for(let i=n0;i<shards.length;i++) if(!shards[i].src) shards[i].mine=true; return r; }; })(burstShell);
