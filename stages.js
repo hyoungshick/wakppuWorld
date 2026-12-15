@@ -96,7 +96,7 @@ defStage('s13',{en:'Paved Road',ko:'포장된 길'},{
     thick(M.t2,96,150,3,{friend:2}); tower(M.t2+300,3,56,42); orb(M.t2+420,200,30,{loot:1}); hid(M.t2+700,300);
     // 포장 비탈
     plateRun(M.p3,M.k3-40); plateRun(M.k3+230,M.p3e); GL(M.p3,M.k3-60,6,40); GA(M.k3+80,M.k3+600,6,180,90); orb(M.k3+420,250,30,{loot:1}); hid(M.k3+700,330);
-    soldier(M.p3e+250,{range:26}); spring(M.sp3);
+    spring(M.sp3); soldier(M.sp3+320,{range:26});
     // 삼중 성문: 문이 갈수록 두꺼워진다
     GL(M.g0+100,M.g0+600,4,40); thick(M.gA+60,80,120,2,{friend:1,loot:1});
     plateRun(M.gA+300,M.gA+1200); GL(M.gA+400,M.gA+1200,5,40); thick(M.gB+60,96,150,3,{friend:2,loot:2}); orb(M.gB+330,170,30);
