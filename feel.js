@@ -109,6 +109,6 @@ drawMechScreen=(function(_d){ return function(){ _d(); parTick(); stepWind(); co
     ctx.save(); let x=18; const y=H-70; for(const k of ks){ const D=ITEMDEF[k], left=ITEM.act[k], frac=D.t?left/D.t:1;
       ctx.fillStyle='#fffaf2'; ctx.beginPath(); ctx.arc(x+18,y,20,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(93,74,64,.2)'; ctx.lineWidth=2; ctx.stroke();
       ctx.strokeStyle=D.col; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x+18,y,20,-Math.PI/2,-Math.PI/2+TAU*frac); ctx.stroke();
-      ctx.fillStyle=D.col; ctx.font='900 16px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText({magnet:'U',star:'★',shield:'◯',boom:'✸'}[k],x+18,y+1); x+=48; }
+      ctx.fillStyle=D.col; ctx.font='900 16px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(D.glyph||{magnet:'U',star:'★',shield:'◯',boom:'✸'}[k],x+18,y+1); x+=48; }
     ctx.restore(); }; })(drawMechScreen);
 window.__g.ITEM=ITEM; window.__g.giveItem=k=>{ const d=ITEMDEF; const w={}; for(const q in d) w[q]=d[q].w; for(const q in d) d[q].w=q===k?1:0; giveItem(focus().x,focus().y-80); for(const q in d) d[q].w=w[q]; };

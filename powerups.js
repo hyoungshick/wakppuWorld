@@ -1,0 +1,58 @@
+// ════════ 새 아이템: 빨라지기, 높이 뛰기, 커지기, 작아지기, 날기, 왁스 탄 ════════
+// 모두 '부서지는 손맛'을 키우는 쪽으로: 커지면 닿는 대로 으깨지고, 왁스 탄은 박자마다 한 발씩 나가며 음을 울린다.
+'use strict';
+Object.assign(ITEMDEF,{
+  dash:{w:3,col:'#ffb020',t:8,glyph:'»',name:{en:'Zip Candy',ko:'번개 사탕'},desc:{en:'Super fast',ko:'엄청 빨라져'}},
+  hop:{w:3,col:'#7ad08a',t:12,glyph:'⇡',name:{en:'Spring Jelly',ko:'용수철 젤리'},desc:{en:'Launch much higher',ko:'훨씬 높이 날아올라'}},
+  giant:{w:2,col:'#ff6f91',t:8,glyph:'●',name:{en:'Big Bun',ko:'왕 찐빵'},desc:{en:'Huge! Crush everything',ko:'몸이 커져서 닿는 대로 으깨'}},
+  tiny:{w:2,col:'#9b8cff',t:10,glyph:'·',name:{en:'Mini Drop',ko:'꼬마 물방울'},desc:{en:'Small and quick, slip through gaps',ko:'작고 날쌔져서 틈도 빠져나가'}},
+  wing:{w:2,col:'#7cc8ff',t:7,glyph:'∿',name:{en:'Cloud Wings',ko:'구름 날개'},desc:{en:'Hold to fly',ko:'꾹 누르고 있으면 날아'}},
+  shot:{w:2,col:'#ff7a4a',t:10,glyph:'⁍',name:{en:'Wax Popper',ko:'왁스 탄'},desc:{en:'Fires on every beat',ko:'박자마다 한 발씩 쏴'}} });
+const SHOTS=[]; const PU={wasOn:false,lastBeat:-1,shotN:0};
+
+function shellScale(){ return ITEM.act.giant?1.75:ITEM.act.tiny?0.55:1; }
+function puActive(k){ return !!ITEM.act[k]&&state==='shell'; }
+function stepPowerups(dt){ const b=ball; const sh=state==='shell';
+  // 크기: 커지기, 작아지기
+  // (크기는 stepBall이 shellScale()을 보고 맞춘다)
+  // 번개 사탕: 땅에서 계속 밀어 준다
+  if(puActive('dash')&&b.on){ const dir=Math.sign(b.vx)||1; if(Math.abs(b.vx)<1750) b.vx+=dir*1900*dt; if(Math.random()<dt*30) parts.push({x:b.x-dir*b.r,y:b.y+rnd(-b.r*0.6,b.r*0.6),vx:-dir*rnd(200,400),vy:rnd(-30,30),life:0.35,max:0.35,col:'#ffd36a',size:rnd(4,7),g:0,star:false}); }
+  if(puActive('tiny')&&b.on){ const dir=Math.sign(b.vx)||1; if(Math.abs(b.vx)<1100) b.vx+=dir*500*dt; }
+  // 용수철 젤리: 땅을 떠나는 순간 더 세게 튀어 오른다
+  if(sh){ if(PU.wasOn&&!b.on&&b.vy<-260&&ITEM.act.hop){ b.vy*=1.45; sndBoing(); sparkle(b.x,b.y+b.r,8); } PU.wasOn=b.on; }
+  // 구름 날개: 누르고 있으면 위로 뜬다
+  if(puActive('wing')&&press&&!b.on){ const hi=gY(b.x)-b.y; if(hi<620){ b.vy-=G*1.25*dt; if(b.vy<-520) b.vy=-520; } else b.vy=Math.max(b.vy,-40); const dir=Math.sign(press.wx-b.x)||1; if(Math.abs(b.vx)<760||Math.sign(b.vx)!==dir) b.vx+=dir*900*dt; if(Math.random()<dt*20) puff(b.x+rnd(-b.r,b.r),b.y+b.r,1,'rgba(255,255,255,.9)',60,0.5,8,-40); }
+  else if(puActive('wing')&&!b.on&&b.vy>260) b.vy=260;
+  // 왕 찐빵: 닿는 왁스를 으깬다
+  if(puActive('giant')){ b.inv=Math.max(b.inv,0.15); let n=0; for(const o of waxes){ if(!o.alive||o.boss||o.type==='ibox') continue; const half=o.round?o.r:Math.max(o.w||0,o.h||0)/2, d=Math.hypot(o.x-b.x,o.y-b.y); if(d>b.r+half*0.8) continue;
+      o.hp=0; shatter(o,o.x,o.y,(o.x-b.x)*3,-260,{quiet:n++>1}); shake=Math.max(shake,6); }
+    if(b.on&&Math.abs(b.vy)<5&&PU.giantLand!==true){ PU.giantLand=true; } }
+  // 왁스 탄: 박자마다 한 발
+  if(puActive('shot')){ const bt=Math.floor(beatNow()*2); if(bt!==PU.lastBeat){ PU.lastBeat=bt; fireShot(); } }
+  for(let i=SHOTS.length-1;i>=0;i--){ const s=SHOTS[i]; s.t+=dt; s.vy+=G*0.35*dt; s.x+=s.vx*dt; s.y+=s.vy*dt;
+    const gy=gY(s.x); if(s.y>gy-8){ s.y=gy-8; s.vy=-Math.abs(s.vy)*0.55; s.b++; }
+    let hit=false; for(const o of waxes){ if(!o.alive||o.boss||o.type==='ibox'||o.type==='cage'&&o.hidden&&false) continue; const half=o.round?o.r:Math.max(o.w||0,o.h||0)/2; if(Math.hypot(o.x-s.x,o.y-s.y)>half+12) continue;
+      o.hp-=2; if(o.hp<=0) shatter(o,s.x,s.y,s.vx*0.3,-200,{quiet:true}); else crackStage(o,s.x,s.y); hit=true; break; }
+    if(hit){ if(AC){ const t=AC.currentTime; bell([4,7,9,11][s.n%4],t,0.12); noise(t,0.04,'highpass',2400,0.9,0.12); } puff(s.x,s.y,6,'#ffd9b0',220,0.35,6,400); }
+    if(hit||s.t>1.4||s.b>3||s.x>focus().x+1600) SHOTS.splice(i,1); } }
+function fireShot(){ const b=ball, dir=Math.sign(b.vx)||1; SHOTS.push({x:b.x+dir*(b.r+10),y:b.y-6,vx:dir*1300+b.vx*0.5,vy:-220,t:0,b:0,n:PU.shotN++});
+  if(AC){ const t=AC.currentTime; tone(t,0.06,'square',900,500,0.05); noise(t,0.02,'bandpass',3000,1,0.06); } }
+function sndBoing(){ if(!AC) return; const t=AC.currentTime; tone(t,0.22,'sine',260,780,0.16); tone(t+0.05,0.14,'triangle',520,1040,0.06); }
+
+stepMech=(function(_s){ return function(dt){ _s(dt); if(LV) stepPowerups(dt); }; })(stepMech);
+resetMech=(function(_r){ return function(){ _r(); SHOTS.length=0; for(const k of Object.keys(ITEM.act)) delete ITEM.act[k]; PU.wasOn=false; }; })(resetMech);
+drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1);
+  for(const s of SHOTS){ ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.t*14); ctx.fillStyle='#ffb35c'; ctx.beginPath(); ctx.arc(0,0,11,0,TAU); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(-3,-3,3,0,TAU); ctx.fill(); ctx.restore(); }
+  if(state==='shell'){ const b=ball;
+    if(ITEM.act.wing){ for(const s of [-1,1]){ ctx.save(); ctx.translate(b.x+s*b.r*0.8,b.y-b.r*0.2); ctx.scale(s,1); ctx.rotate(-0.4+Math.sin(T*(press?22:8))*0.35); ctx.fillStyle='rgba(255,255,255,.95)'; ctx.strokeStyle='#9fd3ff'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(b.r*0.9,-b.r*0.9,b.r*1.3,-b.r*0.2); ctx.quadraticCurveTo(b.r*0.8,b.r*0.1,0,0); ctx.fill(); ctx.stroke(); ctx.restore(); } }
+    if(ITEM.act.dash){ ctx.strokeStyle='rgba(255,190,60,.7)'; ctx.lineWidth=4; const dir=Math.sign(b.vx)||1; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(b.x-dir*(b.r+8),b.y-b.r*0.5+i*b.r*0.5); ctx.lineTo(b.x-dir*(b.r+40+i*10),b.y-b.r*0.5+i*b.r*0.5); ctx.stroke(); } }
+    if(ITEM.act.hop){ ctx.strokeStyle='#7ad08a'; ctx.lineWidth=3; ctx.beginPath(); for(let i=0;i<5;i++){ const yy=b.y+b.r+2+i*3; ctx.moveTo(b.x-10,yy); ctx.lineTo(b.x+10,yy+1.5); } ctx.stroke(); } } }; })(drawMechFront);
+
+// 상자 놓기: 손으로 짠 판에는 조각 목록이 없으니, 판 길이를 따라 고르게 넷
+function placeBoxes(){ if(!LV||LV.boss||LV.bonus||LV.id==='play') return; const have=waxes.filter(o=>o.type==='ibox').length; const want=4-have; if(want<=0) return;
+  const pitAt=x=>(typeof PITS!=='undefined')&&PITS.some(P=>x>P.a-250&&x<P.b+250);
+  const x0=(LV.start||400)+2200, x1=(LV.exit||LEN)-1200; let put=0;
+  for(let i=0;i<want*3&&put<want;i++){ const x=x0+(x1-x0)*((i%want)+0.5+(i/want|0)*0.23)/want;
+    if(pitAt(x)||waxes.some(o=>o.alive&&Math.abs(o.x-x)<220)||springs.some(s=>Math.abs(s.x-x)<160)) continue; itemBox(x,170); put++; } }
+startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ placeBoxes(); }catch(e){ console.log(e); } return r; }; })(startLevel);

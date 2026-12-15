@@ -893,7 +893,7 @@ function rockCollide(b,e){ for(const k of rocks){ if(k.low&&b===ball){ const gy=
 function pitDamp(b,dt){ if(!press||!b.on)return; const dx=b.x-press.wx, w=Math.exp(-dx*dx/(2.4*SIG*SIG)), f=1-Math.exp(-3.6*w*(press.depth/DMAX)*dt); b.vx+=(press.pv-b.vx)*f; }
 function stepBall(dt){
   const b=ball; b.inv=Math.max(0,b.inv-dt);
-  const tr=shellR(b.size); b.r+=(tr-b.r)*Math.min(1,dt*10); b.dent=5+b.size*0.5;
+  const tr=shellR(b.size)*(typeof shellScale==='function'?shellScale():1); b.r+=(tr-b.r)*Math.min(1,dt*10); b.dent=5+b.size*0.5;
   b.vy+=G*dt; b.vx*=1-0.04*dt; mechBall(b,dt); b.x+=b.vx*dt; b.y+=b.vy*dt;
   const c=collideGround(b,d,vd,groundE(b));
   const was=b.on; b.on=!!c; b.gT=c?0:b.gT+dt;
@@ -1528,6 +1528,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="stage12.js"></script>
 <script src="pits.js"></script>
 <script src="lines.js"></script>
+<script src="powerups.js"></script>
 <script src="langpick.js"></script>
 <script>requestAnimationFrame(frame);</script>
 </body>

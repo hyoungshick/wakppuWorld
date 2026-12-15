@@ -93,3 +93,50 @@ ITEMS.push(
   {k:'plat',n:IL2('Moving platform','움직이는 발판'),d:IL2('Wait for it, then roll on.','기다렸다가 올라타.'),f:()=>PLATS.map(k=>({x:k.x+k.w/2,y:k.y,r:k.w/2+20}))},
   {k:'plank',n:IL2('Crumbling bridge','무너지는 다리'),d:IL2('Don\'t stop. It falls behind you.','멈추지 마. 지나가면 떨어져.'),f:()=>PLANKS.filter(k=>!k.gone&&k.t<0).slice(0,1).map(k=>({x:k.x+k.w,y:k.y,r:90}))},
   {k:'heart',n:IL2('Heart wax','하트 왁스'),d:IL2('One more life.','목숨이 하나 늘어.'),f:()=>HEARTS.filter(h=>h.alive).map(h=>({x:h.x,y:h.y,r:46}))});
+
+// 구멍 안쪽: 깊이 떨어지는 어둠. 판을 시작할 때 땅이 갑자기 깊어지는 곳을 찾아 둔다
+const PITS=[];
+function findPits(){ PITS.length=0; if(!LV||!LEN) return; let a=null, top=0;
+  const near=x=>{ let m=1e9; for(let d=-2000;d<=2000;d+=100) m=Math.min(m,gY(clamp(x+d,0,LEN))); return m; };
+  for(let x=0;x<=LEN;x+=8){ const deep=gY(x)-near(x)>1100;
+    if(deep&&a==null){ a=x; top=gY(Math.max(0,x-40)); } else if(!deep&&a!=null){ PITS.push({a:a-10,b:x+10,top:Math.min(top,gY(x+40))}); a=null; } } }
+startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ findPits(); }catch(_){ } return r; }; })(startLevel);
+drawMechBack=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const P of PITS){ if(P.b<x0||P.a>x1) continue;
+  const y=P.top+30, g=ctx.createLinearGradient(0,y,0,y+520); g.addColorStop(0,'rgba(90,40,80,0)'); g.addColorStop(0.45,'rgba(70,30,70,.55)'); g.addColorStop(1,'rgba(40,16,48,.92)');
+  ctx.fillStyle=g; ctx.fillRect(P.a,y,P.b-P.a,1600);
+  ctx.fillStyle='rgba(255,255,255,.18)'; for(let i=0;i<4;i++){ const ph=(T*0.35+i/4)%1, xx=P.a+(P.b-P.a)*((i*0.37+0.2)%1); ctx.globalAlpha=1-ph; ctx.beginPath(); ctx.arc(xx,y+420-ph*300,3+ph*3,0,TAU); ctx.fill(); } ctx.globalAlpha=1; } }; })(drawMechBack);
+
+// ───── 약해진 몸: 마리오와 소닉처럼 몇 번만 맞으면 끝
+// 껍질은 한 번 맞으면 금, 두 번째에 깨진다(보스판은 세 번). 속살은 한 번만 맞아도 목숨을 잃는다.
+hurtShell=(function(_h){ return function(nx,ix,iy){ if(ball.inv<=0&&LV&&!LV.boss&&ball.cracks>=1) ball.cracks=2; return _h(nx,ix,iy); }; })(hurtShell);
+hurtFlesh=(function(_h){ return function(q,dir){ if(q.inv<=0&&!(ITEM&&ITEM.act&&ITEM.act.star)) q.m=1; return _h(q,dir); }; })(hurtFlesh);
+
+// ───── 뒤에서 무너지는 다리와 굴러오는 큰 사탕 바위
+const COLL=[];
+function collapseBridge(a,L,ey,slope,o){ o=o||{}; const planks=plankBridge(a+2,a+L-2,ey); planks.forEach((k,i)=>{ k.y=ey+i*slope; k.coll=true; });
+  const C={a,b:a+L,ey,slope,planks,front:a-260,active:false,v:o.v||560,acc:o.acc||70,vmax:o.vmax||980,rot:0,done:false}; COLL.push(C); return C; }
+resetMech=(function(_r){ return function(){ _r(); COLL.length=0; }; })(resetMech);
+function stepCollapse(dt){ const f=focus();
+  for(const C of COLL){ if(C.done) continue;
+    if(!C.active){ if((state==='shell'||state==='flesh')&&f.x>C.a+40&&f.x<C.b){ C.active=true; C.front=C.a-200; C.t=0; if(AC){ const t=AC.currentTime; noise(t,1.2,'lowpass',120,0.7,0.35); tone(t,0.8,'sawtooth',60,40,0.08); } shake=Math.max(shake,10); showNote(tr('runNow'),900); } continue; }
+    C.t+=dt; C.v=Math.min(C.vmax,C.v+C.acc*dt); C.front+=C.v*dt; C.rot+=C.v*dt/90;
+    if(Math.random()<dt*12) shake=Math.max(shake,3);
+    for(const k of C.planks){ if(k.t<0&&!k.gone&&k.x<C.front+40){ k.t=0; k.wait=0.05; plankCrack(k); } }
+    // 바위에 깔리면 끝
+    if((state==='shell'||state==='flesh')&&f.x>C.a-100&&f.x<C.b&&f.x<C.front+110){ if(state==='shell'){ ball.inv=0; ball.cracks=2; } fallPit(); C.active=false; for(const k of C.planks) if(!k.gone){ k.t=-1; } C.front=C.a-260; C.v=560; }
+    if(C.front>C.b+200){ C.done=true; } }
+  // 죽고 나면 다리를 되살려 다시 도전할 수 있게
+  if(state==='respawn') for(const C of COLL){ if(C.active||C.done) continue; for(const k of C.planks){ if(k.gone){ k.gone=false; k.t=-1; k.vy=0; k.y=C.ey+k.i*C.slope; if(!rocks.includes(k)) rocks.push(k); } } C.done=false; }
+}
+stepMech=(function(_s){ return function(dt){ if(LV) stepCollapse(dt); _s(dt); }; })(stepMech);
+drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const C of COLL){ if(!C.active) continue; const x=C.front, r=150;
+  const k=C.planks.find(q=>q.x+q.w>x)||C.planks[C.planks.length-1]; const y=(k?k.y:C.ey)-r+10;
+  ctx.save(); ctx.translate(x,y); ctx.fillStyle='rgba(60,30,50,.2)'; ctx.beginPath(); ctx.ellipse(10,r-6,r*0.9,16,0,0,TAU); ctx.fill(); ctx.rotate(C.rot);
+  ctx.fillStyle='#fff1f5'; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill();
+  ctx.save(); ctx.clip(); for(let i=0;i<6;i++){ ctx.rotate(TAU/6); ctx.fillStyle=i%2?'#ff7aa0':'#ffb3c8'; ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(r*0.6,-r*0.2,r*1.1,-r*0.35); ctx.lineTo(r*1.1,r*0.15); ctx.quadraticCurveTo(r*0.5,r*0.1,0,0); ctx.fill(); } ctx.restore();
+  ctx.strokeStyle='#e2557a'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.stroke(); ctx.rotate(-C.rot);
+  ctx.fillStyle='#4a2338'; ctx.beginPath(); ctx.ellipse(-36,-20,10,14,0,0,TAU); ctx.ellipse(36,-20,10,14,0,0,TAU); ctx.fill(); ctx.strokeStyle='#4a2338'; ctx.lineWidth=7; ctx.beginPath(); ctx.moveTo(-50,-50); ctx.lineTo(-18,-34); ctx.moveTo(50,-50); ctx.lineTo(18,-34); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,30,26,Math.PI*1.1,Math.PI*1.9,true); ctx.stroke(); ctx.restore();
+  for(let i=0;i<3;i++) parts.push({x:x-r*0.6+rnd(-20,20),y:y+r-10,vx:-rnd(60,180),vy:-rnd(80,240),life:0.5,max:0.5,col:pick(['#f5d7a6','#fbefd9']),size:rnd(4,8),g:900,star:false}); } }; })(drawMechFront);
+Object.assign(I18N.en,{runNow:'RUN!'}); Object.assign(I18N.ko,{runNow:'달려!'});
+ITEMS.push({k:'collapse',n:IL2('Collapsing bridge','무너지는 다리'),d:IL2('Something is rolling after you. Run!','뒤에서 뭔가 굴러와. 달려!'),f:()=>COLL.filter(C=>!C.done).slice(0,1).map(C=>({x:C.a+200,y:C.ey,r:110}))});
