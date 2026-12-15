@@ -1,6 +1,6 @@
 # Task gemini-voice-02: re-record the in-game lines in a short game tone
 
-Status: open
+Status: delivered
 Assigned to: Gemini
 Branch: `gemini/voice-02` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-02-report.md`
