@@ -97,3 +97,39 @@ function afterBuild(L){ if(!L||L.boss) return;
 { const _ll=loadLevel; loadLevel=function(id){ WG.lumps=[]; WG.meter=0; _ll(id); afterBuild(LEVELS[id]); }; }
 // 내 껍질이 터지며 나온 조각은 줍지 않는다(바로 다시 입어 버리면 속살로 해야 할 일을 못 한다)
 burstShell=(function(_bs){ return function(byHit,ix,iy){ const n0=shards.length; const r=_bs(byHit,ix,iy); for(let i=n0;i<shards.length;i++) if(!shards[i].src) shards[i].mine=true; return r; }; })(burstShell);
+
+// ════════ 월드 2, 3, 5의 대표 장면 ════════
+const SCN={decor:[]};
+{ const _ll=loadLevel; loadLevel=function(id){ SCN.decor=[]; _ll(id); }; }
+// 2 슬라임 늪: 커다란 슬라임에게 꿀꺽 삼켜졌다가, 뱃속의 발사대로 튀어나온다
+PIECES.gulp={tb:t=>{ t.flat(300).down(340,300).flat(560).up(340,300).flat(360); },
+  fill:(p,w)=>{ const a=p.x0+300, b=p.x0+1540; zone('slow',a+120,b-120); launcher(p.x0+1010,64,-66,1750); GA(p.x0+1100,p.x0+1800,9,380,260); waxField(p.x0+700,p.x0+940,5,14); orb(p.x0+920,150,30,{loot:2,friend:1});
+    SCN.decor.push({kind:'gulp',x0:a,x1:b,top:gY(p.x0+150),in:false,t:0}); }};
+// 3 구슬 골짜기: 구슬 사태와 함께 긴 얼음 비탈을 질주한다
+PIECES.avalanche={tb:t=>{ t.flat(320).down(2400,560).flat(200).up(140,80).flat(520); },
+  fill:(p,w)=>{ zone('ice',p.x0+320,p.x0+2760); chute(p.x0+380,1.1,8,150); chute(p.x0+1300,1.7,6,120); for(let i=0;i<5;i++){ const x=p.x0+760+i*380; tower(x,2+(i%2),54,42); } GL(p.x0+500,p.x0+2600,14,44); GA(p.x0+2780,p.x0+3300,8,260,140); thick(p.x0+3420,90,150,2,{friend:2,loot:2});
+    SCN.decor.push({kind:'avalanche',x0:p.x0+320,x1:p.x0+2900,in:false,t:0}); }};
+// 5 딸깍 탑: 지금까지 구한 친구들이 길가에서 박자에 맞춰 연주하는 마지막 질주
+PIECES.parade={tb:t=>{ t.flat(2700); },
+  fill:(p,w)=>{ for(let i=0;i<12;i++){ const x=p.x0+360+i*185; if(i%4===3) orb(x,170,28,{loot:1}); else block(x,46,54); } keycap(p.x0+1500,120,80); GA(p.x0+1560,p.x0+1900,6,220,120); for(let i=0;i<4;i++) orb(p.x0+2000+i*150,130+(i%2)*90,28); GL(p.x0+300,p.x0+2600,12,44);
+    SCN.decor.push({kind:'parade',x0:p.x0+200,x1:p.x0+2650,in:false,t:0,beat:-1}); }};
+Object.assign(SIGNATURE,{s22:'gulp',s32:'avalanche',s53:'parade'}); for(const k of ['gulp','avalanche','parade']) SIGSET.add(k);
+function stepScenes(dt){ const f=focus(); for(const D of SCN.decor){ const inside=f.x>D.x0&&f.x<D.x1; D.t+=dt;
+    if(D.kind==='gulp'){ const deep=inside&&f.y>D.top+90; if(deep&&!D.in){ D.in=true; D.t=0; sndGoo(1.4); if(AC){ const t=AC.currentTime; tone(t,0.3,'sine',300,90,0.22); } setFace('shock',1); shake=Math.max(shake,5); vib([20,40,30]); } if(!inside&&D.in){ D.in=false; D.t=0; sndPop(6); say('yahoo'); } }
+    else if(D.kind==='avalanche'){ if(inside&&!D.in){ D.in=true; setFace('shock',1.2); shake=Math.max(shake,7); sndThud(0.8); } if(inside&&Math.random()<dt*2.5) shake=Math.max(shake,2.2); if(!inside) D.in=false; }
+    else if(D.kind==='parade'){ if(inside&&AC){ const bi=Math.floor(beatNow()*2); if(bi!==D.beat){ D.beat=bi; const sc=[0,4,7,4,9,7,4,2,0,4,7,11,12,11,7,4]; bell(sc[bi%16]+(bi%4===0?0:12),qt(),0.07); } if(!D.in){ D.in=true; say('yahoo'); } } if(!inside) D.in=false; } } }
+function drawScenes(x0,x1){ for(const D of SCN.decor){ if(D.x1<x0-200||D.x0>x1+200) continue;
+    if(D.kind==='gulp'){ const cx=(D.x0+D.x1)/2, w=(D.x1-D.x0)/2+60, top=D.top, wob=Math.sin(T*2)*10, hgt=250+wob+(D.in?Math.sin(Math.min(1,D.t*3)*Math.PI)*40:0), f=focus();
+      const g=ctx.createLinearGradient(0,top-hgt,0,top+320); g.addColorStop(0,'rgba(190,245,225,.5)'); g.addColorStop(1,'rgba(110,215,180,.62)'); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(cx-w,top+20); ctx.bezierCurveTo(cx-w*1.02,top-hgt*1.25,cx+w*1.02,top-hgt*1.25,cx+w,top+20); ctx.lineTo(cx+w,top+340); ctx.lineTo(cx-w,top+340); ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(cx-w,top+20); ctx.bezierCurveTo(cx-w*1.02,top-hgt*1.25,cx+w*1.02,top-hgt*1.25,cx+w,top+20); ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(cx-w*0.45,top-hgt*0.55,w*0.16,hgt*0.1,-0.5,0,TAU); ctx.fill();
+      const lx=clamp((f.x-cx)/600,-1,1), ey=top-hgt*0.5; for(const s of [-1,1]){ ctx.fillStyle='#fff'; ctx.beginPath(); ctx.ellipse(cx+s*110,ey,34,D.in?8:40,0,0,TAU); ctx.fill(); if(!D.in){ ctx.fillStyle='#3f5a50'; ctx.beginPath(); ctx.arc(cx+s*110+lx*14,ey+6,17,0,TAU); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(cx+s*110+lx*14-6,ey,5,0,TAU); ctx.fill(); } }
+      ctx.strokeStyle='#3f5a50'; ctx.lineWidth=7; ctx.lineCap='round'; ctx.beginPath(); if(D.in) ctx.arc(cx,ey+70,34,0.15*Math.PI,0.85*Math.PI); else ctx.ellipse(cx,ey+84,30,20+Math.sin(T*3)*6,0,0,TAU); ctx.stroke();
+      for(let i=0;i<8;i++){ const bx=cx+(hsh(i*5.1)-0.5)*w*1.5, by=top+300-((T*40*(0.5+hsh(i))+hsh(i*3)*400)%(hgt+260)); ctx.strokeStyle='rgba(255,255,255,.6)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(bx,by,6+hsh(i)*8,0,TAU); ctx.stroke(); } }
+    else if(D.kind==='parade'){ const n=clamp(typeof villageCount==='function'?villageCount():0,4,22), step=(D.x1-D.x0)/n, bp=beatNow();
+      for(let i=0;i<n;i++){ const x=D.x0+step*(i+0.5), gy=gY(x), ph=(bp+(i%2)*0.5)%1, j=Math.sin(Math.min(1,ph*1.6)*Math.PI)*26, f=focus(), near=Math.abs(f.x-x)<700;
+        bkMallang(x,gy-22-(near?j:0)-150,20,FRIENDC[i%7],{face:near?'happy':'',sq:near?(1-j/26)*0.1:0}); ctx.fillStyle='rgba(255,250,240,.9)'; ctx.beginPath(); ctx.roundRect(x-30,gy-150,60,12,6); ctx.fill(); ctx.fillStyle='rgba(200,180,240,.7)'; ctx.fillRect(x-4,gy-140,8,140);
+        if(near&&ph<0.5) bkNote(x+18,gy-210-ph*60,20,1-ph*2,FRIENDC[(i+3)%7]); }
+      for(let i=0;i<10;i++){ const x=D.x0+(D.x1-D.x0)*i/9, y=gY(x)-330-Math.sin(i*1.3)*20; ctx.fillStyle=FRIENDC[i%7]; ctx.beginPath(); ctx.moveTo(x-16,y); ctx.lineTo(x+16,y); ctx.lineTo(x+Math.sin(T*3+i)*5,y+34); ctx.fill(); } } } }
+{ const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepScenes(dt); }; }
+{ const _mb=drawMechBack; drawMechBack=function(x0,x1){ _mb(x0,x1); drawScenes(x0,x1); }; }

@@ -4,6 +4,7 @@
 Object.assign(I18N.en,{skip:'Skip',story:'Story',tapNext:'Tap to continue'});
 Object.assign(I18N.ko,{skip:'건너뛰기',story:'이야기',tapNext:'눌러서 넘기기'});
 const FRIENDC=['#9fe0c8','#ffd27a','#9ec4f2','#f8b5ce','#c6a7f3','#ffc8a8','#b9e59a'];
+const BKCAM=[[1.02,1.12,1,0.3],[1.14,1.03,0,-1],[1.03,1.13,-1,0.4],[1.12,1.03,1,0],[1.02,1.16,-0.6,0.5],[1.04,1.2,0,0.2],[1.1,1.02,0.5,-0.5]];
 const BOOK={on:false,kind:'',pages:null,i:0,t:0,done:null,tok:0};
 
 // ───────── 그리는 도구
@@ -59,20 +60,20 @@ const BOOKS={
      for(let i=0;i<3;i++){ ctx.fillStyle='rgba(120,90,110,.25)'; ctx.font='800 '+(20*u)+'px system-ui'; ctx.fillText(LANG==='ko'?'뚜벅':'tromp',W*(0.2+i*0.3),H*0.55+Math.sin(t*6+i)*4); } }},
   {en:'At the very end of the line walked one little Mallang in a cracked shell. Its name had slipped out through the crack, but it was still awake.',
    ko:'행렬의 맨 끝에는 금 간 껍질을 입은 작은 말랑이가 걸어가고 있었습니다. 이름은 금 사이로 새어 나가 버렸지만, 그 말랑이는 깨어 있었습니다.',
-   draw:t=>{ const u=U(); bkSky('#e9dcf0','#f3e6ea','#fbf3e6'); bkHills(H*0.78,'#efe4d8',10*u,0.01,0); for(let i=1;i<5;i++) bkMallang(W*0.62+i*120*u,H*0.8,30*u,FRIENDC[i],{shell:true,face:'sleep',helm:'#d8c8ad'});
-     const x=W*0.36, y=H*0.62; bkMallang(x,y,90*u,'#8fdcc5',{shell:true,crack:true,glow:true,face:'',lx:0.6,blink:((t*0.4)%1)>0.93});
+   draw:t=>{ const u=U(); bkSky('#e9dcf0','#f3e6ea','#fbf3e6'); bkHills(H*0.78,'#efe4d8',10*u,0.01,0); for(let i=1;i<5;i++) bkMallang(W*0.62+i*120*u+t*16*u,H*0.8-Math.abs(Math.sin(t*5+i))*5*u,30*u,FRIENDC[i],{shell:true,face:'sleep',helm:'#d8c8ad'});
+     const x=W*0.36, y=H*0.62; bkMallang(x,y,90*u,'#8fdcc5',{shell:true,crack:true,glow:true,face:'',lx:Math.sin(t*1.1)*0.75,sq:Math.sin(t*9)*0.012,blink:((t*0.4)%1)>0.93});
      for(let i=0;i<4;i++){ const k=((t*0.3+i/4)%1); bkNote(x+30*u+k*120*u,y-90*u-k*120*u,(18+k*6)*u,1-k,'#7ccab0'); } }},
   {en:'And one morning, the crack split wide open...',
    ko:'그리고 어느 아침, 그 금이 쩍 벌어졌습니다...',
    draw:t=>{ const u=U(); bkSky('#ffe1d0','#fff0dc','#fff8e8'); const x=W/2, y=H*0.55, r=120*u; const k=Math.min(1,t/2.4);
      const g=ctx.createRadialGradient(x,y,0,x,y,r*2.4); g.addColorStop(0,'rgba(255,236,180,'+(0.3+0.5*k)+')'); g.addColorStop(1,'rgba(255,236,180,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-     bkMallang(x,y,r,'#8fdcc5',{shell:true,crack:true,glow:true,face:k>0.7?'shock':'',lx:0});
+     bkMallang(x+Math.sin(t*38)*k*k*5*u,y+Math.cos(t*31)*k*k*3*u,r,'#8fdcc5',{shell:true,crack:true,glow:true,face:k>0.7?'shock':'',lx:Math.sin(t*2)*(1-k)*0.5,sq:Math.sin(t*14)*0.03*k});
      ctx.save(); ctx.translate(x,y); ctx.strokeStyle='rgba(255,214,120,.95)'; ctx.lineWidth=3*u; ctx.lineJoin='round'; const n=Math.floor(k*9);
      for(let i=0;i<n;i++){ const a=i*0.7+0.3; ctx.beginPath(); ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r); ctx.lineTo(Math.cos(a+0.15)*r*0.7,Math.sin(a+0.15)*r*0.7); ctx.lineTo(Math.cos(a-0.1)*r*0.45,Math.sin(a-0.1)*r*0.45); ctx.stroke(); } ctx.restore();
      if(k>=1&&((t*20)|0)%2) { ctx.fillStyle='rgba(255,255,255,.25)'; ctx.fillRect(0,0,W,H); } }} ],
  end:[
   {line:0,draw:t=>{ const u=U(); bkSky('#ffd9c8','#ffeedd','#fff8ea'); const x=W/2, y=H*0.58; const g=ctx.createRadialGradient(x,y,0,x,y,260*u); g.addColorStop(0,'rgba(255,220,150,.7)'); g.addColorStop(1,'rgba(255,220,150,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-     bkMallang(x,y,80*u,'#8fdcc5',{face:'happy'}); ctx.save(); ctx.translate(x+6*u,y-110*u); ctx.rotate(Math.sin(T*2)*0.1); ctx.fillStyle='#ffcf7a'; ctx.beginPath(); ctx.ellipse(0,0,16*u,20*u,0,0,TAU); ctx.fill(); ctx.restore();
+     { const hp=Math.abs(Math.sin(Math.max(0,t-1.2)*3.2))*Math.min(1,Math.max(0,t-1.2))*38*u; bkMallang(x,y-hp,80*u,'#8fdcc5',{face:'happy',sq:(hp<4*u&&t>1.4)?0.1:-0.04}); } ctx.save(); ctx.translate(x+6*u,y-110*u); ctx.rotate(Math.sin(T*2)*0.1); ctx.fillStyle='#ffcf7a'; ctx.beginPath(); ctx.ellipse(0,0,16*u,20*u,0,0,TAU); ctx.fill(); ctx.restore();
      ctx.save(); ctx.font='900 '+(44*u)+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; ctx.textAlign='center'; ctx.globalAlpha=Math.min(1,t/1.5); ctx.lineWidth=8*u; ctx.strokeStyle='#e9862f'; ctx.strokeText(LANG==='ko'?'초롱':'Chorong',x,H*0.2); ctx.fillStyle='#fff8ea'; ctx.fillText(LANG==='ko'?'초롱':'Chorong',x,H*0.2); ctx.restore(); }},
   {line:1,draw:t=>{ const u=U(); bkSky('#ffd6e8','#ffe9d9','#fff6e2'); bkHills(H*0.7,'#f6cfe0',20*u,0.006,0); for(let i=0;i<9;i++){ const x=W*(0.06+i*0.11), j=Math.abs(Math.sin(t*3.2+i*0.7)), y=H*0.82-j*22*u; bkMallang(x,y,(i===4?34:24)*u,i===4?'#8fdcc5':FRIENDC[i%7],{face:'happy'}); bkNote(x,y-50*u-((t*50+i*13)%70)*u,16*u,1-((t*50+i*13)%70)/70,FRIENDC[(i+3)%7]); } }},
   {line:2,draw:t=>{ const u=U(); bkSky('#e8d6ee','#f3e3e8','#fbefe2'); bkCandle(W*0.62,H*0.86,0.85*u,{layers:1,small:true}); const k=Math.min(1,t/3); const gx=W*0.3+k*W*0.22, gy=H*0.8-Math.sin(k*Math.PI)*40*u; ctx.save(); ctx.translate(gx,gy); ctx.scale(1.6*u,1.6*u); drawStub(0,0,true,false); ctx.restore(); eyes(gx,gy-30*u*1.6*0.5,20*u,'happy',0,0,false); }},
@@ -112,7 +113,8 @@ function bookPage(i){ const P=BOOK.pages; if(i>=P.length) return bookEnd(); BOOK
   const t0=performance.now(); speakLine(text,LANG).then(()=>{ if(BOOK.tok!==tok||!BOOK.on) return; bookEl.querySelector('.next').textContent=tr('tapNext')+' ›'; const wait=Math.max(900,2600-(performance.now()-t0)); setTimeout(()=>{ if(BOOK.tok===tok&&BOOK.on) bookPage(i+1); },wait); }); }
 function bookEnd(){ if(!BOOK.on) return; BOOK.on=false; BOOK.tok++; stopSpeak(); bookEl.hidden=true; const d=BOOK.done; BOOK.done=null; if(d) d(); }
 bookEl.addEventListener('pointerdown',e=>{ if(e.target.classList.contains('skip')){ e.stopPropagation(); bookEnd(); return; } if(BOOK.t<0.5) return; bookPage(BOOK.i+1); });
-{ const _r=render; render=function(dt){ if(!BOOK.on) return _r(dt); BOOK.t+=dt; ctx.setTransform(DPR,0,0,DPR,0,0); const p=BOOK.pages[BOOK.i]; const H0=H, hh=Math.round(H0*0.8); if(p){ H=hh; ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,hh); ctx.clip(); try{ p.draw(BOOK.t); }catch(e){ } ctx.restore(); H=H0; ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(cv,0,(hh-2)*DPR,W*DPR,2*DPR,0,hh*DPR,W*DPR,(H0-hh)*DPR+1); ctx.setTransform(DPR,0,0,DPR,0,0); }
+{ const _r=render; render=function(dt){ if(!BOOK.on) return _r(dt); BOOK.t+=dt; ctx.setTransform(DPR,0,0,DPR,0,0); const p=BOOK.pages[BOOK.i]; const H0=H, hh=Math.round(H0*0.8); if(p){ H=hh; ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,hh); ctx.clip(); try{ // 카메라: 장마다 천천히 다가가거나 물러나며 옆으로 흐른다
+      const c=p.cam||BKCAM[BOOK.i%BKCAM.length], k=Math.min(1,BOOK.t/9), e=k*(2-k), z=c[0]+(c[1]-c[0])*e, px=c[2]*(z-1)*W*0.45*(e*2-1), py=c[3]*(z-1)*hh*0.45*(e*2-1); ctx.translate(W/2+px,hh/2+py); ctx.scale(z,z); ctx.translate(-W/2,-hh/2); p.draw(BOOK.t); }catch(e){ } ctx.restore(); H=H0; ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(cv,0,(hh-2)*DPR,W*DPR,2*DPR,0,hh*DPR,W*DPR,(H0-hh)*DPR+1); ctx.setTransform(DPR,0,0,DPR,0,0); }
     // 장이 바뀔 때 부드럽게
     if(BOOK.t<0.4){ ctx.fillStyle='rgba(255,250,244,'+(1-BOOK.t/0.4)+')'; ctx.fillRect(0,0,W,H); } const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.4,W/2,H/2,Math.max(W,H)*0.75); vg.addColorStop(0,'rgba(90,60,90,0)'); vg.addColorStop(1,'rgba(90,60,90,.18)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H); }; }
 

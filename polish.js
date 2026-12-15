@@ -1,7 +1,7 @@
 // ════════ 다듬기: 목표를 미리 보여 주기, 지도의 스테이지 카드, 구한 친구 표시, 상황별 표정, 언어 일관성 ════════
 'use strict';
-Object.assign(I18N.en,{gExit:'Reach the exit',gHid:'Rescue hidden friends',gBossA:'No respawn',gBossB:'Under 2 minutes',gBoss:'Defeat the boss',play:'Play',bestT:'Best',chalDone:'Challenge complete!',again2:'Let\'s try again!',goals:'Goals'});
-Object.assign(I18N.ko,{gExit:'출구 도착',gHid:'숨은 친구 구하기',gBossA:'다시 시작 없이',gBossB:'2분 안에',gBoss:'보스 물리치기',play:'시작',bestT:'최고 기록',chalDone:'도전 성공!',again2:'다시 해 보자!',goals:'목표'});
+Object.assign(I18N.en,{panHint:'Roll back onto the scale pan!',gExit:'Reach the exit',gHid:'Rescue hidden friends',gBossA:'No respawn',gBossB:'Under 2 minutes',gBoss:'Defeat the boss',play:'Play',bestT:'Best',chalDone:'Challenge complete!',again2:'Let\'s try again!',goals:'Goals'});
+Object.assign(I18N.ko,{panHint:'뒤의 저울 발판에 올라가 보세요!',gExit:'출구 도착',gHid:'숨은 친구 구하기',gBossA:'다시 시작 없이',gBossB:'2분 안에',gBoss:'보스 물리치기',play:'시작',bestT:'최고 기록',chalDone:'도전 성공!',again2:'다시 해 보자!',goals:'목표'});
 // 설정 창의 소리, 진동 글자가 언어를 바꾼 직후에도 따라오게
 applyLang=(function(_al){ return function(){ _al(); syncSet(); }; })(applyLang);
 
@@ -73,6 +73,8 @@ function stepPolish(dt){ if(!LV||titleOn||stage.cleared) return; const f=focus()
   POL.chalT-=dt; if(POL.chalT<=0){ POL.chalT=0.25; if(!LV.boss&&PROGK[LV.id]){ const ok=!!chalOf(LV.id).t(); if(ok&&!POL.chalWas){ POL.chalWas=true; bubble('★ '+tr('chalDone'),2); if(AC){ const q=qt(); [4,7,11,14].forEach((n,i)=>bell(n,q+i*S16,0.15)); } vib([10,20,30]); showGoals(LV.id,2200); } } }
   // 떠 있는 왁스 위에 가만히 얹혀 땅을 눌러도 못 움직이는 상황을 풀어 준다
   { const bs=state==='shell'?[ball]:state==='flesh'?drops:[]; for(const q of bs){ if(q.stick||q.frz>0||MECH.captured) continue; if(q.gT>1.1&&Math.hypot(q.vx,q.vy)<30){ q.perch=(q.perch||0)+dt; if(q.perch>0.5){ q.perch=0; q.vx=(SK.dir||1)*280; q.vy=-240; } } else q.perch=0; } }
+  // 저울 발판을 뛰어넘어 닫힌 문 앞에 서 있으면 발판을 알려 준다
+  for(const sc of MECH.scales){ if(sc.open) continue; const g=sc.gate; if(f.x>sc.x+120&&f.x<g.x+10&&g.x-f.x<140){ sc.wait=(sc.wait||0)+dt; if(sc.wait>1.4){ sc.wait=-6; bubble('← '+tr('panHint'),2.6); } } else if((sc.wait||0)>0) sc.wait=0; }
   // 숨은 친구를 발견하면 그쪽을 보며 기뻐한다
   if(state==='shell'||state==='flesh') for(const o of waxes){ if(!o.alive||!o.hidden||o.found||o.spot) continue; if(Math.abs(o.x-f.x)<520&&Math.abs(o.y-f.y)<420){ o.spot=true; if(state==='shell') setFace('happy',1.4); bubble('!',1.1); say('wow'); break; } }
   // 높은 낭떠러지 앞에서 천천히 다가가면 긴장한다
