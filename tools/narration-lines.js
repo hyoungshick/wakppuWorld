@@ -1,8 +1,8 @@
 // 내레이션 목록 만들기: 게임에 실제로 들어 있는 문장을 모아 narration/lines.json을 쓰고,
 // 아직 녹음이 없는 줄만 narration/todo.json에 따로 쓴다.  사용법: node tools/narration-lines.js
-const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+let pw; try{ pw=require('playwright'); }catch(_){ pw=require('/opt/npm-tools/node_modules/playwright'); } const { chromium }=pw;
 const fs=require('fs'), path=require('path'); const root=path.join(__dirname,'..');
-(async()=>{ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+(async()=>{ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
   const pg=await b.newPage(); await pg.goto('file://'+root+'/index.html?unlock=1'); await pg.waitForTimeout(700);
   const out=await pg.evaluate(()=>{ const L=[]; const add=(where,lang,text)=>{ if(!text) return; const key=narrKey(lang,text); if(!L.some(x=>x.key===key)) L.push({key,lang,where,text}); };
     for(const k of ['intro','outro','open','end']) BOOKS[k].forEach((p,i)=>{ add('book.'+k+'.'+i,'en',p.en); add('book.'+k+'.'+i,'ko',p.ko); });

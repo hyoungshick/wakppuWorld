@@ -31,5 +31,29 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   // 6. progress is saved at the moment of clearing
   const sv=await pg.evaluate(()=>{ localStorage.removeItem('wakppu.prog'); for(const k in PROG.st) delete PROG.st[k]; PROG.hid={}; __g.startLevel('s12'); for(let i=0;i<60;i++) __g.step(1/120); stage.hidBits=5; clearStage(); const p=JSON.parse(localStorage.getItem('wakppu.prog')||'{}'); return {st:p.st&&p.st.s12,hid:p.hid&&p.hid.s12,v:villageCount()}; });
   if(!sv.st||!(sv.st.b&1)||sv.hid!==5||sv.v!==2) R.fail.push('save at clear '+JSON.stringify(sv));
+  // 7. the 1-1 teaching ledges are low and a short or a long press both clear them
+  const led=await pg.evaluate(()=>{ const g=__g, bad=[]; beatNow=()=>T/BEAT; g.startLevel('s11'); const ws=rocks.filter(k=>k.teach).map(k=>({x:k.x,h:Math.round(gB(k.x-12)-k.y)}));
+    for(const w of ws){ if(w.h>110) bad.push('ledge '+w.x+' is '+w.h+' high'); for(const hold of [30,110]){ g.startLevel('s11'); g.breakOut(); for(let i=0;i<60;i++) g.step(1/120); toShell(w.x-130,1); for(let i=0;i<90;i++) g.step(1/120);
+        g.hold(w.x-50); for(let i=0;i<hold;i++) g.step(1/120); g.up(); let ok=false; for(let i=0;i<300;i++){ g.step(1/120); if(focus().x>w.x+60) ok=true; } if(!ok) bad.push('ledge '+w.x+' not cleared with hold '+hold); } }
+    if(ws.length!==2) bad.push('teach ledges='+ws.length); return bad; });
+  R.fail.push(...led);
+  // 8. dash pads: present in the roll stages, never under wax, a foe or a spring, and they do boost
+  const dash=await pg.evaluate(()=>{ const g=__g, bad=[]; beatNow=()=>T/BEAT;
+    for(const w of ORDER) for(const id of w){ g.startLevel(id); const chase=id==='s24'||id==='s54'; if(id[0]==='b'||chase){ if(id[0]==='b'&&DASH.length) bad.push(id+' has a dash pad'); continue; } if(!DASH.length) bad.push(id+' has no dash pad');
+      for(const p of DASH){ if(waxes.some(o=>o.alive&&!o.float&&o.type!=='plate'&&o.x>p.x&&o.x<p.x+p.w)) bad.push(id+' pad '+Math.round(p.x)+' under wax'); if(springs.some(s=>s.x>p.x-20&&s.x<p.x+p.w+20)) bad.push(id+' pad '+Math.round(p.x)+' on a spring'); } }
+    g.startLevel('s12'); const p=DASH.slice().sort((a,b)=>a.x-b.x)[0]; toShell(p.x+60,1); let v=0; for(let i=0;i<120;i++){ g.step(1/120); v=Math.max(v,ball.vx); } if(v<1200) bad.push('dash pad boost only '+Math.round(v)); return bad; });
+  R.fail.push(...dash);
+  // 8b. after every low gap there is enough wax (or a spring) to put the shell back on
+  const lowg=await pg.evaluate(()=>{ const bad=[]; for(const w of ORDER) for(const id of w){ __g.startLevel(id); for(const k of rocks){ if(!k.low) continue; const x=k.x+k.w/2, n=WG.lumps.filter(q=>q.x>x&&q.x<x+760).length; if(n<WG.need&&!springs.some(s=>s.x>x&&s.x<x+760)) bad.push(id+' low gap at '+Math.round(x)+' has only '+n+' wax lumps after it'); } } return bad; });
+  R.fail.push(...lowg);
+  // 9. text: both languages have every key, every story line exists in both, in-stage Korean stays in the short game tone, and every line has a recording
+  const txt=await pg.evaluate(()=>{ const bad=[], lines=[]; for(const k of Object.keys(I18N.en)) if(!(k in I18N.ko)) bad.push('ko lacks '+k); for(const k of Object.keys(I18N.ko)) if(!(k in I18N.en)) bad.push('en lacks '+k);
+    for(const id of Object.keys(LEVELS)){ const st=LEVELS[id].story; if(!st){ if(id!=='play') bad.push(id+' has no story lines'); continue; } for(const k of Object.keys(st)){ const v=st[k]; if(!v.en||!v.ko||v.en.length!==v.ko.length) bad.push(id+'.'+k+' languages differ');
+        for(const t of v.ko||[]) if(/(니다|세요|어요|아요|해요)[.!?]*$/.test(t)) bad.push(id+'.'+k+' polite ending: '+t); for(const lang of ['en','ko']) for(const t of v[lang]||[]) lines.push(narrKey(lang,t)); } }
+    for(const k of ['intro','outro','open','end']) for(const pg of BOOKS[k]) for(const lang of ['en','ko']) lines.push(narrKey(lang,pg[lang]));
+    return {bad,lines}; });
+  R.fail.push(...txt.bad);
+  { const mani=JSON.parse(require('fs').readFileSync(path.resolve(__dirname,'../../audio/manifest.json'),'utf8')).sounds; const miss=[...new Set(txt.lines)].filter(k=>!mani[k]); if(miss.length) R.fail.push(miss.length+' narration lines have no recording (run node tools/narration-lines.js)');
+    for(const k of Object.keys(mani)) for(const f of mani[k].files||[]) if(!require('fs').existsSync(path.resolve(__dirname,'../../audio',f))){ R.fail.push('manifest file missing: '+f); break; } }
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();

@@ -2,7 +2,7 @@
 // 굴러서는 못 넘는 벽 앞에서 '누르기, 떼기'를 반드시 한 번씩 해 보게 한다. 실패해도 그 자리에서 다시 하면 된다.
 'use strict';
 Object.assign(I18N.en,{tSkill:'Tap here to use your skill!'});
-Object.assign(I18N.ko,{tSkill:'여기를 눌러 스킬을 써 보세요!'});
+Object.assign(I18N.ko,{tSkill:'여기를 눌러 스킬을 써 봐!'});
 LEVELS.s11.build=(function(_b){ return function(){ _b();
   // 첫 벽: 굴러서는 못 넘는다. 벽 앞을 꾹 눌렀다 떼면 뛰어넘는다
   // 턱은 낮게: 살짝만 눌렀다 떼어도 넘는다
@@ -10,8 +10,7 @@ LEVELS.s11.build=(function(_b){ return function(){ _b();
   // 두 번째 턱은 조금 더 높다. 깊게 누를수록 높이 뜬다
   wall(3860,Math.min(gY(3860),gY(3904))-104,404,44,{teach:2});
   arc(3180,3340,3,140,40); arc(3800,3960,3,170,40); }; })(LEVELS.s11.build);
-{ const L=LEVELS.s11; L.lift=[2330,4000]; L.story.wall={en:['The road was blocked by a wall too high to roll over. Press the ground in front, then let go!'],ko:['굴러서는 못 넘는 벽이 길을 막고 있었습니다. 앞의 땅을 꾹 눌렀다가 떼어 보세요!']};
-  (L.marks=L.marks||[]).push([3000,'wall']); }
+{ const L=LEVELS.s11; L.lift=[2330,4000]; (L.marks=L.marks||[]).push([3000,'wall']); }
 // 벽 앞에서는 손가락 힌트가 사라지지 않게: 실제로 벽을 넘을 때까지 보여 준다
 drawHint=(function(_dh){ return function(){ if(LV&&LV.id==='s11'&&state==='shell'&&!titleOn&&!stage.cleared&&!press){ const f=focus();
       for(const k of rocks){ if(!k.teach||k.passed) continue; if(f.x>k.x+k.w){ k.passed=true; if(!stats.launched) stats.launched=true; sparkle(f.x,f.y,8); continue; }

@@ -7,8 +7,8 @@
 // ───────── 말 (월드, 스테이지, 동료, 지도)
 Object.assign(I18N.en,{next:'Next',map:'Map',boss:'Boss',locked:'Locked',bossLock:n=>'Collect '+n+' more stamps to open',wclear:'World Clear!',bossT:'BOSS',noFall:'No Respawn',fast:'Under 2:00',theEnd:'The End',thanks:'Thank you for playing',swap:'Friend swap',
   w1:'Wax Hill',w2:'Slime Swamp',w3:'Marble Valley',w4:'Mallang Forest',w5:'Click Tower',pick:'Who rides along?'});
-Object.assign(I18N.ko,{next:'다음',map:'지도',boss:'보스',locked:'잠김',bossLock:n=>'도장 '+n+'개를 더 모으면 열립니다',wclear:'월드 클리어',bossT:'보스',noFall:'다시 시작 없이',fast:'2분 안에',theEnd:'끝',thanks:'함께해 주셔서 고맙습니다',swap:'동료 교대',
-  w1:'왁스 언덕',w2:'슬라임 늪',w3:'구슬 골짜기',w4:'말랑이 숲',w5:'딸깍 탑',pick:'누구와 함께 갈까요?'});
+Object.assign(I18N.ko,{next:'다음',map:'지도',boss:'보스',locked:'잠김',bossLock:n=>'도장 '+n+'개를 더 모으면 열린다',wclear:'월드 클리어',bossT:'보스',noFall:'다시 시작 없이',fast:'2분 안에',theEnd:'끝',thanks:'함께해 주셔서 고맙습니다',swap:'동료 교대',
+  w1:'왁스 언덕',w2:'슬라임 늪',w3:'구슬 골짜기',w4:'말랑이 숲',w5:'딸깍 탑',pick:'누구와 함께 갈까?'});
 const L2=(en,ko)=>({en:[].concat(en),ko:[].concat(ko)});
 function nm(o){ return o?(o[LANG]||o.en):''; }
 
@@ -40,9 +40,6 @@ defStage('s12',{en:'Village Back Road',ko:'마을 뒷길'},{
     .up(500,70).flat(300).mark('g2').flat(500).waves(2,1000,60).mark('c2').flat(900).mark('sp3').flat(300).down(900,150).flat(400).mark('g3').flat(450).mark('sp4').flat(400)
     .mark('c3').flat(1100).step(70).flat(700).mark('g4').flat(500).mark('sp5').flat(300).down(1300,190).flat(600).mark('c4').flat(1500); extTB(t,5000); t.flat(900); return t; },
   tap:null, lift:[0,0],
-  story:{start:L2('The village was empty. Wax had paved its back road shut.','마을은 텅 비어 있었고, 뒷길은 왁스로 덮여 있었습니다.'),tap:L2('Roll straight under a low gap and the shell squishes flat to slip through. You can also tap to pop it.','낮은 틈은 그대로 굴러 들어가면 껍질이 납작하게 눌리며 빠져나갑니다. 톡 쳐서 껍질을 깨도 됩니다.'),
-    friend:L2('A shell broke, and a little song rang out.','껍질이 부서지자 짧은 노래가 울렸습니다.'),hidden:L2('A sleeping friend woke up!','잠들어 있던 친구가 깨어났습니다.'),
-    exit:L2('The first friends of the village were free again.','마을의 첫 친구들이 다시 자유로워졌습니다.')},
   build(M){ spring(300); hid(160,0); GL(500,880,4);
     // 첫 틈: 껍질은 못 지나가고 속살만 지나간다. 바로 뒤에 샘
     lowGap(M.g1+200,40); GL(M.g1-300,M.g1+100,3); spring(M.sp1); soldier(M.sp1+500,{range:30});
@@ -61,8 +58,6 @@ defStage('s13',{en:'Paved Road',ko:'포장된 길'},{
   terrain(){ const t=TB(560); t.flat(800).down(600,90).mark('p1').down(900,60).flat(400).mark('sp1').flat(500).mark('t1').flat(700).down(500,80).mark('p2').flat(900).up(300,40).mark('sp2').flat(500)
     .mark('t2').flat(600).waves(1,900,70).down(700,120).mark('p3').down(1200,120).flat(400).mark('sp3').flat(500).mark('t3').flat(500).step(70).flat(700).mark('p4').down(1500,200).flat(500).mark('sp4').flat(400)
     .mark('t4').flat(600).waves(2,1000,80).flat(1400); return t; },
-  story:{start:L2('The army had paved the road with hard wax. You can\'t press it.','군단이 깔아 놓은 왁스 길은 딱딱해서 눌리지 않습니다.'),
-    pave:L2('Crack the paving to bring the soft ground back.','포장을 깨면 말랑한 땅이 돌아옵니다.'),exit:L2('Behind the paved road, the army\'s march went on toward the swamp.','포장된 길 너머로 군단의 행군로가 늪까지 이어져 있었습니다.')},
   build(M){ spring(300); GL(500,800,3); hid(150,0);
     plateRun(M.p1,M.p1+700); GL(M.p1,M.p1+700,5,40); at(M.p1-200,()=>story('pave'));
     spring(M.sp1); thick(M.t1,96,150,3,{friend:2}); GL(M.t1-300,M.t1-100,2); soldier(M.t1+500,{range:30});
@@ -77,8 +72,6 @@ defStage('s13',{en:'Paved Road',ko:'포장된 길'},{
 defStage('s14',{en:'Wax Slide',ko:'촛농 내리막'},{
   terrain(){ const t=TB(420); t.flat(900).mark('sp0').flat(400).mark('ch').down(1400,180).flat(200).down(1400,170).mark('sp1').flat(300).down(1500,180).flat(200).waves(2,900,60).down(1500,180).mark('sp2').flat(300)
     .down(1600,200).flat(200).down(1500,160).mark('end').flat(600).mark('sp3').flat(400).up(500,60).flat(1400); extTB(t,6000); t.flat(900); return t; },
-  story:{start:L2('The Great Candle noticed Wakppu Ball.','큰 초가 왁뿌볼을 알아챘습니다.'),chase:L2('Hot wax is pouring down from behind! Keep rolling!','뒤에서 뜨거운 촛농이 밀려옵니다. 멈추지 말고 굴러가세요!'),
-    safe:L2('The wave of wax cooled at the bottom of the hill.','촛농 물결은 언덕 아래에서 식어 굳었습니다.'),exit:L2('At the end of the hill, someone big was waiting.','언덕 끝에서 커다란 누군가가 기다리고 있었습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(150,0); GL(500,1100,4);
     chase('wave',M.ch,M.end,{v:400,acc:7,vmax:600,lag:1150});
     // 박자 간격의 연쇄 왁스
@@ -94,8 +87,6 @@ defStage('s14',{en:'Wax Slide',ko:'촛농 내리막'},{
 // ════════ 월드 2 슬라임 늪: 찐득 ════════
 defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
   terrain(){ const t=TB(600); t.flat(1000).mark('w1').flat(900).mark('sp1').flat(600).mark('w2').flat(1000).mark('sp2').flat(500).down(600,80).mark('w3').flat(1200).mark('sp3').flat(500).mark('w4').flat(1300).mark('sp4').flat(600).mark('w5').flat(1300).mark('sp5').flat(1400); extTB(t,5000); t.flat(900); return t; },
-  story:{start:L2('In the swamp, everything stuck and slowed down.','늪에서는 무엇이든 달라붙고 느려졌습니다.'),wall:L2('Squish into a sticky wall, then press and let go to climb.','속살로 끈적한 벽에 붙은 채 눌렀다 떼면 위로 뛰어오릅니다.'),
-    exit:L2('Sparkle and Wakppu Ball learned to climb walls together.','반짝이와 왁뿌볼은 벽에 붙어 오르는 법을 익혔습니다.')},
   build(M){ spring(300); GL(500,900,3); hid(140,0);
     // 첫 벽: 껍질로는 못 넘는 높은 벽. 톡 쳐서 속살이 되어 붙어 오른다. 벽 위에 샘
     const wall1=(x,h,top)=>{ const gy=gY(x); stickyWall(x,gy-h,h+60,60); rocks.push({x:x+60,y:gy-h,w:260,h:h+60}); if(top) spring(x+190,{y:0}); return gy-h; };
@@ -111,8 +102,6 @@ defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
 defStage('s22',{en:'Wax Rain',ko:'촛농 비'},{
   terrain(){ const t=TB(600); t.flat(900).mark('d1').flat(1500).mark('sp1').flat(400).mark('slow1').flat(1200).mark('sp2').flat(400).down(500,60).mark('d2').flat(1800).mark('sp3').flat(400).up(400,50).mark('slow2').flat(1400).mark('sp4').flat(300)
     .mark('d3').flat(2000).mark('sp5').flat(400).down(800,100).flat(1600); extTB(t,6000); t.flat(900); return t; },
-  story:{start:L2('Wax-carrier soldiers hung from the roots, dripping hot wax.','천장에는 촛농이들이 매달려 뜨거운 촛농을 떨어뜨렸습니다.'),drip:L2('Drops fall on the beat. Read the rhythm, or launch up and smash them.','촛농은 박자에 맞춰 떨어집니다. 틈을 보아 지나가거나 아래에서 쏘아 맞히세요.'),
-    exit:L2('Past the wax rain, the swamp opened wide.','촛농 비를 지나자 늪이 넓게 펼쳐졌습니다.')},
   build(M){ spring(300); hid(140,0); GL(500,880,3); at(M.d1-400,()=>story('drip'));
     for(let i=0;i<4;i++) dripper(M.d1+250+i*330,300,2,i*0.25); GL(M.d1+100,M.d1+1400,8,40);
     spring(M.sp1); zone('slow',M.slow1,M.slow1+900); GL(M.slow1,M.slow1+900,6,40); soldier(M.slow1+1050,{range:30}); spring(M.sp2);
@@ -124,8 +113,6 @@ defStage('s22',{en:'Wax Rain',ko:'촛농 비'},{
 
 defStage('s23',{en:'Swamp Scales',ko:'늪 위의 저울'},{
   terrain(){ const t=TB(600); t.flat(1000).mark('s1').flat(900).mark('sp1').flat(500).mark('s2').flat(1100).mark('sp2').flat(400).down(500,60).mark('s3').flat(1000).mark('w1').flat(900).mark('sp3').flat(500).mark('s4').flat(1100).mark('sp4').flat(1600); extTB(t,5000); t.flat(900); return t; },
-  story:{start:L2('Across the swamp, friends were trapped behind wooden gates.','저울 너머에 갇힌 친구들이 보였습니다.'),scale:L2('The scale tipped and the gate creaked open!','저울이 기울고 문이 삐걱 열렸습니다!'),
-    heavy:L2('Only a big shell is heavy enough to tip the scale. Grow first!','큰 껍질만 저울을 누를 수 있습니다. 먼저 몸을 키우세요!'),exit:L2('The scales were tipped, and the gates stayed open.','저울은 기울었고 문은 열린 채로 남았습니다.')},
   build(M){ spring(300); hid(140,0); GA(500,980,8,46,40); at(M.s1-300,()=>story('heavy'));
     GL(M.s1-620,M.s1-90,7,40); scale(M.s1,6,M.s1+500,260); thick(M.s1+760,90,120,2,{friend:2});
     spring(M.sp1); GA(M.sp1+100,M.sp1+500,6,50,30); GL(M.s2-520,M.s2-90,6,40); scale(M.s2,9,M.s2+600,300); GL(M.s2+700,M.s2+1000,3); hid(M.s2+300,330);
@@ -140,8 +127,6 @@ defStage('s24',{en:'Rising Swamp',ko:'차오르는 늪'},{
     for(let i=1;i<=4;i++){ t.flat(300).step(100).flat(320).mark('a'+i).flat(300).mark('b'+i).flat(220).cliff(240+i*8).flat(120).mark('top'+i).flat(420); }
     t.mark('end').flat(500).mark('sp4').flat(1400); return t; },
   pitY:3400,
-  story:{start:L2('Wax began to fill the swamp from below.','왁스가 늪을 메우기 시작했습니다.'),chase:L2('The swamp is rising! Burst your shell and climb the sticky cliffs!','늪이 차오릅니다! 껍질을 터뜨리고 끈적한 절벽을 오르세요!'),safe:L2('High above, the sticky wax could not reach.','높은 곳까지는 끈적한 왁스가 닿지 못했습니다.'),
-    exit:L2('Beyond the swamp, a big slurping sound was heard.','늪 너머에서 커다랗게 후루룩 하는 소리가 들렸습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,4);
     chase('rise',M.ch,M.end,{v:50,acc:1,vmax:78,lag:800});
     for(let i=1;i<=4;i++){ cliffWall(M['cliff'+i]); spring(M['top'+i]); GA(M['a'+i]-250,M['a'+i]+250,5,60,40); if(i%2) soldier(M['a'+i]+120,{range:16}); else dripper(M['a'+i]+150,260,2,0); orb(M['b'+i],220,28,{loot:1}); }
@@ -153,8 +138,6 @@ defStage('s24',{en:'Rising Swamp',ko:'차오르는 늪'},{
 defStage('s31',{en:'Marble Slope',ko:'구슬 비탈'},{
   terrain(){ const t=TB(420); t.flat(900).mark('sp0').flat(300).mark('i1').down(1500,200).flat(300).mark('pit1').down(300,140).up(300,140).flat(400).mark('sp1').flat(400).mark('i2').down(1600,220).flat(200)
     .mark('pit2').down(350,160).up(350,160).flat(300).mark('sp2').flat(400).mark('i3').down(1800,240).flat(400).mark('sp3').flat(400).waves(2,1000,80).flat(1500); extTB(t,7000); t.flat(900); return t; },
-  story:{start:L2('In the valley, marbles rolled down like a landslide.','골짜기에서는 구슬이 사태처럼 굴러 내렸습니다.'),marble:L2('Press a dip in the ground. The marbles gather there and roll along with you.','땅을 눌러 구덩이를 만들면 구슬이 모여 함께 흘러 내려갑니다.'),
-    exit:L2('Torr could roll through anything.','또르는 무거워서 무엇이든 밀고 나갔습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); at(M.i1-300,()=>story('marble'));
     zone('ice',M.i1,M.i1+1500); chute(M.i1+50,3.2,7,60); GL(M.i1+100,M.i1+1400,8,40); soldier(M.pit1+300,{range:10}); soldier(M.pit1+650,{range:20});
     spring(M.sp1); zone('ice',M.i2,M.i2+1600); chute(M.i2+50,2.8,8,60); block(M.i2+700,52,64); block(M.i2+1100,52,64); soldier(M.pit2+350,{range:12}); hid(M.pit2+350,300); GL(M.i2+100,M.i2+1500,9,40);
@@ -165,8 +148,6 @@ defStage('s31',{en:'Marble Slope',ko:'구슬 비탈'},{
 defStage('s32',{en:'Marble Avalanche',ko:'구슬 사태'},{
   terrain(){ const t=TB(440); t.flat(900).mark('sp0').flat(300).mark('a1').down(1200,160).flat(700).mark('sp1').flat(300).mark('a2').down(1300,170).flat(300).up(300,40).flat(500).mark('sp2').flat(300)
     .mark('a3').down(1500,190).flat(800).mark('sp3').flat(300).mark('a4').down(1300,170).flat(400).waves(1,900,70).flat(1500); extTB(t,7000); t.flat(900); return t; },
-  story:{start:L2('Soldiers with pointy wicks guarded the valley in rows.','뾰족한 심지를 든 병사들이 줄지어 길을 지켰습니다.'),wick:L2('Never hit a wick from the front. Come from above, or send the marbles at them!','심지 창을 정면으로 들이받지 마세요. 위에서 맞히거나 구슬을 굴려 보내세요!'),
-    exit:L2('Wakppu Ball grew bolder and bolder.','왁뿌볼은 점점 대담해졌습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); at(M.a1-300,()=>story('wick'));
     zone('ice',M.a1,M.a1+1200); chute(M.a1+40,2.6,8,60); wick(M.a1+1450,-1); wick(M.a1+1750,-1); GL(M.a1,M.a1+1100,7,40);
     spring(M.sp1); zone('ice',M.a2,M.a2+1300); chute(M.a2+40,2.4,9,60); wick(M.a2+1450,-1); wick(M.a2+1700,-1); soldier(M.a2+2000,{range:20}); orb(M.a2+1600,230,30,{loot:1}); hid(M.a2+1600,380); GL(M.a2,M.a2+1200,8,40);
@@ -178,8 +159,6 @@ defStage('s33',{en:'Valley Crossing',ko:'골짜기 건너기'},{
   terrain(){ const t=TB(560); t.flat(900).mark('sp0').flat(300).down(500,60).up(120,30).mark('p1');
     t.pit(340); t.flat(400).mark('sp1').flat(300).down(400,60).up(120,30).mark('p2'); t.pit(480); t.flat(400).mark('sp2').flat(300).down(500,70).up(120,30).mark('p3'); t.pit(620);
     t.flat(450).mark('sp3').flat(300).down(500,70).up(120,30).mark('p4'); t.pit(760); t.flat(500).mark('sp4').flat(1600); extTB(t,7000); t.flat(900); return t; },
-  story:{start:L2('A long valley with no bottom lay ahead.','바닥이 없는 긴 골짜기가 앞을 막았습니다.'),air:L2('Smash wax in mid-air to bounce again. Chain across!','공중에서 왁스를 부수면 다시 튀어 오릅니다. 이어서 건너세요!'),
-    exit:L2('Wakppu Ball crossed the valley without touching the ground.','왁뿌볼은 땅에 닿지 않고 골짜기를 건넜습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,5); at(M.p1-300,()=>story('air'));
     const span=(x,w,n,ups)=>{ const by=gY(x); for(let i=0;i<n;i++){ const xx=x+w*(i+1)/(n+1), up=ups[i%ups.length]; orb(xx,up,30,{float:true,y:by-up-12,friend:i===((n/2)|0)?1:0}); } GA(x,x+w,Math.max(3,n+1),220,60,by); };
     span(M.p1,340,2,[120,150]); spring(M.sp1); soldier(M.sp1+300,{range:20});
@@ -191,11 +170,6 @@ defStage('s33',{en:'Valley Crossing',ko:'골짜기 건너기'},{
 
 defStage('s34',{en:'Falling Bridge',ko:'무너지는 다리'},{
   terrain(){ const t=TB(560); t.flat(900).mark('sp0').flat(300).mark('ch').down(1400,150).flat(300).down(1400,150).mark('sp1').flat(300).down(1500,160).flat(400).mark('end').flat(300).mark('trap').flat(900).mark('sp2').flat(400).up(500,60).flat(1400); extTB(t,6000); t.flat(900); return t; },
-  story:{start:L2('The bridge across the valley started to crumble.','골짜기를 잇는 다리가 무너지기 시작했습니다.'),chase:L2('Run!','달려요!'),safe:L2('...but the army was waiting at the end of the bridge.','하지만 다리 끝에서 군단이 기다리고 있었습니다.'),
-    caught:L2('Wakppu Ball was sealed in wax thicker than ever. Not a single crack.','왁뿌볼은 전보다 훨씬 두꺼운 왁스 속에 갇히고 말았습니다. 이번에는 금 하나 없었습니다.'),
-    rescue:L2('Then the friends came running. Smash the shell three times!','그때 친구들이 달려왔습니다. 껍질을 세 번 부수세요!'),
-    freed:L2('The shell broke on the third hit, but no song rang out. There had never been a name inside.','세 번째에 껍질이 깨졌지만 아무 노래도 울리지 않았습니다. 그 껍질 속에는 처음부터 이름이 없었으니까요.'),
-    exit:L2('The friends sat quietly close beside Wakppu Ball.','친구들은 말없이 왁뿌볼 곁에 붙어 앉았습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,5);
     chase('wave',M.ch,M.end,{v:430,acc:8,vmax:640,lag:1100});
     let x=M.ch+500; for(let i=0;i<10;i++,x+=380){ if(i%3===0) wick(x,-1,{range:10}); else if(i%3===1) block(x,52,66); else orb(x,120,30); }
@@ -206,8 +180,6 @@ defStage('s34',{en:'Falling Bridge',ko:'무너지는 다리'},{
 // ════════ 월드 4 말랑이 숲: 쫀득 ════════
 defStage('s41',{en:'Bouncy Woods',ko:'튕기는 숲'},{
   terrain(){ const t=TB(600); t.flat(900).mark('sp0').flat(300).mark('b1').flat(700).mark('ledge1').flat(900).mark('sp1').flat(300).mark('b2').flat(500).waves(2,900,60).mark('sp2').flat(300).mark('b3').flat(700).mark('ledge2').flat(1100).mark('sp3').flat(300).mark('b4').flat(1400).mark('sp4').flat(1600); extTB(t,6000); t.flat(900); return t; },
-  story:{start:L2('Mallang Forest bounced back wherever you stepped.','말랑이 숲은 밟으면 튕겨 오르는 숲이었습니다.'),bounce:L2('Press the pink ground and let go to fly far higher than usual.','분홍 바닥을 눌렀다 떼면 평소보다 훨씬 높이 튀어 오릅니다.'),
-    exit:L2('Chewy bounced the highest of all.','쫀득이가 누구보다 높이 튀어 올랐습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); at(M.b1-200,()=>story('bounce'));
     zone('bouncy',M.b1,M.ledge1-6); wall(M.ledge1,gY(M.ledge1)-240,300,260); orb(M.ledge1+130,520,30,{friend:1}); GA(M.b1+100,M.ledge1+200,6,300,120);
     spring(M.sp1); zone('bouncy',M.b2,M.b2+400); orb(M.b2+200,420,30); orb(M.b2+330,520,30,{loot:2}); hid(M.b2+260,640); GL(M.b2+500,M.sp2,6);
@@ -219,8 +191,6 @@ defStage('s41',{en:'Bouncy Woods',ko:'튕기는 숲'},{
 defStage('s42',{en:'Squishy Launchers',ko:'스퀴시 발사대'},{
   terrain(){ const t=TB(600); t.flat(1000).mark('l1').flat(300); const a=t.x; t.pit(900); t.flat(400).mark('sp1').flat(400).mark('f1').flat(900).mark('sp2').flat(300).mark('l2').flat(200); t.pit(1100);
     t.flat(400).mark('sp3').flat(300).mark('f2').flat(800).mark('l3').flat(200); t.pit(1300); t.flat(500).mark('sp4').flat(1600); t.M.pa=a; extTB(t,6000); t.flat(900); return t; },
-  story:{start:L2('Squishy launchers were growing between the trees.','나무 사이에 스퀴시 발사대가 자라 있었습니다.'),frost:L2('Frost soldiers freeze soft jelly. Keep your shell on!','서리 병사에 속살로 닿으면 얼어붙습니다. 껍질을 입고 지나가세요!'),
-    exit:L2('Where the frost soldiers passed, the forest had turned white.','서리 병사가 지나간 자리는 하얗게 얼어 있었습니다.')},
   build(M){ spring(300); hid(140,0); GL(500,900,3);
     launcher(M.l1+150,50,-45,1560); GA(M.l1+300,M.l1+1100,6,320,80,gY(M.l1)); spring(M.sp1);
     at(M.f1-400,()=>story('frost')); frost(M.f1+200); frost(M.f1+600,{ph:1}); GL(M.f1,M.f1+800,5);
@@ -233,8 +203,6 @@ defStage('s42',{en:'Squishy Launchers',ko:'스퀴시 발사대'},{
 defStage('s43',{en:'Cold Ground',ko:'식은 땅'},{
   terrain(){ const t=TB(600); t.flat(900).mark('sp0').flat(200).mark('c1').flat(1400).mark('sp1').flat(300).mark('c2').flat(400).down(600,90).flat(700).mark('sp2').flat(300).mark('c3').flat(300).waves(2,1000,80).flat(400).mark('sp3').flat(300).mark('c4').flat(1700).mark('sp4').flat(1500); extTB(t,6000); t.flat(900); return t; },
   dark:false,
-  story:{start:L2('Deeper in, the forest ground was cold and hard.','숲은 깊이 들어갈수록 땅이 식어서 굳어 있었습니다.'),candle:L2('Light the little candle to warm the ground again.','몽당초에 불을 붙이면 굳은 땅이 다시 말랑해집니다.'),
-    why:L2('The forest was cold because the fire at the top had grown small.','숲이 식는 까닭은 꼭대기의 불이 작아졌기 때문이었습니다.'),exit:L2('Warm light spread through the forest again.','숲에 다시 따뜻한 빛이 번졌습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0);
     const cold=(x0,x1,cx)=>{ zone('cold',x0,x1); candle(cx,x0,x1); };
     cold(M.c1+150,M.c1+1400,M.c1+150); at(M.c1-300,()=>story('candle')); GL(M.c1+300,M.c1+1300,7); frost(M.c1+800);
@@ -247,8 +215,6 @@ defStage('s43',{en:'Cold Ground',ko:'식은 땅'},{
 defStage('s44',{en:'Fading Fire',ko:'꺼져 가는 불'},{
   terrain(){ const t=TB(500); t.flat(900).mark('sp0').flat(300).mark('ch').down(1200,120).flat(400).waves(2,900,70).mark('sp1').flat(300).down(1300,130).flat(300).up(400,60).flat(500).mark('sp2').flat(300).down(1400,140).waves(2,900,60).mark('end').flat(400).mark('sp3').flat(1500); extTB(t,4000); t.flat(900); return t; },
   dark:true,
-  story:{start:L2('Through the trees, Wakppu Ball looked up at the Great Candle\'s flame for the first time. It was not raging. It was trembling.','나무 사이로 큰 초의 불꽃을 처음 올려다보았습니다. 불꽃은 무섭게 타오르지 않고 가물가물 떨리고 있었습니다.'),
-    chase:L2('Darkness is coming from behind! Follow the little candles!','어둠이 뒤에서 밀려옵니다! 몽당초 불빛을 따라 달리세요!'),safe:L2('The little candles held back the dark.','몽당초들이 어둠을 막아 주었습니다.'),exit:L2('Ahead stood a big Mallang wearing a wax crown.','앞에는 왁스 왕관을 쓴 커다란 말랑이가 서 있었습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,5);
     chase('dark',M.ch,M.end,{v:420,acc:7,vmax:600,lag:1150});
     for(let x=M.ch+300;x<M.end;x+=700) candle(x,null,null);
@@ -260,8 +226,6 @@ defStage('s44',{en:'Fading Fire',ko:'꺼져 가는 불'},{
 // ════════ 월드 5 딸깍 탑: 딸깍 ════════
 defStage('s51',{en:'Keycap Stairs',ko:'키캡 계단'},{
   terrain(){ const t=TB(620); t.flat(900).mark('sp0').flat(300).mark('k1').flat(1300).mark('sp1').flat(300).mark('k2').flat(1500).mark('sp2').flat(300).mark('k3').flat(1700).mark('sp3').flat(300).mark('k4').flat(1600).mark('sp4').flat(1500); extTB(t,7000); t.flat(900); return t; },
-  story:{start:L2('The tower was stacked with giant keycaps.','탑은 커다란 키캡으로 쌓여 있었습니다.'),key:L2('Press a keycap: click, click. Let go and it pops you up!','키캡을 누르면 딸깍딸깍 들어가고, 떼면 위에 있는 것을 튕겨 올립니다!'),
-    exit:L2('Rainbow\'s colors chimed like a keyboard.','무지개의 색이 건반처럼 울렸습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); at(M.k1-300,()=>story('key'));
     const stairs=(x,n,h0,dh)=>{ const ks=[]; for(let i=0;i<n;i++) ks.push(keycap(x+i*124,124,h0+i*dh)); return ks; };
     stairs(M.k1+100,4,60,70); GL(M.k1,M.k1+700,4,240); orb(M.k1+500,480,30,{friend:1}); soldier(M.k1+1000,{range:30});
@@ -273,8 +237,6 @@ defStage('s51',{en:'Keycap Stairs',ko:'키캡 계단'},{
 
 defStage('s52',{en:'Beat Switches',ko:'박자 스위치'},{
   terrain(){ const t=TB(620); t.flat(900).mark('sp0').flat(300).mark('g1').flat(1400).mark('sp1').flat(300).mark('g2').flat(1600).mark('sp2').flat(300).mark('g3').flat(1800).mark('sp3').flat(300).mark('g4').flat(1600).mark('sp4').flat(1500); extTB(t,7000); t.flat(900); return t; },
-  story:{start:L2('The whole tower moved to the army\'s march.','탑 전체가 행진곡에 맞춰 움직였습니다.'),beat:L2('The gates rise and fall on the beat. Listen, then roll through.','문은 박자에 맞춰 오르내립니다. 박자를 듣고 지나가세요.'),
-    exit:L2('The march grew louder above.','위에서 행진곡이 점점 크게 들렸습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); at(M.g1-300,()=>story('beat'));
     beatGate(M.g1+300,70,300,2,0); beatGate(M.g1+800,70,300,2,0.5); GL(M.g1,M.g1+1300,7);
     spring(M.sp1); beatGate(M.g2+300,70,320,2,0); beatGate(M.g2+700,70,320,2,0.5); beatGate(M.g2+1100,70,320,1,0); orb(M.g2+900,300,30,{friend:1}); GL(M.g2,M.g2+1500,8); hid(M.g2+1450,320);
@@ -285,8 +247,6 @@ defStage('s52',{en:'Beat Switches',ko:'박자 스위치'},{
 
 defStage('s53',{en:'The Army\'s March',ko:'군단의 행렬'},{
   terrain(){ const t=TB(500); t.flat(900).mark('sp0').flat(300).mark('a1').down(2600,260).flat(500).mark('sp1').flat(300).mark('a2').down(2600,240).flat(500).mark('sp2').flat(300).mark('a3').down(2600,240).flat(600).mark('sp3').flat(1700); extTB(t,4000); t.flat(900); return t; },
-  story:{start:L2('Soldiers climbed the stairs in an endless line.','병사들이 끝없이 줄지어 계단을 오르고 있었습니다.'),march:L2('Chain them all! Every freed friend joins the song.','연달아 풀어 주세요! 풀려난 말랑이들이 뒤따르며 노래가 커집니다.'),
-    exit:L2('By the top of the tower, the whole land was singing. Only one bar of the song was missing.','탑을 다 올랐을 때에는 온 나라의 말랑이가 함께 노래하고 있었습니다. 그 노래에는 꼭 한 마디가 비어 있었습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); at(M.a1-300,()=>story('march'));
     const line=(x0,n,gap,kinds)=>{ for(let i=0;i<n;i++){ const x=x0+i*gap, k=kinds[i%kinds.length]; if(k==='s') soldier(x,{range:12,ph:0}); else if(k==='w') wick(x,-1,{range:8}); else if(k==='f') frost(x,{range:10}); else if(k==='o') orb(x,110,30); else block(x,50,60); } };
     line(M.a1+300,12,200,['s','s','o','s','b']); GL(M.a1,M.a1+2600,14,40);
@@ -300,8 +260,6 @@ defStage('s54',{en:'Wax Falls',ko:'촛농 폭포'},{
     .flat(200).step(120).flat(300).mark('z1').flat(500).step(120).flat(200).mark('sp1').flat(350).step(120).flat(300).mark('z2').flat(600).step(130).flat(200).mark('sp2').flat(350)
     .step(120).flat(300).mark('z3').flat(500).step(130).flat(200).mark('sp3').flat(350).step(120).flat(300).mark('z4').flat(600).step(130).flat(200).mark('end').flat(500).mark('sp4').flat(1200); return t; },
   pitY:3800,
-  story:{start:L2('Wax was pouring down the tower like a waterfall.','탑 위에서 촛농이 폭포처럼 쏟아지고 있었습니다.'),chase:L2('Climb against the falls! Switch friends at each spring.','폭포를 거슬러 오르세요! 샘마다 동료가 바뀝니다.'),safe:L2('They reached the door at the very top.','꼭대기 문 앞에 닿았습니다.'),
-    exit:L2('Behind the door, the Great Candle was waiting.','문 너머에서 큰 초가 기다리고 있었습니다.')},
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,5);
     chase('rise',M.ch,M.end,{v:55,acc:1,vmax:105,lag:700});
     spring(M.sp1,{comp:'torr'}); spring(M.sp2,{comp:'sparkle'}); spring(M.sp3,{comp:'chewy'});
@@ -333,10 +291,6 @@ function bossDefeat(B,comp){ if(B.dead) return; B.dead=true; B.o.alive=false; co
 
 // 1. 풍선 대장: 땅에 내려앉을 때 돌진, 떠 있을 때 아래에서 쏘아 맞히기, 어지러울 때 아무렇게나
 defBoss('b1',{music:'bgm_boss',
-  story:{start:L2('The Balloon General blocked the end of the hill, wrapped in three layers of wax.','언덕 끝에서 풍선 대장이 세 겹의 왁스를 두르고 길을 막았습니다.'),l1:L2('When it lands, dash straight into it!','땅에 내려앉을 때 돌진해서 들이받으세요!'),
-    l2:L2('Now launch up into its belly from below!','이번에는 아래에서 쏘아 올려 배를 맞히세요!'),l3:L2('It\'s dizzy! Hit it any way you can!','어지러워합니다! 아무렇게나 맞히세요!'),
-    defeat:L2('From inside the last layer came a Mallang full of sparkles, singing its name: Sparkle!','마지막 겹 속에서 반짝이를 가득 품은 말랑이가 나와 제 이름을 노래했습니다. 반짝이였습니다.'),
-    exit:L2('Sparkle became the first friend to ride inside Wakppu Ball\'s shell. It was warm in there.','반짝이는 왁뿌볼의 첫 동료가 되었습니다. 껍질 안은 따뜻했고 저를 잊지도 않았습니다.')},
   build(M){ spring(300); spring(3300); GL(600,1000,4); GL(2600,3000,4);
     const cx=1800, o=addWax(bossBase({type:'boss',round:true,float:true,x:cx,y:gY(cx)-380,r:150,thr:1e9,col:'#f3e6d4',fill:'#ffd96e'}));
     const B={o,layer:0,hits:0,ph:'float',t:0,vx:0,spawn:0,shellCol:'#f6e7d2',cols:['#f2d7c0','#f6c6cf','#ffd96e'],
@@ -367,9 +321,6 @@ defBoss('b1',{music:'bgm_boss',
 
 // 2. 큰 슬랑이: 뛰어올라 덮치고, 입을 벌리면 몸속의 굳은 핵이 보인다
 defBoss('b2',{music:'bgm_boss',
-  story:{start:L2('The Great Slurp of the swamp wanted to swallow everything.','늪의 대장 큰 슬랑이는 무엇이든 삼키려 들었습니다.'),tip:L2('Cling to the walls to dodge. When it opens wide, launch into the hard core!','벽에 붙어 덮치기를 피하고, 입을 크게 벌리면 몸속의 굳은 핵을 쏘아 맞히세요!'),
-    defeat:L2('The core cracked, and out rolled a round little Mallang: Torr! Wakppu Ball tried to sing along, but only a breath came out.','핵이 깨지자 구슬처럼 동글동글한 말랑이가 또르르 굴러 나왔습니다. 또르였습니다. 왁뿌볼도 따라 불러 보았지만 이번에도 바람 소리만 났습니다.'),
-    exit:L2('Torr joined the journey.','또르가 길동무가 되었습니다.')},
   build(M){ spring(300); spring(3300); const gl=gY(560); stickyWall(560,gl-520,600,60); const gr=gY(3040); stickyWall(3040,gr-520,600,60); GL(700,1000,3); GL(2600,2900,3);
     const cx=2200, o=addWax(bossBase({type:'boss',round:true,x:cx,r:170,thr:1e9,col:'#c9b2e6',fill:'#a184e6'})); o.y=gY(cx)-o.r*0.85; o.harm=true;
     const B={o,core:3,ph:'creep',t:0,vx:0,vy:0,open:0,shellCol:'#d8c6f0',
@@ -394,8 +345,6 @@ defBoss('b2',{music:'bgm_boss',
 
 // 3. 구슬 뱀: 굴러오는 구슬 줄을 뛰어넘고, 지나간 꼬리의 왁스 매듭을 부순다
 defBoss('b3',{music:'bgm_boss',
-  story:{start:L2('At the end of the valley coiled the Marble Serpent, a long string of marbles.','골짜기 끝에는 구슬을 줄줄이 꿴 구슬 뱀이 있었습니다.'),tip:L2('Jump over the marbles, then smash the wax knot on its tail!','굴러오는 구슬 줄을 뛰어넘고, 꼬리의 왁스 매듭을 부수세요!'),
-    defeat:L2('The last knot broke. The string holding the marbles was a long, stretched-out Mallang: Chewy!','꼬리의 왁스 매듭을 부수고 보니, 구슬을 꿰고 있던 줄은 길게 늘어난 말랑이 쫀득이였습니다.'),exit:L2('Chewy bounced along with the group.','쫀득이가 통통 튀며 일행에 합류했습니다.')},
   build(M){ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
     const knot=addWax(bossBase({type:'boss',round:true,x:3600,r:40,thr:1e9,col:'#efe2cf',fill:'#f6a9c5'})); knot.y=gY(3600)-60;
     const B={o:knot,knots:3,dir:-1,x:3700,t:0,trail:[],segs:14,gap:46,speed:300,wait:1.2,shellCol:'#efe2cf',
@@ -417,8 +366,6 @@ defBoss('b3',{music:'bgm_boss',
 
 // 4. 왕말랑이: 튕겨 내는 배를 발판 삼아 머리 위의 왁스 왕관을 부순다
 defBoss('b4',{music:'bgm_boss',
-  story:{start:L2('King Mallang wore a crown of wax and bounced everything away.','왕말랑이는 왁스 왕관을 쓰고 무엇이든 튕겨 냈습니다.'),tip:L2('Bounce off its belly to reach the crown on top!','튕겨 내는 배를 발판 삼아 머리 위 왕관을 부수세요!'),
-    defeat:L2('The crown shattered, and Rainbow flowed out. Now there were five of them.','왕관이 깨지자 그 안에 갇혀 있던 무지개가 흘러나왔습니다. 일행은 다섯이 되었습니다.'),exit:L2('Ahead, the Click Tower rose up to the top of the land.','앞에는 나라 꼭대기까지 이어진 딸깍 탑이 솟아 있었습니다.')},
   build(M){ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
     const cx=1900, body=addWax(bossBase({type:'boss',round:true,x:cx,r:190,thr:1e9,col:'#f6a9c5'})); body.y=gY(cx)-body.r;
     const crown=addWax(bossBase({type:'boss',x:cx,w:170,h:80,thr:1e9,col:'#fbe9b8',fill:'#c6a7f3',hp:3})); crown.y=body.y-body.r-30; crown.cr=[];
@@ -444,11 +391,6 @@ defBoss('b4',{music:'bgm_boss',
 // 5. 큰 초: 다섯 동료를 번갈아 써서 왁스 겹을 부수고, 심지를 드러낸 뒤 이름이 든 마지막 덩이를 부순다
 defBoss('b5',{music:'bgm_final',
   terrain(){ const t=TB(660); t.flat(500).mark('l').down(300,40).flat(3200).mark('r').up(300,40).flat(500); return t; },
-  story:{start:L2('At the top stood the Great Candle, wrapped in layer upon layer of wax, as big as a mountain.','꼭대기의 큰 초는 긁어모은 왁스를 겹겹이 두르고 산처럼 커져 있었습니다.'),
-    tip:L2('Each layer gives way to a different friend. Step into a colored spring to switch!','겹마다 부서지는 동료가 다릅니다. 색깔 샘에 들어가 동료를 바꾸세요!'),
-    wick:L2('When the thick layers fell, everyone saw it: a tiny flame, bean-sized, about to go out.','두꺼운 겹이 모두 떨어졌을 때 모두가 보았습니다. 심지 끝에서 불꽃이 콩알만 하게 남아 꺼져 가고 있었습니다.'),
-    why:L2('The Great Candle had gathered wax so it would never shrink. But that very wax was smothering its fire.','큰 초는 작아지지 않으려고 왁스를 모았지만, 바로 그 왁스가 제 불을 덮어 끄고 있었던 것입니다.'),
-    tap:L2('Tap Wakppu Ball. Show what really keeps you safe.','왁뿌볼을 톡 치세요. 지켜 주는 것이 무엇인지 보여 줄 때입니다.')},
   build(M){ const cx=2350, gy=gY(cx);
     for(const [x,c] of [[360,'wakppu'],[1000,'torr'],[1600,'sparkle'],[3100,'chewy'],[3700,'rainbow']]) if(PROG.comps.includes(c)||c==='wakppu'||UNLOCK_ALL) spring(x,{comp:c});
     launcher(1250,60,-62,1450); launcher(3450,60,-118,1450); GL(700,1000,3); GL(3300,3600,3);

@@ -208,12 +208,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 const I18N={
  en:{title:'Wak & Roll',logo:'WAK&ROLL',settings:'Settings',desc:'Press the squishy ground to roll, let go to launch, and smash the wax!<br>Best played sideways with sound on.',s11:'1-1 Cracked Morning',play:'Playground',playSub:'Roll and smash freely',
   paused:'Paused',resume:'Resume',spring:'Back to Spring',restart:'Restart',refill:'Refill Wax',homeS:'World Map',sndOn:'Sound On',sndOff:'Sound Off',vibOn:'Haptics On',vibOff:'Haptics Off',full:'Fullscreen',lang:'English',
-  rescue:'Back to Spring',clear:'Stage Clear!',goal:'Reach Goal',size:'Size',hidden:'Hidden Friends',newT:'NEW!',best:'BEST!',retry:'Retry',home:'Map',stamps:'Stamps',route:n=>'Stamps '+n+'/3 · 1-2 coming soon',
+  rescue:'Back to Spring',clear:'Stage Clear!',goal:'Reach the exit',size:'Size',hidden:'Hidden Friends',newT:'NEW!',best:'BEST!',retry:'Retry',home:'Map',stamps:'Stamps',route:n=>'Stamps '+n+'/3 · 1-2 coming soon',
   goalT:'GOAL!',combo:n=>n+' Combo!',rotate:'Turn your phone sideways for a wider view',novib:"This device or browser can't vibrate",refilled:'Wax refilled',toSpring:'Back at the nearest wax spring',nofull:'Fullscreen is not available here'},
- ko:{title:'Wak & Roll',logo:'WAK&ROLL',settings:'설정',desc:'말랑한 땅을 꾹 눌러 굴리고, 떼어서 쏘아 올려 왁스를 부숩니다.<br>가로 화면에서 소리를 켜고 하면 더 좋습니다.',s11:'1-1 금 간 아침',play:'놀이터',playSub:'자유롭게 굴리고 부수기',
+ ko:{title:'Wak & Roll',logo:'WAK&ROLL',settings:'설정',desc:'말랑한 땅을 꾹 눌러 굴리고, 떼면 쏘아 올려 왁스를 부순다!<br>가로 화면에 소리를 켜면 더 재미있다.',s11:'1-1 금 간 아침',play:'놀이터',playSub:'자유롭게 굴리고 부수기',
   paused:'잠깐 쉬는 중',resume:'계속하기',spring:'샘에서 다시',restart:'처음부터',refill:'왁스 채우기',homeS:'월드 지도',sndOn:'소리 켬',sndOff:'소리 끔',vibOn:'진동 켬',vibOff:'진동 끔',full:'전체 화면',lang:'한국어',
   rescue:'샘에서 다시 시작',clear:'스테이지 클리어',goal:'출구 도착',size:'크기',hidden:'숨은 친구',newT:'새 도장',best:'최고 기록',retry:'다시 하기',home:'지도로',stamps:'도장',route:n=>'도장 '+n+'/3 · 다음 1-2 마을 뒷길은 준비 중',
-  goalT:'도착!',combo:n=>n+'연속!',rotate:'휴대폰을 가로로 돌리면 더 넓게 보입니다',novib:'이 기기나 브라우저는 진동을 지원하지 않습니다',refilled:'왁스를 다시 채웠습니다',toSpring:'가까운 왁스 샘으로 돌아왔습니다',nofull:'이 화면에서는 전체 화면을 쓸 수 없습니다'}};
+  goalT:'도착!',combo:n=>n+'연속!',rotate:'휴대폰을 가로로 돌리면 더 넓게 보입니다',novib:'이 기기나 브라우저는 진동을 지원하지 않습니다',refilled:'왁스를 다시 채웠다!',toSpring:'가까운 왁스 샘으로 돌아왔다!',nofull:'이 화면에서는 전체 화면을 쓸 수 없습니다'}};
 // 저장된 선택이 없으면 기기 언어를 따른다: 한국어 기기는 한국어, 그 밖은 영어
 let LANG='en', LANG_SAVED=false; try{ const l=localStorage.getItem('wakppu.lang'); if(l==='en'||l==='ko'){ LANG=l; LANG_SAVED=true; } }catch(_){ }
 if(!LANG_SAVED){ try{ const ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en']); if(String(ls[0]||'').toLowerCase().startsWith('ko')) LANG='ko'; }catch(_){ } }
@@ -444,15 +444,7 @@ function build11(){
 }
 const LEVELS={
   play:{name:'놀이터',len:9800,cps:CPS_PLAY,start:230,build:buildPlay,respawn:true,burst:true,lift:[1060,1e9],tap:[5150,5440]},
-  s11:{name:'1-1 금 간 아침',len:30200,cps:CPS_11,start:520,build:build11,respawn:false,burst:false,exit:29700,lift:[2330,2990],tap:null,marks:[[25800,'view']],
-    story:{start:{ko:['군단의 맨 끝 줄, 금이 간 껍질 속에서 혼자만 깨어 있는 말랑이가 있었습니다.'],en:['At the very end of the wax army\'s line, one little Mallang was still awake inside a cracked shell.']},
-      out:{ko:['어느 아침, 그 금이 벌어지더니 껍질이 바사삭 깨졌습니다.'],en:['One morning the crack split open, and the shell broke with a crunch!']},
-      shell:{ko:['몽당초 할멈이 이름을 물었지만 아무 소리도 나오지 않았습니다. 이름은 금 사이로 새어 나가 버린 것입니다.','할멈은 껍질 조각의 도장을 읽고, 이름을 찾을 때까지 왁뿌볼이라고 부르기로 했습니다.','왁스를 입고도 저를 잊지 않는 말랑이는 처음 본다고 했습니다.'],
-        en:['Granny Candle-Stub asked its name, but no sound came out. The name had leaked away through the crack.','Reading the stamp on a shell piece, Granny decided to call it Wakppu Ball until it found its real name.','She had never seen a Mallang that wore wax and still remembered itself.']},
-      friend:{ko:['껍질이 부서지자 짧은 노래 한 마디가 울렸고, 친구는 제 이름을 떠올렸습니다.'],en:['As the shell broke, a tiny song rang out, and the friend remembered its name.']},
-      hidden:{ko:['깊이 잠들어 있던 친구가 깨어났습니다.'],en:['A friend who had been fast asleep woke up!']},
-      view:{ko:['언덕 너머로 마을의 등불이 보였습니다.'],en:['Over the hill, the village lanterns came into view.']},
-      exit:{ko:['친구들은 콧노래를 부르며 마을로 돌아갔고, 왁뿌볼은 그 뒷모습을 오래 바라보았습니다.'],en:['The friends went home humming, and Wakppu Ball watched them go for a long while.']}}}
+  s11:{name:'1-1 금 간 아침',len:30200,cps:CPS_11,start:520,build:build11,respawn:false,burst:false,exit:29700,lift:[2330,2990],tap:null,marks:[[25800,'view']]}
 };
 const stage={cols:[],hidden:0,maxSize:1,t0:0,cleared:false,clearT:0,seen:{},sx:0,st:0,wore:false};
 let titleOn=true;
@@ -1442,7 +1434,7 @@ document.getElementById('bRestart').onclick=()=>{ setPause(false); startLevel(LV
 { const sp=document.getElementById('bSpring'), f0=sp.onclick; sp.onclick=()=>{ setPause(false); rescueEl.hidden=true; f0(); }; rescueEl.onclick=sp.onclick;
   const rf=document.getElementById('bRefill'), f1=rf.onclick; rf.onclick=()=>{ setPause(false); f1(); }; }
 window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!titleOn&&!stage.cleared) setPause(!paused); });
-function startLevel(id){ audioInit(); titleOn=false; paused=false; pauseEl.hidden=true; titleEl.hidden=true; hideResult(); uiEl.hidden=false; loadLevel(id); }
+function startLevel(id){ audioInit(); titleOn=false; paused=false; pauseEl.hidden=true; titleEl.hidden=true; hideResult(); uiEl.hidden=false; for(const k of ['map','village']){ const e=document.getElementById(k); if(e) e.hidden=true; } loadLevel(id); }
 function toTitle(){ titleOn=true; stopSting(); setTimeout(mixBgm,0); paused=false; pauseEl.hidden=true; uiEl.hidden=true; rescueEl.hidden=true; hideResult(); titleEl.hidden=false; if(press){press=null;pressStop();} showBest(); }
 document.getElementById('bS11').onclick=()=>startLevel('s11'); document.getElementById('bPlay').onclick=()=>startLevel('play');
 document.getElementById('bAgain').onclick=()=>startLevel('s11'); document.getElementById('bToTitle').onclick=toTitle;

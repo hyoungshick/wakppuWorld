@@ -1,8 +1,8 @@
 // ════════ 그림책: 시작 이야기와 엔딩 ════════
 // 게임 그림체 그대로 캔버스에 그린 장면을 한 장씩 넘긴다. 장마다 자막과 내레이션(영어, 한국어)이 붙고, 언제든 건너뛸 수 있다.
 'use strict';
-Object.assign(I18N.en,{skip:'Skip',story:'Story',tapNext:'Tap to continue'});
-Object.assign(I18N.ko,{skip:'건너뛰기',story:'이야기',tapNext:'눌러서 넘기기'});
+Object.assign(I18N.en,{skip:'Skip',story:'Storybook',tapNext:'Tap to continue'});
+Object.assign(I18N.ko,{skip:'건너뛰기',story:'그림책',tapNext:'눌러서 넘기기'});
 const FRIENDC=['#9fe0c8','#ffd27a','#9ec4f2','#f8b5ce','#c6a7f3','#ffc8a8','#b9e59a'];
 const BKCAM=[[1.02,1.12,1,0.3],[1.14,1.03,0,-1],[1.03,1.13,-1,0.4],[1.12,1.03,1,0],[1.02,1.16,-0.6,0.5],[1.04,1.2,0,0.2],[1.1,1.02,0.5,-0.5]];
 const BOOK={on:false,kind:'',pages:null,i:0,t:0,done:null,tok:0};
@@ -133,7 +133,7 @@ bookEl.addEventListener('pointerdown',e=>{ if(e.target.classList.contains('skip'
 { const _r=render; render=function(dt){ if(!BOOK.on) return _r(dt); BOOK.t+=dt; ctx.setTransform(DPR,0,0,DPR,0,0); const p=BOOK.pages[BOOK.i]; const H0=H, hh=Math.round(H0*(p&&p.quick?0.78:0.8)); if(p){ H=hh; ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,hh); ctx.clip(); try{ // 카메라: 장마다 천천히 다가가거나 물러나며 옆으로 흐른다
       const c=p.cam||BKCAM[BOOK.i%BKCAM.length], k=Math.min(1,BOOK.t/(p.quick?3.2:9)), e=k*(2-k), z=c[0]+(c[1]-c[0])*e, px=c[2]*(z-1)*W*0.45*(e*2-1), py=c[3]*(z-1)*hh*0.45*(e*2-1); ctx.translate(W/2+px,hh/2+py); ctx.scale(z,z); ctx.translate(-W/2,-hh/2); p.draw(BOOK.t); }catch(e){ } ctx.restore(); H=H0; ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(cv,0,(hh-2)*DPR,W*DPR,2*DPR,0,hh*DPR,W*DPR,(H0-hh)*DPR+1); ctx.setTransform(DPR,0,0,DPR,0,0); if(p.quick){ const bg=ctx.createLinearGradient(0,H0*0.55,0,H0); bg.addColorStop(0,'rgba(70,45,90,0)'); bg.addColorStop(1,'rgba(70,45,90,.42)'); ctx.fillStyle=bg; ctx.fillRect(0,H0*0.55,W,H0*0.45); } }
     // 장이 바뀔 때 부드럽게
-    { const ft=p&&p.quick?0.22:0.4; if(BOOK.t<ft){ ctx.fillStyle='rgba(255,250,244,'+(1-BOOK.t/ft)+')'; ctx.fillRect(0,0,W,H); } } if(false){ ctx.fillRect(0,0,W,H); } const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.4,W/2,H/2,Math.max(W,H)*0.75); vg.addColorStop(0,'rgba(90,60,90,0)'); vg.addColorStop(1,'rgba(90,60,90,.18)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H); }; }
+    { const ft=p&&p.quick?0.22:0.4; if(BOOK.t<ft){ ctx.fillStyle='rgba(255,250,244,'+(1-BOOK.t/ft)+')'; ctx.fillRect(0,0,W,H); } } const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.4,W/2,H/2,Math.max(W,H)*0.75); vg.addColorStop(0,'rgba(90,60,90,0)'); vg.addColorStop(1,'rgba(90,60,90,.18)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H); }; }
 
 // ───────── 연결: 처음 시작할 때 시작 이야기, 큰 초 뒤에 엔딩 이야기
 document.getElementById('bS11').onclick=()=>{ audioInit(); const any=Object.keys(PROG.st).length>0; if(any) return openMap(); if(!PROG.seen.open){ PROG.seen.open=1; saveProg(); titleEl.hidden=true; playBook('intro',()=>{ startLevel('s11'); stage.seen.start=1; capQ=[]; stopSpeak(); capEl.style.opacity=0; }); } else startLevel('s11'); };
@@ -143,4 +143,4 @@ startEnding=function(B){ B.phase='ending'; B.t=0; PROG.ended=true; saveProg(); i
 // 설정에서 이야기 다시 보기
 { const st=document.getElementById('stog'); const b=document.createElement('button'); b.id='s_bStory'; b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z" fill="none" stroke="#5d554b" stroke-width="2" stroke-linejoin="round"/></svg><span></span>'; st.appendChild(b);
   const sync=()=>{ b.querySelector('span').textContent=tr('story'); }; sync(); const _al=applyLang; applyLang=function(){ _al(); sync(); };
-  b.onclick=()=>{ audioInit(); document.getElementById('settings').hidden=true; titleEl.hidden=true; playBook('open',()=>{ titleEl.hidden=false; }); }; }
+  b.onclick=()=>{ audioInit(); document.getElementById('settings').hidden=true; titleEl.hidden=true; playBook('open',()=>{ if(PROG.ended) playBook('end',()=>{ titleEl.hidden=false; }); else titleEl.hidden=false; }); }; }   // 엔딩을 본 뒤에는 엔딩 그림책까지 이어서 보여 준다

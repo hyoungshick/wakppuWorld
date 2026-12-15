@@ -3,19 +3,19 @@
 const COMPX={
   wakppu:{ nameEnd:{en:'Chorong',ko:'초롱'}, title:{en:'The Little Lantern',ko:'작은 등불'}, voice:1.0, acc:'lantern', ring:'#6fc6ab',
     line:{en:'I can do it! Let\'s go!',ko:'할 수 있어! 가자!'}, quip:{en:'Hmm hmm ♪',ko:'흠흠 ♪'}, cheer:{en:'Shell on!',ko:'껍질 입자!'},
-    skill:{id:'shell',name:{en:'Lantern Shell',ko:'등불 껍질'},desc:{en:'Puts the wax shell back on anywhere, or mends every crack.',ko:'어디서든 왁스 껍질을 다시 입거나, 금 간 껍질을 말끔히 고칩니다.'}} },
+    skill:{id:'shell',name:{en:'Lantern Shell',ko:'등불 껍질'},desc:{en:'Puts the wax shell back on anywhere, or mends every crack.',ko:'어디서든 왁스 껍질을 다시 입거나, 금 간 껍질을 말끔히 고친다.'}} },
   sparkle:{ title:{en:'The Show-off Star',ko:'자랑쟁이 별'}, voice:1.2, acc:'star', ring:'#f0bd45',
     line:{en:'Look at me! Shiny, right?',ko:'나 좀 봐! 반짝반짝하지?'}, quip:{en:'Nobody\'s watching? Boo.',ko:'아무도 안 봐? 칫.'}, cheer:{en:'Ta-daa!',ko:'짜잔!'},
-    skill:{id:'star',name:{en:'Starburst',ko:'별빛 팡'},desc:{en:'A ring of starlight cracks every wax nearby and pulls seeds to you.',ko:'별빛 고리를 터뜨려 둘레의 왁스에 금을 내고 씨앗을 끌어옵니다.'}} },
+    skill:{id:'star',name:{en:'Starburst',ko:'별빛 팡'},desc:{en:'A ring of starlight cracks every wax nearby and pulls glitter to you.',ko:'별빛 고리를 터뜨려 둘레의 왁스에 금을 내고 반짝 조각을 끌어온다.'}} },
   torr:{ title:{en:'The Quiet Rolling Stone',ko:'말 없는 구슬'}, voice:0.78, acc:'band', ring:'#7fa6dc',
     line:{en:'...Leave it to me.',ko:'...맡겨.'}, quip:{en:'...',ko:'...'}, cheer:{en:'Rolling.',ko:'간다.'},
-    skill:{id:'rush',name:{en:'Marble Rush',ko:'구슬 돌진'},desc:{en:'Rolls ahead like a cannonball, smashing wax. Nothing can hurt it while rolling.',ko:'포탄처럼 앞으로 굴러 왁스를 부숩니다. 구르는 동안은 다치지 않습니다.'}} },
+    skill:{id:'rush',name:{en:'Marble Rush',ko:'구슬 돌진'},desc:{en:'Rolls ahead like a cannonball, smashing wax. Nothing can hurt it while rolling.',ko:'포탄처럼 앞으로 굴러 왁스를 부순다. 구르는 동안은 다치지 않는다.'}} },
   chewy:{ title:{en:'The Shy Bouncer',ko:'수줍은 통통이'}, voice:1.1, vol:0.8, acc:'ears', ring:'#ea8bb0',
     line:{en:'U-um... I\'ll do my best!',ko:'저, 저기... 열심히 할게!'}, quip:{en:'Is... is someone looking?',ko:'누, 누가 보고 있어?'}, cheer:{en:'Hup!',ko:'영차!'},
-    skill:{id:'leap',name:{en:'Mochi Leap',ko:'쫀득 점프'},desc:{en:'Squishes down and springs sky-high.',ko:'꾹 눌렸다가 하늘 높이 튀어 오릅니다.'}} },
+    skill:{id:'leap',name:{en:'Mochi Leap',ko:'쫀득 점프'},desc:{en:'Squishes down and springs sky-high.',ko:'꾹 눌렸다가 하늘 높이 튀어 오른다.'}} },
   rainbow:{ title:{en:'The Dreamy Drifter',ko:'꿈꾸는 떠돌이'}, voice:0.92, acc:'halo', ring:'#a888e6',
     line:{en:'Mm... the clouds are humming...',ko:'음... 구름이 노래해...'}, quip:{en:'Zzz... five more minutes...',ko:'쿨... 오 분만 더...'}, cheer:{en:'Wheee...',ko:'둥실...'},
-    skill:{id:'float',name:{en:'Rainbow Drift',ko:'무지개 둥실'},desc:{en:'Floats gently for a while, drifting over pits and gaps.',ko:'한동안 둥실 떠서 골짜기와 틈을 건넙니다.'}} } };
+    skill:{id:'float',name:{en:'Rainbow Drift',ko:'무지개 둥실'},desc:{en:'Floats gently for a while, drifting over pits and gaps.',ko:'한동안 둥실 떠서 골짜기와 틈을 건넌다.'}} } };
 for(const id in COMPX) Object.assign(COMPS[id],COMPX[id]);
 function compName(c){ return nm(c.id==='wakppu'&&PROG.ended?c.nameEnd:c.name); }
 

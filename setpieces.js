@@ -9,13 +9,13 @@ const PIECES={
   hills:{tb:t=>{ t.up(260,70).flat(260).down(260,70).flat(200); }, fill:(p,w)=>{ block(p.x0+390,52,64); GA(p.x0+120,p.x0+660,6,60,70); waxLump(p.x0+820,16); }},
   steps:{tb:t=>{ t.flat(150); t.mark('_s1'); t.step(70).flat(240); t.mark('_s2'); t.step(70).flat(240).down(400,140).flat(180); }, fill:(p,w)=>{ block(p.x0+330,50,60); orb(p.x0+640,150,28); foeOf(w,p.x1-120); GL(p.x0+250,p.x0+700,5,60); }},
   bowl:{tb:t=>{ t.down(280,170).flat(160).up(280,170).flat(160); }, fill:(p,w)=>{ GA(p.x0+120,p.x0+600,7,40,-70); orb(p.x0+360,330,30,{loot:1}); waxLump(p.x0+340,16); waxLump(p.x0+390,16); }},
-  tunnel:{tb:t=>{ t.down(220,50).flat(560).up(220,50).flat(140); }, fill:(p,w)=>{ lowGap(p.x0+420,42); GL(p.x0+250,p.x0+380,3,30); waxField(p.x0+520,p.x0+900,6,14); }},
+  tunnel:{tb:t=>{ t.down(220,50).flat(560).up(220,50).flat(140); }, fill:(p,w)=>{ lowGap(p.x0+420,42); GL(p.x0+250,p.x0+380,3,30); waxField(p.x0+520,p.x0+900,8,14); }},   // 낮은 틈 뒤에는 늘 껍질을 되찾을 만큼(8개)
   gauntlet:{tb:t=>{ t.flat(950); }, fill:(p,w,R)=>{ foeOf(w,p.x0+260,R); foeOf(w,p.x0+560,R); if(R()<0.6) foeOf(w,p.x0+820,R); GA(p.x0+180,p.x0+880,8,70,90); waxLump(p.x0+410,16); waxLump(p.x0+700,16); }},
   breach:{tb:t=>{ t.up(280,110).flat(80).down(480,120).flat(340); }, fill:(p,w)=>{ thick(p.x0+960,70,150,2,{friend:1,loot:1}); GL(p.x0+380,p.x0+820,5,40); }},
   waves:{tb:t=>{ t.waves(3,520,50).flat(160); }, fill:(p,w)=>{ for(let i=0;i<3;i++) glit(p.x0+260+i*520,110); orb(p.x0+520,140,28); orb(p.x0+1040,140,28); waxLump(p.x0+1600,16); }},
   drop:{tb:t=>{ t.flat(260).to(90,210).flat(380); }, fill:(p,w)=>{ GA(p.x0+240,p.x0+560,6,90,-60); block(p.x0+620,52,64); waxLump(p.x0+480,16); }},
   pit:{tb:t=>{ t.flat(220).up(150,55).flat(40); t.pit(210); t.flat(320); }, fill:(p,w)=>{ spring(p.x0+90); GA(p.x0+330,p.x0+760,7,120,90); orb(p.x0+520,260,28); }, worlds:[3,5,1]},
-  mine:{tb:t=>{ t.flat(200).down(160,40).flat(700).up(160,40).flat(120); }, fill:(p,w)=>{ lowGap(p.x0+560,42); waxField(p.x0+680,p.x0+1040,7,14); tower(p.x0+1150,3,50,40); }},
+  mine:{tb:t=>{ t.flat(200).down(160,40).flat(700).up(160,40).flat(120); }, fill:(p,w)=>{ lowGap(p.x0+560,42); waxField(p.x0+680,p.x0+1040,8,14); tower(p.x0+1150,3,50,40); }},
   ramp:{tb:t=>{ t.down(520,130).flat(60).up(150,95).flat(30); t.to(40,0); t.flat(420); }, fill:(p,w)=>{ GA(p.x0+780,p.x0+1150,6,180,90); orb(p.x0+1000,300,30,{loot:1}); }},
   // 월드 기믹
   paved:{tb:t=>{ t.flat(850); }, fill:(p,w)=>{ plateRun(p.x0+100,p.x0+750); GL(p.x0+100,p.x0+750,5,40); }, worlds:[1]},

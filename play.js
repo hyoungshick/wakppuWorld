@@ -67,7 +67,7 @@ function stepCombo(dt){ const f=focus();
   // 10콤보: 빨라지고 음악 위에 종소리가 얹힌다
   if(combo>=10&&state==='shell'){ const sp=Math.hypot(ball.vx,ball.vy); if(sp<900&&ball.on) ball.vx+=Math.sign(ball.vx||1)*120*dt; }
   if((combo>=10||FV.on)&&AC){ const bi=Math.floor(beatNow()); if(bi!==FV.lastBeat){ FV.lastBeat=bi; const q=qt(); const sc=[0,4,7,9,11,7,4,2]; bell(sc[bi%8]+(FV.on?7:0),q,FV.on?0.09:0.06); } }
-  // 15콤보: 둘레의 씨앗이 저절로 끌려온다
+  // 15콤보: 둘레의 반짝 조각이 저절로 끌려온다
   if(combo>=15||FV.on) for(const p of pickups){ if(p.alive&&!p.free&&Math.hypot(p.x-f.x,p.y-f.y)<520){ p.free=true; p.t=0.45; p.vx=(f.x-p.x)*1.2; p.vy=(f.y-p.y)*1.2-150; } }
   // 20콤보: 피버
   if(combo<20) FV.armed=true;
