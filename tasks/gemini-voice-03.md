@@ -1,6 +1,6 @@
 # Task gemini-voice-03: narration for the true ending
 
-Status: open
+Status: delivered
 Assigned to: Gemini
 Branch: `gemini/voice-03` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-03-report.md`
