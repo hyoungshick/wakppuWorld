@@ -1,1 +1,38 @@
-[]
+[
+ {
+  "key": "nar_en_6fd465ec",
+  "lang": "en",
+  "where": "book.true.0",
+  "text": "All sixty friends are home!"
+ },
+ {
+  "key": "nar_ko_fedf6710",
+  "lang": "ko",
+  "where": "book.true.0",
+  "text": "예순 명의 친구가 모두 집에 돌아왔다!"
+ },
+ {
+  "key": "nar_en_95aadf2e",
+  "lang": "en",
+  "where": "book.true.1",
+  "text": "The missing last bar is filled in. The song is whole!"
+ },
+ {
+  "key": "nar_ko_693ffcce",
+  "lang": "ko",
+  "where": "book.true.1",
+  "text": "비어 있던 마지막 한 마디가 채워졌다. 노래가 완성됐다!"
+ },
+ {
+  "key": "nar_en_a02e31f5",
+  "lang": "en",
+  "where": "book.true.2",
+  "text": "Chorong, the little lantern of Mallang Land!"
+ },
+ {
+  "key": "nar_ko_9c4fe876",
+  "lang": "ko",
+  "where": "book.true.2",
+  "text": "초롱, 말랑이 나라의 작은 등불!"
+ }
+]

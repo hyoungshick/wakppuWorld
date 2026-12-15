@@ -27,8 +27,7 @@ function compName(c){ return nm(c.id==='wakppu'&&PROG.ended?c.nameEnd:c.name); }
     if(!PROTAG) return _eyes(x,y,r,mode,lx,ly,blink);
     const A=SKIN.acc; let m=mode;
     if(A==='halo'&&!m&&Math.sin(T*0.5)>0.35) m='happy';
-    if(A==='ears'){ ctx.fillStyle='rgba(255,140,170,.45)'; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(x+s*r*0.48,y+r*0.2,r*0.13,r*0.08,0,0,TAU); ctx.fill(); } }
-    _eyes(x,y,r,m,lx,ly,blink);
+    EYE_STYLE={star:'star',band:'half',ears:'big',halo:'dreamy'}[A]||''; _eyes(x,y,r,m,lx,ly,blink); EYE_STYLE='';   // 동료마다 다른 눈매
     drawAcc(x,y,r,A); }; }
 function drawAcc(x,y,r,A){ const top=y-r*0.62;
   ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round'; const sc=A==='band'?1.05:A==='ears'?1.15:1.4; ctx.translate(x,y); ctx.scale(sc,sc); ctx.translate(-x,-y);
@@ -126,10 +125,16 @@ function compSVG(c,locked,size){ const s=size||64, id=c.id; const g=c.g; let acc
   if(id==='wakppu') acc='<path d="M33 14q3-6 0-10" stroke="#5aa58f" stroke-width="2" fill="none"/><circle cx="33" cy="4" r="5" fill="#ffd27a" opacity=".45"/><ellipse cx="33" cy="4" rx="3" ry="3.6" fill="#ffc35a"/>';
   else if(id==='sparkle') acc='<path d="M44 9l1.6 3.6 3.9.4-2.9 2.6.9 3.8L44 17.4l-3.5 2 .9-3.8-2.9-2.6 3.9-.4z" fill="#ffd23f" stroke="#fff" stroke-width="1"/>';
   else if(id==='torr') acc='<path d="M13 17q19-7 38 0v4q-19-6-38 0z" fill="#4f7fc4"/><path d="M14 18q-6 1-9 6q4-2 9-2z" fill="#4f7fc4"/><path d="M21 27l6 2M43 27l-6 2" stroke="#3c4664" stroke-width="2" stroke-linecap="round"/>';
-  else if(id==='chewy') acc='<ellipse cx="22" cy="10" rx="5" ry="9" fill="'+g[1]+'" transform="rotate(-20 22 10)"/><ellipse cx="42" cy="10" rx="5" ry="9" fill="'+g[1]+'" transform="rotate(20 42 10)"/><ellipse cx="18" cy="38" rx="4" ry="2.4" fill="#ff8fb0" opacity=".5"/><ellipse cx="46" cy="38" rx="4" ry="2.4" fill="#ff8fb0" opacity=".5"/>';
+  else if(id==='chewy') acc='<ellipse cx="22" cy="10" rx="5" ry="9" fill="'+g[1]+'" transform="rotate(-20 22 10)"/><ellipse cx="42" cy="10" rx="5" ry="9" fill="'+g[1]+'" transform="rotate(20 42 10)"/>';
   else if(id==='rainbow') acc='<path d="M16 14a16 12 0 0 1 32 0" stroke="#ff9fb8" stroke-width="2.4" fill="none"/><path d="M19.5 14a12.5 9 0 0 1 25 0" stroke="#ffd27a" stroke-width="2.4" fill="none"/><path d="M23 14a9 6.5 0 0 1 18 0" stroke="#8fc6ff" stroke-width="2.4" fill="none"/>';
-  const eyes=id==='rainbow'?'<path d="M23 31q3-3 6 0M35 31q3-3 6 0" stroke="#4a3f52" stroke-width="2.2" fill="none" stroke-linecap="round"/>':'<ellipse cx="26" cy="31" rx="2.6" ry="3.4" fill="#4a3f52"/><ellipse cx="38" cy="31" rx="2.6" ry="3.4" fill="#4a3f52"/><circle cx="27" cy="30" r="1" fill="#fff"/><circle cx="39" cy="30" r="1" fill="#fff"/>';
-  const mouth=id==='torr'?'<path d="M29 39h6" stroke="#4a3f52" stroke-width="2" stroke-linecap="round"/>':'<path d="M28.5 38q3.5 3 7 0" stroke="#4a3f52" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  // 얼굴은 게임 속 얼굴 규칙과 같다: 세로로 긴 반짝이는 눈, 볼터치, 동료마다 다른 눈매
+  const eye=(cx)=>'<ellipse cx="'+cx+'" cy="31" rx="3.1" ry="4.1" fill="#3a2d36"/><circle cx="'+(cx-0.9)+'" cy="29.4" r="1.35" fill="#fff"/><circle cx="'+(cx+1)+'" cy="32.6" r="0.6" fill="#fff"/>';
+  const half=(cx)=>'<path d="M'+(cx-3.1)+' 30.4a3.1 4.1 0 0 0 6.2 0z" fill="#3a2d36"/><path d="M'+(cx-3.9)+' 30.4h7.8" stroke="#3a2d36" stroke-width="1.8" stroke-linecap="round"/><circle cx="'+(cx-0.9)+'" cy="31.6" r="1" fill="#fff"/>';
+  const blush='<ellipse cx="18.5" cy="37.5" rx="4" ry="2.4" fill="#ff7e96" opacity="'+(id==='chewy'?0.5:0.32)+'"/><ellipse cx="45.5" cy="37.5" rx="4" ry="2.4" fill="#ff7e96" opacity="'+(id==='chewy'?0.5:0.32)+'"/>';
+  const eyes=blush+(id==='rainbow'?'<path d="M22.5 32q3.5-4 7 0M34.5 32q3.5-4 7 0" stroke="#3a2d36" stroke-width="2.3" fill="none" stroke-linecap="round"/>'
+    :id==='torr'?half(26)+half(38)
+    :eye(26)+eye(38)+(id==='sparkle'?'<path d="M22.6 27.6l-2.2-1.8M41.4 27.6l2.2-1.8" stroke="#3a2d36" stroke-width="1.4" stroke-linecap="round"/>':''));
+  const mouth=id==='torr'?'<path d="M29 40h6" stroke="#3a2d36" stroke-width="2" stroke-linecap="round"/>':'<path d="M28 38.6q4 3.6 8 0" stroke="#3a2d36" stroke-width="2.1" fill="none" stroke-linecap="round"/>';
   const gid='cg'+id+s;
   if(locked) return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 64 64"><circle cx="32" cy="34" r="22" fill="rgba(120,100,130,.25)"/><text x="32" y="42" text-anchor="middle" font-size="22" font-weight="900" fill="rgba(255,255,255,.9)" font-family="system-ui">?</text></svg>';
   return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 64 64"><defs><radialGradient id="'+gid+'" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="'+g[0]+'"/><stop offset=".6" stop-color="'+g[1]+'"/><stop offset="1" stop-color="'+g[2]+'"/></radialGradient></defs><ellipse cx="32" cy="56" rx="16" ry="3" fill="rgba(60,40,70,.15)"/><circle cx="32" cy="34" r="21" fill="url(#'+gid+')"/><ellipse cx="25" cy="24" rx="7" ry="3.5" fill="#fff" opacity=".55" transform="rotate(-25 25 24)"/>'+eyes+mouth+acc+'</svg>'; }

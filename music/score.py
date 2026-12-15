@@ -312,6 +312,50 @@ def ending():   # not looped: piano alone, then strings and flute carry the them
     S.n('cello', 30 * 4, 8, 41, 60); S.n('pno', 30 * 4, 8, 29, 50)
     return S
 
+def trueend():   # true ending, not looped: Chorong's music box alone, then the whole land sings the bar that was missing, then the theme with every friend's instrument taking a phrase
+    random.seed(60); K = Key('F'); S = Song(34 * 4)
+    S.inst('box', 10, 0, vol=98, pan=64, rev=80); S.inst('mar', 12, 1, vol=96, pan=44, rev=60)        # Chorong, Sparkle
+    S.inst('cel', 8, 2, vol=88, pan=86, rev=80); S.inst('gtr', 24, 3, vol=92, pan=38, rev=55)         # Torr, Chewy
+    S.inst('pno', 0, 4, vol=92, pan=58, rev=70); S.inst('str', 48, 5, vol=92, pan=64, rev=85)         # Rainbow, the land
+    S.inst('choir', 52, 6, vol=84, pan=64, rev=92); S.inst('flute', 73, 7, vol=100, pan=72, rev=80)
+    S.inst('bassn', 32, 8, vol=96, pan=60, rev=40); S.inst('horn', 60, 10, vol=88, pan=50, rev=78)
+    S.inst('timp', 47, 11, vol=86, pan=64, rev=70); S.inst('bell', 14, 12, vol=84, pan=70, rev=90)
+    ST = [(0, 1, True), (1, 0.5, False), (1.5, 0.5, True), (2, 1, True), (3, 0.5, False), (3.5, 0.5, True)]
+    KIT = [(0, 36, 62), (2, 36, 54), (1, 39, 58), (3, 39, 60), (0.5, 82, 30), (1.5, 82, 30), (2.5, 82, 30), (3.5, 82, 32), (3, 54, 40)]
+    S.notes('box', mel("C5:1 F5:1 A5:1 C6:1 | A5:2 r:2", 0), 64)                                    # bars 0-1: alone
+    for i in range(8): S.n('timp', 1 * 4 + 2 + i * 0.25, 0.25, 41, 40 + i * 6)
+    em, ec = EPI[4]; ch2 = bars_chords(ec, 2); e = mel(em, 2)                                        # bars 2-9: the missing bar, everybody
+    S.notes('choir', e, 84); S.notes('str', [(b, d, n + 12) for (b, d, n) in e], 78); S.notes('flute', [(b, d, n + 12) for (b, d, n) in e], 70)
+    S.notes('box', [(b, d, n + 12) for (b, d, n) in e], 56); S.notes('mar', e, 66); S.notes('horn', [(b, d, n - 12) for (b, d, n) in e], 60)
+    strum(S, 'gtr', K, ch2, ST, 55, 64); arp(S, 'pno', K, ch2, [0, 2, 4, 6, 5, 4, 2, 1], 0.5, 62, 60); arp(S, 'cel', K, ch2, [4, 2, 5, 2], 0.5, 84, 40)
+    bass(S, 'bassn', K, ch2, ((0, 1, 0), (1.5, 0.5, 0), (2, 1, 2), (3, 1, 4)), 41, 82); pad(S, 'str', K, ch2, 57, 50)
+    for b in (2, 6): S.n('timp', b * 4, 2, 41, 78); S.n('bell', b * 4, 4, 77, 60)
+    S.drum(2 * 4, 49, 64); drumpat(S, 2, 8, KIT)
+    m, ch = theme_bars(K, 10)                                                                        # bars 10-25: the theme, a different friend leads every four bars
+    ph = lambda lo, hi: [x for x in m if lo * 4 <= x[0] < hi * 4]
+    cs = lambda lo, hi=99: [c for c in ch if lo * 4 <= c[0] < hi * 4]
+    S.notes('box', [(b, d, n + 12) for (b, d, n) in ph(10, 14)], 70); S.notes('flute', ph(10, 14), 74, legato=0.97)
+    S.notes('mar', ph(14, 18), 82); S.notes('cel', [(b, d, n + 12) for (b, d, n) in ph(14, 18)], 62)
+    S.notes('gtr', ph(18, 22), 84); S.notes('flute', [(b, d, n + 12) for (b, d, n) in ph(18, 22)], 70, legato=0.97)
+    S.notes('str', [(b, d, n + 12) for (b, d, n) in ph(22, 26)], 84); S.notes('choir', ph(22, 26), 80); S.notes('pno', ph(22, 26), 70)
+    S.notes('horn', [(b, d, n - 12) for (b, d, n) in mel(COUNTER, 10)], 58)
+    strum(S, 'gtr', K, cs(10, 18) + cs(22), ST, 55, 56); arp(S, 'pno', K, cs(10, 22), [0, 2, 4, 6, 5, 4, 2, 1], 0.5, 60, 52)
+    arp(S, 'mar', K, cs(10, 14) + cs(18, 22), [0, 2, 1, 2], 0.5, 55, 44); pad(S, 'str', K, cs(10, 22), 57, 46); pad(S, 'choir', K, cs(18, 22), 60, 44, 3)
+    bass(S, 'bassn', K, cs(10), ((0, 1.5, 0), (2, 1.5, 2)), 41, 74)
+    drumpat(S, 10, 12, [(0, 36, 50), (2, 36, 44), (1, 82, 30), (3, 82, 30), (2.5, 82, 20)]); drumpat(S, 22, 4, KIT)
+    for i in range(8): S.n('timp', 25 * 4 + 2 + i * 0.25, 0.25, 41, 44 + i * 6)
+    m3 = mel("A5:1 C6:1 F6:1.5 E6:.5 | D6:2 C6:1 A5:1 | Bb5:1 D6:1 E6:1 G6:1 | F6:4", 26)               # bars 26-29: last line of the theme, broad
+    fin = bars_chords([[(0, 4)], [(5, 4)], [(1, 2, '7'), (4, 2, '7')], [(0, 4)]], 26)
+    S.notes('str', m3, 84); S.notes('choir', [(b, d, n - 12) for (b, d, n) in m3], 80); S.notes('horn', [(b, d, n - 12) for (b, d, n) in m3], 66)
+    S.notes('bell', m3, 54); pad(S, 'str', K, fin, 57, 54); roll(S, 'pno', K, fin, 48, 60, 8); bass(S, 'bassn', K, fin, ((0, 4, 0),), 41, 76)
+    S.drum(26 * 4, 49, 66)
+    for i in range(8): S.n('timp', 28 * 4 + 2 + i * 0.25, 0.25, 36 + (5 if i < 4 else 0), 46 + i * 6)
+    S.drum(29 * 4, 49, 70); S.n('timp', 29 * 4, 4, 41, 84)
+    end = bars_chords([[(0, 16)]], 30)                                                               # bars 30-33: the music box has the last word
+    pad(S, 'str', K, end, 53, 50, 5); pad(S, 'choir', K, end, 60, 46, 3); roll(S, 'pno', K, end, 41, 56, 8)
+    S.notes('box', mel("C6:1 A5:1 F5:1 A5:1 | C6:1 F6:3 | r:4 | F6:4", 30), 66); S.n('bell', 31 * 4 + 1, 8, 89, 46)
+    return S
+
 def clear():   # stage clear: short bright flourish
     random.seed(5); K = Key('F'); S = Song(4 * 4)
     S.inst('box', 10, 0, vol=100, pan=64, rev=80); S.inst('harp', 46, 1, vol=96, pan=52, rev=80)

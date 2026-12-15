@@ -102,6 +102,14 @@
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
    "lazy": true
   },
+  "bgm_true": {
+   "files": [
+    "bgm_true.mp3"
+   ],
+   "gain": 0.9,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
+   "lazy": true
+  },
   "sting_clear": {
    "files": [
     "sting_clear.mp3"

@@ -1,77 +1,5 @@
 [
  {
-  "key": "nar_en_e34f3c0c",
-  "lang": "en",
-  "where": "book.intro.0",
-  "text": "Mallang Village, where everyone had a song."
- },
- {
-  "key": "nar_ko_dc8894a0",
-  "lang": "ko",
-  "where": "book.intro.0",
-  "text": "노래가 흐르던 말랑이 마을."
- },
- {
-  "key": "nar_en_b161163f",
-  "lang": "en",
-  "where": "book.intro.1",
-  "text": "Then the Great Candle buried everyone in wax!"
- },
- {
-  "key": "nar_ko_add45095",
-  "lang": "ko",
-  "where": "book.intro.1",
-  "text": "큰 초가 왁스를 쏟아부어 모두 굳어 버렸다!"
- },
- {
-  "key": "nar_en_5bfa70f7",
-  "lang": "en",
-  "where": "book.intro.2",
-  "text": "But one shell has a crack. Break out!"
- },
- {
-  "key": "nar_ko_6e21888d",
-  "lang": "ko",
-  "where": "book.intro.2",
-  "text": "하지만 금 간 껍질이 하나. 깨고 나가자!"
- },
- {
-  "key": "nar_en_f8b81155",
-  "lang": "en",
-  "where": "book.outro.0",
-  "text": "Chorong! The lost name is back."
- },
- {
-  "key": "nar_ko_a09e0826",
-  "lang": "ko",
-  "where": "book.outro.0",
-  "text": "초롱! 잃어버린 이름을 되찾았다."
- },
- {
-  "key": "nar_en_779db46e",
-  "lang": "en",
-  "where": "book.outro.1",
-  "text": "The Great Candle became little candles for every home."
- },
- {
-  "key": "nar_ko_c05643a7",
-  "lang": "ko",
-  "where": "book.outro.1",
-  "text": "큰 초는 작은 초로 나뉘어 집집마다 불을 밝혔다."
- },
- {
-  "key": "nar_en_9095fc9a",
-  "lang": "en",
-  "where": "book.outro.2",
-  "text": "The Mallang land is singing again."
- },
- {
-  "key": "nar_ko_4cb08b1c",
-  "lang": "ko",
-  "where": "book.outro.2",
-  "text": "말랑이 나라에 다시 노래가 울려 퍼진다."
- },
- {
   "key": "nar_en_2c513963",
   "lang": "en",
   "where": "book.open.0",
@@ -226,6 +154,114 @@
   "lang": "ko",
   "where": "book.end.6",
   "text": "잔치에서 다시 입은 초롱의 껍질에는 이번에도 금이 하나 가 있었고, 그 틈으로 속의 빛이 등불처럼 새어 나왔습니다."
+ },
+ {
+  "key": "nar_en_e34f3c0c",
+  "lang": "en",
+  "where": "book.intro.0",
+  "text": "Mallang Village, where everyone had a song."
+ },
+ {
+  "key": "nar_ko_dc8894a0",
+  "lang": "ko",
+  "where": "book.intro.0",
+  "text": "노래가 흐르던 말랑이 마을."
+ },
+ {
+  "key": "nar_en_b161163f",
+  "lang": "en",
+  "where": "book.intro.1",
+  "text": "Then the Great Candle buried everyone in wax!"
+ },
+ {
+  "key": "nar_ko_add45095",
+  "lang": "ko",
+  "where": "book.intro.1",
+  "text": "큰 초가 왁스를 쏟아부어 모두 굳어 버렸다!"
+ },
+ {
+  "key": "nar_en_5bfa70f7",
+  "lang": "en",
+  "where": "book.intro.2",
+  "text": "But one shell has a crack. Break out!"
+ },
+ {
+  "key": "nar_ko_6e21888d",
+  "lang": "ko",
+  "where": "book.intro.2",
+  "text": "하지만 금 간 껍질이 하나. 깨고 나가자!"
+ },
+ {
+  "key": "nar_en_f8b81155",
+  "lang": "en",
+  "where": "book.outro.0",
+  "text": "Chorong! The lost name is back."
+ },
+ {
+  "key": "nar_ko_a09e0826",
+  "lang": "ko",
+  "where": "book.outro.0",
+  "text": "초롱! 잃어버린 이름을 되찾았다."
+ },
+ {
+  "key": "nar_en_779db46e",
+  "lang": "en",
+  "where": "book.outro.1",
+  "text": "The Great Candle became little candles for every home."
+ },
+ {
+  "key": "nar_ko_c05643a7",
+  "lang": "ko",
+  "where": "book.outro.1",
+  "text": "큰 초는 작은 초로 나뉘어 집집마다 불을 밝혔다."
+ },
+ {
+  "key": "nar_en_9095fc9a",
+  "lang": "en",
+  "where": "book.outro.2",
+  "text": "The Mallang land is singing again."
+ },
+ {
+  "key": "nar_ko_4cb08b1c",
+  "lang": "ko",
+  "where": "book.outro.2",
+  "text": "말랑이 나라에 다시 노래가 울려 퍼진다."
+ },
+ {
+  "key": "nar_en_6fd465ec",
+  "lang": "en",
+  "where": "book.true.0",
+  "text": "All sixty friends are home!"
+ },
+ {
+  "key": "nar_ko_fedf6710",
+  "lang": "ko",
+  "where": "book.true.0",
+  "text": "예순 명의 친구가 모두 집에 돌아왔다!"
+ },
+ {
+  "key": "nar_en_95aadf2e",
+  "lang": "en",
+  "where": "book.true.1",
+  "text": "The missing last bar is filled in. The song is whole!"
+ },
+ {
+  "key": "nar_ko_693ffcce",
+  "lang": "ko",
+  "where": "book.true.1",
+  "text": "비어 있던 마지막 한 마디가 채워졌다. 노래가 완성됐다!"
+ },
+ {
+  "key": "nar_en_a02e31f5",
+  "lang": "en",
+  "where": "book.true.2",
+  "text": "Chorong, the little lantern of Mallang Land!"
+ },
+ {
+  "key": "nar_ko_9c4fe876",
+  "lang": "ko",
+  "where": "book.true.2",
+  "text": "초롱, 말랑이 나라의 작은 등불!"
  },
  {
   "key": "nar_en_d35d704f",

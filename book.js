@@ -125,7 +125,9 @@ function bookPage(i){ const P=BOOK.pages; if(i>=P.length) return bookEnd(); BOOK
     if(AC){ const q=AC.currentTime; bell(5+i*2,q,0.09); tone(q,0.16,'sine',150,70,0.16); if(i===P.length-1) bell(12,q+0.18,0.08); }
     // 목소리가 끝나고 잠깐 뒤, 그리고 최소 3초가 지나야 넘어간다
     let tm=false, vo=false; const go=()=>{ if(tm&&vo&&BOOK.tok===tok&&BOOK.on) bookPage(i+1); };
-    setTimeout(()=>{ tm=true; go(); },p.dur||3000); speakLine(text,LANG).then(()=>setTimeout(()=>{ vo=true; go(); },350)); return; }
+    setTimeout(()=>{ tm=true; go(); },p.dur||3000); // 녹음이 아직 없는 줄은 기기 음성으로 읽지 않고 조용히 넘긴다 (큰 글씨 컷에는 기계 음성이 어울리지 않는다)
+    const rec=typeof MANI!=='undefined'&&MANI&&MANI.sounds&&MANI.sounds[narrKey(LANG,text)];
+    (rec?speakLine(text,LANG):Promise.resolve()).then(()=>setTimeout(()=>{ vo=true; go(); },350)); return; }
   if(AC){ const q=qt(); bell(7,q,0.06); }
   const t0=performance.now(); speakLine(text,LANG).then(()=>{ if(BOOK.tok!==tok||!BOOK.on) return; bookEl.querySelector('.next').textContent=tr('tapNext')+' ›'; const wait=Math.max(900,2600-(performance.now()-t0)); setTimeout(()=>{ if(BOOK.tok===tok&&BOOK.on) bookPage(i+1); },wait); }); }
 function bookEnd(){ if(!BOOK.on) return; BOOK.on=false; BOOK.tok++; stopSpeak(); bookEl.hidden=true; const d=BOOK.done; BOOK.done=null; if(d) d(); }

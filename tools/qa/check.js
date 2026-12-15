@@ -50,10 +50,20 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   const txt=await pg.evaluate(()=>{ const bad=[], lines=[]; for(const k of Object.keys(I18N.en)) if(!(k in I18N.ko)) bad.push('ko lacks '+k); for(const k of Object.keys(I18N.ko)) if(!(k in I18N.en)) bad.push('en lacks '+k);
     for(const id of Object.keys(LEVELS)){ const st=LEVELS[id].story; if(!st){ if(id!=='play') bad.push(id+' has no story lines'); continue; } for(const k of Object.keys(st)){ const v=st[k]; if(!v.en||!v.ko||v.en.length!==v.ko.length) bad.push(id+'.'+k+' languages differ');
         for(const t of v.ko||[]) if(/(니다|세요|어요|아요|해요)[.!?]*$/.test(t)) bad.push(id+'.'+k+' polite ending: '+t); for(const lang of ['en','ko']) for(const t of v[lang]||[]) lines.push(narrKey(lang,t)); } }
-    for(const k of ['intro','outro','open','end']) for(const pg of BOOKS[k]) for(const lang of ['en','ko']) lines.push(narrKey(lang,pg[lang]));
+    for(const k of Object.keys(BOOKS)) for(const pg of BOOKS[k]) for(const lang of ['en','ko']) lines.push(narrKey(lang,pg[lang]));
     return {bad,lines}; });
   R.fail.push(...txt.bad);
-  { const mani=JSON.parse(require('fs').readFileSync(path.resolve(__dirname,'../../audio/manifest.json'),'utf8')).sounds; const miss=[...new Set(txt.lines)].filter(k=>!mani[k]); if(miss.length) R.fail.push(miss.length+' narration lines have no recording (run node tools/narration-lines.js)');
+  { const mani=JSON.parse(require('fs').readFileSync(path.resolve(__dirname,'../../audio/manifest.json'),'utf8')).sounds; const miss=[...new Set(txt.lines)].filter(k=>!mani[k]); const fs2=require('fs'), tdir=path.resolve(__dirname,'../../tasks'), open=fs2.readdirSync(tdir).some(f=>/^gemini-voice-\d+\.md$/.test(f)&&/^Status: open/m.test(fs2.readFileSync(path.join(tdir,f),'utf8')));
+    if(miss.length&&!open) R.fail.push(miss.length+' narration lines have no recording and no open voice task (run node tools/narration-lines.js)'); else if(miss.length) console.log('note: '+miss.length+' narration lines wait for an open Gemini voice task');
     for(const k of Object.keys(mani)) for(const f of mani[k].files||[]) if(!require('fs').existsSync(path.resolve(__dirname,'../../audio',f))){ R.fail.push('manifest file missing: '+f); break; } }
+  // 10. true ending: not at 59 friends, not before the normal ending, exactly once at 60, and the crown stays afterwards
+  const te=await pg.evaluate(()=>{ const bad=[]; const all=()=>{ PROG.hidv=2; PROG.hid={}; for(const w of ORDER) for(const id of w) if(id[0]!=='b') PROG.hid[id]=7; };
+    all(); PROG.trueEnd=0; PROG.ended=false; if(trueReady()) bad.push('true ending ready before the normal ending');
+    PROG.ended=true; PROG.hid.s54=3; if(villageCount()!==59||trueReady()) bad.push('true ending ready at 59 friends');
+    PROG.hid.s54=7; if(villageCount()!==60||!trueReady()) bad.push('true ending not ready at 60 friends');
+    openMap(); if(!BOOK.on||BOOK.kind!=='true') bad.push('true ending did not start when the map opened'); if(!PROG.trueEnd) bad.push('true ending flag not saved');
+    bookEnd(); document.getElementById('endcard').hidden=true; document.getElementById('endcard').classList.remove('true'); if(trueReady()) bad.push('true ending would play twice');
+    openMap(); if(BOOK.on) bad.push('true ending replayed on the next map open'); if(BOOKS.true.length!==3) bad.push('true ending shots='+BOOKS.true.length); return bad; });
+  R.fail.push(...te);
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();
