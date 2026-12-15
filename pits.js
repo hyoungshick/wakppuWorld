@@ -120,7 +120,7 @@ function stepCollapse(dt){ const f=focus();
     // 바위에 깔리면 끝
     if((state==='shell'||state==='flesh')&&f.x>C.a-100&&f.x<C.b&&f.x<C.front+110){ fallPit(); C.active=false; for(const k of C.planks) if(!k.gone){ k.t=-1; } C.front=C.a-260;
       // 여러 번 깔리면 바위가 조금씩 느려진다(최소 55%)
-      C.miss=(C.miss||0)+1; const m=Math.max(0.55,1-0.12*C.miss); C.v0=C.v0||C.v; C.vmax0=C.vmax0||C.vmax; C.v=C.v0*m; C.vmax=C.vmax0*m; C.vStart=C.v; }
+      C.miss=(C.miss||0)+1; const m=C.miss>=5?0.3:Math.max(0.45,1-0.15*C.miss); C.v0=C.v0||C.v; C.vmax0=C.vmax0||C.vmax; C.v=C.v0*m; C.vmax=C.vmax0*m; C.vStart=C.v; }
     if(C.front>C.b+200){ C.done=true; } }
   // 죽고 나면 다리를 되살려 다시 도전할 수 있게
   // 다시 시작하면 다시 시작점보다 앞에 있는 다리는 모두 처음 모습으로(어떤 이유로 죽었든)

@@ -221,9 +221,9 @@ defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
     spring(M.sp1); soldier(M.sp1+400,{range:40});
     wall1(M.w2,280); hid(M.w2+190,340); GL(M.w2+400,M.w2+900,4); spring(M.sp2);
     cluster(M.sp2+350); wall1(M.w3,300); orb(M.w3-150,360,30,{loot:2}); GL(M.w3+400,M.w3+1100,5); spring(M.sp3);
-    wall1(M.w4,360); spring(M.w4+520); orb(M.w4-160,380,30,{friend:1}); hid(M.w4+190,430);
+    wall1(M.w4,330); spring(M.w4+520); orb(M.w4-160,380,30,{friend:1}); hid(M.w4+190,430);
     GL(M.w4+700,M.w4+1200,4); spring(M.sp4); soldier(M.sp4+300,{range:30}); soldier(M.sp4+550,{range:30,ph:0});
-    wall1(M.w5,380); spring(M.w5+520); GL(M.w5+500,M.w5+1200,5); spring(M.sp5); tower(M.sp5+400,4,56,42); GL(M.sp5+200,M.sp5+1100,6);
+    wall1(M.w5,320); spring(M.w5+520); GL(M.w5+500,M.w5+1200,5); spring(M.sp5); tower(M.sp5+400,4,56,42); GL(M.sp5+200,M.sp5+1100,6);
     { const gy=gY(M.tw), H=440; plateau(M.tw,H,1300,true); spring(M.tw+200,{y:0}); GA(M.tw+260,M.tw+1300,10,0,50,gy-H-50); cage(M.tw+700,H+210,{y:gy-H-210}); spring(M.tw+1100,{y:0});
       orb(M.tw-150,420,30,{loot:2});
       // 내리꽂는 자리: 높이에서 떨어진 충격으로 한꺼번에 깨진다

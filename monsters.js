@@ -196,7 +196,7 @@ function makeFoe(k,x){ if(k==='grunt'){ const o=soldier(x,{range:30}); o.kind='g
 foeOf=function(w,x,R){ const pool=MPOOL[w]||MPOOL[1], r=R?R():Math.random(); return makeFoe(pool[(r*pool.length)|0],x); };
 for(let w=1;w<=5;w++) WFOES[w]=MPOOL[w].filter(k=>k!=='grunt');
 mixFoes=(function(_m){ return function(w,id){ const kinds=WFOES[w]; if(!kinds) return; const R=mul32((id||'').split('').reduce((a,c)=>a*31+c.charCodeAt(0),7)); let n=0;
-  for(const o of waxes.slice()){ if(o.type!=='soldier'||o.kind||o.wick||o.frost||o.boss||o.hero||o.capture) continue; if(R()<0.6){ const k=kinds[(n++)%kinds.length], x=o.x0??o.x; o.alive=false; o.nodraw=true; o.gone=true; const i=waxes.indexOf(o); if(i>=0) waxes.splice(i,1); makeFoe(k,x); } } }; })(mixFoes);
+  for(const o of waxes.slice()){ if(o.type!=='soldier'||o.kind||o.wick||o.frost||o.boss||o.hero||o.capture) continue; if(R()<(id==='s53'?0.25:0.6)){ const k=kinds[(n++)%kinds.length], x=o.x0??o.x; o.alive=false; o.nodraw=true; o.gone=true; const i=waxes.indexOf(o); if(i>=0) waxes.splice(i,1); makeFoe(k,x); } } }; })(mixFoes);
 
 // ───────── 단단한 왁스: 줄무늬와 '빨리!' 화살표. 충격량이 950을 넘어야 금이 가고, 1330을 넘으면 한 번에 깨진다
 { const _mf=drawMechFront; drawMechFront=function(x0,x1){ _mf(x0,x1);

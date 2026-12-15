@@ -7,17 +7,18 @@ const CH_SIDE=k=>k==='wave'||k==='fall'||k==='dark';
 
 stepChase=(function(_s){ return function(dt){ const c=MECH.chase; if(!c||!CH_SIDE(c.kind)) return _s(dt);
   if(c.done||MECH.captured) return; const f=focus(), alive=state==='shell'||state==='flesh';
-  if(!c.active){ if(alive&&f.x>c.x0){ c.active=true; c.t=0; c.cp=c.x0; c.front=f.x-950; c.intro=0; CHZ=cam.z; c.emerge=0; c.spd=0; story('chase'); sndCreak(); vib([30,30,30]); } return; }
+  if(!c.active){ if(alive&&f.x>c.x0){ c.active=true; c.t=0; c.cp=c.x0; c.front=f.x-950; c.intro=0; CHZ=cam.z; c.emerge=0; if(typeof goalEl!=='undefined'){ goalEl.classList.remove('in'); goalTok++; } c.spd=0; story('chase'); sndCreak(); vib([30,30,30]); } return; }
   if(c.hold>0){ c.hold-=dt; return; }
   if(alive&&lastSp&&lastSp.x>c.cp&&lastSp.x<c.x1) c.cp=lastSp.x;
   // 솟아오르는 동안은 거의 움직이지 않는다
   if(c.intro<2.2){ c.intro+=dt; c.emerge=Math.min(1,c.intro/1.6); shake=Math.max(shake,3+4*(1-c.emerge)); if(((c.intro*6)|0)!==(((c.intro-dt)*6)|0)) vib(6); c.front+=60*dt; return; }
   c.t+=dt; const gap=f.x-c.front; let v=Math.min(c.vmax,c.v+c.t*c.acc);
   if(gap>c.lag) v+=Math.min(c.vmax*1.6,(gap-c.lag)*1.2);                 // 멀어지면 서서히 더 빨리
+  v*=Math.max(0.6,1-0.1*(c.miss||0));                    // 같은 곳에서 자꾸 잡히면 조금씩 느려진다
   c.spd+=(v-c.spd)*Math.min(1,dt*1.5); c.front+=c.spd*dt;
   if(alive&&f.x<c.front+18) caught();
   if(alive&&f.x>c.x1){ c.done=true; story('safe'); } }; })(stepChase);
-caught=(function(_c){ return function(){ _c.apply(this,arguments); const c=MECH.chase; if(!c||!CH_SIDE(c.kind)) return; c.hold=0.6; c.front=c.cp-950; c.intro=0; c.emerge=0; c.spd=0; c.t=0; }; })(caught);
+caught=(function(_c){ return function(){ _c.apply(this,arguments); const c=MECH.chase; if(!c||!CH_SIDE(c.kind)) return; c.miss=(c.missCp===c.cp?(c.miss||0):0)+1; c.missCp=c.cp; c.hold=0.6; c.front=c.cp-950; c.intro=0; c.emerge=0; c.spd=0; c.t=0; }; })(caught);
 
 // ───── 카메라: 쫓기는 동안 뒤쪽까지 보이게 줌 아웃
 let CHK=0, CHZ=0.8;
@@ -75,3 +76,6 @@ drawWaxWave=function(c){ const e=c.emerge==null?1:c.emerge, fx=c.front, gy=gY(fx
 drawMechScreen=(function(_d){ return function(){ _d.apply(this,arguments); const c=MECH.chase; if(!c||!c.active||c.done||!CH_SIDE(c.kind)) return;
   const sx=W/2+(c.front-cam.x)*S*cam.z; if(sx>0) return; const near=clamp(1-(-sx)/(W*0.8),0,1), a=(0.25+0.45*near)*(0.7+0.3*Math.sin(T*(4+6*near)));
   const g=ctx.createLinearGradient(0,0,90*S,0); g.addColorStop(0,'rgba(255,140,60,'+a+')'); g.addColorStop(1,'rgba(255,140,60,0)'); ctx.save(); ctx.setTransform(DPR,0,0,DPR,0,0); ctx.fillStyle=g; ctx.fillRect(0,0,90*S,H); ctx.restore(); }; })(drawMechScreen);
+
+// 쫓기는 동안에는 목표 카드가 괴물을 가리지 않게 띄우지 않는다
+showGoals=(function(_g){ return function(){ const c=MECH.chase; if(c&&c.active&&!c.done&&CH_SIDE(c.kind)) return; return _g.apply(this,arguments); }; })(showGoals);
