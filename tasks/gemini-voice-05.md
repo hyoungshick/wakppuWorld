@@ -1,6 +1,6 @@
 # Task gemini-voice-05: new boss lines, and every Korean line rewritten
 
-Status: open
+Status: delivered
 Assigned to: Gemini
 Branch: `gemini/voice-05` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-05-report.md`
