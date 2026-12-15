@@ -264,10 +264,8 @@ function drawMechFront(x0,x1){
   if(state==='flesh') for(const q of drops){ if(q.frz>0){ ctx.strokeStyle='rgba(200,230,255,'+Math.min(0.9,q.frz)+')'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(q.x,q.y,q.r+5,0,TAU); ctx.stroke(); ctx.fillStyle='rgba(225,242,255,'+Math.min(0.45,q.frz*0.3)+')'; ctx.fill(); } }
   // 쫓아오는 것
   const c=MECH.chase; if(c&&c.active&&!c.done){
-    if(c.kind==='wave'||c.kind==='fall'){ const fx=c.front; ctx.fillStyle=c.kind==='fall'?'#ffcf8a':'#ffd9a6'; ctx.beginPath(); ctx.moveTo(fx-1600,cam.y+900); ctx.lineTo(fx-1600,cam.y-900);
-      for(let y=cam.y-900;y<=cam.y+900;y+=30) ctx.lineTo(fx+Math.sin(y*0.02+T*5)*22+Math.sin(y*0.05-T*3)*10,y); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='rgba(255,170,80,.55)'; for(let y=cam.y-900;y<=cam.y+900;y+=30) { ctx.beginPath(); ctx.arc(fx+Math.sin(y*0.02+T*5)*22-12,y,10,0,TAU); ctx.fill(); }
-      for(let i=0;i<5;i++){ const yy=gY(fx)-((T*160+i*80)%260); ctx.fillStyle='rgba(255,245,225,.9)'; ctx.beginPath(); ctx.arc(fx+rnd(-6,6),yy,4,0,TAU); ctx.fill(); } }
+    if(c.kind==='wave'||c.kind==='fall'){ if(typeof drawWaxWave==='function') drawWaxWave(c); }
+    else if(c.kind==='dark'){ if(typeof drawDarkEyes==='function') drawDarkEyes(c); }
     else if(c.kind==='rise'){ const y=c.front; ctx.fillStyle='rgba(150,200,110,.92)'; ctx.beginPath(); ctx.moveTo(x0-60,y+2000); for(let x=x0-60;x<=x1+60;x+=24) ctx.lineTo(x,y+Math.sin(x*0.02+T*3)*8); ctx.lineTo(x1+60,y+2000); ctx.closePath(); ctx.fill();
       ctx.fillStyle='rgba(255,255,255,.4)'; for(let x=Math.ceil(x0/120)*120;x<x1;x+=120){ ctx.beginPath(); ctx.ellipse(x+Math.sin(T+x)*10,y+10,14,4,0,0,TAU); ctx.fill(); } } }
   if(MECH.boss&&MECH.boss.draw) MECH.boss.draw();

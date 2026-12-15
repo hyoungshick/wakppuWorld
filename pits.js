@@ -12,7 +12,7 @@ Object.assign(I18N.ko,{lifeOver:'목숨을 다 썼어. 처음부터 다시!',one
 function plat(x,y,w,o){ o=o||{}; const k={x,y,w,h:26,plat:true,x0:x,y0:y,ax:o.ax||0,ay:o.ay||0,per:o.per||4,ph:o.ph||0,dx:0,dy:0,col:o.col||'#ffd9a8'}; rocks.push(k); PLATS.push(k); return k; }
 // 무너지는 다리: x0..x1 을 판자로 덮는다. 밟으면 금이 가고 다음 박자에 떨어진다
 function plankBridge(x0,x1,y,o){ o=o||{}; const w=64, n=Math.max(1,Math.floor((x1-x0)/(w+4))); const list=[];
-  for(let i=0;i<n;i++){ const k={x:x0+i*(w+4),y,w,h:22,plank:true,i,t:-1,vy:0,gone:false,delay:o.delay||0.26,col:o.col||'#f5d7a6'}; rocks.push(k); PLANKS.push(k); list.push(k); } return list; }
+  for(let i=0;i<n;i++){ const k={x:x0+i*(w+4),y,y0:y,w,h:22,plank:true,i,t:-1,vy:0,gone:false,delay:o.delay||0.26,col:o.col||'#f5d7a6'}; rocks.push(k); PLANKS.push(k); list.push(k); } return list; }
 // 하트 왁스: 먹으면 목숨 하나 더
 function heart(x,up,o){ const h={x,y:(o&&o.y!=null)?o.y:gY(x)-up,alive:true,ph:rnd(TAU)}; HEARTS.push(h); return h; }
 
@@ -28,10 +28,10 @@ function riders(k){ const out=[]; const bs=state==='shell'?[ball]:(state==='fles
 function stepPlats(dt){
   for(const k of PLATS){ const a=TAU*(T/k.per+k.ph), nx=k.x0+k.ax*Math.sin(a), ny=k.y0+k.ay*Math.sin(a), dx=nx-k.x, dy=ny-k.y;
     for(const b of riders(k)){ b.x+=dx; b.y+=dy; if(dy>0) b.vy=Math.max(b.vy,0); } k.dx=dx; k.dy=dy; k.x=nx; k.y=ny; }
-  for(const k of PLANKS){ if(k.gone) { k.vy+=G*0.8*dt; k.y+=k.vy*dt; continue; }
+  for(const k of PLANKS){ if(k.gone) { if(k.y<(k.y0??0)+3000){ k.vy+=G*0.8*dt; k.y+=k.vy*dt; } continue; }
     if(k.t<0){ if(riders(k).length) { k.t=0; plankCrack(k); } continue; }
     k.t+=dt; if(k.t>=k.wait){ k.gone=true; k.vy=40; const i=rocks.indexOf(k); if(i>=0) rocks.splice(i,1); plankDrop(k); } }
-  for(let i=PLANKS.length-1;i>=0;i--) if(PLANKS[i].gone&&PLANKS[i].y>gY(PLANKS[i].x)+2600) PLANKS.splice(i,1);
+  // 떨어진 판자는 지우지 않는다: 다시 시작하면 제자리로 돌아온다
   const f=focus(); for(const h of HEARTS){ if(!h.alive) continue; if(Math.hypot(f.x-h.x,f.y-h.y)<(f.r||40)+30){ h.alive=false; oneUp(h.x,h.y); } }
 }
 // 밟은 판자: 바로 금 가는 소리와 음 하나. 떨어지는 때는 다음 8분 박자에 맞춘다
@@ -123,17 +123,16 @@ function stepCollapse(dt){ const f=focus();
       C.miss=(C.miss||0)+1; const m=Math.max(0.55,1-0.12*C.miss); C.v0=C.v0||C.v; C.vmax0=C.vmax0||C.vmax; C.v=C.v0*m; C.vmax=C.vmax0*m; C.vStart=C.v; }
     if(C.front>C.b+200){ C.done=true; } }
   // 죽고 나면 다리를 되살려 다시 도전할 수 있게
-  if(state==='respawn') for(const C of COLL){ if(C.active||C.done) continue; for(const k of C.planks){ if(k.gone){ k.gone=false; k.t=-1; k.vy=0; k.y=C.ey+k.i*C.slope; if(!rocks.includes(k)) rocks.push(k); } } C.done=false; }
+  // 다시 시작하면 다시 시작점보다 앞에 있는 다리는 모두 처음 모습으로(어떤 이유로 죽었든)
+  if(state==='respawn'){ const rx=(respawn&&respawn.to!=null)?respawn.to:(lastSp?lastSp.x:0);
+    for(const C of COLL){ if(C.b<rx) continue; C.active=false; C.done=false; C.front=C.a-260;
+      for(const k of C.planks){ k.t=-1; k.vy=0; k.y=C.ey+k.i*C.slope; if(k.gone){ k.gone=false; } if(!rocks.includes(k)) rocks.push(k); } }
+    for(const k of PLANKS){ if(k.coll) continue; if(k.x>rx&&(k.gone||k.t>=0)){ k.gone=false; k.t=-1; k.vy=0; k.y=k.y0??k.y; if(!rocks.includes(k)) rocks.push(k); } } }
 }
 stepMech=(function(_s){ return function(dt){ if(LV) stepCollapse(dt); _s(dt); }; })(stepMech);
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const C of COLL){ if(!C.active) continue; const x=C.front, r=150;
   const k=C.planks.find(q=>q.x+q.w>x)||C.planks[C.planks.length-1]; const y=(k?k.y:C.ey)-r+10;
-  ctx.save(); ctx.translate(x,y); ctx.fillStyle='rgba(60,30,50,.2)'; ctx.beginPath(); ctx.ellipse(10,r-6,r*0.9,16,0,0,TAU); ctx.fill(); ctx.rotate(C.rot);
-  ctx.fillStyle='#fff1f5'; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill();
-  ctx.save(); ctx.clip(); for(let i=0;i<6;i++){ ctx.rotate(TAU/6); ctx.fillStyle=i%2?'#ff7aa0':'#ffb3c8'; ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(r*0.6,-r*0.2,r*1.1,-r*0.35); ctx.lineTo(r*1.1,r*0.15); ctx.quadraticCurveTo(r*0.5,r*0.1,0,0); ctx.fill(); } ctx.restore();
-  ctx.strokeStyle='#e2557a'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.stroke(); ctx.rotate(-C.rot);
-  ctx.fillStyle='#4a2338'; ctx.beginPath(); ctx.ellipse(-36,-20,10,14,0,0,TAU); ctx.ellipse(36,-20,10,14,0,0,TAU); ctx.fill(); ctx.strokeStyle='#4a2338'; ctx.lineWidth=7; ctx.beginPath(); ctx.moveTo(-50,-50); ctx.lineTo(-18,-34); ctx.moveTo(50,-50); ctx.lineTo(18,-34); ctx.stroke();
-  ctx.beginPath(); ctx.arc(0,30,26,Math.PI*1.1,Math.PI*1.9,true); ctx.stroke(); ctx.restore();
+  drawBoulder(x,y,r,C.rot);
   for(let i=0;i<3;i++) parts.push({x:x-r*0.6+rnd(-20,20),y:y+r-10,vx:-rnd(60,180),vy:-rnd(80,240),life:0.5,max:0.5,col:pick(['#f5d7a6','#fbefd9']),size:rnd(4,8),g:900,star:false}); } }; })(drawMechFront);
 Object.assign(I18N.en,{runNow:'RUN!'}); Object.assign(I18N.ko,{runNow:'달려!'});
 ITEMS.push({k:'collapse',n:IL2('Collapsing bridge','무너지는 다리'),d:IL2('Something is rolling after you. Run!','뒤에서 뭔가 굴러와. 달려!'),f:()=>COLL.filter(C=>!C.done).slice(0,1).map(C=>({x:C.a+200,y:C.ey,r:110}))});

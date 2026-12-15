@@ -391,7 +391,7 @@ defStage('s43',{en:'Cold Ground',ko:'식은 땅'},{
 });
 
 defStage('s44',{en:'Fading Fire',ko:'꺼져 가는 불'},{
-  terrain(){ const t=TB(500); t.flat(900).mark('sp0').flat(300).mark('ch').down(1200,120).flat(400).waves(2,900,70).mark('sp1').flat(300).down(1300,130).flat(300).up(400,60).flat(500).mark('sp2').flat(300).down(1400,140).waves(2,900,60).mark('st').flat(200).drop(110).flat(320).drop(110).flat(320).drop(120).flat(200).mark('kk').up(180,70).flat(30).down(900,190).down(1200,120).sc(['frostline','collapse','ledges3']).mark('end').flat(400).mark('sp3').flat(600)
+  terrain(){ const t=TB(500); t.flat(900).mark('sp0').flat(300).mark('ch').down(1200,120).flat(400).waves(2,900,70).mark('sp1').flat(300).down(1300,130).flat(300).up(400,60).flat(500).mark('sp2').flat(300).down(1400,140).waves(2,900,60).mark('st').flat(200).drop(110).flat(320).drop(110).flat(320).drop(120).flat(200).mark('kk').up(180,70).flat(30).down(900,190).down(1200,120).sc(['frostline','crumble2','ledges3']).mark('end').flat(400).mark('sp3').flat(600)
     // 어둠을 벗어나 불빛 쪽으로
     .up(500,80).mark('top').flat(400).down(1300,170).mark('fin').flat(1300); return t; },
   dark:true,
