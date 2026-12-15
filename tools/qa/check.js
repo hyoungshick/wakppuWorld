@@ -48,7 +48,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   R.fail.push(...lowg);
   // 9. text: both languages have every key, every story line exists in both, in-stage Korean stays in the short game tone, and every line has a recording
   const txt=await pg.evaluate(()=>{ const bad=[], lines=[]; for(const k of Object.keys(I18N.en)) if(!(k in I18N.ko)) bad.push('ko lacks '+k); for(const k of Object.keys(I18N.ko)) if(!(k in I18N.en)) bad.push('en lacks '+k);
-    for(const id of Object.keys(LEVELS)){ const st=LEVELS[id].story; if(!st){ if(id!=='play'&&!LEVELS[id].run) bad.push(id+' has no story lines'); continue; } for(const k of Object.keys(st)){ const v=st[k]; if(!v.en||!v.ko||v.en.length!==v.ko.length) bad.push(id+'.'+k+' languages differ');
+    for(const id of Object.keys(LEVELS)){ const st=LEVELS[id].story; if(!st){ if(id!=='play'&&!LEVELS[id].run&&!LEVELS[id].bonus) bad.push(id+' has no story lines'); continue; } for(const k of Object.keys(st)){ const v=st[k]; if(!v.en||!v.ko||v.en.length!==v.ko.length) bad.push(id+'.'+k+' languages differ');
         for(const t of v.ko||[]) if(/(니다|세요|어요|아요|해요)[.!?]*$/.test(t)) bad.push(id+'.'+k+' polite ending: '+t); for(const lang of ['en','ko']) for(const t of v[lang]||[]) lines.push(narrKey(lang,t)); } }
     for(const k of Object.keys(BOOKS)) for(const pg of BOOKS[k]) for(const lang of ['en','ko']) lines.push(narrKey(lang,pg[lang]));
     return {bad,lines}; });
