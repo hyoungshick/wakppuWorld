@@ -1339,6 +1339,7 @@ function render(dt){
   { const vx=f.vx||0, av=Math.abs(vx), want=Math.sign(vx)*Math.min(460,av*0.32+Math.max(0,av-600)*0.22); cam.lead=(cam.lead||0)+(want-(cam.lead||0))*Math.min(1,dt*(av>300?2.2:1.2)); }
   const lead=(titleOn||MECH.ending?clamp((f.vx||0)*0.3,-200,200):cam.lead)+(titleOn?W*0.2/(S*cam.z):0);
   cam.x+=(f.x+lead-cam.x)*Math.min(1,dt*5); { const hw=W/2/(S*cam.z); cam.x=clamp(cam.x,hw+8,LEN-hw-8); } const gyf=gY(clamp(f.x,0,LEN)); const ty=Math.min(gyf-110,f.y+150)+clamp((f.vy||0)*0.12,-60,160)*(state==='shell'||state==='flesh'?1:0); cam.y+=(ty-cam.y)*Math.min(1,dt*4);
+  if(typeof chaseCam==='function') chaseCam(dt,f);
   shake*=Math.exp(-14*dt);
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const k=S*cam.z; const hz=H*0.62+(560-cam.y)*k*0.25;
@@ -1539,6 +1540,8 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="bounce.js"></script>
 <script src="bossui.js"></script>
 <script src="musiclayer.js"></script>
+<script src="chasecam.js"></script>
+<script src="danger.js"></script>
 <script src="langpick.js"></script>
 <script>requestAnimationFrame(frame);</script>
 </body>

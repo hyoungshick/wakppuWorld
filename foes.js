@@ -47,11 +47,11 @@ function stepFoes(dt){ const f=focus(), fx=f.x;
       else if(o.phs==='back'){ o.x+=(o.fx-o.x)*Math.min(1,dt*1.2); o.spin-=Math.sign(o.fx-o.x)*dt*4; if(Math.abs(o.x-o.fx)<10){ o.phs='idle'; } }
       o.y=gY(o.x)-o.r; }
     else if(o.kind==='flyer'){ const base=gY(o.fx)-o.up;
-      if(o.phs==='idle'){ o.x=o.fx+Math.sin(o.t*1.1+o.ph)*70; o.y=base+Math.sin(o.t*2.3)*14; if(Math.abs(fx-o.x)<190&&f.y>o.y+60&&o.t>1.2){ o.phs='dive'; o.t=0; o.tx=fx; } }
+      if(o.phs==='idle'){ o.x=o.fx+Math.sin(o.t*1.1+o.ph)*70; o.y=base+Math.sin(o.t*2.3)*14; if(Math.abs(fx+(f.vx||0)*0.4-o.x)<190&&f.y>o.y+60&&o.t>1.2){ o.phs='dive'; o.t=0; o.tx=fx+(f.vx||0)*0.45; } }
       else if(o.phs==='dive'){ const k=Math.min(1,o.t/0.5); o.x+=(o.tx-o.x)*Math.min(1,dt*4); o.y=base+(gY(o.x)-o.r-base)*Math.sin(k*Math.PI*0.5); if(o.t>0.55){ o.phs='rise'; o.t=0; } }
       else if(o.phs==='rise'){ o.y+=(base-o.y)*Math.min(1,dt*2.5); o.x+=(o.fx-o.x)*Math.min(1,dt*1.5); if(o.t>1.2){ o.phs='idle'; o.t=0; } } }
     else if(o.kind==='stomper'){ const top=o.up;
-      if(o.phs==='up'){ o.yy+=(top-o.yy)*Math.min(1,dt*3); if(Math.abs(fx-o.x)<110&&o.t>0.8){ o.phs='warn'; o.t=0; } }
+      if(o.phs==='up'){ o.yy+=(top-o.yy)*Math.min(1,dt*3); if(Math.abs(fx+(f.vx||0)*0.42-o.x)<110&&o.t>0.8){ o.phs='warn'; o.t=0; } }
       else if(o.phs==='warn'){ if(o.t>0.38){ o.phs='slam'; o.t=0; o.vy2=0; } }
       else if(o.phs==='slam'){ o.vy2=(o.vy2||0)+3600*dt; o.yy-=o.vy2*dt; if(o.yy<=0){ o.yy=0; o.phs='down'; o.t=0; o.pop=1.25; shake=Math.max(shake,6); sndThud(0.9); vib(18); puff(o.x,gy,10,'rgba(245,240,255,.85)',220,0.4,6,200); } }
       else if(o.phs==='down'){ if(o.t>1.3){ o.phs='up'; o.t=0; } }

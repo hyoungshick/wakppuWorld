@@ -69,7 +69,7 @@ function stepMonsters(dt){ const f=focus(), fx=f.x, fy=f.y;
     if(p.y>gY(p.x)-p.r){ gone=true; puff(p.x,gY(p.x),5,'rgba(255,236,200,.9)',120,0.3,4,200); if(p.kind==='blob') PUDDLE.push({x:p.x,t:0}); }
     for(const k of rocks){ if(k.h<1400&&p.x>k.x&&p.x<k.x+k.w&&p.y>k.y&&p.y<k.y+k.h){ gone=true; break; } }
     if(!gone&&(state==='shell'||state==='flesh')){ const bs=state==='shell'?[ball]:drops; for(const b of bs){ if(Math.hypot(p.x-b.x,p.y-b.y)>b.r+p.r) continue; gone=true;
-        if(state==='shell'&&Math.hypot(b.vx,b.vy)*(SKIN.pw||1)>SOLDIER_THR*0.9){ sparkle(p.x,p.y,6); sndTock&&sndTock(0.8); combo=(comboT>0?combo+1:1); comboT=2; }
+        if(state==='shell'&&p.kind!=='blob'&&Math.hypot(b.vx,b.vy)*(SKIN.pw||1)>SOLDIER_THR*0.9){ sparkle(p.x,p.y,6); sndTock&&sndTock(0.8); combo=(comboT>0?combo+1:1); comboT=2; }
         else if(state==='shell') hurtShell(Math.sign(b.x-p.x)||1,p.x,p.y); else hurtFlesh(b,Math.sign(b.x-p.x)||1); break; } }
     if(gone) PROJ.splice(i,1); }
   for(let i=PUDDLE.length-1;i>=0;i--){ const q=PUDDLE[i]; q.t+=dt; if(q.t>1.3){ PUDDLE.splice(i,1); continue; } const f2=focus(); if(Math.abs(f2.x-q.x)<26&&f2.y>gY(q.x)-f2.r-12){ if(state==='shell'&&ball.inv<=0) hurtShell(Math.sign(f2.x-q.x)||1,q.x,gY(q.x)); else if(state==='flesh') for(const d of drops) if(d.inv<=0) hurtFlesh(d,Math.sign(d.x-q.x)||1); } } }
