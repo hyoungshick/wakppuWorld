@@ -14,23 +14,23 @@
 /* 목표 카드 */
 #goalcard{border:2px solid var(--mw-line)!important;box-shadow:var(--mw-shadow)!important;border-radius:var(--mw-r)!important;background:var(--mw-bg)!important}
 /* 처음 보는 것: 오른쪽 위, 게임을 멈추지 않는다 */
-#intro{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(100px + env(safe-area-inset-top));z-index:24;width:min(310px,42vw);display:flex;gap:10px;align-items:center;padding:9px 12px 12px 9px;background:var(--mw-bg);border:2px solid var(--mw-line);border-left:6px solid var(--mw-gold);border-radius:var(--mw-r);box-shadow:var(--mw-shadow);color:var(--mw-ink);font:600 12.5px/1.4 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;word-break:keep-all;cursor:pointer;overflow:hidden;
-  opacity:0;transform:translateX(24px);transition:opacity .24s ease-out,transform .24s cubic-bezier(.2,1.3,.4,1)}
+#intro{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(98px + env(safe-area-inset-top));z-index:24;max-width:min(230px,34vw);display:flex;gap:7px;align-items:center;padding:5px 10px 7px 5px;background:var(--mw-bg);border:2px solid var(--mw-line);border-left:4px solid var(--mw-gold);border-radius:999px 14px 14px 999px;box-shadow:var(--mw-shadow);color:var(--mw-ink);font:600 11.5px/1.3 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;word-break:keep-all;cursor:pointer;overflow:hidden;
+  opacity:0;transform:translateX(18px);transition:opacity .2s ease-out,transform .2s cubic-bezier(.2,1.3,.4,1)}
 #intro.in{opacity:1;transform:none}
 #intro[hidden]{display:none}
 #intro.mon{border-left-color:var(--mw-red)}
-#intro .thumb{flex:0 0 auto;width:56px;height:56px;border-radius:50%;overflow:hidden;border:3px solid var(--mw-gold);background:#fff;box-shadow:inset 0 0 0 2px #fff}
+#intro .thumb{flex:0 0 auto;width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid var(--mw-gold);background:#fff}
 #intro.mon .thumb{border-color:var(--mw-red)}
 #intro .thumb canvas{width:100%;height:100%;display:block}
-#intro .tag{display:inline-block;font:900 10px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;background:var(--mw-gold);border-radius:999px;padding:3px 7px 2px}
-#intro.mon .tag{background:var(--mw-red)}
-#intro b{display:block;margin:4px 0 1px;font:900 16px/1.15 'Black Han Sans',system-ui,sans-serif;color:var(--mw-ink)}
+#intro .tag{display:none}
+#intro b{display:block;font:900 13.5px/1.15 'Black Han Sans',system-ui,sans-serif;color:var(--mw-ink)}
+#intro.mon b::before{content:'NEW ';font:900 9px/1 system-ui,sans-serif;color:#fff;background:var(--mw-red);border-radius:4px;padding:1px 3px;margin-right:4px;vertical-align:2px}
 #intro .tx{display:block;color:var(--mw-sub)}
-#intro .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--mw-gold);opacity:.7;transform-origin:left;transform:scaleX(1)}
+#intro .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--mw-gold);opacity:.7;transform-origin:left;transform:scaleX(1)}
 #intro.mon .bar{background:var(--mw-red)}
 /* 새 친구 카드와 플레이 기록도 같은 바탕 */
 #nfriend .box,#plog .box{background:var(--mw-bg);border:2px solid var(--mw-line);box-shadow:var(--mw-shadow);border-radius:20px;color:var(--mw-ink)}
-@media (max-height:420px){ #intro{top:calc(96px + env(safe-area-inset-top));width:min(290px,40vw)} #intro .thumb{width:48px;height:48px} #intro b{font-size:15px} }`; document.head.appendChild(css); }
+`; document.head.appendChild(css); }
 // 자막: 줄이 바뀔 때마다 살짝 튀어나오게
 capNext=(function(_c){ return function(){ _c.apply(this,arguments); const on=capEl.style.opacity==='1'; capEl.classList.toggle('on',on); if(on){ capEl.classList.remove('pop'); void capEl.offsetWidth; capEl.classList.add('pop'); } }; })(capNext);
 // 동료 말풍선: 다른 창과 같은 테두리와 그림자, 동료 색은 아래 띠로
