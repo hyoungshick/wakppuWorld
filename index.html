@@ -938,7 +938,7 @@ function stepBall(dt){
     }
     if(state!=='shell')return;
   }
-  if(b.cracks>0){ for(const s of springs) if(Math.abs(b.x-s.x)<50&&b.y>gY(s.x)-320&&T-healT>1.5){ healT=T; b.cracks=0; b.crk=[]; hudT=T; sparkle(b.x,b.y,10); sndCoat(); vib(14); setFace('proud',1.2); } }
+  if(b.cracks>0){ for(const s of springs) if(!s.rescue&&Math.abs(b.x-s.x)<50&&b.y>gY(s.x)-320&&T-healT>1.5){ healT=T; b.cracks=0; b.crk=[]; hudT=T; sparkle(b.x,b.y,10); sndCoat(); vib(14); setFace('proud',1.2); } }
   b.x=clamp(b.x,40,LEN-50);
   if(Math.abs(b.vx)>40||!b.on) b.idle=0; else b.idle+=dt;
   if(b.faceT>0){b.faceT-=dt; if(b.faceT<=0)b.face='';}
@@ -1088,7 +1088,7 @@ function step(dt){
   { const fx=focus().x; WIN0=Math.max(1,Math.floor((fx-1800)/DX)); WIN1=Math.min(N-1,Math.ceil((fx+1800)/DX)); }
   stepTerrain(d,vd,px,depth,bodies,dt);
   if(state==='shell'){ stepSelfBurst(dt); if(state==='shell') stepBall(dt); } else if(state==='flesh') stepDrops(dt); else if(state==='reshell') stepReshell(dt); else if(state==='respawn') stepRespawn(dt); else { ball.y=gY(ball.x)-70; stepTrapBreak(dt); }
-  if(state==='shell'||state==='flesh'){ const fx=state==='shell'?ball.x:(drops[0]?drops[0].x:-1e9); for(const s of springs) if(Math.abs(fx-s.x)<60) lastSp=s; }
+  if(state==='shell'||state==='flesh'){ const fx=state==='shell'?ball.x:(drops[0]?drops[0].x:-1e9); for(const s of springs) if(!s.rescue&&Math.abs(fx-s.x)<60) lastSp=s; }
   stepWax(dt); stepMech(dt); stepShards(dt); stepParts(dt); stepPickups(dt); stepFriends(dt);
   if(state==='shell'||state==='flesh'){ stage.maxSize=Math.max(stage.maxSize,curSize()); const fx=state==='shell'?ball.x:(drops[0]?drops[0].x:0);
     if(LV.exit&&!stage.cleared){ if(Math.abs(fx-stage.sx)>90){ stage.sx=fx; stage.st=T; if(!rescueEl.hidden) rescueEl.hidden=true; } else if(T-stage.st>8&&rescueEl.hidden){ rescueEl.hidden=false; } }
@@ -1514,6 +1514,9 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="chars.js"></script>
 <script src="monsters.js"></script>
 <script src="bossrun.js"></script>
+<script src="bossparts.js"></script>
+<script src="playlog.js"></script>
+<script src="assist.js"></script>
 <script src="langpick.js"></script>
 <script>requestAnimationFrame(frame);</script>
 </body>

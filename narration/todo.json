@@ -1,1 +1,110 @@
-[]
+[
+ {
+  "key": "nar_en_923aaac1",
+  "lang": "en",
+  "where": "b1.start.0",
+  "text": "Balloon General! A whole airship of wax!"
+ },
+ {
+  "key": "nar_ko_9aee4f59",
+  "lang": "ko",
+  "where": "b1.start.0",
+  "text": "풍선 대장 등장! 왁스 비행선이다!"
+ },
+ {
+  "key": "nar_en_7422fb77",
+  "lang": "en",
+  "where": "b1.air.0",
+  "text": "Launch up from below and pop its three balloons!"
+ },
+ {
+  "key": "nar_ko_5c1d9d0a",
+  "lang": "ko",
+  "where": "b1.air.0",
+  "text": "아래에서 쏘아 올라 풍선 셋을 터뜨려!"
+ },
+ {
+  "key": "nar_en_2a5705a7",
+  "lang": "en",
+  "where": "b1.crash.0",
+  "text": "It crashed! Break the shield with a dash, or hit it from behind!"
+ },
+ {
+  "key": "nar_ko_f5601042",
+  "lang": "ko",
+  "where": "b1.crash.0",
+  "text": "추락했다! 질주로 방패를 깨거나 등 뒤를 쳐!"
+ },
+ {
+  "key": "nar_en_a7936c61",
+  "lang": "en",
+  "where": "b2.tip.0",
+  "text": "Smash its arms while they are stuck in the ground!"
+ },
+ {
+  "key": "nar_ko_ffa1f6c8",
+  "lang": "ko",
+  "where": "b2.tip.0",
+  "text": "팔이 땅에 박혀 있을 때 세게 부숴!"
+ },
+ {
+  "key": "nar_en_f601023a",
+  "lang": "en",
+  "where": "b2.core.0",
+  "text": "No arms left! When it opens wide, hit the core!"
+ },
+ {
+  "key": "nar_ko_fcd5c437",
+  "lang": "ko",
+  "where": "b2.core.0",
+  "text": "팔이 다 끊겼다! 입을 크게 벌리면 핵을 쏴!"
+ },
+ {
+  "key": "nar_en_6174d107",
+  "lang": "en",
+  "where": "b3.tip.0",
+  "text": "Hop on the marbles and smash the glowing knots!"
+ },
+ {
+  "key": "nar_ko_15e33c51",
+  "lang": "ko",
+  "where": "b3.tip.0",
+  "text": "구슬을 밟고 빛나는 매듭을 부숴!"
+ },
+ {
+  "key": "nar_en_5cbf164a",
+  "lang": "en",
+  "where": "b3.split.0",
+  "text": "It split in two! Watch both heads!"
+ },
+ {
+  "key": "nar_ko_3287827b",
+  "lang": "ko",
+  "where": "b3.split.0",
+  "text": "둘로 갈라졌다! 머리가 둘이야!"
+ },
+ {
+  "key": "nar_en_37eaf0aa",
+  "lang": "en",
+  "where": "b4.tip.0",
+  "text": "Break the hands while they are stuck or dizzy!"
+ },
+ {
+  "key": "nar_ko_33a6c5e7",
+  "lang": "ko",
+  "where": "b4.tip.0",
+  "text": "손이 박히거나 어지러울 때 부숴!"
+ },
+ {
+  "key": "nar_en_193001ee",
+  "lang": "en",
+  "where": "b4.crown.0",
+  "text": "No more hands! Bounce off the belly and smash the crown!"
+ },
+ {
+  "key": "nar_ko_c8540939",
+  "lang": "ko",
+  "where": "b4.crown.0",
+  "text": "손이 없다! 배를 밟고 뛰어올라 왕관을 부숴!"
+ }
+]

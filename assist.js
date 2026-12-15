@@ -1,0 +1,16 @@
+// ════════ 도움: 같은 곳에서 거듭 막히면 조금씩 너그러워진다 ════════
+// 추격 판: 붙잡힐 때마다 쫓아오는 것이 15%씩 느려진다(최대 55%까지). 새 샘을 지나면 원래 빠르기로 돌아간다.
+{ const _sc=stepChase; stepChase=function(dt){ const c=MECH.chase; if(!c||!c.mercy) return _sc(dt);
+    const k=Math.max(0.45,1-0.15*c.mercy), v=c.v, vm=c.vmax, a=c.acc, cp=c.cp; c.v*=k; c.vmax*=k; c.acc*=k;
+    try{ _sc(dt); } finally { c.v=v; c.vmax=vm; c.acc=a; } if(c.cp!==cp) c.mercy=0; }; }
+{ const _ca=caught; caught=function(){ const c=MECH.chase; if(c) c.mercy=(c.mercy||0)+1; return _ca.apply(this,arguments); }; }
+// 껍질 없이는 못 지나는 두꺼운 왁스 앞에서 샘이 너무 멀면(2500 이상, 바로 앞에 촛농이나 몬스터가 있으면 1400 이상) 그 앞에 샘을 하나 둔다.
+// 맞아서 말랑이가 된 채 거기까지 가면, 수천 걸음을 되돌아가지 않고 바로 앞에서 다시 껍질을 쓸 수 있다.
+// 이 샘은 말랑이에게 껍질만 씌워 준다. 금 간 껍질을 고치지 않고, 다시 시작하는 자리도 되지 않는다(난이도는 그대로).
+function assistSprings(){ if(!LV||LV.boss||!/^s\d\d$/.test(LV.id)) return 0; let n=0;
+  const busy=x=>rocks.some(k=>x>k.x-160&&x<k.x+(k.w||0)+160)||waxes.some(o=>o.alive&&!o.float&&o.type!=='drip'&&Math.abs(o.x-x)<170)||springs.some(s=>Math.abs(s.x-x)<300)||(typeof DASH!=='undefined'&&DASH.some(d=>Math.abs(d.x-x)<200))||Math.abs(gY(x-40)-gY(x+40))>30;
+  const blockers=waxes.filter(o=>o.alive&&!o.float&&!o.boss&&(o.type==='thick'||o.hard||o.thr>=300)&&(o.h||0)>=70).sort((a,b)=>a.x-b.x);
+  for(const o of blockers){ const back=springs.filter(s=>s.x<o.x).reduce((m,s)=>Math.max(m,s.x),-1e9); const risky=MECH.drips.some(d=>d.x<o.x&&o.x-d.x<900)||waxes.some(q=>q.alive&&q.type==='soldier'&&q.x<o.x&&o.x-q.x<900); if(o.x-back<(risky?1400:2500)) continue;
+    for(let x=o.x-450;x>o.x-1400;x-=50){ if(!busy(x)){ spring(x,{rescue:true}); n++; break; } } }
+  return n; }
+{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); assistSprings(); }; }

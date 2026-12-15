@@ -124,11 +124,11 @@ defStage('s23',{en:'Swamp Scales',ko:'늪 위의 저울'},{
 
 defStage('s24',{en:'Rising Swamp',ko:'차오르는 늪'},{
   terrain(){ const t=TB(1900); t.flat(900).mark('sp0').flat(300).mark('ch');
-    for(let i=1;i<=4;i++){ t.flat(300).step(100).flat(320).mark('a'+i).flat(300).mark('b'+i).flat(220).cliff(240+i*8).flat(120).mark('top'+i).flat(420); }
+    for(let i=1;i<=4;i++){ t.flat(300).step(100).flat(320).mark('a'+i).flat(300).mark('b'+i).flat(220).cliff(225+i*6).flat(120).mark('top'+i).flat(420); }
     t.mark('end').flat(500).mark('sp4').flat(1400); return t; },
   pitY:3400,
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,4);
-    chase('rise',M.ch,M.end,{v:50,acc:1,vmax:78,lag:800});
+    chase('rise',M.ch,M.end,{v:46,acc:1,vmax:70,lag:800});
     for(let i=1;i<=4;i++){ cliffWall(M['cliff'+i]); spring(M['top'+i]); GA(M['a'+i]-250,M['a'+i]+250,5,60,40); if(i%2) soldier(M['a'+i]+120,{range:16}); else dripper(M['a'+i]+150,260,2,0); orb(M['b'+i],220,28,{loot:1}); }
     hid(M.a2+60,330); hid(M.top3+260,0);
     spring(M.sp4); cluster(M.sp4+500); GL(M.sp4+200,M.sp4+1100,6); }
@@ -181,9 +181,9 @@ defStage('s34',{en:'Falling Bridge',ko:'무너지는 다리'},{
 defStage('s41',{en:'Bouncy Woods',ko:'튕기는 숲'},{
   terrain(){ const t=TB(600); t.flat(900).mark('sp0').flat(300).mark('b1').flat(700).mark('ledge1').flat(900).mark('sp1').flat(300).mark('b2').flat(500).waves(2,900,60).mark('sp2').flat(300).mark('b3').flat(700).mark('ledge2').flat(1100).mark('sp3').flat(300).mark('b4').flat(1400).mark('sp4').flat(1600); extTB(t,6000); t.flat(900); return t; },
   build(M){ spring(300); spring(M.sp0); hid(140,0); at(M.b1-200,()=>story('bounce'));
-    zone('bouncy',M.b1,M.ledge1-6); wall(M.ledge1,gY(M.ledge1)-240,300,260); orb(M.ledge1+130,520,30,{friend:1}); GA(M.b1+100,M.ledge1+200,6,300,120);
+    zone('bouncy',M.b1,M.ledge1-6); wall(M.ledge1,gY(M.ledge1)-225,300,245); orb(M.ledge1+130,520,30,{friend:1}); GA(M.b1+100,M.ledge1+200,6,300,120);
     spring(M.sp1); zone('bouncy',M.b2,M.b2+400); orb(M.b2+200,420,30); orb(M.b2+330,520,30,{loot:2}); hid(M.b2+260,640); GL(M.b2+500,M.sp2,6);
-    spring(M.sp2); zone('bouncy',M.b3,M.ledge2-6); wall(M.ledge2,gY(M.ledge2)-270,330,300); soldier(M.ledge2+600,{range:30}); GA(M.b3+100,M.ledge2+250,7,380,100); tower(M.ledge2+800,4,56,42);
+    spring(M.sp2); zone('bouncy',M.b3,M.ledge2-6); wall(M.ledge2,gY(M.ledge2)-230,330,260); soldier(M.ledge2+600,{range:30}); GA(M.b3+100,M.ledge2+250,7,380,100); tower(M.ledge2+800,4,56,42);
     spring(M.sp3); zone('bouncy',M.b4,M.b4+1200); for(let i=0;i<4;i++) orb(M.b4+150+i*280,350+(i%2)*120,30,{friend:i===2?1:0}); hid(M.b4+1300,0); thick(M.b4+1300,90,110,2,{friend:0});
     spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+200,M.sp4+1500,8); }
 });

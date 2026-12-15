@@ -74,5 +74,21 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     toShell(1380,6); ball.y=o.y; ball.vx=600; ball.vy=0; for(let i=0;i<40;i++) g.step(1/120); if(!o.alive) bad.push('hard block broke at 600'); const hp0=o.hp;
     toShell(1380,6); ball.y=o.y; ball.vx=1650; ball.vy=0; for(let i=0;i<30;i++){ ball.vx=Math.max(ball.vx,1600); g.step(1/120); if(!o.alive) break; } if(o.alive) bad.push('hard block survived a 1650 hit (hp '+hp0+'->'+o.hp+')'); return bad; });
   R.fail.push(...im);
+  // 13. multi-part bosses: each is built from several parts, can be beaten using only its openings (after a 0.3 s reaction), and every attack is telegraphed at least 0.5 s and every opening lasts at least 1 s
+  const bp=await pg.evaluate(()=>{ const bad=[]; const g=__g; beatNow=()=>T/BEAT;
+    for(const id of ['b1','b2','b3','b4']){ g.startLevel(id); const B=g.MECH.boss; const parts=waxes.filter(o=>o.boss&&o.alive).length; if(parts<3) bad.push(id+' has only '+parts+' parts');
+      const step=n=>{ for(let i=0;i<n;i++) g.step(1/120); }; const shoot=(x,y,vx,vy)=>{ ball.x=x; ball.y=y; ball.vx=vx; ball.vy=vy; ball.launchT=1; ball.on=false; step(40); };
+      let t=0, seen={}, cd=0; const ready=(k,open)=>{ if(!open){ delete seen[k]; return false; } if(seen[k]==null) seen[k]=t; return t-seen[k]>=36; };
+      for(;t<120*240&&!B.dead;t+=6){ step(6); cd-=6; if(state==='flesh'){ const sp=(drops[0]||ball).x<1800?300:3300; step(360); t+=360; toShell(sp,12); continue; } if(state!=='shell'||cd>0) continue; let did=false;
+        if(id==='b1'){ if(B.ph==='air'){ const p=B.balloons.find(p=>p.alive); if(p&&ready('bl',true)){ shoot(p.x,p.y+p.r+110,0,-1250); did=true; delete seen.bl; } }
+          else { const rz=ready('dz',B.ph==='dizzy'), rs=ready('sh',B.ph==='eye'&&B.shield.alive); if(rz){ shoot(B.gen.x-B.side*150,B.gen.y,B.side*900,-60); did=true; delete seen.dz; } else if(rs){ shoot(B.shield.x+B.side*200,B.shield.y,-B.side*1400,-40); did=true; delete seen.sh; } } }
+        if(id==='b2'){ const a=B.arms.find(a=>a.alive&&a.st==='stuck'); if(ready('arm',!!a)){ shoot(a.x-170,a.y-20,1100,-80); did=true; delete seen.arm; } if(ready('core',B.ph==='open')){ shoot(B.o.x-150,B.o.y+B.o.r*0.22,1000,-60); did=true; delete seen.core; } }
+        if(id==='b3'){ for(const S of B.snakes){ if(S.wait>0) continue; const k=S.segs.find(p=>p.knot&&p.alive&&p.x>350&&p.x<3250); if(k&&ready('kn',true)){ shoot(k.x,k.y-k.r-70,0,800); did=true; delete seen.kn; } if(k) break; } }
+        if(id==='b4'){ const w=B.hands.find(p=>p.alive&&(p.st==='stuck'||p.st==='tired'||p.st==='dizzy')); if(ready('hd',!!w)){ shoot(w.x-160,w.y-10,1000,-60); did=true; delete seen.hd; } if(B.bare&&ready('cr',true)){ shoot(B.crown.x,B.crown.y-B.crown.h/2-60,0,900); did=true; delete seen.cr; } }
+        if(did) cd=120; }
+      if(!B.dead) bad.push(id+' not beaten through its openings in 240 s (left '+B.left()[0]+')');
+      const L=g.BPLOG; if(L.tele.length&&Math.min(...L.tele)<0.5) bad.push(id+' telegraph '+Math.min(...L.tele)+' s'); if(L.win.length&&Math.min(...L.win)<1) bad.push(id+' opening '+Math.min(...L.win)+' s'); }
+    return bad; });
+  R.fail.push(...bp);
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();
