@@ -52,7 +52,7 @@ Object.assign(I18N.ko,{inNew:'처음 보는 것',inNewMon:'새 몬스터',inRese
   window.introOpen=function(it,p){ PROG.seen=PROG.seen||{}; PROG.seen['i_'+it.k]=1; saveProg(); Q.push({it,p,img:snap(p)}); if(!INTRO.on) next(); };
   function next(){ const m=Q.shift(); if(!m) return; const {it,p,img}=m; INTRO.on={it,p}; const len=nm(it.n).length+nm(it.d).length; dur=clamp(2.2+len*0.07,3,5); left=dur;
     ov.className=it.mon?'mon':''; const th=ov.querySelector('.thumb'); th.innerHTML=''; th.appendChild(img); ov.querySelector('.tag').textContent=tr(it.mon?'inNewMon':'inNew'); ov.querySelector('b').textContent=nm(it.n); ov.querySelector('.tx').textContent=nm(it.d);
-    ov.hidden=false; requestAnimationFrame(()=>ov.classList.add('in')); slowT=Math.max(slowT,0.45);
+    ov.hidden=false; requestAnimationFrame(()=>ov.classList.add('in')); { const f0=focus(); if(Math.hypot(f0.vx||0,f0.vy||0)<300) slowT=Math.max(slowT,0.3); }
     if(AC){ const q=AC.currentTime; bell(it.mon?2:5,q,0.1); bell(it.mon?6:9,q+0.09,0.1); } vib(10); }
   window.introTick=function(dt){ if(!INTRO.on){ if(Q.length&&INTRO.cool<=0) next(); return; } if(paused) return; left-=dt; ov.querySelector('.bar').style.transform='scaleX('+Math.max(0,left/dur)+')'; if(left<=0||stage.cleared||titleOn) hide(); };
   window.introHide=hide;

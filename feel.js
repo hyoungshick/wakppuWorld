@@ -1,0 +1,114 @@
+// ════════ 손맛 다듬기: 멈칫 없애기, 긴장감, 아이템, 속도감 ════════
+'use strict';
+
+// ───────── 1. 멈칫 없애기
+// 측정(40초 굴리기): 타격 정지가 96번, 합해서 7.4초를 요청했다. 빠르게 부술수록 충격량이 커져 한 번에 0.16~0.26초 멈췄다.
+// 상용 게임처럼, 달리는 중의 작은 격파는 1~2프레임만 멈추고, 큰 순간(보스, 껍질이 깨짐)에만 길게 멈춘다.
+const STOP_BIG=0.11;   // 이보다 긴 정지는 보스와 큰 사건에서만
+stop=(function(_s){ return function(t){ const f=focus(), sp=Math.hypot(f.vx||0,f.vy||0), boss=LV&&LV.boss;
+    if(!boss&&t<0.2){ if(sp>420) t=Math.min(t,sp>900?0.018:0.03); else t=Math.min(t,0.06); }
+    if(!boss&&sp>420&&T-(stop.lt||-9)<0.25) return; stop.lt=T; return _s(t); }; })(stop);
+impactFX=(function(_f){ return function(x,y,n){ const h=hitstop; _f(x,y,n); hitstop=Math.min(hitstop,Math.max(h,0.03)); }; })(impactFX);
+
+// ───────── 2. 긴장감
+// (가) 껍질이 맞으면 모은 왁스 조각이 흩어진다(3초 안에 다시 주우면 돌려받는다). 잃을 것이 생겨야 조심하게 된다.
+hurtShell=(function(_h){ return function(nx,ix,iy){ const b=ball; if(b.inv>0||b.shield) return _h.apply(this,arguments); const c0=b.cracks; _h.apply(this,arguments);
+    if(state==='shell'&&b.cracks>c0&&b.size>2){ const n=Math.min(3,b.size-2); b.size-=n; for(let i=0;i<n;i++) pickups.push({x:b.x,y:b.y-b.r,vx:(i-1)*rnd(220,320)+nx*120,vy:-rnd(420,560),free:true,lost:true,t:0,ph:rnd(TAU),alive:true}); } }; })(hurtShell);
+// (나) 위기: 금이 두 줄이면(한 번 더 맞으면 껍질이 깨진다) 심장 소리와 붉은 테두리, 음악이 조금 먹먹해진다
+const DANGER={on:false,beat:0};
+{ const v=document.createElement('div'); v.id='dangerv'; v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .3s;background:radial-gradient(ellipse at center,rgba(255,80,80,0) 55%,rgba(230,60,70,.42) 100%)'; document.body.appendChild(v); DANGER.el=v; }
+function stepDanger(dt){ const on=!titleOn&&!paused&&!stage.cleared&&state==='shell'&&ball.cracks>=2&&!(LV&&LV.id==='s11');
+  if(on!==DANGER.on){ DANGER.on=on; if(mus&&AC) mus.gain.setTargetAtTime(on?0.36:0.55,AC.currentTime,0.3); if(!on) DANGER.el.style.opacity=0; }
+  if(!on) return; DANGER.beat-=dt; if(DANGER.beat<=0){ DANGER.beat=0.62; if(AC){ const t=AC.currentTime; tone(t,0.09,'sine',70,48,0.22); tone(t+0.16,0.08,'sine',64,44,0.16); } DANGER.el.style.opacity=0.9; setTimeout(()=>{ if(DANGER.on) DANGER.el.style.opacity=0.35; },180); } }
+// (다) 아슬아슬: 빠르게 구르며 탄이나 몬스터를 스치고 지나가면 콤보가 오르고 반짝 조각을 받는다
+const NEAR=[]; Object.assign(I18N.en,{nearMiss:'Close call!'}); Object.assign(I18N.ko,{nearMiss:'아슬아슬!'});
+function stepNear(dt){ if(state!=='shell'||ball.inv>0) return; const b=ball, sp=Math.hypot(b.vx,b.vy); if(sp<520) return;
+  const chk=(o,r)=>{ if(o._nm) return; const d=Math.hypot(o.x-b.x,o.y-b.y); if(d<r+b.r+34&&d>r+b.r+2){ o._nm=1; combo=(comboT>0?combo+1:1); comboT=2; NEAR.push({x:b.x,y:b.y-b.r-30,t:0}); if(AC){ const q=AC.currentTime; bell(10,q,0.09); bell(13,q+0.05,0.08); } if(typeof skGain==='function') skGain(0.04); } };
+  if(typeof PROJ!=='undefined') for(const p of PROJ) chk(p,p.r||9);
+  for(const o of waxes) if(o.alive&&o.type==='soldier'&&o.kind&&Math.abs(o.x-b.x)<160) chk(o,o.r||30); }
+// (라) 번개 기록: 판마다 목표 시간이 있고, 오른쪽 위 시계가 남은 시간을 보여 준다. 안에 들어오면 번개 표시를 준다
+Object.assign(I18N.en,{parGot:'Lightning run!'}); Object.assign(I18N.ko,{parGot:'번개 기록!'});
+function parOf(L){ return Math.max(20,Math.round(L.len/820/5)*5); }
+{ const c=document.createElement('div'); c.id='parclock'; c.style.cssText='position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));z-index:3;pointer-events:none;font:900 12px/1 system-ui,sans-serif;color:#5d4a40;background:#fffaf2;border:2px solid rgba(93,74,64,.16);border-radius:999px;padding:5px 10px 5px 8px;box-shadow:0 3px 0 rgba(93,74,64,.10);display:none;font-variant-numeric:tabular-nums'; document.body.appendChild(c);
+  let lastTxt=''; window.parTick=function(){ const show=!titleOn&&LV&&/^s\d\d$/.test(LV.id)&&LV.id!=='s11'&&!uiEl.hidden; c.style.display=show?'block':'none'; if(!show) return;
+    const par=parOf(LV), el=stage.cleared?(stage.clearSec||0):T-stage.t0, left=par-el, fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+    const txt=(left>=0?'⚡ ':'')+fmt(Math.max(0,el))+' / '+fmt(par); if(txt!==lastTxt){ lastTxt=txt; c.textContent=txt; }
+    c.style.color=left<0?'#a09482':left<10?'#e0605a':'#5d4a40'; c.style.transform=left>=0&&left<10&&((T*2)|0)%2?'scale(1.08)':'none'; }; }
+clearStage=(function(_c){ return function(){ if(LV&&/^s\d\d$/.test(LV.id)&&!stage.cleared){ const sec=T-stage.t0; stage.clearSec=sec; if(sec<=parOf(LV)){ PROG.par=PROG.par||{}; PROG.par[LV.id]=Math.min(PROG.par[LV.id]||1e9,Math.round(sec)); saveProg(); setTimeout(()=>showNote('⚡ '+tr('parGot')+' '+Math.round(sec)+'s',2600),900); } } return _c.apply(this,arguments); }; })(clearStage);
+
+// ───────── 3. 아이템: 공중에 뜬 '?' 왁스 상자를 깨면 바로 효과가 난다
+const ITEMDEF={
+  magnet:{w:3,col:'#ff8fa8',t:10,name:{en:'Magnet Candy',ko:'자석 사탕'},desc:{en:'Pulls in wax pieces',ko:'왁스 조각을 끌어당겨'}},
+  star:{w:2,col:'#ffd23f',t:7,name:{en:'Star Shell',ko:'별 껍질'},desc:{en:'Unbreakable, faster, smashes anything',ko:'다치지 않고 더 빨라지고 뭐든 깨'}},
+  shield:{w:3,col:'#8fc6ff',t:0,name:{en:'Bubble Coat',ko:'비눗방울 코팅'},desc:{en:'Blocks one hit',ko:'한 번 막아 줘'}},
+  boom:{w:2,col:'#ff9a5a',t:0,name:{en:'Pop Firework',ko:'팡 폭죽'},desc:{en:'Cracks all wax around you',ko:'둘레 왁스를 한꺼번에 깨'}} };
+const ITEM={act:{},fx:[]};
+function itemBox(x,up){ const o=addWax({type:'ibox',float:true,x,y:gY(x)-up,w:58,h:58,thr:160,nodraw:true,col:'#fbe9b8'}); o.onHit=(b,h,pw)=>{ if(pw<160) return 'default'; o.alive=false; shardsRect(o,o.x,o.y,b.vx*0.2,-300); solid(b,h,0.4); b.vy=Math.min(b.vy,-420); giveItem(o.x,o.y); return 'done'; }; return o; }
+function giveItem(x,y){ const ks=Object.keys(ITEMDEF), tot=ks.reduce((a,k)=>a+ITEMDEF[k].w,0); let r=Math.random()*tot, k=ks[0]; for(const q of ks){ r-=ITEMDEF[q].w; if(r<=0){ k=q; break; } }
+  const D=ITEMDEF[k]; ITEM.fx.push({k,x,y,t:0}); sparkle(x,y,20); bursts.push({x,y,t:0,r:120,ring:true,gold:true}); vib([12,20,30]);
+  if(AC){ const q=AC.currentTime; [0,4,7,12,16].forEach((n,i)=>bell(n+2,q+i*0.06,0.13)); }
+  bubble(nm(D.name)+'! '+nm(D.desc),2);
+  if(k==='shield'){ ball.shield=true; }
+  else if(k==='boom'){ const f=focus(), R=420; bursts.push({x:f.x,y:f.y,t:0,r:R,ring:true,gold:true}); shake=Math.max(shake,12); sndBurst(); let n=0;
+    for(const o of waxes){ if(!o.alive||o.boss||o.type==='plate'||o.type==='ibox') continue; const dx=o.x-f.x, dy=o.y-f.y, d=Math.hypot(dx,dy)||1, half=o.round?o.r:Math.max(o.w||0,o.h||0)/2; if(d>R+half) continue; o.hp-=2; n++; if(o.hp<=0) shatter(o,o.x,o.y,dx/d*320,dy/d*320,{quiet:n>2}); else crackStage(o,o.x,o.y); } }
+  else ITEM.act[k]=D.t; }
+function stepItems(dt){ for(const k in ITEM.act){ ITEM.act[k]-=dt; if(ITEM.act[k]<=0) delete ITEM.act[k]; }
+  for(let i=ITEM.fx.length-1;i>=0;i--){ const e=ITEM.fx[i]; e.t+=dt; e.y-=60*dt; if(e.t>1.1) ITEM.fx.splice(i,1); }
+  const f=focus();
+  if(ITEM.act.magnet) for(const p of pickups){ if(!p.alive||p.lost) continue; const d=Math.hypot(p.x-f.x,p.y-f.y); if(d<460&&!p.free){ p.free=true; p.t=0.45; p.vx=0; p.vy=0; } }
+  if(ITEM.act.star&&state==='shell'){ const b=ball; b.inv=Math.max(b.inv,0.15); if(b.on){ const dir=Math.sign(b.vx)||1; if(Math.abs(b.vx)<1250) b.vx+=dir*700*dt; }
+    if(Math.random()<dt*40){ const c=['#ff9fb8','#ffd27a','#9fe0b5','#8fc6ff','#c7a2ff'][(Math.random()*5)|0]; parts.push({x:b.x+rnd(-b.r,b.r),y:b.y+rnd(-b.r,b.r),vx:-b.vx*0.2,vy:rnd(-40,40),life:0.5,max:0.5,col:c,size:rnd(5,9),star:true}); } } }
+// 별 껍질: 부딪는 힘을 세 배로
+stepBall=(function(_sb){ return function(dt){ if(!ITEM.act.star) return _sb(dt); const pw=SKIN.pw; SKIN.pw=pw*3; try{ return _sb(dt); } finally{ SKIN.pw=pw; } }; })(stepBall);
+// 비눗방울 코팅: 한 번 막는다
+hurtShell=(function(_h){ return function(nx,ix,iy){ const b=ball; if(b.shield&&b.inv<=0){ b.shield=false; b.inv=1; b.vx=nx*300; b.vy=-380; for(let i=0;i<16;i++){ const a=i/16*TAU; parts.push({x:b.x+Math.cos(a)*b.r,y:b.y+Math.sin(a)*b.r,vx:Math.cos(a)*240,vy:Math.sin(a)*240,life:0.5,max:0.5,col:'rgba(180,220,255,.9)',size:rnd(5,9)}); } sndPop(6); vib(20); return; } return _h.apply(this,arguments); }; })(hurtShell);
+{ const _ll=loadLevel; loadLevel=function(id){ ITEM.act={}; ITEM.fx=[]; ball.shield=false; RINGS.length=0; _ll(id); if(LV&&/^s\d\d$/.test(id)&&id!=='s11') placeExtras(); }; }
+
+// ───────── 4. 속도감: 부스트 고리, 바람 소리
+const RINGS=[];
+function placeExtras(){ const M=LV.M; if(!M||!M.pieces) return; const R=rngOf('extra'+LV.id);
+  for(const p of M.pieces){ const mid=(p.x0+p.x1)/2, r=R();
+    const free=!/tunnel|mine|pit/.test(p.k)&&!waxes.some(o=>o.alive&&Math.abs(o.x-mid)<120&&!o.float);
+    if(r<0.3&&free) itemBox(mid,170);
+    else if(r>0.55){ // 내리막이나 평지 끝에 고리 세 개를 활처럼
+      const x0=p.x0+(p.x1-p.x0)*0.55; for(let i=0;i<3;i++){ const x=x0+i*150; RINGS.push({x,y:gY(x)-90-Math.sin(i/2*Math.PI)*70,t:0,hit:0}); } } }
+  // 판마다 상자가 적어도 둘
+  for(const p of M.pieces){ if(waxes.filter(o=>o.type==='ibox').length>=2) break; const mid=(p.x0+p.x1)/2; if(/tunnel|mine|pit/.test(p.k)||waxes.some(o=>o.alive&&Math.abs(o.x-mid)<200)) continue; if(p.x0>3000) itemBox(mid,170); } }
+function stepRings(dt){ if(state!=='shell') return; const b=ball;
+  for(const g of RINGS){ if(g.hit){ g.t+=dt; continue; } if(Math.abs(g.x-b.x)<46+b.r*0.3&&Math.abs(g.y-b.y)<70){ g.hit=1; g.t=0; const dir=Math.sign(b.vx)||1; b.vx=dir*Math.min(1500,Math.abs(b.vx)+260); b.launchT=Math.max(b.launchT,0.4);
+      const n=RINGS.filter(q=>q.hit&&Math.abs(q.x-g.x)<400).length; if(AC){ const q=AC.currentTime; bell(6+n*3,q,0.13); bell(9+n*3,q+0.05,0.1); } sparkle(g.x,g.y,10); shake=Math.max(shake,3); combo=(comboT>0?combo+1:1); comboT=2; } } }
+// 바람 소리: 빠를수록 커지고 높아진다
+const WIND={src:null};
+function stepWind(){ if(!AC||!noiseBuf) return; if(!WIND.src){ const s=AC.createBufferSource(); s.buffer=noiseBuf; s.loop=true; const fl=AC.createBiquadFilter(); fl.type='bandpass'; fl.Q.value=0.8; const g=AC.createGain(); g.gain.value=0; s.connect(fl).connect(g).connect(sfx); s.start(); WIND.src=s; WIND.fl=fl; WIND.g=g; }
+  const f=focus(), sp=Math.hypot(f.vx||0,f.vy||0), on=!titleOn&&!paused&&(state==='shell'||state==='flesh'), k=on?clamp((sp-450)/900,0,1):0;
+  WIND.g.gain.setTargetAtTime(k*0.09,AC.currentTime,0.12); WIND.fl.frequency.setTargetAtTime(500+k*1600,AC.currentTime,0.12); }
+
+// ───────── 연결
+step=(function(_s){ return function(dt){ _s(dt); if(titleOn||!LV) return; stepItems(dt); stepRings(dt); stepNear(dt); stepDanger(dt);
+  for(let i=NEAR.length-1;i>=0;i--){ NEAR[i].t+=dt; if(NEAR[i].t>0.8) NEAR.splice(i,1); } }; })(step);
+drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); ctx.save();
+    // ? 상자
+    for(const o of waxes){ if(!o.alive||o.type!=='ibox'||o.x<x0-80||o.x>x1+80) continue; const bob=Math.sin(T*3+o.x)*4; ctx.save(); ctx.translate(o.x,o.y+bob);
+      const g=ctx.createLinearGradient(0,-29,0,29); g.addColorStop(0,'#fff3c4'); g.addColorStop(1,'#f5c860'); ctx.fillStyle=g; rr(-29,-29,58,58,12); ctx.fill(); ctx.strokeStyle='#b07a30'; ctx.lineWidth=3; ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.6)'; rr(-22,-24,20,7,3); ctx.fill(); ctx.fillStyle='#b05a30'; ctx.font='900 34px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('?',0,3+Math.sin(T*6)*1.5);
+      ctx.strokeStyle='rgba(255,230,140,'+(0.4+0.4*PULSE)+')'; ctx.lineWidth=3; ctx.setLineDash([6,6]); rr(-36,-36,72,72,16); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
+    // 부스트 고리
+    for(const g of RINGS){ if(g.x<x0-80||g.x>x1+80) continue; const a=g.hit?Math.max(0,1-g.t*3):1; if(a<=0) continue; const s=g.hit?1+g.t*2:1; ctx.save(); ctx.globalAlpha=a; ctx.translate(g.x,g.y); ctx.scale(s*0.55,s);
+      ctx.strokeStyle='#ffd23f'; ctx.lineWidth=12; ctx.beginPath(); ctx.arc(0,0,46,0,TAU); ctx.stroke(); ctx.strokeStyle='#fff6c8'; ctx.lineWidth=4; ctx.stroke(); ctx.restore();
+      if(!g.hit){ ctx.fillStyle='rgba(255,210,63,.8)'; ctx.font='900 16px system-ui'; ctx.textAlign='center'; ctx.fillText('»',g.x,g.y+6); } }
+    // 아이템 이름이 떠오르는 효과
+    for(const e of ITEM.fx){ const D=ITEMDEF[e.k], a=Math.min(1,(1.1-e.t)*3); ctx.globalAlpha=a; ctx.fillStyle=D.col; ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.font='900 32px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeText(nm(D.name),e.x,e.y-40); ctx.fillText(nm(D.name),e.x,e.y-40); }
+    for(const n of NEAR){ ctx.globalAlpha=Math.min(1,(0.8-n.t)*4); ctx.fillStyle='#ff7a5a'; ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.font='900 26px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeText(tr('nearMiss'),n.x,n.y-n.t*40); ctx.fillText(tr('nearMiss'),n.x,n.y-n.t*40); }
+    ctx.globalAlpha=1;
+    // 비눗방울 코팅과 별 껍질의 모습
+    if(state==='shell'){ const b=ball; if(b.shield){ ctx.strokeStyle='rgba(150,205,255,.85)'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(b.x,b.y,b.r+9+Math.sin(T*6)*2,0,TAU); ctx.stroke(); ctx.fillStyle='rgba(200,230,255,.18)'; ctx.fill(); }
+      if(ITEM.act.star){ ctx.strokeStyle='hsla('+((T*400)%360)+',90%,70%,.85)'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(b.x,b.y,b.r+6,0,TAU); ctx.stroke(); } }
+    ctx.restore(); }; })(drawMechFront);
+// 화면 왼쪽 아래: 켜진 아이템과 남은 시간
+drawMechScreen=(function(_d){ return function(){ _d(); parTick(); stepWind(); const ks=Object.keys(ITEM.act).concat(ball.shield&&state==='shell'?['shield']:[]); if(!ks.length||titleOn) return;
+    ctx.save(); let x=18; const y=H-70; for(const k of ks){ const D=ITEMDEF[k], left=ITEM.act[k], frac=D.t?left/D.t:1;
+      ctx.fillStyle='#fffaf2'; ctx.beginPath(); ctx.arc(x+18,y,20,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(93,74,64,.2)'; ctx.lineWidth=2; ctx.stroke();
+      ctx.strokeStyle=D.col; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x+18,y,20,-Math.PI/2,-Math.PI/2+TAU*frac); ctx.stroke();
+      ctx.fillStyle=D.col; ctx.font='900 16px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText({magnet:'U',star:'★',shield:'◯',boom:'✸'}[k],x+18,y+1); x+=48; }
+    ctx.restore(); }; })(drawMechScreen);
+window.__g.ITEM=ITEM; window.__g.giveItem=k=>{ const d=ITEMDEF; const w={}; for(const q in d) w[q]=d[q].w; for(const q in d) d[q].w=q===k?1:0; giveItem(focus().x,focus().y-80); for(const q in d) d[q].w=w[q]; };
