@@ -69,9 +69,7 @@ PIECES.megajump={tb:t=>{ t.flat(500).up(160,50).flat(1700); }, fill:(p,w)=>{ zon
 const SIGNATURE={s42:'megajump'}, SIGSET=new Set(['cake','megajump']);
 // 1월드: 판마다 주제 하나를 가르치고(쉬운 첫 만남), 겹치고(둘 이상 연달아), 비틀고(속도와 몬스터를 더해), 마무리한다
 //  1-2 마을 뒷길: 낮은 틈과 터뜨리기  /  1-3 포장된 길: 포장 길, 두꺼운 왁스, 충격량  /  1-4 촛농 내리막: 추격 속 내리막 리듬
-const STAGE_SETS={
-  s13:['paved','steps','breach','paved','dash','drop','paved','gauntlet','paved','ramp'],
-  s14:['ramp','waves','drop','dash','ramp','waves']};
+const STAGE_SETS={};
 let EXT_W=1, EXT_ID='';
 function foeOf(w,x,R){ const r=R?R():Math.random(); const pool=[null,['grunt','hopper'],['snail','hopper','grunt'],['roller','grunt'],['flyer','snail','grunt'],['stomper','guard','grunt']][w]; const k=pool[(r*pool.length)|0];
   if(k==='grunt') return soldier(x,{range:30}); if(k==='hopper') return hopper(x); if(k==='snail') return snail(x); if(k==='roller') return roller(x); if(k==='flyer') return flyer(x,210); if(k==='stomper') return stomper(x,240); return guard(x); }

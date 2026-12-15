@@ -77,23 +77,38 @@ defStage('s12',{en:'Village Back Road',ko:'마을 뒷길'},{
 
 defStage('s13',{en:'Paved Road',ko:'포장된 길'},{
   terrain(){ const t=TB(560); t.flat(800).down(600,90).mark('p1').down(900,60).flat(400).mark('sp1').flat(500).mark('t1').flat(700).down(500,80).mark('p2').flat(900).up(300,40).mark('sp2').flat(500)
-    .mark('t2').flat(600).waves(1,900,70).down(700,120).mark('p3').down(1200,120).flat(400).mark('sp3').flat(500).mark('t3').flat(500).step(70).flat(700).mark('p4').down(1500,200).flat(500).mark('sp4').flat(400)
-    .mark('t4').flat(600).waves(2,1000,80).flat(1400); extTB(t,1400); t.flat(900); return t; },
-  build(M){ spring(300); GL(500,800,3); hid(150,0);
+    .mark('t2').flat(600).waves(1,900,70)
+    // 포장 비탈: 내리막을 덮은 포장 길을 단숨에 긁어 내려간다. 중간 턱에서 튀어 오르면 공중 반짝이
+    .mark('p3').down(900,110).mark('k3').up(160,40).flat(60).down(1100,150).mark('p3e').flat(400).mark('sp3').flat(500)
+    // 삼중 성문: 내리막마다 두꺼운 문. 부딪히면 속도가 줄어, 다음 내리막에서 다시 붙여야 한다
+    .mark('g0').down(700,110).mark('gA').flat(500).down(800,120).mark('gB').flat(500).down(1000,170).mark('gC').flat(700).mark('sp4').flat(300)
+    // 마을 앞 포장 광장
+    .mark('f0').down(1300,150).mark('f1').flat(1600).mark('f2').flat(900); return t; },
+  build(M){ spring(300); GL(500,800,3);
     plateRun(M.p1,M.p1+700); GL(M.p1,M.p1+700,5,40); at(M.p1-200,()=>story('pave'));
     spring(M.sp1); thick(M.t1,96,150,3,{friend:2}); GL(M.t1-300,M.t1-100,2); soldier(M.t1+500,{range:30});
     plateRun(M.p2,M.p2+800); orb(M.p2+400,150,32); GL(M.p2+100,M.p2+700,4,40); spring(M.sp2);
     thick(M.t2,96,150,3,{friend:2}); tower(M.t2+300,3,56,42); orb(M.t2+420,200,30,{loot:1}); hid(M.t2+700,300);
-    plateRun(M.p3,M.p3+1100); soldier(M.p3+1250,{range:30}); GL(M.p3,M.p3+1100,7,40); spring(M.sp3);
-    thick(M.t3,110,170,3,{friend:3,loot:3}); GL(M.t3-200,M.t3,2); block(M.t3+500,56,80); thick(M.t3+900,80,120,2,{friend:1});
-    plateRun(M.p4,M.p4+1400); GL(M.p4,M.p4+1400,9,40); orb(M.p4+700,140,32); hid(M.p4+1450,0); thick(M.p4+1450,90,110,2,{friend:0});
-    spring(M.sp4); thick(M.t4,110,170,3,{friend:3}); soldier(M.t4+500,{range:40}); soldier(M.t4+800,{range:40,ph:0}); GL(M.t4+300,M.t4+1700,9); cluster(M.t4+2100); }
+    // 포장 비탈
+    plateRun(M.p3,M.k3-40); plateRun(M.k3+230,M.p3e); GL(M.p3,M.k3-60,6,40); GA(M.k3+80,M.k3+600,6,180,90); orb(M.k3+420,250,30,{loot:1}); hid(M.k3+700,330);
+    soldier(M.p3e+250,{range:26}); spring(M.sp3);
+    // 삼중 성문: 문이 갈수록 두꺼워진다
+    GL(M.g0+100,M.g0+600,4,40); thick(M.gA+60,80,120,2,{friend:1,loot:1});
+    plateRun(M.gA+300,M.gA+1200); GL(M.gA+400,M.gA+1200,5,40); thick(M.gB+60,96,150,3,{friend:2,loot:2}); orb(M.gB+330,170,30);
+    plateRun(M.gB+300,M.gB+1400); GL(M.gB+400,M.gB+1400,6,40); thick(M.gC+80,116,190,4,{friend:3,loot:3}); tower(M.gC+330,3,56,42); orb(M.gC+450,230,30,{friend:1});
+    spring(M.sp4);
+    // 포장 광장
+    plateRun(M.f0+100,M.f1+1300); GA(M.f0+200,M.f0+1200,8,60,40); dashPad(M.f0+20,180);
+    for(let k=0;k<3;k++){ const x=M.f1+300+k*150; RINGS.push({x,y:gY(x)-90-Math.sin(k/2*Math.PI)*60,t:0,hit:0}); }
+    hid(M.f1+900,0); thick(M.f1+900,90,110,2,{friend:0}); cluster(M.f2+200); }
 });
 
 defStage('s14',{en:'Wax Slide',ko:'촛농 내리막'},{
-  terrain(){ const t=TB(420); t.flat(900).mark('sp0').flat(400).mark('ch').down(1400,180).flat(200).down(1400,170).mark('sp1').flat(300).down(1500,180).flat(200).waves(2,900,60).down(1500,180).mark('sp2').flat(300)
-    .down(1600,200).flat(200).down(1500,160).mark('end').flat(600).mark('sp3').flat(400).up(500,60).flat(1400); extTB(t,6000); t.flat(900); return t; },
-  build(M){ spring(300); spring(M.sp0); hid(150,0); GL(500,1100,4);
+  terrain(){ const t=TB(420); t.flat(900).mark('sp0').flat(400).mark('ch').down(1400,180).flat(200).down(1400,170).mark('sp1').flat(300).down(1500,180).flat(200).mark('kick').up(200,80).flat(30).down(700,190).mark('land').down(800,90).mark('st').flat(250).drop(120).flat(320).drop(120).flat(320).drop(140).mark('st1').flat(250).down(1500,180).mark('sp2').flat(300)
+    .down(1600,200).flat(200).mark('kick2').up(180,70).flat(30).down(800,200).mark('land2').down(1500,160).mark('end').flat(300).up(600,130).mark('top').flat(500).mark('sp3').flat(300)
+    // 언덕 위에서 촛농이 굳는 것을 내려다보고, 마을까지 내리막
+    .down(1400,180).mark('fin').flat(1300); return t; },
+  build(M){ spring(300); spring(M.sp0); GL(500,1100,4);
     chase('wave',M.ch,M.end,{v:400,acc:7,vmax:600,lag:1150});
     // 박자 간격의 연쇄 왁스
     let x=M.ch+400; for(let i=0;i<9;i++,x+=360){ if(i%3===2) orb(x,110,30); else block(x,52,64); }
@@ -102,7 +117,15 @@ defStage('s14',{en:'Wax Slide',ko:'촛농 내리막'},{
     GL(M.sp1+300,M.sp2,14); spring(M.sp2);
     x=M.sp2+400; for(let i=0;i<9;i++,x+=360){ if(i%3===1) orb(x,120,30); else block(x,52,70); }
     GL(M.sp2+300,M.end,12); hid(M.end-300,0); thick(M.end-300,90,110,2,{friend:0});
-    spring(M.sp3); soldier(M.sp3+700,{range:30}); GL(M.sp3+300,M.sp3+1500,6); }
+    // 도약대: 촛농에 쫓기며 하늘로. 공중 고리와 반짝이
+    for(let i=waxes.length-1;i>=0;i--){ const o=waxes[i]; if(!o.float&&o.x>M.kick-200&&o.x<M.kick+40) waxes.splice(i,1); } dashPad(M.kick-170,140); for(let k=0;k<4;k++){ const x=M.kick+260+k*140; RINGS.push({x,y:gY(M.kick)-150-Math.sin(k/3*Math.PI)*70,t:0,hit:0}); }
+    GA(M.land,M.land+700,5,50,20);
+    // 촛농 계단: 계단을 뛰어내릴 때마다 아래 단의 왁스를 깬다
+    for(let k=0;k<3;k++){ const x=M.st+250+k*440+190; block(x,52,64); orb(x+90,120,28,{loot:k===2?1:0}); } GA(M.st,M.st1,8,90,40);
+    // 두 번째 도약대: 더 높이. 꼭대기에 숨은 친구
+    for(let k=0;k<3;k++){ const x=M.kick2+240+k*150; RINGS.push({x,y:gY(M.kick2)-160-Math.sin(k/2*Math.PI)*60,t:0,hit:0}); } hid(M.kick2+390,300); GA(M.land2,M.land2+1200,8,50,20);
+    // 언덕 위: 한숨 돌리고 마을로
+    GA(M.end+300,M.top,5,50,30); spring(M.sp3); GA(M.sp3+300,M.fin,10,50,30); dashPad(M.sp3+260,180); soldier(M.fin+300,{range:24}); cluster(M.fin+800); }
 });
 
 // ════════ 월드 2 슬라임 늪: 찐득 ════════
