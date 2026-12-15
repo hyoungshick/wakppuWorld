@@ -214,7 +214,9 @@ const I18N={
   paused:'잠깐 쉬는 중',resume:'계속하기',spring:'샘에서 다시',restart:'처음부터',refill:'왁스 채우기',homeS:'월드 지도',sndOn:'소리 켬',sndOff:'소리 끔',vibOn:'진동 켬',vibOff:'진동 끔',full:'전체 화면',lang:'한국어',
   rescue:'샘에서 다시 시작',clear:'스테이지 클리어',goal:'출구 도착',size:'크기',hidden:'숨은 친구',newT:'새 도장',best:'최고 기록',retry:'다시 하기',home:'지도로',stamps:'도장',route:n=>'도장 '+n+'/3 · 다음 1-2 마을 뒷길은 준비 중',
   goalT:'도착!',combo:n=>n+'연속!',rotate:'휴대폰을 가로로 돌리면 더 넓게 보입니다',novib:'이 기기나 브라우저는 진동을 지원하지 않습니다',refilled:'왁스를 다시 채웠습니다',toSpring:'가까운 왁스 샘으로 돌아왔습니다',nofull:'이 화면에서는 전체 화면을 쓸 수 없습니다'}};
-let LANG='en'; try{ const l=localStorage.getItem('wakppu.lang'); if(l==='en'||l==='ko') LANG=l; }catch(_){ }
+// 저장된 선택이 없으면 기기 언어를 따른다: 한국어 기기는 한국어, 그 밖은 영어
+let LANG='en', LANG_SAVED=false; try{ const l=localStorage.getItem('wakppu.lang'); if(l==='en'||l==='ko'){ LANG=l; LANG_SAVED=true; } }catch(_){ }
+if(!LANG_SAVED){ try{ const ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en']); if(String(ls[0]||'').toLowerCase().startsWith('ko')) LANG='ko'; }catch(_){ } }
 function tr(k,...a){ const v=(I18N[LANG]||I18N.en)[k]; return typeof v==='function'?v(...a):(v??k); }
 function renderLogo(){ const el=document.getElementById('tlogo'); if(!el) return; el.innerHTML=[...tr('logo')].map(c=>c==='&'?'<b class="amp" data-c="&amp;">&amp;</b>':'<b data-c="'+c+'">'+c+'</b>').join(''); }
 function applyLang(){ document.documentElement.lang=LANG; document.title=tr('title'); renderLogo(); syncSet();
@@ -1471,6 +1473,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="worldmap.js"></script>
 <script src="look.js"></script>
 <script src="gamepad.js"></script>
+<script src="langpick.js"></script>
 <script>requestAnimationFrame(frame);</script>
 </body>
 </html>
