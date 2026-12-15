@@ -23,6 +23,9 @@ function defStage(id,name,o){ const w=worldOf(id); EXT_W=w; EXT_ID=id; const tb=
   LEVELS[id]=Object.assign({world:w,name,len:Math.ceil(tb.x+800),cps,start:o.start||420,exit:o.boss?null:Math.round(tb.x-420),respawn:false,burst:true,lift:[0,0],tap:null,music:MUSIC[w],M:tb.M,build:()=>o.build(tb.M,tb)},o);
   LEVELS[id].build=()=>{ o.build(tb.M,tb); fillExt(tb.M,w); }; delete LEVELS[id].terrain; }
 function cluster0(x){ tower(x-40,2,50,40); orb(x+50,150,28); }
+function ringArc(x,n,up,amp,gap){ const y0=gY(x); for(let k=0;k<n;k++){ const xx=x+k*(gap||150); RINGS.push({x:xx,y:y0-up-Math.sin(n>1?k/(n-1)*Math.PI:0)*(amp||60),t:0,hit:0}); } }
+// 높은 고원: 벽 위로 이어지는 평평한 길. 끝에서 떨어지면 아래 왁스를 내리꽂아 부순다
+function plateau(x,h,w,sticky){ const gy=gY(x); if(sticky) stickyWall(x,gy-h,h+60,60); const k={x:x+(sticky?60:0),y:gy-h,w,h:h+60}; rocks.push(k); return k; }
 function hid(x,up){ return cage(x,up||0); }
 function GL(x0,x1,n,up){ arc(x0,x1,n,up==null?46:up,0); }
 function GA(x0,x1,n,up,peak,base){ const k0=pickups.length; arc(x0,x1,n,up,peak); if(base!=null) for(let i=k0;i<pickups.length;i++){ const p=pickups[i]; p.base=base; p.y=base-p.home[1]; } }
@@ -130,40 +133,66 @@ defStage('s14',{en:'Wax Slide',ko:'촛농 내리막'},{
 
 // ════════ 월드 2 슬라임 늪: 찐득 ════════
 defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
-  terrain(){ const t=TB(600); t.flat(1000).mark('w1').flat(900).mark('sp1').flat(600).mark('w2').flat(1000).mark('sp2').flat(500).down(600,80).mark('w3').flat(1200).mark('sp3').flat(500).mark('w4').flat(1300).mark('sp4').flat(600).mark('w5').flat(1300).mark('sp5').flat(1400); extTB(t,5000); t.flat(900); return t; },
-  build(M){ spring(300); GL(500,900,3); hid(140,0);
+  terrain(){ const t=TB(600); t.flat(1000).mark('w1').flat(900).mark('sp1').flat(600).mark('w2').flat(1000).mark('sp2').flat(500).down(600,80).mark('w3').flat(1200).mark('sp3').flat(500).mark('w4').flat(1300).mark('sp4').flat(600).mark('w5').flat(1300).mark('sp5').flat(1500)
+    // 끈적 탑: 높은 벽에 붙어 올라 하늘길을 달리고, 끝에서 뛰어내려 아래 왁스를 내리꽂는다
+    .mark('tw').flat(1400).mark('dropx').flat(900).mark('sp6').flat(300)
+    .down(1300,160).mark('fin').flat(1300); return t; },
+  build(M){ spring(300); GL(500,900,3);
     // 첫 벽: 껍질로는 못 넘는 높은 벽. 톡 쳐서 속살이 되어 붙어 오른다. 벽 위에 샘
     const wall1=(x,h,top)=>{ const gy=gY(x); stickyWall(x,gy-h,h+60,60); rocks.push({x:x+60,y:gy-h,w:260,h:h+60}); if(top) spring(x+190,{y:0}); return gy-h; };
     at(M.w1-500,()=>story('wall')); wall1(M.w1,240); GL(M.w1-200,M.w1-40,2); orb(M.w1+190,gY(M.w1)-gY(M.w1)+300,28);
     spring(M.sp1); soldier(M.sp1+400,{range:40});
-    wall1(M.w2,320); hid(M.w2+190,380); GL(M.w2+400,M.w2+900,4); spring(M.sp2);
+    wall1(M.w2,280); hid(M.w2+190,340); GL(M.w2+400,M.w2+900,4); spring(M.sp2);
     cluster(M.sp2+350); wall1(M.w3,300); orb(M.w3-150,360,30,{loot:2}); GL(M.w3+400,M.w3+1100,5); spring(M.sp3);
-    wall1(M.w4,430); spring(M.w4+520); orb(M.w4-160,420,30,{friend:1}); hid(M.w4+190,500);
+    wall1(M.w4,360); spring(M.w4+520); orb(M.w4-160,380,30,{friend:1}); hid(M.w4+190,430);
     GL(M.w4+700,M.w4+1200,4); spring(M.sp4); soldier(M.sp4+300,{range:30}); soldier(M.sp4+550,{range:30,ph:0});
-    wall1(M.w5,380); spring(M.w5+520); GL(M.w5+500,M.w5+1200,5); spring(M.sp5); tower(M.sp5+400,4,56,42); GL(M.sp5+200,M.sp5+1300,7); cluster(M.sp5+900,true); }
+    wall1(M.w5,380); spring(M.w5+520); GL(M.w5+500,M.w5+1200,5); spring(M.sp5); tower(M.sp5+400,4,56,42); GL(M.sp5+200,M.sp5+1100,6);
+    { const gy=gY(M.tw), H=440; plateau(M.tw,H,1300,true); spring(M.tw+200,{y:0}); GA(M.tw+260,M.tw+1300,10,0,50,gy-H-50); cage(M.tw+700,H+210,{y:gy-H-210}); spring(M.tw+1100,{y:0});
+      orb(M.tw-150,420,30,{loot:2});
+      // 내리꽂는 자리: 높이에서 떨어진 충격으로 한꺼번에 깨진다
+      spring(M.dropx-20); thick(M.dropx+240,100,130,3,{friend:2,loot:2}); orb(M.dropx+120,200,30,{friend:1}); orb(M.dropx+380,230,30,{loot:1}); spring(M.dropx+560); }
+    spring(M.sp6); dashPad(M.sp6+200,180); GA(M.sp6+400,M.fin,9,50,30); ringArc(M.fin+200,3,90,50); spring(M.fin+550); cluster(M.fin+900); }
 });
 
 defStage('s22',{en:'Wax Rain',ko:'촛농 비'},{
   terrain(){ const t=TB(600); t.flat(900).mark('d1').flat(1500).mark('sp1').flat(400).mark('slow1').flat(1200).mark('sp2').flat(400).down(500,60).mark('d2').flat(1800).mark('sp3').flat(400).up(400,50).mark('slow2').flat(1400).mark('sp4').flat(300)
-    .mark('d3').flat(2000).mark('sp5').flat(400).down(800,100).flat(1600); extTB(t,6000); t.flat(900); return t; },
-  build(M){ spring(300); hid(140,0); GL(500,880,3); at(M.d1-400,()=>story('drip'));
+    .mark('d3').flat(2000).mark('sp5').flat(400).down(800,100).flat(1600)
+    // 뒤쫓는 소나기: 긴 내리막. 촛농이 뒤에서부터 차례로 떨어진다. 멈추지 말고 달려야 한다
+    .mark('rn').down(2600,300).mark('rn1').flat(300)
+    // 처마 밑: 지붕 아래로는 비가 안 온다. 속살로 지나며 한숨 돌린다
+    .mark('eav').down(1400,70).mark('sp6').flat(200);
+    // 늪 괴물의 목구멍: 꿀꺽 삼켰다가 발사대로 뱉어 낸다
+    t.mark('gu'); PIECES.gulp.tb(t); (t.M.pieces=t.M.pieces||[]).push({k:'gulp',x0:t.M.gu,x1:t.x}); t.mark('gu1').down(1000,120).mark('fin').flat(1300); return t; },
+  build(M){ spring(300); GL(500,880,3); at(M.d1-400,()=>story('drip'));
     for(let i=0;i<4;i++) dripper(M.d1+250+i*330,300,2,i*0.25); GL(M.d1+100,M.d1+1400,8,40);
     spring(M.sp1); zone('slow',M.slow1,M.slow1+900); GL(M.slow1,M.slow1+900,6,40); soldier(M.slow1+1050,{range:30}); spring(M.sp2);
     for(let i=0;i<5;i++) dripper(M.d2+200+i*320,280+((i%2)*60),2,(i%2)*0.5); zone('slow',M.d2+500,M.d2+1100); GL(M.d2,M.d2+1700,10,40); hid(M.d2+900,420);
     spring(M.sp3); zone('slow',M.slow2,M.slow2+1200); for(let i=0;i<3;i++) dripper(M.slow2+250+i*380,300,1,i*0.33); GL(M.slow2,M.slow2+1200,7,40); spring(M.sp4);
     for(let i=0;i<6;i++) dripper(M.d3+200+i*300,260+(i%3)*50,2,i*0.17); soldier(M.d3+900,{range:40}); GL(M.d3,M.d3+1900,11,40); hid(M.d3+1950,0); thick(M.d3+1950,90,110,2,{friend:0});
-    spring(M.sp5); cluster(M.sp5+700); GL(M.sp5+300,M.sp5+2200,9); soldier(M.sp5+1700,{range:30}); }
+    spring(M.sp5); cluster(M.sp5+700); GL(M.sp5+300,M.sp5+2200,9); soldier(M.sp5+1700,{range:30});
+    // 뒤쫓는 소나기: 박자가 조금씩 늦어지는 물방울이 줄지어 있다
+    dashPad(M.rn-240,200); for(let i=0;i<9;i++) dripper(M.rn+200+i*270,300+(i%2)*40,1,0.08*i); GA(M.rn+100,M.rn1,14,50,40); ringArc(M.rn1-500,3,110,50);
+    // 처마 밑
+    roof(M.eav+80,900); waxField(M.eav+160,M.eav+960,9,12); spring(M.eav+1180); hid(M.eav+1350,320);
+    spring(M.sp6); PIECES.gulp.fill({x0:M.gu,x1:M.gu1},2); GA(M.gu1+100,M.fin,6,50,30); orb(M.fin+400,140,30,{friend:1}); cluster(M.fin+900); }
 });
 
 defStage('s23',{en:'Swamp Scales',ko:'늪 위의 저울'},{
-  terrain(){ const t=TB(600); t.flat(1000).mark('s1').flat(900).mark('sp1').flat(500).mark('s2').flat(1100).mark('sp2').flat(400).down(500,60).mark('s3').flat(1000).mark('w1').flat(900).mark('sp3').flat(500).mark('s4').flat(1100).mark('sp4').flat(1600); extTB(t,5000); t.flat(900); return t; },
-  build(M){ spring(300); hid(140,0); GA(500,980,8,46,40); at(M.s1-300,()=>story('heavy'));
+  terrain(){ const t=TB(600); t.flat(1000).mark('s1').flat(900).mark('sp1').flat(500).mark('s2').flat(1100).mark('sp2').flat(400).down(500,60).mark('s3').flat(1000).mark('w1').flat(900).mark('sp3').flat(500).mark('s4').flat(1100).mark('sp4').flat(1600)
+    // 쌍둥이 저울: 첫 저울을 연 무게로 굴러가며 더 모아야 다음 저울이 열린다
+    .mark('tA').flat(1300).mark('tB').flat(1300).mark('sp5').flat(300)
+    // 무거워진 몸으로 내리막을 굴러 마을 왁스를 짓뭉갠다
+    .down(1600,220).mark('fin').flat(1400); return t; },
+  build(M){ spring(300); GA(500,980,8,46,40); at(M.s1-300,()=>story('heavy'));
     GL(M.s1-620,M.s1-90,7,40); scale(M.s1,6,M.s1+500,260); thick(M.s1+760,90,120,2,{friend:2});
     spring(M.sp1); GA(M.sp1+100,M.sp1+500,6,50,30); GL(M.s2-520,M.s2-90,6,40); scale(M.s2,9,M.s2+600,300); GL(M.s2+700,M.s2+1000,3); hid(M.s2+300,330);
     spring(M.sp2); dripper(M.sp2+300,280,2,0); GA(M.sp2+100,M.s3-100,6,50,30); GL(M.s3-520,M.s3-90,6,40); scale(M.s3,11,M.s3+520,300);
     stickyWall(M.w1,gY(M.w1)-300,360,56); rocks.push({x:M.w1+56,y:gY(M.w1)-300,w:240,h:360}); orb(M.w1+180,520,30,{friend:1}); spring(M.sp3); zone('slow',M.sp3+100,M.sp3+400);
     GA(M.sp3+100,M.s4-100,6,50,30); GL(M.s4-520,M.s4-90,6,40); scale(M.s4,13,M.s4+550,320); hid(M.s4+800,0); thick(M.s4+800,96,120,3,{friend:0});
-    spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+300,M.sp4+1500,7); }
+    spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+300,M.sp4+1500,7);
+    // 쌍둥이 저울: 저울 사이 길에 왁스 덩이가 넉넉하다
+    GL(M.tA-560,M.tA-90,7,40); scale(M.tA,14,M.tA+560,320); GA(M.tA+640,M.tB-120,10,46,40); orb(M.tA+900,150,30,{loot:3}); scale(M.tB,17,M.tB+560,340); hid(M.tB+300,360);
+    spring(M.sp5); dashPad(M.sp5+180,180); GA(M.sp5+300,M.fin,10,50,30); tower(M.fin+300,4,58,42); thick(M.fin+600,100,130,3,{friend:2,loot:2}); cluster(M.fin+1000,true); }
 });
 
 defStage('s24',{en:'Rising Swamp',ko:'차오르는 늪'},{
