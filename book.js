@@ -120,10 +120,12 @@ function playBook(kind,done){ const P=BOOKS[kind]; if(!P) return done&&done(); B
 function bookPage(i){ const P=BOOK.pages; if(i>=P.length) return bookEnd(); BOOK.i=i; BOOK.t=0; const tok=++BOOK.tok; const p=P[i], text=p[LANG]||p.en, tx=bookEl.querySelector('.txt');
   [...bookEl.querySelectorAll('.dots i')].forEach((d,k)=>d.classList.toggle('on',k===i)); tx.classList.add('off'); bookEl.querySelector('.next').textContent='';
   setTimeout(()=>{ if(BOOK.tok!==tok) return; tx.textContent=text; tx.style.display=NARR.subs?'':'none'; tx.classList.remove('off'); },250);
-  if(p.quick){ // 짧은 판: 목소리 없이 글씨가 튀어나오고 3초 뒤 저절로 넘어간다
+  if(p.quick){ // 짧은 판: 큰 글씨가 튀어나오고 목소리가 끝나면 저절로 넘어간다
     setTimeout(()=>{ if(BOOK.tok!==tok) return; tx.textContent=text; tx.style.display=''; tx.classList.remove('off','pop'); void tx.offsetWidth; tx.classList.add('pop'); },110);
     if(AC){ const q=AC.currentTime; bell(5+i*2,q,0.09); tone(q,0.16,'sine',150,70,0.16); if(i===P.length-1) bell(12,q+0.18,0.08); }
-    setTimeout(()=>{ if(BOOK.tok===tok&&BOOK.on) bookPage(i+1); },p.dur||3000); return; }
+    // 목소리가 끝나고 잠깐 뒤, 그리고 최소 3초가 지나야 넘어간다
+    let tm=false, vo=false; const go=()=>{ if(tm&&vo&&BOOK.tok===tok&&BOOK.on) bookPage(i+1); };
+    setTimeout(()=>{ tm=true; go(); },p.dur||3000); speakLine(text,LANG).then(()=>setTimeout(()=>{ vo=true; go(); },350)); return; }
   if(AC){ const q=qt(); bell(7,q,0.06); }
   const t0=performance.now(); speakLine(text,LANG).then(()=>{ if(BOOK.tok!==tok||!BOOK.on) return; bookEl.querySelector('.next').textContent=tr('tapNext')+' ›'; const wait=Math.max(900,2600-(performance.now()-t0)); setTimeout(()=>{ if(BOOK.tok===tok&&BOOK.on) bookPage(i+1); },wait); }); }
 function bookEnd(){ if(!BOOK.on) return; BOOK.on=false; BOOK.tok++; stopSpeak(); bookEl.hidden=true; const d=BOOK.done; BOOK.done=null; if(d) d(); }

@@ -1,6 +1,6 @@
 # Task gemini-voice-01: storybook narration in English and Korean
 
-Status: wired (2026-12-15). All 230 recordings are leveled, encoded and in audio/manifest.json.
+Status: wired (2026-12-15). Superseded for in-stage lines by gemini-voice-02; only the storybook pages (book.open, book.end) are still used. All 230 recordings are leveled, encoded and in audio/manifest.json.
 Assigned to: Gemini
 Branch: `gemini/voice-01` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-01-report.md`
