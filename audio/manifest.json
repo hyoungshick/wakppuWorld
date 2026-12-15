@@ -2429,6 +2429,49 @@
    ],
    "gain": 1,
    "lazy": true
+  },
+  "bgm_pop": {
+   "files": [
+    "bgm_pop.mp3"
+   ],
+   "gain": 0.68,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement (pop-funk)",
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "bpm": 126,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_jazz": {
+   "files": [
+    "bgm_jazz.mp3"
+   ],
+   "gain": 0.74,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement (swing jazz combo)",
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "bpm": 126,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_chip": {
+   "files": [
+    "bgm_chip.mp3"
+   ],
+   "gain": 0.74,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement (8-bit)",
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "bpm": 126,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "sting_clear2": {
+   "files": [
+    "sting_clear2.mp3"
+   ],
+   "gain": 0.95,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement (clear fanfare)"
   }
  }
 }

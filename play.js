@@ -81,7 +81,7 @@ function stepCombo(dt){ const f=focus();
   // 20콤보: 피버
   if(combo<20) FV.armed=true;
   if(!FV.on&&FV.armed&&combo>=20&&state==='shell'){ FV.on=true; FV.armed=false; FV.t=6.5; say('yahoo',true); bubble(tr('feverT'),1.2); shake=Math.max(shake,8); vib([20,30,20,30,60]); if(AC){ const q=qt(); [0,4,7,12,16].forEach((n,i)=>bell(n,q+i*S16,0.18)); } }
-  if(FV.on){ FV.t-=dt; if(state!=='shell'||FV.t<=0){ FV.on=false; combo=0; comboT=0; } else { ball.inv=Math.max(ball.inv,0.12); if(ball.cracks>0&&Math.random()<dt){ ball.cracks--; ball.crk.pop(); }
+  if(FV.on){ FV.t-=dt; if(state!=='shell'||FV.t<=0){ FV.on=false; combo=0; comboT=0; } else { /* 피버는 부수는 힘만 세진다. 무적과 저절로 낫기는 없앴다(가시나 공격에 맞으면 그대로 금이 간다) */
       for(const o of waxes){ if(o.alive&&o.type==='thick'&&Math.abs(o.x-ball.x)<o.w/2+ball.r+20&&Math.abs(o.y-ball.y)<o.h/2+ball.r+20) o.hp=1; }
       if(Math.random()<dt*40) parts.push({x:ball.x+rnd(-ball.r,ball.r),y:ball.y+rnd(-ball.r,ball.r),vx:-ball.vx*0.2+rnd(-40,40),vy:rnd(-60,20),life:0.5,max:0.5,col:pick(['#ffd65a','#fff2b0','#ffb84d']),size:rnd(3,6),star:true,g:0}); } } }
 function drawComboTrail(){ if(state!=='shell') return; const lvl=FV.on?3:combo>=10?2:combo>=5?1:0; if(!lvl) return; const tr0=ball.trail||[]; if(tr0.length<3) return;

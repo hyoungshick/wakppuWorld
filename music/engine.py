@@ -84,7 +84,7 @@ def render(song, loops=1, tail=4.0, seed=1, reverb=(0.62, 0.35, 0.72, 0.55), gai
     for nm, c in song.ch.items():
         fs.program_select(c['ch'], sfid, c['bank'], c['prog'])
         fs.cc(c['ch'], 7, c['vol']); fs.cc(c['ch'], 10, c['pan']); fs.cc(c['ch'], 91, c['rev']); fs.cc(c['ch'], 93, c['cho'])
-    fs.program_select(9, sfid, 128, 0); fs.cc(9, 91, 50); fs.cc(9, 7, 72)
+    fs.program_select(9, sfid, 128, getattr(song, 'kit', 0)); fs.cc(9, 91, getattr(song, 'drumrev', 50)); fs.cc(9, 7, getattr(song, 'drumvol', 72))
     passes = 3 if out_loop else 1
     L = song.beats * SPB
     evs = []

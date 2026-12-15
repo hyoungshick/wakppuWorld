@@ -852,7 +852,7 @@ function shellChips(n,ix,iy,nx,scale){ const b=ball; for(let k=0;k<n;k++){ const
 function hurtShell(nx,ix,iy){
   // 껍질이 체력이다. 맞은 자리에서 금이 시작되고, 세 번째에 껍질이 깨져 속살이 드러난다
   const b=ball; if(b.inv>0)return; if(ix===undefined){ ix=b.x-nx*b.r; iy=b.y; }
-  b.cracks++; b.inv=0.9; b.vx=nx*340; b.vy=-400; hudT=T; hud.hurtT=T; say('ouch',true); setFace('shock',0.8);
+  b.cracks++; b.inv=0.6; b.vx=nx*340; b.vy=-400; hudT=T; hud.hurtT=T; say('ouch',true); setFace('shock',0.8);
   const big=b.cracks>=2; b.crk.push(mkCrack(Math.atan2(iy-b.y,ix-b.x)-b.ang,big)); b.crkT=0.3; b.ivx+=nx*b.r*2.5; b.ivy-=b.r*1.5;
   shellChips(big?6:3,ix,iy,nx,big?1.25:1);
   if(b.cracks>=3){ burstShell(true,ix,iy); return; }
@@ -1542,6 +1542,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="musiclayer.js"></script>
 <script src="chasecam.js"></script>
 <script src="danger.js"></script>
+<script src="finish.js"></script>
 <script src="langpick.js"></script>
 <script>requestAnimationFrame(frame);</script>
 </body>

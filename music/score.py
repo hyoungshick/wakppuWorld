@@ -1,6 +1,6 @@
 # Wakppu soundtrack: one main theme (Chorong's theme) arranged for each world.
 from engine import *
-import random
+import random, math
 
 # ── Chorong's theme, written in F major (16 bars, half-time feel at 126 BPM)
 THEME = ("A4:1 C5:1 F5:1.5 E5:.5 | D5:2 C5:1 A4:1 | Bb4:1.5 C5:.5 D5:1 F5:1 | E5:3 C5:1 | "
@@ -378,4 +378,110 @@ def name():   # the moment Chorong remembers her name: soft chime that blooms
     for n in voicing(K.chord(4), 60, 4): S.n('str', 4, 4, n, 52)
     for n in voicing(K.chord(0), 60, 5): S.n('str', 8, 10, n, 60); S.n('choir', 8, 10, n + 12, 56)
     arp(S, 'cel', K, bars_chords([[(0, 8)]], 2), [0, 2, 4, 6, 7, 6, 4, 2], 0.5, 76, 44)
+    return S
+
+# ───────────────────────────── extra arrangements of the same theme (same key and tempo, so the beat judgement still fits)
+def swing(lst, amt=0.667):
+    """push off-beat eighths late for a swing feel"""
+    out = []
+    for (b, d, n) in lst:
+        fr = b - math.floor(b)
+        if abs(fr - 0.5) < 1e-6: b = math.floor(b) + amt; d = max(0.2, d - (amt - 0.5))
+        elif abs((b + d) - math.floor(b + d) - 0.5) < 1e-6: d += amt - 0.5
+        out.append((b, d, n))
+    return out
+
+def pop():   # bright pop-funk: four-on-the-floor, slap bass, brass stabs, synth lead
+    random.seed(21); K = Key('F'); S = Song(32 * 4); S.kit = 16; S.drumvol = 84; S.drumrev = 30
+    S.inst('lead', 80, 0, vol=86, pan=64, rev=40, cho=30); S.inst('brass', 61, 1, vol=96, pan=52, rev=45)
+    S.inst('slap', 36, 2, vol=104, pan=64, rev=15); S.inst('ep', 4, 3, vol=86, pan=78, rev=50, cho=50)
+    S.inst('gtr', 28, 4, vol=84, pan=40, rev=30); S.inst('bell', 14, 5, vol=70, pan=88, rev=70)
+    intro = bars_chords([[(0, 4)], [(5, 4)], [(3, 4)], [(4, 4, 's')]], 0)
+    m, ch = theme_bars(K, 4); em, ec = EPI[4]; ch2 = bars_chords(ec, 20)
+    out = bars_chords([[(0, 4)], [(5, 4)], [(3, 2), (4, 2)], [(0, 4)]], 28)
+    allc = intro + ch + ch2 + out
+    funk = ((0, 0.4, 0), (0.75, 0.25, 4), (1.5, 0.4, 0), (2, 0.4, 2), (2.75, 0.25, 4), (3.5, 0.5, 0))
+    bass(S, 'slap', K, allc, funk, 34, 86)
+    strum(S, 'ep', K, allc, [(0.5, 0.35, True), (1.5, 0.35, True), (2.5, 0.35, True), (3.25, 0.25, False), (3.5, 0.35, True)], 62, 58)
+    arp(S, 'gtr', K, allc, [0, 2, 1, 2], 0.25, 64, 44, dur=0.18, accent=10)
+    for (t, d, c) in intro + out:   # brass hits on the intro and outro
+        for m2 in voicing(chord_pcs(K, c), 67, 4): S.n('brass', t, 0.4, m2, 84); S.n('brass', t + 1.5, 0.3, m2, 76)
+    S.notes('lead', m, 88, legato=0.85)
+    S.notes('brass', [(b, d, n - 12) for (b, d, n) in m if b >= 12 * 4], 70, legato=0.8)
+    S.notes('lead', mel(em, 20), 90, legato=0.8); S.notes('bell', [(b, d, n + 12) for (b, d, n) in mel(em, 20)], 48)
+    for b in range(32):
+        hat = [(o / 2, 42, 40 + (10 if o % 2 else 0)) for o in range(8)] if b >= 4 else []
+        pat = [(0, 36, 92), (1, 36, 84), (2, 36, 88), (3, 36, 84), (1, 38, 82), (3, 38, 86)] + hat
+        if b % 4 == 3: pat += [(3.5, 46, 60)]
+        drumpat(S, b, 1, pat)
+    for b in (3, 19, 27, 31): drumpat(S, b, 1, [(2, 38, 60), (2.5, 38, 66), (3, 45, 70), (3.25, 47, 74), (3.5, 48, 78), (3.75, 50, 82)])
+    for b in (4, 20, 28): drumpat(S, b, 1, [(0, 49, 88)])
+    return S
+
+def jazz():   # small swing combo: walking bass, ride and brushes, piano comping, muted trumpet and tenor sax
+    random.seed(33); K = Key('F'); S = Song(32 * 4); S.kit = 40; S.drumvol = 80; S.drumrev = 45
+    S.inst('tpt', 59, 0, vol=100, pan=58, rev=55); S.inst('sax', 66, 1, vol=96, pan=72, rev=55)
+    S.inst('pno', 0, 2, vol=92, pan=44, rev=50); S.inst('bass', 32, 3, vol=112, pan=62, rev=25)
+    S.inst('vib', 11, 4, vol=78, pan=84, rev=70)
+    def jc(prog):   # every chord gets its seventh
+        return [[(c[0], c[1], (c[2] if len(c) > 2 else '').replace('s', '') + '7') for c in bar] for bar in prog]
+    intro = bars_chords(jc([[(1, 4)], [(4, 4)], [(0, 4)], [(4, 4)]]), 0)
+    m, _ = theme_bars(K, 4); ch = bars_chords(jc(TH_CH), 4); em, ec = EPI[2]; ch2 = bars_chords(jc(ec), 20)
+    out = bars_chords(jc([[(1, 4)], [(4, 4)], [(0, 4)], [(0, 4)]]), 28)
+    allc = intro + ch + ch2 + out
+    for (t, d, c) in allc:   # walking bass: root, chord tones, a step into the next chord
+        pcs = chord_pcs(K, c); root = 36 + ((pcs[0] - 36) % 12); tones = [root, 36 + ((pcs[1] - 36) % 12), 36 + ((pcs[2] - 36) % 12), root + 12]
+        for i in range(int(d)):
+            n = root if i == 0 else tones[(i + random.randint(0, 2)) % 4]
+            if i == int(d) - 1: n = root + random.choice([-1, 1, 2, -2])
+            S.n('bass', t + i, 0.9, n, 84 + (6 if i % 2 == 0 else 0))
+    for (t, d, c) in allc:   # piano comping on the and-of-two and four, charleston
+        v = voicing(chord_pcs(K, c), 60, 4)
+        for o in ([1.667, 3.667] if d >= 4 else [0.667]) + ([0] if random.random() < 0.4 else []):
+            if o < d:
+                for x in v: S.n('pno', t + o, 0.3, x, 54 + random.randint(-6, 6))
+    S.notes('tpt', swing(m[: len([1 for b, d, n in m if b < 12 * 4])]), 86, legato=0.9)
+    S.notes('sax', swing([(b, d, n - 12) for (b, d, n) in m if b >= 12 * 4]), 88, legato=0.92)
+    S.notes('sax', swing([(b, d, n - 12) for (b, d, n) in mel(em, 20)]), 84, legato=0.9)
+    S.notes('vib', swing([(b, d, n) for (b, d, n) in mel(em, 20)]), 56)
+    for (t, d, c) in intro + out:
+        for x in voicing(chord_pcs(K, c), 72, 3): S.n('vib', t, 1.5, x, 50)
+    for b in range(32):   # ride spang-a-lang, hi-hat on 2 and 4, feathered kick, brush swirl
+        drumpat(S, b, 1, [(0, 51, 58), (1, 51, 66), (1.667, 51, 48), (2, 51, 60), (3, 51, 66), (3.667, 51, 48),
+                          (1, 44, 50), (3, 44, 54), (0, 36, 30), (2, 36, 26), (0, 38, 24), (2, 38, 22)])
+    for b in (3, 19, 27): drumpat(S, b, 1, [(3, 38, 54), (3.333, 38, 48), (3.667, 38, 62)])
+    return S
+
+def chip():   # 8-bit: square lead, pulse arpeggios, triangle-ish bass, noise drums
+    random.seed(44); K = Key('F'); S = Song(32 * 4); S.kit = 25; S.drumvol = 70; S.drumrev = 10
+    S.inst('sq', 80, 0, vol=78, pan=60, rev=20); S.inst('arp', 80, 1, vol=56, pan=80, rev=15)
+    S.inst('bs', 38, 2, vol=96, pan=64, rev=5); S.inst('echo', 80, 3, vol=40, pan=40, rev=30)
+    intro = bars_chords([[(0, 4)], [(4, 4)], [(5, 4)], [(4, 4)]], 0)
+    m, ch = theme_bars(K, 4); em, ec = EPI[1]; ch2 = bars_chords(ec, 20)
+    out = bars_chords([[(0, 4)], [(3, 4)], [(4, 4)], [(0, 4)]], 28)
+    allc = intro + ch + ch2 + out
+    arp(S, 'arp', K, allc, [0, 1, 2, 3, 2, 1], 0.25, 72, 50, dur=0.2, accent=6)
+    bass(S, 'bs', K, allc, ((0, 0.45, 0), (0.5, 0.45, 4), (1, 0.45, 0), (1.5, 0.45, 4), (2, 0.45, 2), (2.5, 0.45, 4), (3, 0.45, 0), (3.5, 0.45, 4)), 36, 80)
+    S.notes('sq', m, 84, legato=0.8); S.notes('echo', [(b + 0.75, d, n) for (b, d, n) in m], 50, legato=0.6)
+    S.notes('sq', mel(em, 20), 86, legato=0.75); S.notes('echo', [(b + 0.75, d, n + 12) for (b, d, n) in mel(em, 20)], 46, legato=0.6)
+    for (t, d, c) in intro + out:
+        v = voicing(chord_pcs(K, c), 72, 3)
+        for i in range(int(d * 4)): S.n('sq', t + i * 0.25, 0.2, v[i % 3] + (12 if i % 6 > 2 else 0), 62)
+    for b in range(32):
+        drumpat(S, b, 1, [(0, 36, 84), (1, 38, 76), (2, 36, 80), (2.5, 36, 60), (3, 38, 80)] + [(o / 2, 42, 40) for o in range(8)])
+    for b in (3, 19, 31): drumpat(S, b, 1, [(3, 38, 70), (3.25, 38, 74), (3.5, 38, 78), (3.75, 38, 84)])
+    return S
+
+def clear2():   # stage clear fanfare: a short run up into a bright brass and bell hit, then the theme's last bar
+    random.seed(9); K = Key('F'); S = Song(5 * 4); S.kit = 16; S.drumvol = 90
+    S.inst('brass', 61, 0, vol=110, pan=60, rev=60); S.inst('bell', 14, 1, vol=90, pan=80, rev=80)
+    S.inst('str', 48, 2, vol=96, pan=50, rev=70); S.inst('glk', 9, 3, vol=90, pan=84, rev=80)
+    run = [(i * 0.125, 0.125, K.deg(i, 5)) for i in range(8)]
+    S.notes('glk', run, 80)
+    for (t, d, c) in bars_chords([[(0, 2), (3, 1), (4, 1)], [(0, 4)]], 0):
+        for x in voicing(chord_pcs(K, c), 65, 4): S.n('brass', t + 1, d * 0.9, x, 96)
+    S.notes('brass', mel("F5:.5 A5:.5 C6:1 A5:.5 C6:.5 | F6:4", 1), 108, tr=0)
+    S.notes('bell', [(b, d, n) for (b, d, n) in mel("F5:.5 A5:.5 C6:1 A5:.5 C6:.5 | F6:4", 1)], 80)
+    for x in voicing(chord_pcs(K, (0, 4)), 60, 5): S.n('str', 8, 6, x, 90)
+    for (o, n, v) in [(1, 49, 110), (1, 36, 110), (5, 49, 100), (5, 36, 110), (4, 38, 90), (4.5, 38, 96), (8, 49, 120), (8, 36, 120), (8, 57, 100)]: S.drum(o, n, v)
     return S
