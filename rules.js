@@ -1,0 +1,46 @@
+// ════════ 몸과 죽음의 규칙 (2026-12-16 확정) ════════
+// 목숨과 하트는 없다. 떨어지거나 속살로 맞으면 바로 앞 샘에서 다시 한다.
+// 껍질은 기본 세 번 맞아야 깨진다. 센 공격은 한 번에 두 칸(가시, 창, 내려찍기, 폭발), 아주 센 공격은 한 번에 깨진다.
+'use strict';
+// 1. 목숨과 하트 끄기
+livesOn=function(){ return false; };
+{ const el=document.getElementById('lifepill'); if(el) el.remove(); }
+heart=function(){ return {alive:false}; };
+for(let i=ITEMS.length-1;i>=0;i--) if(ITEMS[i].k==='heart') ITEMS.splice(i,1);
+
+// 2. 공격 세기
+let DMG=1;
+const FOE_DMG={spiky:2,stomper:2,ghost:2,bomber:2,guard:1,grunt:1,hopper:1,snail:1,roller:1,flyer:1,cannon:1,thrower:1};
+hurtShell=(function(_h){ return function(nx,ix,iy){ const d=DMG; DMG=1; if(ball.inv<=0&&d>1) ball.cracks=Math.min(2,ball.cracks+d-1); return _h(nx,ix,iy); }; })(hurtShell);
+foeHurt=(function(_f){ return function(o,b,h){ DMG=FOE_DMG[o.kind]||1; if(o.kind==='stomper'&&o.phs==='slam') DMG=3; const r=_f(o,b,h); DMG=1; return r; }; })(foeHurt);
+plainHurt=(function(_f){ return function(o,b,h){ DMG=FOE_DMG[o.kind]||1; const r=_f(o,b,h); DMG=1; return r; }; })(plainHurt);
+boom=(function(_f){ return function(x,y,R){ DMG=2; const r=_f(x,y,R); DMG=1; return r; }; })(boom);
+{ const _w=wick; wick=function(x,dir,extra){ const o=_w(x,dir,extra); const _o=o.onHit; o.onHit=(b,h,pw)=>{ DMG=2; const r=_o(b,h,pw); DMG=1; return r; }; return o; }; }
+// 속살은 한 번 맞으면 끝(별 껍질 중엔 괜찮다)
+hurtFlesh=(function(_h){ return function(q,dir){ if(q.inv<=0&&!(ITEM.act&&ITEM.act.star)) q.m=1; return _h(q,dir); }; })(hurtFlesh);
+
+// 3. 떨어질 때: 휘파람처럼 떨어지는 소리, 바닥 없는 어둠 속 '퐁', 그리고 박자에 맞춘 짧은 아쉬운 가락
+function sndFall(){ if(!AC) return; const t=AC.currentTime;
+  tone(t,0.62,'square',1180,150,0.045); tone(t,0.62,'triangle',880,110,0.12);           // 휘이이— 하고 떨어진다
+  noise(t+0.58,0.12,'lowpass',500,0.8,0.18); tone(t+0.6,0.14,'sine',180,60,0.22);       // 퐁
+  const bp=beatNow(), wait=(Math.ceil(bp*2+1.6)-bp*2)*BEAT/2;                            // 다음 8분 박자부터
+  [7,5,4,2,0].forEach((n,i)=>{ bell(n,t+wait+i*BEAT/2,0.1); tone(t+wait+i*BEAT/2,0.18,'square',SCALE[n]/2,0,0.025); }); }
+function sndBack(){ if(!AC) return; const t=AC.currentTime; [0,4,7].forEach((n,i)=>bell(n+2,t+i*0.05,0.11)); tone(t,0.15,'sine',300,900,0.1); }
+fallPit=(function(_f){ return function(){ const f=focus(); _f(); sndFall(); stop(0.05); shake=Math.max(shake,9); vib([40,30,80]);
+  FALLFX.t=0; FALLFX.x=f.x; FALLFX.y=Math.min(f.y,MECH.pitY||f.y); }; })(fallPit);
+const FALLFX={t:9,x:0,y:0};
+// 떨어진 자리에서 작아지며 사라지는 모습
+drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); if(FALLFX.t<0.6){ const k=FALLFX.t/0.6, r=34*(1-k);
+  ctx.save(); ctx.globalAlpha=1-k; ctx.fillStyle='#bfeede'; ctx.beginPath(); ctx.arc(FALLFX.x,FALLFX.y+k*120,r,0,TAU); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke(); ctx.restore(); } }; })(drawMechFront);
+stepMech=(function(_s){ return function(dt){ FALLFX.t+=dt; const was=state; _s(dt); }; })(stepMech);
+// 다시 나타날 때 반짝
+{ let prev=''; const _st=stepMech; stepMech=function(dt){ _st(dt); if(prev==='respawn'&&(state==='shell'||state==='flesh')){ sndBack(); sparkle(focus().x,focus().y,12); } prev=state; }; }
+
+// 4. 반짝이: 이중 점프. 공중에서 한 번 누르면 그 자리에서 한 번 더 뛴다(앞으로 조금 밀어 준다)
+sparkleDash=function(){ const b=ball; if(COMPID!=='sparkle'||state!=='shell'||b.on||b.gT<0.1||b.dashed||b.dashCd>0) return false;
+  const dir=Math.sign(b.vx)||SK.dir||1; b.dashed=true; b.dashCd=0.3; b.vy=-860; b.vx=dir*Math.max(Math.abs(b.vx),520); b.launchT=0.5;
+  for(let i=0;i<14;i++){ const a=i/14*TAU; parts.push({x:b.x+Math.cos(a)*b.r,y:b.y+b.r*0.8+Math.sin(a)*8,vx:Math.cos(a)*240,vy:Math.abs(Math.sin(a))*120+60,life:0.45,max:0.45,col:i%2?'#ffe07a':'#fff',size:rnd(4,7),g:0,star:true}); }
+  bursts.push({x:b.x,y:b.y+b.r,t:0,r:70,ring:true,gold:true});
+  if(AC){ const q=AC.currentTime; tone(q,0.16,'square',520,1040,0.05); bell(7,q,0.12); bell(11,q+0.05,0.1); } vib(12); return true; };
+TRAIT.sparkle.name={en:'Double jump',ko:'이중 점프'};
+TRAIT.sparkle.desc={en:'Light and quick. Tap once in the air to jump again.',ko:'가볍고 날쌔다. 공중에서 한 번 더 누르면 한 번 더 뛴다.'};

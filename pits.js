@@ -106,11 +106,6 @@ drawMechBack=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const P of PI
   ctx.fillStyle=g; ctx.fillRect(P.a,y,P.b-P.a,1600);
   ctx.fillStyle='rgba(255,255,255,.18)'; for(let i=0;i<4;i++){ const ph=(T*0.35+i/4)%1, xx=P.a+(P.b-P.a)*((i*0.37+0.2)%1); ctx.globalAlpha=1-ph; ctx.beginPath(); ctx.arc(xx,y+420-ph*300,3+ph*3,0,TAU); ctx.fill(); } ctx.globalAlpha=1; } }; })(drawMechBack);
 
-// ───── 약해진 몸: 마리오와 소닉처럼 몇 번만 맞으면 끝
-// 껍질은 한 번 맞으면 금, 두 번째에 깨진다(보스판은 세 번). 속살은 한 번만 맞아도 목숨을 잃는다.
-hurtShell=(function(_h){ return function(nx,ix,iy){ if(ball.inv<=0&&LV&&!LV.boss&&ball.cracks>=1) ball.cracks=2; return _h(nx,ix,iy); }; })(hurtShell);
-hurtFlesh=(function(_h){ return function(q,dir){ if(q.inv<=0&&!(ITEM&&ITEM.act&&ITEM.act.star)) q.m=1; return _h(q,dir); }; })(hurtFlesh);
-
 // ───── 뒤에서 무너지는 다리와 굴러오는 큰 사탕 바위
 const COLL=[];
 function collapseBridge(a,L,ey,slope,o){ o=o||{}; const planks=plankBridge(a+2,a+L-2,ey); planks.forEach((k,i)=>{ k.y=ey+i*slope; k.coll=true; });
@@ -118,12 +113,14 @@ function collapseBridge(a,L,ey,slope,o){ o=o||{}; const planks=plankBridge(a+2,a
 resetMech=(function(_r){ return function(){ _r(); COLL.length=0; }; })(resetMech);
 function stepCollapse(dt){ const f=focus();
   for(const C of COLL){ if(C.done) continue;
-    if(!C.active){ if((state==='shell'||state==='flesh')&&f.x>C.a+40&&f.x<C.b){ C.active=true; C.front=C.a-200; C.t=0; if(AC){ const t=AC.currentTime; noise(t,1.2,'lowpass',120,0.7,0.35); tone(t,0.8,'sawtooth',60,40,0.08); } shake=Math.max(shake,10); showNote(tr('runNow'),900); } continue; }
+    if(!C.active){ if((state==='shell'||state==='flesh')&&f.x>C.a+40&&f.x<C.b){ C.active=true; C.front=C.a-200; C.t=0; C.v0=C.v0||C.v; C.v=C.vStart||C.v0; if(AC){ const t=AC.currentTime; noise(t,1.2,'lowpass',120,0.7,0.35); tone(t,0.8,'sawtooth',60,40,0.08); } shake=Math.max(shake,10); showNote(tr('runNow'),900); } continue; }
     C.t+=dt; C.v=Math.min(C.vmax,C.v+C.acc*dt); C.front+=C.v*dt; C.rot+=C.v*dt/90;
     if(Math.random()<dt*12) shake=Math.max(shake,3);
     for(const k of C.planks){ if(k.t<0&&!k.gone&&k.x<C.front+40){ k.t=0; k.wait=0.05; plankCrack(k); } }
     // 바위에 깔리면 끝
-    if((state==='shell'||state==='flesh')&&f.x>C.a-100&&f.x<C.b&&f.x<C.front+110){ if(state==='shell'){ ball.inv=0; ball.cracks=2; } fallPit(); C.active=false; for(const k of C.planks) if(!k.gone){ k.t=-1; } C.front=C.a-260; C.v=560; }
+    if((state==='shell'||state==='flesh')&&f.x>C.a-100&&f.x<C.b&&f.x<C.front+110){ fallPit(); C.active=false; for(const k of C.planks) if(!k.gone){ k.t=-1; } C.front=C.a-260;
+      // 여러 번 깔리면 바위가 조금씩 느려진다(최소 55%)
+      C.miss=(C.miss||0)+1; const m=Math.max(0.55,1-0.12*C.miss); C.v0=C.v0||C.v; C.vmax0=C.vmax0||C.vmax; C.v=C.v0*m; C.vmax=C.vmax0*m; C.vStart=C.v; }
     if(C.front>C.b+200){ C.done=true; } }
   // 죽고 나면 다리를 되살려 다시 도전할 수 있게
   if(state==='respawn') for(const C of COLL){ if(C.active||C.done) continue; for(const k of C.planks){ if(k.gone){ k.gone=false; k.t=-1; k.vy=0; k.y=C.ey+k.i*C.slope; if(!rocks.includes(k)) rocks.push(k); } } C.done=false; }
