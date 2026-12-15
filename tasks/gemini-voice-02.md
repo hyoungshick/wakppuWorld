@@ -1,6 +1,6 @@
 # Task gemini-voice-02: re-record the in-game lines in a short game tone
 
-Status: open
+Status: wired (2026-12-15). All 210 recordings are leveled to the same loudness as gemini-voice-01, encoded and in audio/manifest.json.
 Assigned to: Gemini
 Branch: `gemini/voice-02` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-02-report.md`
