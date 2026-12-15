@@ -87,7 +87,18 @@ const SCENES={
   collapse:{tb:t=>{ t.flat(200).down(800,120).flat(120); t.to(26,1500).flat(2600); t.to(26,-1500+76); t.flat(520); }, fill:(x,w)=>{ spring(x+110); const a=x+1120, ey=gY(a-12);
     collapseBridge(a,2600,ey,2,{v:620+w*30,acc:110,vmax:980+w*40});
     for(let i=0;i<6;i++){ const xx=a+300+i*380; orb(xx,0,28,{float:true,y:ey+((xx-a)/68)*2-120-(i%2)*40,loot:i===5?2:0}); }
-    GA(a+100,a+2500,18,70,30,ey+38); heart(a+2400,0,{y:ey+72-300}); spring(a+2600+300); }}
+    GA(a+100,a+2500,18,70,30,ey+38); heart(a+2400,0,{y:ey+72-300}); spring(a+2600+300); }},
+  // 하늘길: 땅길은 두꺼운 왁스와 굳덩이로 느리지만, 도약대에서 세게 쏘아 오르면(또는 저스트 바운스) 사탕 발판 위로 지나간다.
+  // 위에는 고리와 왁스 덩이, 끝에서 아래 성채를 내리찍는다. 숙련자는 빨라지고 더 많이 얻는다.
+  skyline:{tb:t=>{ t.flat(220).down(560,150).up(240,110).flat(60).flat(2100).down(400,60).flat(300); }, fill:(x,w)=>{ spring(x+110); dashPad(x+260,160);
+    const k=x+1130, gy=gY(k+200), top=gy-170;
+    // 공중 발사대: 땅에서 160 높이에 떠 있다. 굴러가면 밑으로 지나가고, 쏘아 올라 닿으면 사탕 계단 꼭대기로 쏘아 준다
+    launcher(k-120,165,-56,1400); const HS=[270,250,232,216,200,186,172]; for(let i=0;i<7;i++){ const px=k+140+i*262; plat(px,gy-HS[i],236,{col:['#ffd9e4','#fff0c9','#dff3e4','#e6defa'][i%4]}); }
+    for(let i=0;i<3;i++){ const xx=k+700+i*560; RINGS.push({x:xx,y:top-150-Math.sin(i/2*Math.PI)*40,t:0,hit:0}); }
+    GA(k+160,k+2000,16,0,40,top-120); orb(k+1150,0,30,{float:true,y:top-200,loot:3}); orb(k+1650,0,30,{float:true,y:top-170,friend:1});
+    // 땅길: 느리게 만드는 것들
+    thick(k+420,80,110,4,{friend:1,loot:1}); foeW(w,k+800,0); thick(k+1150,80,110,4,{friend:1}); foeW(w,k+1550,1); thick(k+1950,90,120,4,{friend:2,loot:2});
+    GL(k+300,k+2100,10,40); }}
 };
 { const _TB=TB; TB=function(y){ const o=_TB(y); o.sc=function(list){ for(const k of list){ const x0=o.x; SCENES[k].tb(o); (o.M.scenes=o.M.scenes||[]).push({k,x0,x1:o.x}); } return o; }; return o; }; }
 // 월드별 괴물 하나: 순서대로 돌아가며 놓는다
@@ -113,7 +124,7 @@ defStage('s12',{en:'Village Back Road',ko:'마을 뒷길'},{
     .up(500,70).flat(300).mark('g2').flat(500).waves(2,1000,60).mark('c2').flat(900).mark('sp3').flat(300).down(900,150).flat(400).mark('g3').flat(450).mark('sp4').flat(400)
     .mark('c3').flat(1100).step(70).flat(700).mark('g4').flat(500).mark('sp5').flat(300).down(1300,190).flat(600).mark('c4').flat(1500)
     // 골목 리듬: 틈과 샘이 번갈아 온다. 틈 사이 간격이 점점 짧아진다
-    .mark('a1').down(800,40).mark('a2').down(650,30).mark('a3').down(520,30).mark('a4').flat(500).sc(['crumble'])
+    .mark('a1').down(800,40).mark('a2').down(650,30).mark('a3').down(520,30).mark('a4').flat(500).sc(['crumble','skyline'])
     // 터뜨리기 광장: 내리막을 타고 내려와 둥글게 선 왁스 한가운데서 터뜨린다
     .mark('pz0').down(1300,190).flat(150).mark('pz').flat(1000)
     // 굴뚝 굴: 길고 낮은 지붕 아래는 속살만 지나간다
@@ -150,7 +161,7 @@ defStage('s13',{en:'Paved Road',ko:'포장된 길'},{
     // 포장 비탈: 내리막을 덮은 포장 길을 단숨에 긁어 내려간다. 중간 턱에서 튀어 오르면 공중 반짝이
     .mark('p3').down(900,110).mark('k3').up(160,40).flat(60).down(1100,150).mark('p3e').flat(400).mark('sp3').flat(500)
     // 삼중 성문: 내리막마다 두꺼운 문. 부딪히면 속도가 줄어, 다음 내리막에서 다시 붙여야 한다
-    .mark('g0').down(700,110).mark('gA').flat(500).down(800,120).mark('gB').flat(500).down(1000,170).mark('gC').flat(700).mark('sp4').flat(300).sc(['uphillarmy','ferry','smashdown'])
+    .mark('g0').down(700,110).mark('gA').flat(500).down(800,120).mark('gB').flat(500).down(1000,170).mark('gC').flat(700).mark('sp4').flat(300).sc(['uphillarmy','ferry','skyline','smashdown'])
     // 마을 앞 포장 광장
     .mark('f0').down(1300,150).mark('f1').flat(1600).mark('f2').flat(900); return t; },
   build(M){ spring(300); GL(500,800,3);
@@ -199,7 +210,7 @@ defStage('s14',{en:'Wax Slide',ko:'촛농 내리막'},{
 
 // ════════ 월드 2 슬라임 늪: 찐득 ════════
 defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
-  terrain(){ const t=TB(600); t.flat(1000).mark('w1').flat(900).mark('sp1').flat(600).mark('w2').flat(1000).mark('sp2').flat(500).down(600,80).mark('w3').flat(1200).mark('sp3').flat(500).mark('w4').flat(1300).mark('sp4').flat(600).mark('w5').flat(1300).mark('sp5').flat(1500).sc(['lift'])
+  terrain(){ const t=TB(600); t.flat(1000).mark('w1').flat(900).mark('sp1').flat(600).mark('w2').flat(1000).mark('sp2').flat(500).down(600,80).mark('w3').flat(1200).mark('sp3').flat(500).mark('w4').flat(1300).mark('sp4').flat(600).mark('w5').flat(1300).mark('sp5').flat(1500).sc(['lift','skyline'])
     // 끈적 탑: 높은 벽에 붙어 올라 하늘길을 달리고, 끝에서 뛰어내려 아래 왁스를 내리꽂는다
     .mark('tw').flat(1400).mark('dropx').flat(900).mark('sp6').flat(300)
     .down(1300,160).mark('fin').flat(1300); return t; },
@@ -246,7 +257,7 @@ defStage('s22',{en:'Wax Rain',ko:'촛농 비'},{
 defStage('s23',{en:'Swamp Scales',ko:'늪 위의 저울'},{
   terrain(){ const t=TB(600); t.flat(1000).mark('s1').flat(900).mark('sp1').flat(500).mark('s2').flat(1100).mark('sp2').flat(400).down(500,60).mark('s3').flat(1000).mark('w1').flat(900).mark('sp3').flat(500).mark('s4').flat(1100).mark('sp4').flat(1600)
     // 쌍둥이 저울: 첫 저울을 연 무게로 굴러가며 더 모아야 다음 저울이 열린다
-    .sc(['driplane','ferry','stickyduo']).mark('tA').flat(1300).mark('tB').flat(1300).mark('sp5').flat(300)
+    .sc(['driplane','ferry','stickyduo','skyline']).mark('tA').flat(1300).mark('tB').flat(1300).mark('sp5').flat(300)
     // 무거워진 몸으로 내리막을 굴러 마을 왁스를 짓뭉갠다
     .down(1600,220).mark('fin').flat(1400); return t; },
   build(M){ spring(300); GA(500,980,8,46,40); at(M.s1-300,()=>story('heavy'));
@@ -278,7 +289,7 @@ defStage('s31',{en:'Marble Slope',ko:'구슬 비탈'},{
   terrain(){ const t=TB(420); t.flat(900).mark('sp0').flat(300).mark('i1').down(1500,200).flat(300).mark('pit1').down(300,140).up(300,140).flat(400).mark('sp1').flat(400).mark('i2').down(1600,220).flat(200)
     .mark('pit2').down(350,160).up(350,160).flat(300).mark('sp2').flat(400).mark('i3').down(1800,240).flat(400).mark('sp3').flat(400).waves(2,1000,80).flat(1200)
     // 구슬 슬라럼: 양쪽에서 구슬이 쏟아지는 긴 얼음 비탈
-    .sc(['rollerhill','collapse']).mark('sl').down(2600,330).flat(300).mark('sp4').flat(300)
+    .sc(['rollerhill','skyline','collapse']).mark('sl').down(2600,330).flat(300).mark('sp4').flat(300)
     // 얼음 도약: 얼음 내리막 끝 도약대로 큰 골짜기를 건넌다
     .mark('ij').down(1300,200).up(200,90).flat(30).mark('ijp'); t.pit(640); t.mark('ijl').flat(400).mark('sp5').flat(300).sc(['icepits']).down(1000,120).mark('fin').flat(1300); return t; },
   build(M){ spring(300); spring(M.sp0); at(M.i1-300,()=>story('marble'));
@@ -344,7 +355,7 @@ defStage('s34',{en:'Falling Bridge',ko:'무너지는 다리'},{
 
 // ════════ 월드 4 말랑이 숲: 쫀득 ════════
 defStage('s41',{en:'Bouncy Woods',ko:'튕기는 숲'},{
-  terrain(){ const t=TB(600); t.flat(900).mark('sp0').flat(300).mark('b1').flat(700).mark('ledge1').flat(900).mark('sp1').flat(300).mark('b2').flat(500).waves(2,900,60).mark('sp2').flat(300).mark('b3').flat(700).mark('ledge2').flat(1100).mark('sp3').flat(300).mark('b4').flat(1400).mark('sp4').flat(1600).sc(['ferry'])
+  terrain(){ const t=TB(600); t.flat(900).mark('sp0').flat(300).mark('b1').flat(700).mark('ledge1').flat(900).mark('sp1').flat(300).mark('b2').flat(500).waves(2,900,60).mark('sp2').flat(300).mark('b3').flat(700).mark('ledge2').flat(1100).mark('sp3').flat(300).mark('b4').flat(1400).mark('sp4').flat(1600).sc(['ferry','skyline'])
     // 트램펄린 숲: 긴 통통 바닥. 높이 튀어 공중 반짝이를 모으고, 위에서 탑을 내리찍는다
     .mark('tr').flat(1700).mark('sp5').flat(300).down(1300,160).mark('fin').flat(1300); return t; },
   build(M){ spring(300); spring(M.sp0); at(M.b1-200,()=>story('bounce'));
@@ -405,7 +416,7 @@ defStage('s44',{en:'Fading Fire',ko:'꺼져 가는 불'},{
 
 // ════════ 월드 5 딸깍 탑: 딸깍 ════════
 defStage('s51',{en:'Keycap Stairs',ko:'키캡 계단'},{
-  terrain(){ const t=TB(620); t.flat(900).mark('sp0').flat(300).mark('k1').flat(1300).mark('sp1').flat(300).mark('k2').flat(1500).mark('sp2').flat(300).mark('k3').flat(1700).mark('sp3').flat(300).mark('k4').flat(1600).mark('sp4').flat(1500).sc(['uphillarmy','crumble','beatstairs','lift','ledges3'])
+  terrain(){ const t=TB(620); t.flat(900).mark('sp0').flat(300).mark('k1').flat(1300).mark('sp1').flat(300).mark('k2').flat(1500).mark('sp2').flat(300).mark('k3').flat(1700).mark('sp3').flat(300).mark('k4').flat(1600).mark('sp4').flat(1500).sc(['uphillarmy','crumble','skyline','beatstairs','lift','ledges3'])
     // 건반 내리막: 낮은 건반이 줄지어 있어, 굴러 내려가면 음계가 울린다
     .mark('pk').down(2500,300).mark('sp5').flat(300)
     // 건반 탑: 점점 높아지는 건반을 올라 꼭대기에서 뛰어내린다
@@ -423,7 +434,7 @@ defStage('s51',{en:'Keycap Stairs',ko:'키캡 계단'},{
 });
 
 defStage('s52',{en:'Beat Switches',ko:'박자 스위치'},{
-  terrain(){ const t=TB(620); t.flat(900).mark('sp0').flat(300).mark('g1').flat(1400).mark('sp1').flat(300).mark('g2').flat(1600).mark('sp2').flat(300).mark('g3').flat(1800).mark('sp3').flat(300).mark('g4').flat(1600).mark('sp4').flat(1500).sc(['ferry2'])
+  terrain(){ const t=TB(620); t.flat(900).mark('sp0').flat(300).mark('g1').flat(1400).mark('sp1').flat(300).mark('g2').flat(1600).mark('sp2').flat(300).mark('g3').flat(1800).mark('sp3').flat(300).mark('g4').flat(1600).mark('sp4').flat(1500).sc(['ferry2','skyline'])
     // 박자 질주: 내리막에 문이 줄지어 박자마다 차례로 열린다. 박자에 맞춰 달리면 한 번도 안 멈춘다
     .mark('bw').down(2600,280).mark('sp5').flat(300)
     // 마지막 박자 문과 건반
@@ -626,6 +637,8 @@ defBoss('b5',{music:'bgm_final',
           ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; for(const l of o.cr){ ctx.beginPath(); ctx.moveTo(l[0][0],l[0][1]); for(let i=1;i<l.length;i++) ctx.lineTo(l[i][0],l[i][1]); ctx.stroke(); } ctx.restore(); }
         if(B.shard){ ctx.fillStyle='#fbefd9'; ctx.save(); ctx.translate(B.shard.x,B.shard.y); ctx.rotate(T*12); ctx.beginPath(); ctx.moveTo(-10,-6); ctx.lineTo(12,-4); ctx.lineTo(4,10); ctx.closePath(); ctx.fill(); ctx.restore(); }
         ctx.restore(); }};
+    // 조준 예측과 약점 표시가 쓰는 판정: 맞는 친구일 때만 열린다(반짝이와 무지개는 터뜨려서 깬다)
+    for(const o of rings) o.can=(J,h,b)=>{ if(COMPID!==o.need) return 'guard'; if(o.need==='sparkle'||o.need==='rainbow') return 'bounce'; return (o.need!=='torr'||b.dash||J>99998)&&J>230?'ok':'weak'; };
     for(const o of rings){ o.onHit=(b,h,pw)=>{ const vn=b.vx*h.nx+b.vy*h.ny; const ok=COMPID===o.need&&o.need!=='sparkle'&&o.need!=='rainbow'&&pw>230&&vn<-40&&(o.need!=='torr'||b.dash);
         if(ok){ o.hp--; addCrack(o,b.x-h.nx*b.r,b.y-h.ny*b.r); solid(b,h,0.6); b.vy=Math.min(b.vy,-480); bossHit(B,b.x,b.y,o.hp<=0); if(o.hp<=0) ringBreak(B,o); }
         else { nope(b,h); o.flash=1; } return 'done'; };
