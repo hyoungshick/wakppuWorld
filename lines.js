@@ -20,6 +20,9 @@
   b2:{defeat:['Torr rolls out. Wakppu Ball tries to sing along... only a breath.','또르가 굴러 나왔어. 왁뿌볼도 따라 불러 보지만 숨소리만 나.']},
   b3:{defeat:['The string was a stretched-out Mallang. Chewy.','구슬을 꿰던 줄은 길게 늘어난 말랑이, 쫀득이였어.']},
   b4:{defeat:['The crown breaks, and a rainbow spills out. Five of us now.','왕관이 깨지자 무지개가 흘러나왔어. 이제 다섯이야.']},
-  b5:{why:['It hoarded wax so it wouldn\'t shrink. The wax smothered its own flame.','작아지기 싫어서 모은 왁스가 오히려 제 불꽃을 덮어 버린 거야.']}};
+  b5:{tip:['Each layer breaks for a different friend. Switch at the colored springs.','겹마다 깨는 친구가 달라. 색깔 샘에서 친구를 바꿔.'],
+       wick:['Under the wax, a tiny flame is about to go out.','왁스 아래에서 작은 불꽃이 꺼져 가고 있어.'],
+       why:['It hoarded wax so it wouldn\'t shrink. The wax smothered its own flame.','작아지기 싫어서 모은 왁스가 오히려 제 불꽃을 덮어 버린 거야.'],
+       tap:['This time, break your own shell.','이번엔 네 껍질을 직접 깨.']}};
   for(const id of Object.keys(LEVELS)){ const L=LEVELS[id]; if(!L.story||/^s1\d$/.test(id)||L.bonus) continue; const keep=KEEP[id]||{}; const st={};
     for(const k of Object.keys(keep)) st[k]={en:[keep[k][0]],ko:[keep[k][1]]}; L.story=st; } }

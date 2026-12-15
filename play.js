@@ -45,6 +45,15 @@ const JUDGE=[];
 doRelease=(function(_dr){ return function(p){ const dn=_dr(p); if(REL.fired&&REL.g>0){ const f=focus(), k=REL.g===2?'perfectJ':'greatJ'; JUDGE.push({x:f.x,y:f.y-60,t:0,k}); GSX.perfects++;
       if(REL.g===2){ fever=Math.min(1,fever+0.15); feverT=T; } else { fever=Math.min(1,fever+0.06); feverT=T; } } return dn; }; })(doRelease);
 
+// ───────── 맞았을 때 어떻게 되는가: 실제 충돌 처리(index.html stepBall, 보스 부위의 can)와 같은 규칙
+// ok 깨짐(초록) / weak 금만 가거나 튕김(노랑) / guard 막힘, hurt 내가 다침(빨강) / move 결과를 알 수 없음(흰색)
+function hitVerdict(o,b,h,size,launched){ const k=(1+size*0.02)*(launched?1.45:1)*SKIN.pw, pw=Math.hypot(b.vx,b.vy)*k, vn=b.vx*h.nx+b.vy*h.ny, J=Math.max(0,-vn)*k;
+  if(o.can){ const r=o.can(J,h,b); return r==='ok'||r==='weak'||r==='hurt'?r:r==='bounce'?'move':'guard'; }
+  if(o.type==='ibox') return pw>=160?'ok':'weak';
+  if(o.onHit) return 'move';
+  if(pw>o.thr&&(vn<-60||(o.type==='soldier'&&vn<0))){ const dmg=J>o.thr?1+Math.floor((J-o.thr)/IMPACT_STEP):1; return o.hp-dmg<=0?'ok':'weak'; }
+  return o.type==='soldier'?'hurt':'weak'; }
+const VERDICT_COL={ok:'rgba(80,200,120,.95)',weak:'rgba(240,190,60,.95)',guard:'rgba(236,90,90,.95)',hurt:'rgba(236,90,90,.95)',move:'rgba(255,255,255,.95)'};
 // ───────── 궤적 예측: 실제 발사와 같은 배율(박자 보너스, 동료, 튕기는 땅)을 쓴다
 predict=(function(_pr){ return function(){ if(!press||press.hold<0.1) return null;
   const src=state==='shell'?ball:(state==='flesh'&&drops.length?drops.reduce((a,b)=>b.m>a.m?b:a):null); if(!src||src.gT>0.13||Math.abs(src.x-press.wx)>330) return null;
@@ -53,13 +62,13 @@ predict=(function(_pr){ return function(){ if(!press||press.hold<0.1) return nul
   const b={x:src.x,y:src.y,vx:src.vx+kk[0]*m,vy:Math.min(src.vy,0)+kk[1]*m,r:src.r,on:true,dent:0}; const pts=[]; let left=false, land=null, hit=null; const e=state==='shell'?0.12:0.02;
   for(let s=0;s<130;s++){ stepTerrain(D,V,null,0,[],STEP); b.vy+=G*STEP; b.x+=b.vx*STEP; b.y+=b.vy*STEP; const c=collideGround(b,D,V,e);
     if(!c) left=true; else if(left&&s>8){ land=[b.x,b.y+b.r]; break; }
-    if(left&&!hit&&s%2===0){ for(const o of waxes){ if(!o.alive||o.type==='plate'||Math.abs(o.x-b.x)>200) continue; if(hitTest(b,o)){ const sp=Math.hypot(b.vx,b.vy)*(1+src.size*0.02||1)*1.45*SKIN.pw; hit={o,ok:o.type==='soldier'?sp>o.thr&&!o.wick:sp>o.thr}; break; } } if(hit) break; }
+    if(left&&!hit&&s%2===0){ for(const o of waxes){ if(!o.alive||o.type==='plate'||Math.abs(o.x-b.x)>200) continue; const h=hitTest(b,o); if(h){ const v=hitVerdict(o,b,h,src.size||1,true); hit={o,v,ok:v==='ok'}; break; } } if(hit) break; }
     if(left&&s%6===0) pts.push([b.x,b.y]); }
   pts.on=ob; pts.land=land; pts.hit=hit; return pts; }; })(predict);
 function drawPredict(){ if(!press||hitstop>0) return; const pts=predict(); if(!pts) return; const gold=pts.on;
   for(let i=0;i<pts.length;i++){ ctx.fillStyle=gold?'rgba(240,170,40,'+(0.85*(1-i/pts.length))+')':'rgba(110,98,86,'+(0.55*(1-i/pts.length))+')'; ctx.beginPath(); ctx.arc(pts[i][0],pts[i][1],(gold?5.2:4.5)-i*0.12,0,TAU); ctx.fill(); }
   if(pts.land){ ctx.fillStyle=gold?'rgba(240,170,40,.35)':'rgba(90,70,60,.22)'; ctx.beginPath(); ctx.ellipse(pts.land[0],gY(pts.land[0])+1,26,6,0,0,TAU); ctx.fill(); }
-  if(pts.hit){ const o=pts.hit.o, rad=(o.round?o.r:Math.max(o.w,o.h)/2)+10; ctx.strokeStyle=pts.hit.ok?'rgba(80,200,120,.95)':'rgba(236,90,90,.95)'; ctx.lineWidth=4; ctx.setLineDash([8,6]); ctx.lineDashOffset=-T*40; ctx.beginPath(); ctx.arc(o.x,o.y,rad,0,TAU); ctx.stroke(); ctx.setLineDash([]); } }
+  if(pts.hit){ const o=pts.hit.o, rad=(o.round?o.r:Math.max(o.w,o.h)/2)+10; ctx.strokeStyle=VERDICT_COL[pts.hit.v]||VERDICT_COL.move; ctx.lineWidth=4; ctx.setLineDash([8,6]); ctx.lineDashOffset=-T*40; ctx.beginPath(); ctx.arc(o.x,o.y,rad,0,TAU); ctx.stroke(); ctx.setLineDash([]); } }
 
 // ───────── 콤보 단계와 피버
 const FV={on:false,armed:true,t:0,g:0,lastBeat:-1};

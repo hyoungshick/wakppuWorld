@@ -50,7 +50,7 @@ const SCENES={
     // 골짜기마다 떠 있는 왁스 디딤돌: 딛고 튀면 건넌다
     const P=[[x+1260,220,[110,130]],[x+1900,280,[120,150]],[x+2600,340,[120,160,140]]];
     for(const [a,L,ups] of P){ const by=gY(a-30); ups.forEach((u,i)=>orb(a+L*(i+1)/(ups.length+1),u,30,{float:true,y:by-u-12})); GA(a,a+L,3,220,60,by); }
-    spring(x+1590); spring(x+2290); spiky(x+1760,{range:30}); spiky(x+2460,{range:30}); orb(x+2770,330,30,{loot:2,float:true,y:gY(x+2600)-340}); }},
+    spring(x+1590); spring(x+2290); spiky(x+3080,{range:30}); orb(x+2770,330,30,{loot:2,float:true,y:gY(x+2600)-340}); }},
   // 구르는 언덕: 오르막 위에서 구슬이 굴러 내려오고 굴렁쇠가 기다린다
   rollerhill:{tb:t=>{ t.flat(250).up(1500,230).flat(400).down(700,120); }, fill:(x,w)=>{ spring(x+120); chute(x+1700,1.5,8,90);
     roller(x+800); roller(x+1250); spiky(x+1900,{range:60}); orb(x+1100,260,30,{friend:1}); GL(x+300,x+2600,11,44); }},

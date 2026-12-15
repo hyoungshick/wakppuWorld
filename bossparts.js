@@ -97,6 +97,11 @@ bpRedef('b1',M=>{ spring(300); spring(3300); GL(600,1000,4); GL(2600,3000,4);
     const back=Math.sign(b.x-gen.x)!==B.side, open=B.ph==='dizzy'||!shield.alive||back;
     if(open&&J>(B.ph==='dizzy'?180:260)){ gen.hp--; bpCrack(B,gen,b,h); solid(b,h,0.75); b.vy=Math.min(b.vy,-520); if(gen.hp<=0){ bossHit(B,gen.x,gen.y,true); bossDefeat(B,'sparkle'); } else if(B.ph!=='dizzy'){ B.ph='eye'; B.t=-0.4; gen.x+=(Math.sign(gen.x-b.x)||1)*60; } else { B.ph='eye'; B.t=0; bpTele(1.1); } return 'done'; }
     return B.ph==='charge'?bpOuch(b,h):bpNope(gen,b,h); };
+  // 조준 예측이 실제 판정과 같은 규칙을 쓰도록: ok 깨짐 / weak 힘이 모자람 / guard 막힘 / hurt 내가 다침
+  for(const p of balloons) p.can=(J,h)=>B.ph!=='air'?'guard':(J>240&&(h.ny>0.15||J>420))?'ok':'weak';
+  gon.can=()=>'guard';
+  shield.can=J=>B.ph==='air'?'guard':J>600?'ok':B.ph==='charge'?'hurt':'weak';
+  gen.can=(J,h,b)=>{ if(B.ph==='air'||B.ph==='fall') return 'guard'; const back=Math.sign(b.x-gen.x)!==B.side, open=B.ph==='dizzy'||!shield.alive||back; if(!open) return B.ph==='charge'?'hurt':'guard'; return J>(B.ph==='dizzy'?180:260)?'ok':'weak'; };
   MECH.boss=B; at(700,()=>story('air')); });
 
 // ───────── 2. 큰 슬랑이: 출렁이는 몸, 두 팔, 몸속의 핵 ─────────
@@ -150,10 +155,12 @@ bpRedef('b2',M=>{ spring(300); spring(3300); const gl=gY(560); stickyWall(560,gl
         ctx.strokeStyle=M_INK; ctx.lineWidth=3; for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(a.x+i*16,a.y-a.r*0.6); ctx.lineTo(a.x+i*14,a.y-a.r*0.15); ctx.stroke(); }
         if(a.st==='stuck'){ ctx.strokeStyle='rgba(255,200,90,'+(0.5+0.4*PULSE)+')'; ctx.lineWidth=4; ctx.setLineDash([6,6]); ctx.beginPath(); ctx.arc(a.x,a.y,a.r+12,0,TAU); ctx.stroke(); ctx.setLineDash([]); } bpCracks(a); bpFlash(a); }
       ctx.restore(); }};
+  for(const a of arms) a.can=J=>a.st!=='stuck'?'guard':J>280?'ok':'weak';
   for(const a of arms) a.onHit=(b,h)=>{ if(B.dead) return 'done'; const J=bpJ(b,h);
     if(a.st==='stuck'&&J>280&&a.hp>1){ a.hp--; bpCrack(B,a,b,h); solid(b,h,0.6); b.vy=Math.min(b.vy,-520); a.st='back'; a.t=0; return 'done'; }
     if(a.st==='stuck'&&J>280){ bpBreak(B,a,false); solid(b,h,0.6); b.vy=Math.min(b.vy,-520); hopper(a.x); sndGoo(1); return 'done'; }
     return a.st==='slam'?bpOuch(b,h):bpNope(a,b,h); };
+  o.can=J=>B.ph!=='open'?'guard':J>240?'ok':'weak';
   o.onHit=(b,h)=>{ if(B.dead) return 'done'; const J=bpJ(b,h), cy=o.y+o.r*0.22, dc=Math.hypot(b.x-o.x,b.y-cy);
     if(B.ph==='open'&&J>240&&dc<44+b.r+80){ o.hp--; BPLOG.hits++; solid(b,h,0.9); b.vy=-700; bossHit(B,b.x,b.y,o.hp<=0); o.r*=0.9;
       if(o.hp<=0) bossDefeat(B,'torr'); else { hopper(clamp(o.x+(Math.sign(o.x-b.x)||1)*260,900,2700)); B.ph='hop'; B.t=0; B.vx=(Math.sign(o.x-b.x)||1)*500; B.vy=-900; } return 'done'; }
@@ -196,6 +203,7 @@ bpRedef('b3',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
         if(S.leap===1) bpGlow(Hd.x,Hd.y,Hd.r+16,S.rear/0.55);
         const tg=Math.max(0,Math.sin(T*5)); if(tg>0.2&&!S.spitT){ ctx.strokeStyle='#e0505a'; ctx.lineWidth=4; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(Hd.x+d*30,Hd.y+10); ctx.lineTo(Hd.x+d*(30+24*tg),Hd.y+12); ctx.lineTo(Hd.x+d*(38+28*tg),Hd.y+4); ctx.moveTo(Hd.x+d*(30+24*tg),Hd.y+12); ctx.lineTo(Hd.x+d*(38+28*tg),Hd.y+20); ctx.stroke(); } }
       ctx.restore(); }};
+  for(const p of segs) p.can=J=>!p.knot?'guard':J>220?'ok':'weak';
   for(const p of segs) p.onHit=(b,h)=>{ if(B.dead) return 'done'; const S=B.snakes.find(s=>s.segs.includes(p)); if(!S||S.wait>0) return 'done'; const J=bpJ(b,h);
     if(p.knot){ if(J>220&&p.hp>1){ p.hp--; bpCrack(B,p,b,h); solid(b,h,0.6); b.vy=Math.min(b.vy,-560); S.speed+=25; return 'done'; } if(J>220){ B.knots--; bpBreak(B,p,B.knots<=0); solid(b,h,0.6); b.vy=Math.min(b.vy,-560);
         if(B.knots<=0){ for(const q of B.segs) if(q.alive) shardsCircle(q.x,q.y,q.r,q.col,q.x,q.y,0,-300); bossDefeat(B,'chewy'); return 'done'; }
@@ -270,9 +278,11 @@ bpRedef('b4',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
         bpCracks(p); bpFlash(p); }
       ctx.restore(); }};
   body0.onHit=(b,h)=>{ if(B.dead) return 'done'; solid(b,h,0.3); const s=Math.sign(b.x-body0.x)||1; b.vy=-1350*SKIN.kick; b.vx=s*260+(b.vx*0.2); b.launchT=1.2; sndBoing(1); sndPong(1); bursts.push({x:b.x,y:b.y+b.r,t:0,r:90,ring:true}); vib([10,10,20]); return 'done'; };
+  for(const p of hands) p.can=J=>!(p.st==='stuck'||p.st==='tired'||p.st==='dizzy')?'guard':J>260?'ok':'weak';
   for(const p of hands) p.onHit=(b,h)=>{ if(B.dead) return 'done'; const J=bpJ(b,h), weak=p.st==='stuck'||p.st==='tired'||p.st==='dizzy';
     if(weak&&J>260){ p.hp--; if(p.hp<=0){ bpBreak(B,p,false); } else { bpCrack(B,p,b,h); p.st='back'; p.t=0; } solid(b,h,0.6); b.vy=Math.min(b.vy,-520); return 'done'; }
     return p.harm?bpOuch(b,h):bpNope(p,b,h); };
+  crown.can=J=>!B.bare?'guard':J>200?'ok':'weak'; body0.can=()=>'bounce';
   crown.onHit=(b,h)=>{ if(B.dead) return 'done'; const J=bpJ(b,h); if(!B.bare) return bpNope(crown,b,h);
     if(J>200){ crown.hp--; BPLOG.hits++; addCrack(crown,b.x-h.nx*b.r,b.y-h.ny*b.r); solid(b,h,0.6); b.vy=Math.min(b.vy,-500); bossHit(B,crown.x,crown.y,crown.hp<=0); if(crown.hp<=0) bossDefeat(B,'rainbow'); return 'done'; }
     solid(b,h,0.5); return 'done'; };
