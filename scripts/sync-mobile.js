@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const www = path.join(root, 'www');
 fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(www, { recursive: true });
-for (const f of ['index.html', 'world.js', 'setpieces.js', 'stages.js', 'comps.js', 'crumble.js', 'foes.js', 'play.js', 'tutorial.js', 'art.js', 'narr.js', 'book.js', 'waxkinds.js', 'ghost.js', 'village.js', 'polish.js', 'worldmap.js', 'look.js', 'gamepad.js', 'storytone.js','speed.js','trueend.js','chars.js','monsters.js','bossrun.js','bossparts.js','playlog.js','assist.js','worldtune.js','friends.js','intro.js','msgui.js','feel.js','bonus.js','langpick.js', 'manifest.webmanifest', 'privacy.html']) {
+for (const f of ['index.html', 'world.js', 'setpieces.js', 'stages.js', 'comps.js', 'crumble.js', 'foes.js', 'play.js', 'tutorial.js', 'art.js', 'narr.js', 'book.js', 'waxkinds.js', 'ghost.js', 'village.js', 'polish.js', 'worldmap.js', 'look.js', 'gamepad.js', 'storytone.js','speed.js','trueend.js','chars.js','monsters.js','bossrun.js','bossparts.js','playlog.js','assist.js','worldtune.js','friends.js','intro.js','msgui.js','feel.js','bonus.js','life.js','langpick.js', 'manifest.webmanifest', 'privacy.html']) {
   if (fs.existsSync(path.join(root, f))) fs.copyFileSync(path.join(root, f), path.join(www, f));
 }
 for (const dir of ['icons', 'audio']) {

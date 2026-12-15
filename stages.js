@@ -57,7 +57,7 @@ defStage('s12',{en:'Village Back Road',ko:'마을 뒷길'},{
 defStage('s13',{en:'Paved Road',ko:'포장된 길'},{
   terrain(){ const t=TB(560); t.flat(800).down(600,90).mark('p1').down(900,60).flat(400).mark('sp1').flat(500).mark('t1').flat(700).down(500,80).mark('p2').flat(900).up(300,40).mark('sp2').flat(500)
     .mark('t2').flat(600).waves(1,900,70).down(700,120).mark('p3').down(1200,120).flat(400).mark('sp3').flat(500).mark('t3').flat(500).step(70).flat(700).mark('p4').down(1500,200).flat(500).mark('sp4').flat(400)
-    .mark('t4').flat(600).waves(2,1000,80).flat(1400); return t; },
+    .mark('t4').flat(600).waves(2,1000,80).flat(1400); extTB(t,1400); t.flat(900); return t; },
   build(M){ spring(300); GL(500,800,3); hid(150,0);
     plateRun(M.p1,M.p1+700); GL(M.p1,M.p1+700,5,40); at(M.p1-200,()=>story('pave'));
     spring(M.sp1); thick(M.t1,96,150,3,{friend:2}); GL(M.t1-300,M.t1-100,2); soldier(M.t1+500,{range:30});
