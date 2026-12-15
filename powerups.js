@@ -64,3 +64,4 @@ function placeBoxes(){ if(!LV||LV.boss||LV.bonus||LV.id==='play') return; const 
 startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ placeBoxes(); }catch(e){ console.log(e); } return r; }; })(startLevel);
 // 날개를 단 동안에는 공을 톡 쳐도 껍질이 터지지 않는다(날아가려고 누른 손이 공 근처일 수 있다)
 startSelfBurst=(function(_f){ return function(){ if(ITEM.act&&ITEM.act.wing) return; return _f.apply(this,arguments); }; })(startSelfBurst);
+ITEMS.push({k:'ibox',n:IL2('Honey wax drop','꿀 왁스 방울'),d:IL2('Something is sealed inside. Break it.','안에 뭔가 굳어 있어. 깨면 나와.'),f:()=>waxes.filter(o=>o.alive&&o.type==='ibox').map(o=>({x:o.x,y:o.y,r:52}))});
