@@ -35,3 +35,9 @@ jobs:
           path: www
       - id: deploy
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub가 방금 올린 묶음을 가끔 못 찾는다. 잠깐 기다렸다가 한 번 더
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
