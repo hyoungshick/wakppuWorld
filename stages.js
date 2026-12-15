@@ -280,48 +280,63 @@ defStage('s34',{en:'Falling Bridge',ko:'무너지는 다리'},{
 
 // ════════ 월드 4 말랑이 숲: 쫀득 ════════
 defStage('s41',{en:'Bouncy Woods',ko:'튕기는 숲'},{
-  terrain(){ const t=TB(600); t.flat(900).mark('sp0').flat(300).mark('b1').flat(700).mark('ledge1').flat(900).mark('sp1').flat(300).mark('b2').flat(500).waves(2,900,60).mark('sp2').flat(300).mark('b3').flat(700).mark('ledge2').flat(1100).mark('sp3').flat(300).mark('b4').flat(1400).mark('sp4').flat(1600); extTB(t,6000); t.flat(900); return t; },
-  build(M){ spring(300); spring(M.sp0); hid(140,0); at(M.b1-200,()=>story('bounce'));
-    zone('bouncy',M.b1,M.ledge1-6); wall(M.ledge1,gY(M.ledge1)-225,300,245); orb(M.ledge1+130,520,30,{friend:1}); GA(M.b1+100,M.ledge1+200,6,300,120);
+  terrain(){ const t=TB(600); t.flat(900).mark('sp0').flat(300).mark('b1').flat(700).mark('ledge1').flat(900).mark('sp1').flat(300).mark('b2').flat(500).waves(2,900,60).mark('sp2').flat(300).mark('b3').flat(700).mark('ledge2').flat(1100).mark('sp3').flat(300).mark('b4').flat(1400).mark('sp4').flat(1600)
+    // 트램펄린 숲: 긴 통통 바닥. 높이 튀어 공중 반짝이를 모으고, 위에서 탑을 내리찍는다
+    .mark('tr').flat(1700).mark('sp5').flat(300).down(1300,160).mark('fin').flat(1300); return t; },
+  build(M){ spring(300); spring(M.sp0); at(M.b1-200,()=>story('bounce'));
+    zone('bouncy',M.b1,M.ledge1-6); wall(M.ledge1,gY(M.ledge1)-190,300,210); orb(M.ledge1+130,520,30,{friend:1}); GA(M.b1+100,M.ledge1+200,6,300,120);
     spring(M.sp1); zone('bouncy',M.b2,M.b2+400); orb(M.b2+200,420,30); orb(M.b2+330,520,30,{loot:2}); hid(M.b2+260,640); GL(M.b2+500,M.sp2,6);
-    spring(M.sp2); zone('bouncy',M.b3,M.ledge2-6); wall(M.ledge2,gY(M.ledge2)-230,330,260); soldier(M.ledge2+600,{range:30}); GA(M.b3+100,M.ledge2+250,7,380,100); tower(M.ledge2+800,4,56,42);
+    spring(M.sp2); zone('bouncy',M.b3,M.ledge2-6); wall(M.ledge2,gY(M.ledge2)-200,330,230); soldier(M.ledge2+600,{range:30}); GA(M.b3+100,M.ledge2+250,7,380,100); tower(M.ledge2+800,4,56,42);
     spring(M.sp3); zone('bouncy',M.b4,M.b4+1200); for(let i=0;i<4;i++) orb(M.b4+150+i*280,350+(i%2)*120,30,{friend:i===2?1:0}); hid(M.b4+1300,0); thick(M.b4+1300,90,110,2,{friend:0});
-    spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+200,M.sp4+1500,8); }
+    spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+200,M.sp4+1300,7);
+    zone('bouncy',M.tr,M.tr+1550); GA(M.tr+100,M.tr+1500,14,320,260); tower(M.tr+500,5,56,42); tower(M.tr+1050,5,56,42); orb(M.tr+780,560,30,{loot:2}); orb(M.tr+1300,500,30,{friend:1}); cage(M.tr+780,700,{y:gY(M.tr)-700});
+    spring(M.sp5); dashPad(M.sp5+180,180); GA(M.sp5+300,M.fin,8,50,30); foeW(4,M.fin+300,1); cluster(M.fin+800,true); }
 });
 
 defStage('s42',{en:'Squishy Launchers',ko:'스퀴시 발사대'},{
   terrain(){ const t=TB(600); t.flat(1000).mark('l1').flat(300); const a=t.x; t.pit(900); t.flat(400).mark('sp1').flat(400).mark('f1').flat(900).mark('sp2').flat(300).mark('l2').flat(200); t.pit(1100);
-    t.flat(400).mark('sp3').flat(300).mark('f2').flat(800).mark('l3').flat(200); t.pit(1300); t.flat(500).mark('sp4').flat(1600); t.M.pa=a; extTB(t,6000); t.flat(900); return t; },
-  build(M){ spring(300); hid(140,0); GL(500,900,3);
+    t.flat(400).mark('sp3').flat(300).mark('f2').flat(800).mark('l3').flat(200); t.pit(1300); t.flat(500).mark('sp4').flat(1400).mark('sp5').flat(200);
+    // 왕 도약: 통통 바닥에서 발사대로 하늘 끝까지
+    t.mark('mj'); PIECES.megajump.tb(t); (t.M.pieces=t.M.pieces||[]).push({k:'megajump',x0:t.M.mj,x1:t.x}); t.mark('mj1').flat(300).mark('sp6').flat(300).down(1200,150).mark('fin').flat(1300); t.M.pa=a; return t; },
+  build(M){ spring(300); GL(500,900,3);
     launcher(M.l1+150,50,-45,1560); GA(M.l1+300,M.l1+1100,6,320,80,gY(M.l1)); spring(M.sp1);
     at(M.f1-400,()=>story('frost')); frost(M.f1+200); frost(M.f1+600,{ph:1}); GL(M.f1,M.f1+800,5);
     spring(M.sp2); launcher(M.l2+80,50,-45,1400); launcher(M.l2+650,200,-42,1400,M.l2); cage(M.l2+700,480,{y:gY(M.l2)-480}); GA(M.l2+200,M.l2+1300,7,300,90,gY(M.l2));
     spring(M.sp3); frost(M.f2+200); frost(M.f2+450,{ph:2}); soldier(M.f2+700,{range:20});
     launcher(M.l3+80,50,-45,1400); launcher(M.l3+620,200,-42,1400,M.l3); launcher(M.l3+1120,200,-45,1400,M.l3); GA(M.l3+200,M.l3+1500,8,300,90,gY(M.l3)); orb(M.l3+900,520,30,{friend:1,float:true,y:gY(M.l3)-520});
-    spring(M.sp4); cluster(M.sp4+600,true); frost(M.sp4+1100); GL(M.sp4+200,M.sp4+1500,8); hid(M.sp4+1400,260); }
+    spring(M.sp4); cluster(M.sp4+600,true); frost(M.sp4+1100); GL(M.sp4+200,M.sp4+1300,7); hid(M.sp4+1300,260);
+    spring(M.sp5); PIECES.megajump.fill({x0:M.mj,x1:M.mj1},4); spring(M.sp6); dashPad(M.sp6+180,180); GA(M.sp6+300,M.fin,8,50,30); frost(M.fin+300); foeW(4,M.fin+600,2); cluster(M.fin+1000,true); }
 });
 
 defStage('s43',{en:'Cold Ground',ko:'식은 땅'},{
-  terrain(){ const t=TB(600); t.flat(900).mark('sp0').flat(200).mark('c1').flat(1400).mark('sp1').flat(300).mark('c2').flat(400).down(600,90).flat(700).mark('sp2').flat(300).mark('c3').flat(300).waves(2,1000,80).flat(400).mark('sp3').flat(300).mark('c4').flat(1700).mark('sp4').flat(1500); extTB(t,6000); t.flat(900); return t; },
+  terrain(){ const t=TB(600); t.flat(900).mark('sp0').flat(200).mark('c1').flat(1400).mark('sp1').flat(300).mark('c2').flat(400).down(600,90).flat(700).mark('sp2').flat(300).mark('c3').flat(300).waves(2,1000,80).flat(400).mark('sp3').flat(300).mark('c4').flat(1700).mark('sp4').flat(1400)
+    // 촛불 내리막: 식은 비탈 세 칸. 칸마다 촛불을 켜야 땅이 말랑해진다
+    .mark('k1').down(900,110).mark('k2').down(900,110).mark('k3').down(900,110).mark('sp5').flat(300)
+    // 불 켜진 마을 길
+    .mark('fin').flat(400).waves(1,900,60).flat(1200); return t; },
   dark:false,
-  build(M){ spring(300); spring(M.sp0); hid(140,0);
+  build(M){ spring(300); spring(M.sp0);
     const cold=(x0,x1,cx)=>{ zone('cold',x0,x1); candle(cx,x0,x1); };
     cold(M.c1+150,M.c1+1400,M.c1+150); at(M.c1-300,()=>story('candle')); GL(M.c1+300,M.c1+1300,7); frost(M.c1+800);
     spring(M.sp1); cold(M.c2+100,M.c2+1700,M.c2+100); GL(M.c2+200,M.c2+1600,8); block(M.c2+1000,52,64); hid(M.c2+1200,320); orb(M.c2+1100,180,30);
     spring(M.sp2); cold(M.c3+100,M.c3+2400,M.c3+100); frost(M.c3+700); frost(M.c3+1500,{ph:1}); GA(M.c3+200,M.c3+2300,12,60,40); at(M.c3+1200,()=>story('why'));
     spring(M.sp3); cold(M.c4+100,M.c4+900,M.c4+100); cold(M.c4+950,M.c4+1700,M.c4+950); soldier(M.c4+600,{range:30}); orb(M.c4+1300,200,30,{friend:1}); GL(M.c4+200,M.c4+1600,9); hid(M.c4+1750,0); thick(M.c4+1750,90,110,2,{friend:0});
-    spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+200,M.sp4+1400,7); }
+    spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+200,M.sp4+1200,6);
+    for(const [i,k] of ['k1','k2','k3'].entries()){ const x=M[k]; cold(x+40,x+880,x+40); GL(x+120,x+820,5); if(i===1) frost(x+520,{ph:1}); else foeW(4,x+520,i); orb(x+700,170+i*40,30,{loot:i===2?2:0}); }
+    hid(M.k2+300,340); spring(M.sp5); dashPad(M.fin+60,180); GA(M.fin,M.fin+2000,10,50,30); ringArc(M.fin+400,3,110,50); foeW(4,M.fin+1500,3); cluster(M.fin+2100,true); }
 });
 
 defStage('s44',{en:'Fading Fire',ko:'꺼져 가는 불'},{
-  terrain(){ const t=TB(500); t.flat(900).mark('sp0').flat(300).mark('ch').down(1200,120).flat(400).waves(2,900,70).mark('sp1').flat(300).down(1300,130).flat(300).up(400,60).flat(500).mark('sp2').flat(300).down(1400,140).waves(2,900,60).mark('end').flat(400).mark('sp3').flat(1500); extTB(t,4000); t.flat(900); return t; },
+  terrain(){ const t=TB(500); t.flat(900).mark('sp0').flat(300).mark('ch').down(1200,120).flat(400).waves(2,900,70).mark('sp1').flat(300).down(1300,130).flat(300).up(400,60).flat(500).mark('sp2').flat(300).down(1400,140).waves(2,900,60).mark('st').flat(200).drop(110).flat(320).drop(110).flat(320).drop(120).flat(200).mark('kk').up(180,70).flat(30).down(900,190).down(1200,120).mark('end').flat(400).mark('sp3').flat(600)
+    // 어둠을 벗어나 불빛 쪽으로
+    .up(500,80).mark('top').flat(400).down(1300,170).mark('fin').flat(1300); return t; },
   dark:true,
-  build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,5);
+  build(M){ spring(300); spring(M.sp0); GL(500,1100,5);
     chase('dark',M.ch,M.end,{v:420,acc:7,vmax:600,lag:1150});
     for(let x=M.ch+300;x<M.end;x+=700) candle(x,null,null);
     let x=M.ch+500; for(let i=0;i<14;i++,x+=420){ if(i%4===3) frost(x,{range:10}); else if(i%2) orb(x,120,30); else block(x,52,66); }
-    GL(M.ch+200,M.end,18); spring(M.sp1); spring(M.sp2); hid(M.sp1+700,380); orb(M.sp1+600,200,30); hid(M.sp2+900,0); thick(M.sp2+900,90,110,2,{friend:0});
-    spring(M.sp3); cluster(M.sp3+600); GL(M.sp3+200,M.sp3+1400,7); }
+    GL(M.ch+200,M.st,16); for(let k=0;k<3;k++){ const x=M.st+200+k*440+200; block(x,52,64); } ringArc(M.kk+240,4,160,60,140); GA(M.kk+100,M.end,9,60,40); spring(M.sp1); spring(M.sp2); hid(M.sp1+700,380); orb(M.sp1+600,200,30); hid(M.sp2+900,0); thick(M.sp2+900,90,110,2,{friend:0});
+    spring(M.sp3); cluster(M.sp3+500); GL(M.sp3+200,M.sp3+700,4); candle(M.top,null,null); GA(M.top+100,M.fin,8,50,30); dashPad(M.top+420,180); frost(M.fin+300); cluster(M.fin+800,true); }
 });
 
 // ════════ 월드 5 딸깍 탑: 딸깍 ════════
