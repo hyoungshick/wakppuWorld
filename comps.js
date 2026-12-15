@@ -2,7 +2,7 @@
 'use strict';
 const COMPX={
   wakppu:{ nameEnd:{en:'Chorong',ko:'초롱'}, title:{en:'The Little Lantern',ko:'작은 등불'}, voice:1.0, acc:'lantern', ring:'#6fc6ab',
-    line:{en:'I can do it! Let\'s go!',ko:'할 수 있어! 가자!'}, quip:{en:'Hmm hmm ♪',ko:'흠흠 ♪'}, cheer:{en:'Shell on!',ko:'껍질 입자!'},
+    line:{en:'I can do it! Let\'s go!',ko:'할 수 있어! 가자!'}, quip:{en:'Hmm hmm ♪',ko:'흠흠 ♪'}, cheer:{en:'Shell on!',ko:'껍질 다시 입자!'},
     skill:{id:'shell',name:{en:'Lantern Shell',ko:'등불 껍질'},desc:{en:'Puts the wax shell back on anywhere, or mends every crack.',ko:'어디서든 왁스 껍질을 다시 입거나, 금 간 껍질을 말끔히 고친다.'}} },
   sparkle:{ title:{en:'The Show-off Star',ko:'자랑쟁이 별'}, voice:1.2, acc:'star', ring:'#f0bd45',
     line:{en:'Look at me! Shiny, right?',ko:'나 좀 봐! 반짝반짝하지?'}, quip:{en:'Nobody\'s watching? Boo.',ko:'아무도 안 봐? 칫.'}, cheer:{en:'Ta-daa!',ko:'짜잔!'},

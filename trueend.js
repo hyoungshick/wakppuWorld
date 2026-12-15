@@ -24,7 +24,7 @@ function teFlowerCrown(x,y,s){ ctx.save(); ctx.translate(x,y); ctx.strokeStyle='
 
 // ───────── 세 컷
 BOOKS.true=[
- {quick:1,dur:3400,en:'All sixty friends are home!',ko:'예순 명의 친구가 모두 집에 돌아왔다!',
+ {quick:1,dur:3400,en:'All sixty friends are home!',ko:'예순 명의 친구가 모두 집에 돌아왔어!',
   draw:t=>{ const u=H/390; teNight(); teStars(46,t); bkHills(H*0.66,'#8f78b8',26*u,0.006,0.4); bkHills(H*0.74,'#b79ad0',18*u,0.009,2);
     for(let i=0;i<7;i++){ const x=W*(0.08+0.14*i); bkHouse(x,H*(0.7+0.03*Math.sin(i*2.1)),(1.15+0.2*hsh(i))*u,true); }
     ctx.fillStyle='#e9c8e6'; ctx.fillRect(0,H*0.8,W,H*0.2); bkHills(H*0.83,'#f3d9ec',6*u,0.02,1);
@@ -32,7 +32,7 @@ BOOKS.true=[
     teCrowd(34,H*0.79,3,u,t);
     const k=Math.min(1,t/1.2); for(let i=0;i<4;i++){ const x=W*(0.5+(i<2?-1:1)*(0.1+0.085*(i%2))); bkMallang(x,H*0.84-Math.abs(Math.sin(t*3.2+i))*8*u,22*u,TE_COMP[i],{face:'happy'}); }
     bkMallang(W*0.5,H*0.83-Math.abs(Math.sin(t*3))*10*u-(1-k)*30*u,30*u,'#8fdcc5',{shell:true,crack:true,glow:true,face:'happy'}); }},
- {quick:1,dur:3800,en:'The missing last bar is filled in. The song is whole!',ko:'비어 있던 마지막 한 마디가 채워졌다. 노래가 완성됐다!',
+ {quick:1,dur:3800,en:'The missing last bar is filled in. The song is whole!',ko:'비어 있던 마지막 한 마디가 채워졌어. 노래가 완성됐다!',
   draw:t=>{ const u=H/390; teNight(); teStars(30,t,0.4);
     // 하늘을 가로지르는 오선과 음표: 비어 있던 자리에 금빛 음표가 들어온다
     const yy=x=>H*0.3+Math.sin(x/W*Math.PI*1.6+0.4)*H*0.07; ctx.lineCap='round';

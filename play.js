@@ -10,26 +10,26 @@ const GSX={maxCombo:0,burstBest:0,perfects:0,resp:0,caught:0,lastState:''};
 const L2c=(en,ko)=>({en,ko});
 const CHAL={
   s11:{l:L2c('10 combo','10연속 격파'),t:()=>GSX.maxCombo>=10},
-  s12:{l:L2c('5 wax in one burst','한 번 터뜨려 왁스 5개'),t:()=>GSX.burstBest>=5},
-  s13:{l:L2c('Break 80% of the paving','포장 80% 깨기'),t:()=>{ let a=0,b=0; for(const o of waxes) if(o.type==='plate'){ a++; if(!o.alive) b++; } return a>0&&b/a>=0.8; }},
+  s12:{l:L2c('5 wax in one burst','한 번 터뜨려 왁스 5개 깨기'),t:()=>GSX.burstBest>=5},
+  s13:{l:L2c('Break 80% of the paving','포장 길 80% 깨기'),t:()=>{ let a=0,b=0; for(const o of waxes) if(o.type==='plate'){ a++; if(!o.alive) b++; } return a>0&&b/a>=0.8; }},
   s14:{l:L2c('Never caught by the wax','촛농에 안 잡히기'),t:()=>GSX.caught===0},
-  s21:{l:L2c('No respawn','다시 시작 없이'),t:()=>GSX.resp===0},
-  s22:{l:L2c('5 on-beat launches','박자 맞춰 5번'),t:()=>GSX.perfects>=5},
+  s21:{l:L2c('No respawn','한 번도 안 쓰러지기'),t:()=>GSX.resp===0},
+  s22:{l:L2c('5 on-beat launches','박자 맞춰 5번 쏘기'),t:()=>GSX.perfects>=5},
   s23:{l:L2c('Open every gate','저울 문 모두 열기'),t:()=>MECH.scales.length>0&&MECH.scales.every(s=>s.open)},
   s24:{l:L2c('Never caught by the swamp','늪에 안 잡히기'),t:()=>GSX.caught===0},
   s31:{l:L2c('15 combo','15연속 격파'),t:()=>GSX.maxCombo>=15},
-  s32:{l:L2c('No respawn','다시 시작 없이'),t:()=>GSX.resp===0},
+  s32:{l:L2c('No respawn','한 번도 안 쓰러지기'),t:()=>GSX.resp===0},
   s33:{l:L2c('No fall','한 번도 안 떨어지기'),t:()=>GSX.resp===0},
-  s34:{l:L2c('8 on-beat launches','박자 맞춰 8번'),t:()=>GSX.perfects>=8},
+  s34:{l:L2c('8 on-beat launches','박자 맞춰 8번 쏘기'),t:()=>GSX.perfects>=8},
   s41:{l:L2c('12 combo','12연속 격파'),t:()=>GSX.maxCombo>=12},
-  s42:{l:L2c('4 wax in one burst','한 번 터뜨려 왁스 4개'),t:()=>GSX.burstBest>=4},
+  s42:{l:L2c('4 wax in one burst','한 번 터뜨려 왁스 4개 깨기'),t:()=>GSX.burstBest>=4},
   s43:{l:L2c('Light every candle','몽당초 모두 켜기'),t:()=>MECH.candles.length>0&&MECH.candles.every(c=>c.lit)},
   s44:{l:L2c('Outrun the dark','어둠에 안 잡히기'),t:()=>GSX.caught===0},
-  s51:{l:L2c('6 on-beat launches','박자 맞춰 6번'),t:()=>GSX.perfects>=6},
-  s52:{l:L2c('No respawn','다시 시작 없이'),t:()=>GSX.resp===0},
+  s51:{l:L2c('6 on-beat launches','박자 맞춰 6번 쏘기'),t:()=>GSX.perfects>=6},
+  s52:{l:L2c('No respawn','한 번도 안 쓰러지기'),t:()=>GSX.resp===0},
   s53:{l:L2c('20 combo','20연속 격파'),t:()=>GSX.maxCombo>=20},
-  s54:{l:L2c('No respawn','다시 시작 없이'),t:()=>GSX.resp===0} };
-function chalOf(id){ return CHAL[id]||{l:L2c('No respawn','다시 시작 없이'),t:()=>GSX.resp===0}; }
+  s54:{l:L2c('No respawn','한 번도 안 쓰러지기'),t:()=>GSX.resp===0} };
+function chalOf(id){ return CHAL[id]||{l:L2c('No respawn','한 번도 안 쓰러지기'),t:()=>GSX.resp===0}; }
 // 클리어 판정: [출구, 특별 도전, 숨은 친구 셋]. 보스는 [출구, 다시 시작 없이, 2분 안에]
 function chalOK(){ if(LV&&!LV.boss&&LV.id!=='play') return !!chalOf(LV.id).t(); return stage.maxSize>=20; }
 showResult=(function(_sr){ return function(got,sec){ _sr(got,sec); if(LV&&!LV.boss&&LV.id!=='play'){ const c=chalOf(LV.id); document.getElementById('st1l').textContent=nm(c.l); } }; })(showResult);

@@ -92,12 +92,12 @@ const BOOKS={
 for(const p of BOOKS.end){ p.en=ENDING.en[p.line]; p.ko=ENDING.ko[p.line]; }
 // 짧은 판: 게임을 시작할 때와 끝낼 때는 세 컷만 큰 글씨로 빠르게 보여 준다. 긴 그림책은 설정의 '이야기'에서 볼 수 있다
 const QK=(src,en,ko)=>({en,ko,draw:src.draw,quick:1});
-BOOKS.intro=[QK(BOOKS.open[0],'Mallang Village, where everyone had a song.','노래가 흐르던 말랑이 마을.'),
-  QK(BOOKS.open[3],'Then the Great Candle buried everyone in wax!','큰 초가 왁스를 쏟아부어 모두 굳어 버렸다!'),
-  QK(BOOKS.open[5],'But one shell has a crack. Break out!','하지만 금 간 껍질이 하나. 깨고 나가자!')];
-BOOKS.outro=[QK(BOOKS.end[0],'Chorong! The lost name is back.','초롱! 잃어버린 이름을 되찾았다.'),
-  QK(BOOKS.end[4],'The Great Candle became little candles for every home.','큰 초는 작은 초로 나뉘어 집집마다 불을 밝혔다.'),
-  QK(BOOKS.end[6],'The Mallang land is singing again.','말랑이 나라에 다시 노래가 울려 퍼진다.')];
+BOOKS.intro=[QK(BOOKS.open[0],'Mallang Village, where everyone had a song.','누구나 자기만의 노래를 부르던 말랑이 마을.'),
+  QK(BOOKS.open[3],'Then the Great Candle buried everyone in wax!','어느 날, 큰 초가 쏟아부은 왁스에 모두가 굳어 버렸어!'),
+  QK(BOOKS.open[5],'But one shell has a crack. Break out!','그런데 딱 하나, 금이 간 껍질이 있었어. 깨고 나가자!')];
+BOOKS.outro=[QK(BOOKS.end[0],'Chorong! The lost name is back.','초롱! 잃어버렸던 이름을 되찾았어.'),
+  QK(BOOKS.end[4],'The Great Candle became little candles for every home.','큰 초는 작은 초로 나뉘어 집집마다 불을 밝혔어.'),
+  QK(BOOKS.end[6],'The Mallang land is singing again.','말랑이 나라에 다시 노래가 울려 퍼져.')];
 
 // ───────── 넘기는 틀
 { const st=document.createElement('style'); st.textContent=`

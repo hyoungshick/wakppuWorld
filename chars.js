@@ -95,7 +95,7 @@ drawAcc=(function(_da){ return function(x,y,r,A){
 const CLINES={
  wakppu:{line:[['I can do it! Let\'s go!','할 수 있어! 가자!'],['Together, let\'s go!','다 같이 가자!']],
   quip:[['Hmm hmm ♪','흠흠 ♪'],['Where\'s my name hiding...?','내 이름은 어디 숨었을까...']],
-  cheer:[['Shell on!','껍질 입자!']],
+  cheer:[['Shell on!','껍질 다시 입자!']],
   hurt:[['Ow! I\'m okay!','아얏! 괜찮아!'],['Not yet!','아직이야!']],
   combo:[['Crunchy!','바삭바삭!'],['Keep going!','계속 가자!']],
   rescue:[['Found you! Let\'s go home!','찾았다! 집에 가자!'],['You\'re free now!','이제 자유야!']]},
