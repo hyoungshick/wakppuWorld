@@ -20,7 +20,7 @@ for(const id in COMPX) Object.assign(COMPS[id],COMPX[id]);
 function compName(c){ return nm(c.id==='wakppu'&&PROG.ended?c.nameEnd:c.name); }
 
 // ───────── 목소리: 동료마다 높낮이와 크기가 다르다
-{ const _playS=playS; playS=function(k,o){ if(k&&k.startsWith('vo_')){ o=Object.assign({},o||{}); o.rate=(o.rate||1)*(SKIN.voice||1); o.vol=(o.vol??1)*(SKIN.vol||1); } return _playS(k,o); }; }
+{ const _playS=playS; playS=function(k,o){ if(k&&k.startsWith('vo_')&&!k.startsWith('vo_'+COMPID+'_')){ o=Object.assign({},o||{}); o.rate=(o.rate||1)*(SKIN.voice||1); o.vol=(o.vol??1)*(SKIN.vol||1); } return _playS(k,o); }; }
 
 // ───────── 생김새: 눈을 그릴 때 머리 장식을 함께 그린다
 { const _eyes=eyes; eyes=function(x,y,r,mode,lx,ly,blink){
@@ -54,7 +54,7 @@ function skGain(v){ if(!skOn()) return; const was=SK.g; SK.g=Math.min(1,SK.g+v);
 { const _sp=stepPickups; stepPickups=function(dt){ let n0=0; for(const p of pickups) if(p.alive) n0++; _sp(dt); let n1=0; for(const p of pickups) if(p.alive) n1++; if(n1<n0) skGain(0.045*(n0-n1)); }; }
 
 function useSkill(){ if(!skOn()||SK.g<1||SK.act) return false; if(state==='trapped'||state==='respawn'||state==='reshell') return false;
-  const id=SKIN.skill.id, f=focus(); SK.g=0; say('yahoo',true); bubble(nm(SKIN.cheer),1.2); vib([14,24,40]);
+  const id=SKIN.skill.id, f=focus(); SK.g=0; say('yahoo',true); bubble(nm(typeof charPick==='function'?charPick('cheer'):SKIN.cheer),1.2); vib([14,24,40]);
   bursts.push({x:f.x,y:f.y,t:0,r:150,ring:true,gold:true}); sparkle(f.x,f.y,18);
   if(id==='shell'){ if(state==='flesh'){ const fx=f.x, fy=f.y, vx=f.vx||0; toShell(fx,curSize()); ball.y=Math.min(ball.y,fy); ball.vx=vx; ball.vy=-260; ball.inv=1.0; }
       else { ball.cracks=0; ball.crk=[]; ball.coat=0.25; ball.inv=0.8; sndCoat(); } setFace('proud',1.2); confettiAt(f.x,f.y,'#9fe8cf'); }
@@ -83,7 +83,7 @@ function stepSkill(dt){ const A=SK.act; const f=focus(); if(Math.abs(f.vx||0)>40
 // ───────── 성격: 말풍선과 혼잣말
 function bubble(text,t){ SK.bub={text,t:t||1.6,max:t||1.6}; }
 function stepQuips(dt){ if(SK.bub){ SK.bub.t-=dt; if(SK.bub.t<=0) SK.bub=null; }
-  const idle=state==='shell'?ball.idle:0; if(idle>5&&!SK.idleSaid&&skOn()){ SK.idleSaid=true; bubble(nm(SKIN.quip),2.4); if(SKIN.acc==='halo') setFace('sleep',2.4); else if(SKIN.acc==='ears') setFace('shy',2.4); }
+  const idle=state==='shell'?ball.idle:0; if(idle>5&&!SK.idleSaid&&skOn()){ SK.idleSaid=true; bubble(nm(typeof charPick==='function'?charPick('quip'):SKIN.quip),2.4); const qf={halo:'sleep',ears:'shy',star:'pout',band:'',lantern:'happy'}[SKIN.acc]; if(qf) setFace(qf,2.4); }
   if(idle<1) SK.idleSaid=false; }
 function drawBubble(){ const B=SK.bub; if(!B||titleOn) return; const f=focus(), p=w2s(f.x,f.y-(state==='shell'?ball.r:40)-30), a=Math.min(1,B.t*4,(B.max-B.t)*8);
   ctx.save(); ctx.globalAlpha=a; ctx.font='800 14px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; const w=ctx.measureText(B.text).width+22, h=28, x=clamp(p[0]-w/2,8,W-w-8), y=clamp(p[1]-h-(1-a)*8,60,H-h-8);
@@ -118,7 +118,7 @@ function skUI(){ const on=skOn()&&!uiEl.hidden&&!paused; if(skEl.hidden===on) sk
   const k=SKIN.id+LANG; if(k!==skKey){ skKey=k; skEl.querySelector('.core').innerHTML=SKICON[SKIN.skill.id]; skEl.querySelector('.lab').textContent=nm(SKIN.skill.name); skEl.style.setProperty('--c',SKIN.ring); skEl.style.setProperty('--b',SKIN.g[1]); }
   skEl.style.setProperty('--g',SK.g.toFixed(3)); const rd=SK.g>=1&&!SK.act; if(rd!==SK.ready){ SK.ready=rd; skEl.classList.toggle('ready',rd); } }
 (function skLoop(){ try{ skUI(); }catch(_){ } requestAnimationFrame(skLoop); })();
-{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); SK.g=0.5; SK.act=null; SK.bub=null; if(id!=='s11'&&id!=='play'&&LV&&!LV.boss) setTimeout(()=>{ if(LV&&LV.id===id&&!titleOn) bubble(nm(SKIN.line),2.2); },900); }; }
+{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); SK.g=0.5; SK.act=null; SK.bub=null; if(id!=='s11'&&id!=='play'&&LV&&!LV.boss) setTimeout(()=>{ if(LV&&LV.id===id&&!titleOn) bubble(nm(typeof charPick==='function'?charPick('line'):SKIN.line),2.2); },900); }; }
 
 // ───────── 지도: 동료 카드
 function compSVG(c,locked,size){ const s=size||64, id=c.id; const g=c.g; let acc='';
@@ -137,7 +137,7 @@ function compSVG(c,locked,size){ const s=size||64, id=c.id; const g=c.g; let acc
   const mouth=id==='torr'?'<path d="M29 40h6" stroke="#3a2d36" stroke-width="2" stroke-linecap="round"/>':'<path d="M28 38.6q4 3.6 8 0" stroke="#3a2d36" stroke-width="2.1" fill="none" stroke-linecap="round"/>';
   const gid='cg'+id+s;
   if(locked) return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 64 64"><circle cx="32" cy="34" r="22" fill="rgba(120,100,130,.25)"/><text x="32" y="42" text-anchor="middle" font-size="22" font-weight="900" fill="rgba(255,255,255,.9)" font-family="system-ui">?</text></svg>';
-  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 64 64"><defs><radialGradient id="'+gid+'" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="'+g[0]+'"/><stop offset=".6" stop-color="'+g[1]+'"/><stop offset="1" stop-color="'+g[2]+'"/></radialGradient></defs><ellipse cx="32" cy="56" rx="16" ry="3" fill="rgba(60,40,70,.15)"/><circle cx="32" cy="34" r="21" fill="url(#'+gid+')"/><ellipse cx="25" cy="24" rx="7" ry="3.5" fill="#fff" opacity=".55" transform="rotate(-25 25 24)"/>'+eyes+mouth+acc+'</svg>'; }
+  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 64 64"><defs><radialGradient id="'+gid+'" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="'+g[0]+'"/><stop offset=".6" stop-color="'+g[1]+'"/><stop offset="1" stop-color="'+g[2]+'"/></radialGradient></defs><ellipse cx="32" cy="56" rx="16" ry="3" fill="rgba(60,40,70,.15)"/>'+({sparkle:'<path d="M32 9C35 16 53 22 53 37A21 20 0 0 1 11 37C11 22 29 16 32 9Z" fill="url(#'+gid+')"/>',torr:'<ellipse cx="32" cy="37" rx="25" ry="18" fill="url(#'+gid+')"/>',chewy:'<ellipse cx="32" cy="34" rx="19" ry="23" fill="url(#'+gid+')"/>',rainbow:'<circle cx="32" cy="34" r="21" fill="url(#'+gid+')" opacity=".85"/><path d="M14 44L50 22" stroke="#ffd27a" stroke-width="4" opacity=".35"/><path d="M16 50L52 28" stroke="#9fe0b5" stroke-width="4" opacity=".3"/>'}[id]||'<circle cx="32" cy="34" r="21" fill="url(#'+gid+')"/>')+'<ellipse cx="25" cy="24" rx="7" ry="3.5" fill="#fff" opacity=".55" transform="rotate(-25 25 24)"/>'+eyes+mouth+acc+'</svg>'; }
 { const st=document.createElement('style'); st.textContent=`
 #map{background:transparent!important}
 #mComps{display:flex!important;align-items:stretch;gap:10px;background:rgba(255,252,248,.82);border-radius:22px;padding:10px 12px;box-shadow:0 6px 0 rgba(90,70,100,.12),0 10px 30px rgba(90,70,100,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);max-width:94vw}

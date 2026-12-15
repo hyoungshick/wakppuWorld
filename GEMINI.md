@@ -2,7 +2,7 @@
 
 Wakppu is a cute, fast, rhythmic side-scrolling action game for smartphones, built as one HTML5 file (`index.html`). The player presses squishy ground to roll a small jelly creature (Chorong) wrapped in a wax shell, launches it on release, and smashes wax. The beat runs at 126 BPM, and releasing on the beat gives a boost, so all music must sit on that grid.
 
-Claude (Anthropic) writes and maintains the game code. Gemini's role in this repository is to produce audio assets. Tasks for Gemini live in `tasks/` as Markdown files whose names start with `gemini-`. Open the newest one with `Status: open` and follow it.
+Claude (Anthropic) writes and maintains the game code. Gemini's role in this repository is to produce audio assets. Tasks for Gemini live in `tasks/` as Markdown files whose names start with `gemini-`. Do every task with `Status: open`, oldest number first, each on its own branch as the task says.
 
 ## Rules
 
