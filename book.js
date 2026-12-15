@@ -90,6 +90,14 @@ const BOOKS={
      bkMallang(x,y,60*u,'#8fdcc5',{shell:true,crack:true,glow:true,face:'happy'});
      for(let i=0;i<30;i++){ const k=((t*0.25+hsh(i))%1); ctx.fillStyle=FRIENDC[i%7]; ctx.save(); ctx.translate(hsh(i*7)*W,k*H); ctx.rotate(t*3+i); ctx.fillRect(-4,-2,8,4); ctx.restore(); } }} ] };
 for(const p of BOOKS.end){ p.en=ENDING.en[p.line]; p.ko=ENDING.ko[p.line]; }
+// 짧은 판: 게임을 시작할 때와 끝낼 때는 세 컷만 큰 글씨로 빠르게 보여 준다. 긴 그림책은 설정의 '이야기'에서 볼 수 있다
+const QK=(src,en,ko)=>({en,ko,draw:src.draw,quick:1});
+BOOKS.intro=[QK(BOOKS.open[0],'Mallang Village, where everyone had a song.','노래가 흐르던 말랑이 마을.'),
+  QK(BOOKS.open[3],'Then the Great Candle buried everyone in wax!','큰 초가 왁스를 쏟아부어 모두 굳어 버렸다!'),
+  QK(BOOKS.open[5],'But one shell has a crack. Break out!','하지만 금 간 껍질이 하나. 깨고 나가자!')];
+BOOKS.outro=[QK(BOOKS.end[0],'Chorong! The lost name is back.','초롱! 잃어버린 이름을 되찾았다.'),
+  QK(BOOKS.end[4],'The Great Candle became little candles for every home.','큰 초는 작은 초로 나뉘어 집집마다 불을 밝혔다.'),
+  QK(BOOKS.end[6],'The Mallang land is singing again.','말랑이 나라에 다시 노래가 울려 퍼진다.')];
 
 // ───────── 넘기는 틀
 { const st=document.createElement('style'); st.textContent=`
@@ -102,27 +110,34 @@ for(const p of BOOKS.end){ p.en=ENDING.en[p.line]; p.ko=ENDING.ko[p.line]; }
 #book .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 0 0 1.5px rgba(120,100,130,.25)}
 #book .dots i.on{background:#f0a050}
 #book .next{position:absolute;right:calc(22px + env(safe-area-inset-right));bottom:calc(90px + env(safe-area-inset-bottom));font:800 12px system-ui;color:rgba(90,70,100,.55);animation:bkPulse 1.4s ease-in-out infinite}
-@keyframes bkPulse{50%{opacity:.3}}`; document.head.appendChild(st); }
+@keyframes bkPulse{50%{opacity:.3}}
+#book.quick .txt{background:none;box-shadow:none;padding:0 10px;bottom:calc(30px + env(safe-area-inset-bottom));font:900 clamp(21px,4.8vw,38px)/1.25 "Nunito",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#fffdf6;-webkit-text-stroke:7px #5b3f70;paint-order:stroke fill;letter-spacing:.01em;transition:opacity .12s}
+#book.quick .txt.pop{animation:bkPop .38s cubic-bezier(.2,1.5,.4,1)}
+@keyframes bkPop{0%{transform:translateX(-50%) scale(.6)}100%{transform:translateX(-50%) scale(1)}}`; document.head.appendChild(st); }
 const bookEl=document.createElement('div'); bookEl.id='book'; bookEl.hidden=true; bookEl.innerHTML='<div class="dots"></div><button class="skip"></button><div class="next"></div><div class="txt"></div>'; document.body.appendChild(bookEl);
 function playBook(kind,done){ const P=BOOKS[kind]; if(!P) return done&&done(); BOOK.on=true; BOOK.kind=kind; BOOK.pages=P; BOOK.i=-1; BOOK.done=done; BOOK.title=!titleEl.hidden; titleEl.hidden=true; bookEl.hidden=false; uiEl.hidden=true; rescueEl.hidden=true; capEl.style.opacity=0; capQ=[];
-  bookEl.querySelector('.skip').textContent=tr('skip')+' ›'; bookEl.querySelector('.dots').innerHTML=P.map(()=>'<i></i>').join(''); bookPage(0); }
+  bookEl.classList.toggle('quick',!!P[0].quick); bookEl.querySelector('.skip').textContent=tr('skip')+' ›'; bookEl.querySelector('.dots').innerHTML=P.map(()=>'<i></i>').join(''); bookPage(0); }
 function bookPage(i){ const P=BOOK.pages; if(i>=P.length) return bookEnd(); BOOK.i=i; BOOK.t=0; const tok=++BOOK.tok; const p=P[i], text=p[LANG]||p.en, tx=bookEl.querySelector('.txt');
   [...bookEl.querySelectorAll('.dots i')].forEach((d,k)=>d.classList.toggle('on',k===i)); tx.classList.add('off'); bookEl.querySelector('.next').textContent='';
   setTimeout(()=>{ if(BOOK.tok!==tok) return; tx.textContent=text; tx.style.display=NARR.subs?'':'none'; tx.classList.remove('off'); },250);
+  if(p.quick){ // 짧은 판: 목소리 없이 글씨가 튀어나오고 3초 뒤 저절로 넘어간다
+    setTimeout(()=>{ if(BOOK.tok!==tok) return; tx.textContent=text; tx.style.display=''; tx.classList.remove('off','pop'); void tx.offsetWidth; tx.classList.add('pop'); },110);
+    if(AC){ const q=AC.currentTime; bell(5+i*2,q,0.09); tone(q,0.16,'sine',150,70,0.16); if(i===P.length-1) bell(12,q+0.18,0.08); }
+    setTimeout(()=>{ if(BOOK.tok===tok&&BOOK.on) bookPage(i+1); },p.dur||3000); return; }
   if(AC){ const q=qt(); bell(7,q,0.06); }
   const t0=performance.now(); speakLine(text,LANG).then(()=>{ if(BOOK.tok!==tok||!BOOK.on) return; bookEl.querySelector('.next').textContent=tr('tapNext')+' ›'; const wait=Math.max(900,2600-(performance.now()-t0)); setTimeout(()=>{ if(BOOK.tok===tok&&BOOK.on) bookPage(i+1); },wait); }); }
 function bookEnd(){ if(!BOOK.on) return; BOOK.on=false; BOOK.tok++; stopSpeak(); bookEl.hidden=true; const d=BOOK.done; BOOK.done=null; if(d) d(); }
-bookEl.addEventListener('pointerdown',e=>{ if(e.target.classList.contains('skip')){ e.stopPropagation(); bookEnd(); return; } if(BOOK.t<0.5) return; bookPage(BOOK.i+1); });
-{ const _r=render; render=function(dt){ if(!BOOK.on) return _r(dt); BOOK.t+=dt; ctx.setTransform(DPR,0,0,DPR,0,0); const p=BOOK.pages[BOOK.i]; const H0=H, hh=Math.round(H0*0.8); if(p){ H=hh; ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,hh); ctx.clip(); try{ // 카메라: 장마다 천천히 다가가거나 물러나며 옆으로 흐른다
-      const c=p.cam||BKCAM[BOOK.i%BKCAM.length], k=Math.min(1,BOOK.t/9), e=k*(2-k), z=c[0]+(c[1]-c[0])*e, px=c[2]*(z-1)*W*0.45*(e*2-1), py=c[3]*(z-1)*hh*0.45*(e*2-1); ctx.translate(W/2+px,hh/2+py); ctx.scale(z,z); ctx.translate(-W/2,-hh/2); p.draw(BOOK.t); }catch(e){ } ctx.restore(); H=H0; ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(cv,0,(hh-2)*DPR,W*DPR,2*DPR,0,hh*DPR,W*DPR,(H0-hh)*DPR+1); ctx.setTransform(DPR,0,0,DPR,0,0); }
+bookEl.addEventListener('pointerdown',e=>{ if(e.target.classList.contains('skip')){ e.stopPropagation(); bookEnd(); return; } if(BOOK.t<(bookEl.classList.contains('quick')?0.3:0.5)) return; bookPage(BOOK.i+1); });
+{ const _r=render; render=function(dt){ if(!BOOK.on) return _r(dt); BOOK.t+=dt; ctx.setTransform(DPR,0,0,DPR,0,0); const p=BOOK.pages[BOOK.i]; const H0=H, hh=Math.round(H0*(p&&p.quick?0.78:0.8)); if(p){ H=hh; ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,hh); ctx.clip(); try{ // 카메라: 장마다 천천히 다가가거나 물러나며 옆으로 흐른다
+      const c=p.cam||BKCAM[BOOK.i%BKCAM.length], k=Math.min(1,BOOK.t/(p.quick?3.2:9)), e=k*(2-k), z=c[0]+(c[1]-c[0])*e, px=c[2]*(z-1)*W*0.45*(e*2-1), py=c[3]*(z-1)*hh*0.45*(e*2-1); ctx.translate(W/2+px,hh/2+py); ctx.scale(z,z); ctx.translate(-W/2,-hh/2); p.draw(BOOK.t); }catch(e){ } ctx.restore(); H=H0; ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(cv,0,(hh-2)*DPR,W*DPR,2*DPR,0,hh*DPR,W*DPR,(H0-hh)*DPR+1); ctx.setTransform(DPR,0,0,DPR,0,0); if(p.quick){ const bg=ctx.createLinearGradient(0,H0*0.55,0,H0); bg.addColorStop(0,'rgba(70,45,90,0)'); bg.addColorStop(1,'rgba(70,45,90,.42)'); ctx.fillStyle=bg; ctx.fillRect(0,H0*0.55,W,H0*0.45); } }
     // 장이 바뀔 때 부드럽게
-    if(BOOK.t<0.4){ ctx.fillStyle='rgba(255,250,244,'+(1-BOOK.t/0.4)+')'; ctx.fillRect(0,0,W,H); } const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.4,W/2,H/2,Math.max(W,H)*0.75); vg.addColorStop(0,'rgba(90,60,90,0)'); vg.addColorStop(1,'rgba(90,60,90,.18)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H); }; }
+    { const ft=p&&p.quick?0.22:0.4; if(BOOK.t<ft){ ctx.fillStyle='rgba(255,250,244,'+(1-BOOK.t/ft)+')'; ctx.fillRect(0,0,W,H); } } if(false){ ctx.fillRect(0,0,W,H); } const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.4,W/2,H/2,Math.max(W,H)*0.75); vg.addColorStop(0,'rgba(90,60,90,0)'); vg.addColorStop(1,'rgba(90,60,90,.18)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H); }; }
 
 // ───────── 연결: 처음 시작할 때 시작 이야기, 큰 초 뒤에 엔딩 이야기
-document.getElementById('bS11').onclick=()=>{ audioInit(); const any=Object.keys(PROG.st).length>0; if(any) return openMap(); if(!PROG.seen.open){ PROG.seen.open=1; saveProg(); titleEl.hidden=true; playBook('open',()=>{ startLevel('s11'); stage.seen.start=1; capQ=[]; stopSpeak(); capEl.style.opacity=0; }); } else startLevel('s11'); };
+document.getElementById('bS11').onclick=()=>{ audioInit(); const any=Object.keys(PROG.st).length>0; if(any) return openMap(); if(!PROG.seen.open){ PROG.seen.open=1; saveProg(); titleEl.hidden=true; playBook('intro',()=>{ startLevel('s11'); stage.seen.start=1; capQ=[]; stopSpeak(); capEl.style.opacity=0; }); } else startLevel('s11'); };
 startEnding=function(B){ B.phase='ending'; B.t=0; PROG.ended=true; saveProg(); if(press){ press=null; pressStop(); } uiEl.hidden=true; rescueEl.hidden=true; capQ=[]; clearTimeout(capTimer);
   playSting('bgm_ending',true); if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.5); say('wow',true); MECH.ending={t:0,step:()=>{},draw:()=>{},screen:()=>{}};
-  setTimeout(()=>playBook('end',()=>showEndCard()),1600); };
+  setTimeout(()=>playBook('outro',()=>showEndCard()),1600); };
 // 설정에서 이야기 다시 보기
 { const st=document.getElementById('stog'); const b=document.createElement('button'); b.id='s_bStory'; b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z" fill="none" stroke="#5d554b" stroke-width="2" stroke-linejoin="round"/></svg><span></span>'; st.appendChild(b);
   const sync=()=>{ b.querySelector('span').textContent=tr('story'); }; sync(); const _al=applyLang; applyLang=function(){ _al(); sync(); };

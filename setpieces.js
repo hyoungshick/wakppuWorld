@@ -24,6 +24,9 @@ const PIECES={
   bounce:{tb:t=>{ t.flat(900); }, fill:(p,w)=>{ zone('bouncy',p.x0+150,p.x0+750); flyer(p.x0+450,240); GA(p.x0+200,p.x0+700,6,200,60); }, worlds:[4]},
   frosty:{tb:t=>{ t.flat(260).down(200,40).flat(500).up(200,40).flat(160); }, fill:(p,w)=>{ zone('cold',p.x0+400,p.x0+820); candle(p.x0+360,p.x0+400,p.x0+820); frost(p.x0+640,{range:30}); }, worlds:[4]},
   beat:{tb:t=>{ t.flat(950); }, fill:(p,w)=>{ beatGate(p.x0+300,70,260,2,0); guard(p.x0+600); beatGate(p.x0+820,70,260,2,0.5); GL(p.x0+150,p.x0+900,6,50); }, worlds:[5]},
+  // 질주: 발판, 긴 내리막, 줄지어 선 적을 들이받고, 끝의 점프대로 날아오른다
+  dash:{tb:t=>{ t.flat(260).down(640,150).flat(560).up(150,90).flat(30); t.to(40,0); t.flat(460); },
+    fill:(p,w,R)=>{ if(typeof dashPad==='function') dashPad(p.x0+70); GL(p.x0+300,p.x0+880,7,44); foeOf(w,p.x0+1080,R); foeOf(w,p.x0+1290,R); GA(p.x0+1560,p.x0+1980,6,170,90); }},
   keys:{tb:t=>{ t.flat(900); }, fill:(p,w)=>{ keycap(p.x0+300,120,90); stomper(p.x0+620,240); GL(p.x0+500,p.x0+800,4,60); }, worlds:[5]} };
 const PIECE_SETS=[null,
   ['hills','steps','tunnel','gauntlet','breach','paved','drop','mine','waves','bowl','ramp'],
@@ -37,6 +40,7 @@ function extTB(t,L){ const x0=t.x, w=EXT_W||1, R=rngOf((EXT_ID||'')+':'+(t.P.len
   for(let i=set.length-1;i>0;i--){ const j=(R()*(i+1))|0; [set[i],set[j]]=[set[j],set[i]]; }
   // 대표 장면은 뽑기에 맡기지 않고 정해진 스테이지에 반드시 넣는다
   const sig=SIGNATURE[EXT_ID]; if(sig&&!t.M._sig){ t.M._sig=1; set=[sig].concat(set.filter(k=>k!==sig)); } else set=set.filter(k=>!SIGSET.has(k));
+  set.splice(1,0,'dash');   // 질주 조각은 섞기 구간마다 두 번째로 반드시 나온다
   const list=(t.M.pieces=t.M.pieces||[]); let i=0;
   while(t.x-x0<L){ const k=set[i%set.length]; i++; const a=t.x; PIECES[k].tb(t); list.push({k,x0:a,x1:t.x}); t.flat(140); }
   (t.M.ext=t.M.ext||[]).push([x0,t.x]); return t; }

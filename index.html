@@ -406,8 +406,8 @@ function build11(){
   arc(1280,1720,5,44,0); soldier(2090,{range:24});
   // 쏘아 올리기 배우기: 매달린 왁스, 그리고 눌렀다 떼어야 넘는 턱 둘
   arc(2400,2540,3,50,0); orb(2640,170,34,{loot:2}); arc(2760,2900,2,60,0);
-  block(3190,56,56); block(3430,56,84); arc(3100,3500,4,50,0);
-  tower(3800,3,60,44); orb(3930,150,34); orb(4040,195,34,{loot:1}); arc(3700,4100,4,60,0);
+  block(3430,56,84); arc(3100,3500,4,50,0);
+  tower(4060,3,60,44); orb(3960,150,34); orb(4090,205,34,{loot:1}); arc(3700,4100,4,60,0);   // 턱 바로 앞에는 아무것도 두지 않는다
   // 긴 내리막: 박자 간격으로 놓인 왁스
   block(4980,56,70); block(5360,56,70); block(5740,56,70); block(6120,56,70); arc(4650,6450,12,46,0);
   soldier(6280,{range:26});   // 내리막 위에 두어 속도로 부술 수 있게 한다
@@ -1473,6 +1473,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="worldmap.js"></script>
 <script src="look.js"></script>
 <script src="gamepad.js"></script>
+<script src="speed.js"></script>
 <script src="langpick.js"></script>
 <script>requestAnimationFrame(frame);</script>
 </body>
