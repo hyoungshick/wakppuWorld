@@ -131,3 +131,10 @@ function charLine(kind,force){ if(titleOn||!skOn()) return; if(!force&&(T-(CLT[k
   const _ll=loadLevel; loadLevel=function(id){ _ll(id); hid=0; }; }
 // 첫 대사, 혼잣말, 스킬 외침을 말버릇 표에서 고른다 (지도 카드는 첫 줄을 쓴다)
 for(const id in CLINES){ const c=COMPS[id], L=CLINES[id]; c.line={en:L.line[0][0],ko:L.line[0][1]}; c.quip={en:L.quip[0][0],ko:L.quip[0][1]}; c.cheer={en:L.cheer[0][0],ko:L.cheer[0][1]}; }
+
+// ───────── 목소리: 동료를 고를 때 그 동료의 소리만 불러온다 (96개를 한꺼번에 받지 않는다)
+const VO_KEYS=['jump','jump2','yahoo','giggle','ouch','pop','wow','hehe','sad','hey','strain','sleep'];
+function ensureVoice(id){ if(!id||id==='wakppu'||typeof ensureS!=='function'||!MANI) return; for(const k of VO_KEYS) ensureS('vo_'+id+'_'+k); }
+setComp=(function(_s){ return function(id,fx){ const r=_s(id,fx); ensureVoice(COMPID); return r; }; })(setComp);
+{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); ensureVoice(COMPID); }; }
+{ let t=0; const iv=setInterval(()=>{ if(MANI){ ensureVoice(COMPID); clearInterval(iv); } else if(++t>60) clearInterval(iv); },500); }

@@ -1,6 +1,6 @@
 # Task gemini-voice-04: a voice of their own for each companion
 
-Status: open
+Status: wired (2026-12-15).
 Assigned to: Gemini
 Branch: `gemini/voice-04` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-04-report.md`

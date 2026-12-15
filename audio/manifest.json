@@ -1879,6 +1879,528 @@
    ],
    "gain": 1,
    "lazy": true
+  },
+  "vo_sparkle_jump": {
+   "files": [
+    "vo_sparkle_jump_1.wav",
+    "vo_sparkle_jump_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_jump",
+   "lazy": true
+  },
+  "vo_sparkle_jump2": {
+   "files": [
+    "vo_sparkle_jump2_1.wav",
+    "vo_sparkle_jump2_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_jump2",
+   "lazy": true
+  },
+  "vo_sparkle_yahoo": {
+   "files": [
+    "vo_sparkle_yahoo_1.wav",
+    "vo_sparkle_yahoo_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_yahoo",
+   "lazy": true
+  },
+  "vo_sparkle_giggle": {
+   "files": [
+    "vo_sparkle_giggle_1.wav",
+    "vo_sparkle_giggle_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_giggle",
+   "lazy": true
+  },
+  "vo_sparkle_ouch": {
+   "files": [
+    "vo_sparkle_ouch_1.wav",
+    "vo_sparkle_ouch_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_ouch",
+   "lazy": true
+  },
+  "vo_sparkle_pop": {
+   "files": [
+    "vo_sparkle_pop_1.wav",
+    "vo_sparkle_pop_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_pop",
+   "lazy": true
+  },
+  "vo_sparkle_wow": {
+   "files": [
+    "vo_sparkle_wow_1.wav",
+    "vo_sparkle_wow_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_wow",
+   "lazy": true
+  },
+  "vo_sparkle_hehe": {
+   "files": [
+    "vo_sparkle_hehe_1.wav",
+    "vo_sparkle_hehe_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_hehe",
+   "lazy": true
+  },
+  "vo_sparkle_sad": {
+   "files": [
+    "vo_sparkle_sad_1.wav",
+    "vo_sparkle_sad_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_sad",
+   "lazy": true
+  },
+  "vo_sparkle_hey": {
+   "files": [
+    "vo_sparkle_hey_1.wav",
+    "vo_sparkle_hey_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_hey",
+   "lazy": true
+  },
+  "vo_sparkle_strain": {
+   "files": [
+    "vo_sparkle_strain_1.wav",
+    "vo_sparkle_strain_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_strain",
+   "lazy": true
+  },
+  "vo_sparkle_sleep": {
+   "files": [
+    "vo_sparkle_sleep_1.wav",
+    "vo_sparkle_sleep_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_sleep",
+   "lazy": true
+  },
+  "vo_torr_jump": {
+   "files": [
+    "vo_torr_jump_1.wav",
+    "vo_torr_jump_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_jump",
+   "lazy": true
+  },
+  "vo_torr_jump2": {
+   "files": [
+    "vo_torr_jump2_1.wav",
+    "vo_torr_jump2_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_jump2",
+   "lazy": true
+  },
+  "vo_torr_yahoo": {
+   "files": [
+    "vo_torr_yahoo_1.wav",
+    "vo_torr_yahoo_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_yahoo",
+   "lazy": true
+  },
+  "vo_torr_giggle": {
+   "files": [
+    "vo_torr_giggle_1.wav",
+    "vo_torr_giggle_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_giggle",
+   "lazy": true
+  },
+  "vo_torr_ouch": {
+   "files": [
+    "vo_torr_ouch_1.wav",
+    "vo_torr_ouch_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_ouch",
+   "lazy": true
+  },
+  "vo_torr_pop": {
+   "files": [
+    "vo_torr_pop_1.wav",
+    "vo_torr_pop_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_pop",
+   "lazy": true
+  },
+  "vo_torr_wow": {
+   "files": [
+    "vo_torr_wow_1.wav",
+    "vo_torr_wow_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_wow",
+   "lazy": true
+  },
+  "vo_torr_hehe": {
+   "files": [
+    "vo_torr_hehe_1.wav",
+    "vo_torr_hehe_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_hehe",
+   "lazy": true
+  },
+  "vo_torr_sad": {
+   "files": [
+    "vo_torr_sad_1.wav",
+    "vo_torr_sad_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_sad",
+   "lazy": true
+  },
+  "vo_torr_hey": {
+   "files": [
+    "vo_torr_hey_1.wav",
+    "vo_torr_hey_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_hey",
+   "lazy": true
+  },
+  "vo_torr_strain": {
+   "files": [
+    "vo_torr_strain_1.wav",
+    "vo_torr_strain_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_strain",
+   "lazy": true
+  },
+  "vo_torr_sleep": {
+   "files": [
+    "vo_torr_sleep_1.wav",
+    "vo_torr_sleep_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_sleep",
+   "lazy": true
+  },
+  "vo_chewy_jump": {
+   "files": [
+    "vo_chewy_jump_1.wav",
+    "vo_chewy_jump_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_jump",
+   "lazy": true
+  },
+  "vo_chewy_jump2": {
+   "files": [
+    "vo_chewy_jump2_1.wav",
+    "vo_chewy_jump2_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_jump2",
+   "lazy": true
+  },
+  "vo_chewy_yahoo": {
+   "files": [
+    "vo_chewy_yahoo_1.wav",
+    "vo_chewy_yahoo_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_yahoo",
+   "lazy": true
+  },
+  "vo_chewy_giggle": {
+   "files": [
+    "vo_chewy_giggle_1.wav",
+    "vo_chewy_giggle_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_giggle",
+   "lazy": true
+  },
+  "vo_chewy_ouch": {
+   "files": [
+    "vo_chewy_ouch_1.wav",
+    "vo_chewy_ouch_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_ouch",
+   "lazy": true
+  },
+  "vo_chewy_pop": {
+   "files": [
+    "vo_chewy_pop_1.wav",
+    "vo_chewy_pop_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_pop",
+   "lazy": true
+  },
+  "vo_chewy_wow": {
+   "files": [
+    "vo_chewy_wow_1.wav",
+    "vo_chewy_wow_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_wow",
+   "lazy": true
+  },
+  "vo_chewy_hehe": {
+   "files": [
+    "vo_chewy_hehe_1.wav",
+    "vo_chewy_hehe_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_hehe",
+   "lazy": true
+  },
+  "vo_chewy_sad": {
+   "files": [
+    "vo_chewy_sad_1.wav",
+    "vo_chewy_sad_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_sad",
+   "lazy": true
+  },
+  "vo_chewy_hey": {
+   "files": [
+    "vo_chewy_hey_1.wav",
+    "vo_chewy_hey_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_hey",
+   "lazy": true
+  },
+  "vo_chewy_strain": {
+   "files": [
+    "vo_chewy_strain_1.wav",
+    "vo_chewy_strain_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_strain",
+   "lazy": true
+  },
+  "vo_chewy_sleep": {
+   "files": [
+    "vo_chewy_sleep_1.wav",
+    "vo_chewy_sleep_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_sleep",
+   "lazy": true
+  },
+  "vo_rainbow_jump": {
+   "files": [
+    "vo_rainbow_jump_1.wav",
+    "vo_rainbow_jump_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_jump",
+   "lazy": true
+  },
+  "vo_rainbow_jump2": {
+   "files": [
+    "vo_rainbow_jump2_1.wav",
+    "vo_rainbow_jump2_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_jump2",
+   "lazy": true
+  },
+  "vo_rainbow_yahoo": {
+   "files": [
+    "vo_rainbow_yahoo_1.wav",
+    "vo_rainbow_yahoo_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_yahoo",
+   "lazy": true
+  },
+  "vo_rainbow_giggle": {
+   "files": [
+    "vo_rainbow_giggle_1.wav",
+    "vo_rainbow_giggle_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_giggle",
+   "lazy": true
+  },
+  "vo_rainbow_ouch": {
+   "files": [
+    "vo_rainbow_ouch_1.wav",
+    "vo_rainbow_ouch_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_ouch",
+   "lazy": true
+  },
+  "vo_rainbow_pop": {
+   "files": [
+    "vo_rainbow_pop_1.wav",
+    "vo_rainbow_pop_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_pop",
+   "lazy": true
+  },
+  "vo_rainbow_wow": {
+   "files": [
+    "vo_rainbow_wow_1.wav",
+    "vo_rainbow_wow_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_wow",
+   "lazy": true
+  },
+  "vo_rainbow_hehe": {
+   "files": [
+    "vo_rainbow_hehe_1.wav",
+    "vo_rainbow_hehe_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_hehe",
+   "lazy": true
+  },
+  "vo_rainbow_sad": {
+   "files": [
+    "vo_rainbow_sad_1.wav",
+    "vo_rainbow_sad_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_sad",
+   "lazy": true
+  },
+  "vo_rainbow_hey": {
+   "files": [
+    "vo_rainbow_hey_1.wav",
+    "vo_rainbow_hey_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_hey",
+   "lazy": true
+  },
+  "vo_rainbow_strain": {
+   "files": [
+    "vo_rainbow_strain_1.wav",
+    "vo_rainbow_strain_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_strain",
+   "lazy": true
+  },
+  "vo_rainbow_sleep": {
+   "files": [
+    "vo_rainbow_sleep_1.wav",
+    "vo_rainbow_sleep_2.wav"
+   ],
+   "gain": 0.42,
+   "pitchVar": 0.04,
+   "source": "gemini-voice-04 (Gemini TTS), leveled to Chorong's vo_sleep",
+   "lazy": true
+  },
+  "nar_en_6fd465ec": {
+   "files": [
+    "nar_en_6fd465ec.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_ko_fedf6710": {
+   "files": [
+    "nar_ko_fedf6710.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_en_95aadf2e": {
+   "files": [
+    "nar_en_95aadf2e.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_ko_693ffcce": {
+   "files": [
+    "nar_ko_693ffcce.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_en_a02e31f5": {
+   "files": [
+    "nar_en_a02e31f5.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_ko_9c4fe876": {
+   "files": [
+    "nar_ko_9c4fe876.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
   }
  }
 }
