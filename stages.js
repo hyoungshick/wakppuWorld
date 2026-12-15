@@ -171,7 +171,7 @@ defStage('s33',{en:'Valley Crossing',ko:'골짜기 건너기'},{
 defStage('s34',{en:'Falling Bridge',ko:'무너지는 다리'},{
   terrain(){ const t=TB(560); t.flat(900).mark('sp0').flat(300).mark('ch').down(1400,150).flat(300).down(1400,150).mark('sp1').flat(300).down(1500,160).flat(400).mark('end').flat(300).mark('trap').flat(900).mark('sp2').flat(400).up(500,60).flat(1400); extTB(t,6000); t.flat(900); return t; },
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,5);
-    chase('wave',M.ch,M.end,{v:430,acc:8,vmax:640,lag:1100});
+    chase('wave',M.ch,M.end,{v:460,acc:9,vmax:690,lag:1050});
     let x=M.ch+500; for(let i=0;i<10;i++,x+=380){ if(i%3===0) wick(x,-1,{range:10}); else if(i%3===1) block(x,52,66); else orb(x,120,30); }
     GL(M.ch+200,M.end,14); spring(M.sp1); hid(M.sp1+900,360); orb(M.sp1+800,200,30);
     at(M.trap,()=>captureHero(M.trap)); spring(M.sp2); cluster(M.sp2+600); GL(M.sp2+200,M.sp2+1700,8); }

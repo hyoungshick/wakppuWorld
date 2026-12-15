@@ -8,9 +8,12 @@
 // 맞아서 말랑이가 된 채 거기까지 가면, 수천 걸음을 되돌아가지 않고 바로 앞에서 다시 껍질을 쓸 수 있다.
 // 이 샘은 말랑이에게 껍질만 씌워 준다. 금 간 껍질을 고치지 않고, 다시 시작하는 자리도 되지 않는다(난이도는 그대로).
 function assistSprings(){ if(!LV||LV.boss||!/^s\d\d$/.test(LV.id)) return 0; let n=0;
-  const busy=x=>rocks.some(k=>x>k.x-160&&x<k.x+(k.w||0)+160)||waxes.some(o=>o.alive&&!o.float&&o.type!=='drip'&&Math.abs(o.x-x)<170)||springs.some(s=>Math.abs(s.x-x)<300)||(typeof DASH!=='undefined'&&DASH.some(d=>Math.abs(d.x-x)<200))||Math.abs(gY(x-40)-gY(x+40))>30;
-  const blockers=waxes.filter(o=>o.alive&&!o.float&&!o.boss&&(o.type==='thick'||o.hard||o.thr>=300)&&(o.h||0)>=70).sort((a,b)=>a.x-b.x);
-  for(const o of blockers){ const back=springs.filter(s=>s.x<o.x).reduce((m,s)=>Math.max(m,s.x),-1e9); const risky=MECH.drips.some(d=>d.x<o.x&&o.x-d.x<900)||waxes.some(q=>q.alive&&q.type==='soldier'&&q.x<o.x&&o.x-q.x<900); if(o.x-back<(risky?1400:2500)) continue;
+  const busy=x=>rocks.some(k=>x>k.x-160&&x<k.x+(k.w||0)+160)||waxes.some(o=>o.alive&&!o.float&&o.type!=='drip'&&Math.abs(o.x-x)<170)||springs.some(s=>Math.abs(s.x-x)<300)||(typeof DASH!=='undefined'&&DASH.some(d=>Math.abs(d.x-x)<200))||Math.abs(gY(x-40)-gY(x+40))>30||rocks.some(k=>k.low&&k.x-x>-120&&k.x-x<700);   // 낮은 틈 바로 앞은 안 된다: 껍질을 깨고 지나려는데 다시 씌우면 갇힌다
+  const blockers=waxes.filter(o=>o.alive&&!o.float&&!o.boss&&o.type!=='soldier'&&((o.type==='thick'||o.hard||o.thr>=300)&&(o.h||0)>=70||gY(o.x)-(o.y-(o.h||0)/2)>90)).sort((a,b)=>a.x-b.x);
+  for(const o of blockers){ const back=springs.filter(s=>s.x<o.x).reduce((m,s)=>Math.max(m,s.x),-1e9); const risky=MECH.drips.some(d=>d.x<o.x&&o.x-d.x<900)||waxes.some(q=>q.alive&&q.type==='soldier'&&Math.abs(o.x-q.x)<900); if(o.x-back<(risky?1400:2500)) continue;
     for(let x=o.x-450;x>o.x-1400;x-=50){ if(!busy(x)){ spring(x,{rescue:true}); n++; break; } } }
+  // 낮은 틈(말랑이로 지나는 곳)을 나오자마자 껍질이 있어야 깨지는 것이 있으면, 그 사이에 구조 샘을 둔다
+  for(const k of rocks.filter(k=>k.low)){ const o=blockers.find(o=>o.x>k.x&&o.x-k.x<1500); if(!o||springs.some(s=>s.x>k.x&&s.x<o.x)) continue;
+    for(let x=k.x+(k.w||0)+160;x<o.x-180;x+=40){ if(!busy(x)){ spring(x,{rescue:true}); n++; break; } } }
   return n; }
 { const _ll=loadLevel; loadLevel=function(id){ _ll(id); assistSprings(); }; }
