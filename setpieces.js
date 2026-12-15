@@ -66,11 +66,10 @@ if(!PIECE_SETS[1].includes('cake')) PIECE_SETS[1].splice(3,0,'cake');
 
 // 월드 4의 대표 장면: 커다란 말랑이를 밟고 구름 위까지 튀어 오른다
 PIECES.megajump={tb:t=>{ t.flat(500).up(160,50).flat(1700); }, fill:(p,w)=>{ zone('bouncy',p.x0+60,p.x0+420); launcher(p.x0+470,50,-58,2250); GA(p.x0+560,p.x0+1900,14,380,620); for(let i=0;i<3;i++) orb(p.x0+900+i*300,760+((i%2)*120),30,{loot:1}); waxField(p.x0+1900,p.x0+2250,6,14); }};
-const SIGNATURE={s12:'cake',s42:'megajump'}, SIGSET=new Set(['cake','megajump']);
+const SIGNATURE={s42:'megajump'}, SIGSET=new Set(['cake','megajump']);
 // 1월드: 판마다 주제 하나를 가르치고(쉬운 첫 만남), 겹치고(둘 이상 연달아), 비틀고(속도와 몬스터를 더해), 마무리한다
 //  1-2 마을 뒷길: 낮은 틈과 터뜨리기  /  1-3 포장된 길: 포장 길, 두꺼운 왁스, 충격량  /  1-4 촛농 내리막: 추격 속 내리막 리듬
 const STAGE_SETS={
-  s12:['cake','tunnel','hills','tunnel','mine','dash','tunnel','gauntlet','breach','tunnel'],
   s13:['paved','steps','breach','paved','dash','drop','paved','gauntlet','paved','ramp'],
   s14:['ramp','waves','drop','dash','ramp','waves']};
 let EXT_W=1, EXT_ID='';

@@ -28,6 +28,10 @@ function GL(x0,x1,n,up){ arc(x0,x1,n,up==null?46:up,0); }
 function GA(x0,x1,n,up,peak,base){ const k0=pickups.length; arc(x0,x1,n,up,peak); if(base!=null) for(let i=k0;i<pickups.length;i++){ const p=pickups[i]; p.base=base; p.y=base-p.home[1]; } }
 function spring(x,extra){ const s=Object.assign({x},extra||{}); springs.push(s); return s; }
 // 납작하게 늘어난 속살만 지나가는 낮은 틈
+function roof(x,w){ const gy=gY(x); rocks.push({x,y:gy-430,w,h:430-46,low:true,house:true}); }
+// 둥글게 선 왁스: 한가운데서 터뜨리면 한꺼번에 무너진다. 가운데 바닥에는 표시를 그린다
+function plaza(x){ const P={x}; (window.PLAZAS=window.PLAZAS||[]).push(P);
+  block(x-170,50,60); tower(x-100,3,46,38); orb(x-40,170,28,{friend:1}); orb(x+45,190,28,{loot:1}); tower(x+105,3,46,38); block(x+170,50,60); orb(x-130,230,26); orb(x+130,240,26,{friend:1}); }
 function lowGap(x,w){ w=w||40; const gy=gY(x); rocks.push({x:x-w/2,y:gy-760,w,h:760-46,low:true}); }
 // 터뜨리기 자리: 가운데서 톡 쳐서 터뜨리면 둘레가 한꺼번에 부서진다
 function cluster(x,big){ tower(x-110,3,52,40); orb(x,150,30,{friend:1}); orb(x+115,175,28,{loot:1}); block(x+100,48,58); if(big){ orb(x-60,250,28,{friend:1}); block(x-210,50,64); } }
@@ -38,19 +42,36 @@ LEVELS.s11.world=1; LEVELS.s11.name={en:'Cracked Morning',ko:'금 간 아침'}; 
 defStage('s12',{en:'Village Back Road',ko:'마을 뒷길'},{
   terrain(){ const t=TB(560); t.flat(900).down(500,70).flat(500).mark('g1').flat(700).mark('sp1').flat(500).down(700,110).flat(500).mark('c1').flat(800).mark('sp2').flat(300)
     .up(500,70).flat(300).mark('g2').flat(500).waves(2,1000,60).mark('c2').flat(900).mark('sp3').flat(300).down(900,150).flat(400).mark('g3').flat(450).mark('sp4').flat(400)
-    .mark('c3').flat(1100).step(70).flat(700).mark('g4').flat(500).mark('sp5').flat(300).down(1300,190).flat(600).mark('c4').flat(1500); extTB(t,5000); t.flat(900); return t; },
+    .mark('c3').flat(1100).step(70).flat(700).mark('g4').flat(500).mark('sp5').flat(300).down(1300,190).flat(600).mark('c4').flat(1500)
+    // 골목 리듬: 틈과 샘이 번갈아 온다. 틈 사이 간격이 점점 짧아진다
+    .mark('a1').down(800,40).mark('a2').down(650,30).mark('a3').down(520,30).mark('a4').flat(500)
+    // 터뜨리기 광장: 내리막을 타고 내려와 둥글게 선 왁스 한가운데서 터뜨린다
+    .mark('pz0').down(1300,190).flat(150).mark('pz').flat(1000)
+    // 굴뚝 굴: 길고 낮은 지붕 아래는 속살만 지나간다
+    .mark('tn').down(1100,50).mark('tn1').flat(300)
+    // 마을로 내려가는 길
+    .mark('fin').down(1600,210).flat(400).waves(1,900,50).flat(1100); return t; },
   tap:null, lift:[0,0],
-  build(M){ spring(300); hid(160,0); GL(500,880,4);
+  build(M){ spring(300); GL(500,880,4);
     // 첫 틈: 껍질은 못 지나가고 속살만 지나간다. 바로 뒤에 샘
     lowGap(M.g1+200,40); GL(M.g1-300,M.g1+100,3); spring(M.sp1); soldier(M.sp1+500,{range:30});
     // 터뜨리기 자리
     cluster(M.c1); GL(M.c1-400,M.c1-150,3); spring(M.sp2);
-    lowGap(M.g2+150,44); spring(M.g2+450); GL(M.g2+300,M.g2+600,3); block(M.g2+800,56,70); soldier(M.g2+1200,{range:40}); orb(M.g2+1500,190,32,{loot:1}); hid(M.g2+1500,330);
-    cluster(M.c2,true); spring(M.sp3); GL(M.c2+300,M.c2+700,4);
+    lowGap(M.g2+150,44); spring(M.g2+450); GL(M.g2+300,M.g2+600,3); block(M.g2+800,56,70); spring(M.g2+1020); soldier(M.g2+1200,{range:40}); orb(M.g2+1500,190,32,{loot:1}); hid(M.g2+1500,330);
+    spring(M.c2-650); cluster(M.c2,true); spring(M.sp3); GL(M.c2+300,M.c2+700,4);
     soldier(M.sp3+600,{range:30}); lowGap(M.g3+200,40); spring(M.g3+330); GL(M.g3+300,M.g3+500,2); spring(M.sp4);
     cluster(M.c3); tower(M.c3+500,4,58,42); orb(M.c3+620,240,30); hid(M.c3+760,0); thick(M.c3+760,100,120,2,{friend:0,loot:1});
     GL(M.c3+900,M.c3+1300,4); lowGap(M.g4+160,40); spring(M.sp5); soldier(M.sp5+400,{range:30}); soldier(M.sp5+800,{range:30,ph:0});
     GL(M.sp5+300,M.sp5+1500,8); cluster(M.c4,true); GL(M.c4+300,M.c4+900,5); soldier(M.c4+1000,{range:24});
+    // 골목 리듬
+    for(const k of ['a1','a2','a3']){ const x=M[k]; lowGap(x+180,40); waxField(x+230,x+560,8,14); spring(x+600); GL(x-140,x+120,3); }
+    soldier(M.a4+200,{range:24}); spring(M.a4+420);
+    // 터뜨리기 광장
+    GA(M.pz0+100,M.pz0+1200,10,50,30); plaza(M.pz+380); soldier(M.pz+860,{range:20});
+    // 굴뚝 굴
+    roof(M.tn+80,1000); waxField(M.tn+180,M.tn+1000,10,12); hid(M.tn+620,0); spring(M.tn1+120);
+    // 마을로
+    GA(M.fin+150,M.fin+1500,12,60,40); dashPad(M.fin+40,200); orb(M.fin+1900,130,30,{friend:1}); orb(M.fin+2150,170,30,{loot:2}); cluster(M.fin+2700);
     LEVELS.s12.tap=[M.c1-180,M.c1+60]; }
 });
 
