@@ -93,8 +93,15 @@ for(const p of BOOKS.end){ p.en=ENDING.en[p.line]; p.ko=ENDING.ko[p.line]; }
 // 짧은 판: 게임을 시작할 때와 끝낼 때는 세 컷만 큰 글씨로 빠르게 보여 준다. 긴 그림책은 설정의 '이야기'에서 볼 수 있다
 const QK=(src,en,ko)=>({en,ko,draw:src.draw,quick:1});
 BOOKS.intro=[QK(BOOKS.open[0],'Mallang Village, where everyone had a song.','누구나 자기만의 노래를 부르던 말랑이 마을.'),
-  QK(BOOKS.open[3],'Then the Great Candle buried everyone in wax!','어느 날, 큰 초가 쏟아부은 왁스에 모두가 굳어 버렸어!'),
-  QK(BOOKS.open[5],'But one shell has a crack. Break out!','그런데 딱 하나, 금이 간 껍질이 있었어. 깨고 나가자!')];
+  {en:'Then the Great Candle poured wax over everyone. They hardened, and their faces turned scary.',ko:'어느 날 큰 초가 쏟아부은 왁스에 모두 굳어 버렸고, 얼굴도 무섭게 변했어.',quick:1,draw:t=>{ const u=U(); bkSky('#d9c6e0','#e9d6dc','#f4e6dc'); bkHills(H*0.66,'#dccbd8',16*u,0.006,0);
+     ctx.save(); ctx.translate(W/2,H*0.34); ctx.scale(0.38*u,0.38*u); bkCandle(0,0,1,{layers:3}); ctx.restore();
+     for(let i=0;i<9;i++){ const x=W*(0.1+i*0.1), k=Math.max(0,Math.min(1,(t-0.25-i*0.08)*1.6)), y=H*0.56+(i%2)*10*u;
+       ctx.fillStyle='rgba(243,228,206,.9)'; ctx.beginPath(); ctx.ellipse(x,H*0.3+k*(y-H*0.3),9*u,13*u,0,0,TAU); ctx.fill();
+       if(k>=1) bkMallang(x,y,24*u,'#e4d8c6',{shell:true,face:'angry'}); else bkMallang(x,y,24*u,FRIENDC[i%7],{face:'happy'}); } }},
+  {en:'Only one shell kept a crack. Let\'s save our friends.',ko:'금이 간 껍질 하나만 아직 말랑해. 친구들을 구하자.',quick:1,draw:t=>{ const u=U(); bkSky('#e9dcef','#f3e6ea','#fbf1e6'); bkHills(H*0.66,'#e6d6e2',16*u,0.006,0);
+     for(let i=0;i<10;i++){ if(i===4||i===5) continue; const x=W*(0.06+i*0.098), y=H*0.58+(i%2)*10*u; bkMallang(x,y,22*u,'#e4d8c6',{shell:true,face:'angry'}); }
+     const x=W/2, y=H*0.4; const g=ctx.createRadialGradient(x,y,0,x,y,150*u); g.addColorStop(0,'rgba(255,214,130,'+(0.45+0.2*Math.sin(t*3))+')'); g.addColorStop(1,'rgba(255,214,130,0)'); ctx.fillStyle=g; ctx.fillRect(x-160*u,y-160*u,320*u,320*u);
+     bkMallang(x,y,52*u,'#8fdcc5',{shell:true,crack:true,glow:true,face:'happy'}); }}];
 BOOKS.outro=[QK(BOOKS.end[0],'Chorong! The lost name is back.','초롱! 잃어버렸던 이름을 되찾았어.'),
   QK(BOOKS.end[4],'The Great Candle became little candles for every home.','큰 초는 작은 초로 나뉘어 집집마다 불을 밝혔어.'),
   QK(BOOKS.end[6],'The Mallang land is singing again.','말랑이 나라에 다시 노래가 울려 퍼져.')];

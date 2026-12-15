@@ -1,5 +1,29 @@
 [
  {
+  "key": "nar_en_d9795f99",
+  "lang": "en",
+  "where": "book.intro.1",
+  "text": "Then the Great Candle poured wax over everyone. They hardened, and their faces turned scary."
+ },
+ {
+  "key": "nar_ko_6108a4cb",
+  "lang": "ko",
+  "where": "book.intro.1",
+  "text": "어느 날 큰 초가 쏟아부은 왁스에 모두 굳어 버렸고, 얼굴도 무섭게 변했어."
+ },
+ {
+  "key": "nar_en_43eb89e5",
+  "lang": "en",
+  "where": "book.intro.2",
+  "text": "Only one shell kept a crack. Let's save our friends."
+ },
+ {
+  "key": "nar_ko_b84d3090",
+  "lang": "ko",
+  "where": "book.intro.2",
+  "text": "금이 간 껍질 하나만 아직 말랑해. 친구들을 구하자."
+ },
+ {
   "key": "nar_en_6c328bf4",
   "lang": "en",
   "where": "s24.exit.0",

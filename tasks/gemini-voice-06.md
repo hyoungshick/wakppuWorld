@@ -17,7 +17,7 @@ The owner played the game and found the World 1 lines childish and the narration
 
 ## Lines
 
-All lines are in `narration/lines.json` (76 lines, English and Korean; the stage lines and the storybook cards). Re-record every one of them, not only the 30 in `narration/todo.json`, so the whole game has one voice. Each entry has `key` (the file name, without extension), `lang`, `where` and `text`. Read the text exactly as written.
+All lines are in `narration/lines.json` (all lines, English and Korean; the stage lines and the storybook cards). Re-record every one of them, not only the 30 in `narration/todo.json`, so the whole game has one voice. Each entry has `key` (the file name, without extension), `lang`, `where` and `text`. Read the text exactly as written.
 
 ## Voice
 

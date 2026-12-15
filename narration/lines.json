@@ -168,28 +168,28 @@
   "text": "누구나 자기만의 노래를 부르던 말랑이 마을."
  },
  {
-  "key": "nar_en_b161163f",
+  "key": "nar_en_d9795f99",
   "lang": "en",
   "where": "book.intro.1",
-  "text": "Then the Great Candle buried everyone in wax!"
+  "text": "Then the Great Candle poured wax over everyone. They hardened, and their faces turned scary."
  },
  {
-  "key": "nar_ko_e27832d5",
+  "key": "nar_ko_6108a4cb",
   "lang": "ko",
   "where": "book.intro.1",
-  "text": "어느 날, 큰 초가 쏟아부은 왁스에 모두가 굳어 버렸어!"
+  "text": "어느 날 큰 초가 쏟아부은 왁스에 모두 굳어 버렸고, 얼굴도 무섭게 변했어."
  },
  {
-  "key": "nar_en_5bfa70f7",
+  "key": "nar_en_43eb89e5",
   "lang": "en",
   "where": "book.intro.2",
-  "text": "But one shell has a crack. Break out!"
+  "text": "Only one shell kept a crack. Let's save our friends."
  },
  {
-  "key": "nar_ko_c818f8f6",
+  "key": "nar_ko_b84d3090",
   "lang": "ko",
   "where": "book.intro.2",
-  "text": "그런데 딱 하나, 금이 간 껍질이 있었어. 깨고 나가자!"
+  "text": "금이 간 껍질 하나만 아직 말랑해. 친구들을 구하자."
  },
  {
   "key": "nar_en_f8b81155",
