@@ -21,7 +21,9 @@ function speakLine(text,lang){ stopSpeak(); const tok=++NARR.tok; const est=1200
     const key=narrKey(lang,text);
     if(AC&&MANI&&MANI.sounds[key]){ ensureS(key).then(it=>{ if(NARR.tok!==tok) return ok(); if(!it) return speakTTS(text,lang,ok,tok); const src=AC.createBufferSource(), g=AC.createGain(); src.buffer=it.bufs[0]; g.gain.value=it.gain??1; src.connect(g).connect(master); duck(true); src.onended=ok; src.start(AC.currentTime+0.05); NARR.cur={stop:()=>{ try{ src.stop(); }catch(_){ } }}; }); return; }
     speakTTS(text,lang,ok,tok); }); }
-function speakTTS(text,lang,ok,tok){ const N=nativeTTS();
+// 녹음이 없는 줄은 기계 목소리로 읽지 않는다. 자막만 보여 주고 글 길이만큼 기다린다
+function speakTTS(text,lang,ok,tok){ setTimeout(ok,900+text.length*(lang==='ko'?75:45)); }
+function speakTTSMachine(text,lang,ok,tok){ const N=nativeTTS();
   if(N&&N.speak){ duck(true); NARR.cur={stop:()=>{ try{ N.stop(); }catch(_){ } }}; N.speak({text,lang:lang==='ko'?'ko-KR':'en-US',rate:lang==='ko'?0.95:0.9,pitch:1.05,volume:1,category:'ambient'}).then(ok,ok); return; }
   const ss=window.speechSynthesis; if(!ss){ setTimeout(ok,1200+text.length*80); return; }
   const u=new SpeechSynthesisUtterance(text); u.lang=lang==='ko'?'ko-KR':'en-US'; const v=pickVoice(lang); if(v) u.voice=v; u.rate=lang==='ko'?0.95:0.9; u.pitch=1.08; u.volume=1;
