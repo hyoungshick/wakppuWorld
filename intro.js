@@ -39,37 +39,35 @@ function introSeen(k){ return !!(PROG.seen&&PROG.seen['i_'+k]); }
 function introScan(){ const f=focus(); for(const it of ITEMS){ if(introSeen(it.k)) continue; let best=null;
     for(const p of it.f()){ const dx=p.x-f.x; if(dx<-80||dx>620||Math.abs(p.y-f.y)>360) continue; if(!best||Math.abs(dx)<Math.abs(best.x-f.x)) best=p; }
     if(best) return {it,p:best}; } return null; }
-Object.assign(I18N.en,{inNew:'First time!',inNewMon:'New monster!',inGo:'Tap to continue',inReset:'Show tips again',inResetDone:'Tips will show again'});
-Object.assign(I18N.ko,{inNew:'처음 보는 것!',inNewMon:'새 몬스터!',inGo:'눌러서 계속',inReset:'도움말 다시 보기',inResetDone:'도움말을 처음부터 다시 보여 줄게'});
-{ const css=document.createElement('style'); css.textContent=`
-#intro{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-start;justify-content:center;padding-top:max(92px,14vh);cursor:pointer}
-#intro[hidden]{display:none}
-#intro .box{pointer-events:none;background:rgba(255,250,242,.96);border-radius:18px;padding:10px 16px 9px;max-width:min(560px,90vw);box-shadow:0 8px 28px rgba(60,40,40,.25);border:3px solid #ffcf7a;animation:inPop .35s cubic-bezier(.2,1.5,.4,1) both;font:600 14px/1.45 system-ui,sans-serif;color:#5d554b}
-#intro.mon .box{border-color:#f08a7a}
-@keyframes inPop{from{transform:translateY(30px) scale(.8);opacity:0}to{transform:none;opacity:1}}
-#intro .tag{font:900 11px/1 system-ui,sans-serif;color:#e0805a;letter-spacing:.08em}
-#intro b{display:block;margin:3px 0 2px;font:900 19px/1.15 'Black Han Sans',system-ui,sans-serif;color:#5d4a40}
-#intro .go{display:block;margin-top:4px;text-align:right;font:800 11px/1 system-ui,sans-serif;color:#b09a80;animation:hsBlink 1.4s ease-in-out infinite}`; document.head.appendChild(css);
-  const ov=document.createElement('div'); ov.id='intro'; ov.hidden=true; ov.innerHTML='<div class="box"><span class="tag"></span><b></b><span class="tx"></span><span class="go"></span></div>'; document.body.appendChild(ov);
-  const close=()=>{ if(!INTRO.on||performance.now()-INTRO.t0<450) return; INTRO.on=null; INTRO.cool=1.6; ov.hidden=true; if(AC) bell(7,AC.currentTime,0.08); };
-  ov.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); close(); });
-  window.addEventListener('keydown',e=>{ if(INTRO.on&&(e.key===' '||e.key==='Enter')) close(); });
-  window.introOpen=function(it,p){ INTRO.on={it,p}; INTRO.t0=performance.now(); PROG.seen=PROG.seen||{}; PROG.seen['i_'+it.k]=1; saveProg(); if(press){ press=null; pressStop(); }
-    ov.classList.toggle('mon',!!it.mon); ov.querySelector('.tag').textContent=tr(it.mon?'inNewMon':'inNew'); ov.querySelector('b').textContent=nm(it.n); ov.querySelector('.tx').textContent=nm(it.d); ov.querySelector('.go').textContent=tr('inGo'); ov.hidden=false;
-    if(AC){ const q=AC.currentTime; bell(it.mon?2:5,q,0.12); bell(it.mon?6:9,q+0.1,0.12); } vib(12); };
+Object.assign(I18N.en,{inNew:'NEW',inNewMon:'NEW MONSTER',inReset:'Show tips again',inResetDone:'Tips will show again'});
+Object.assign(I18N.ko,{inNew:'처음 보는 것',inNewMon:'새 몬스터',inReset:'도움말 다시 보기',inResetDone:'도움말을 처음부터 다시 보여 줄게'});
+// 상용 게임처럼 흐름을 끊지 않는다: 게임은 멈추지 않고, 나타나는 순간만 잠깐 느려진다.
+// 오른쪽 위에 그 물건을 잘라 낸 그림과 이름, 다루는 법을 띄우고, 읽을 시간(글자 수로 계산)이 지나면 저절로 사라진다. 눌러서 먼저 닫을 수도 있다.
+{ const ov=document.createElement('div'); ov.id='intro'; ov.hidden=true; ov.innerHTML='<div class="thumb"></div><div class="txt"><span class="tag"></span><b></b><span class="tx"></span></div><i class="bar"></i>'; document.body.appendChild(ov);
+  const Q=[]; let left=0, dur=1;
+  const hide=()=>{ if(!INTRO.on) return; INTRO.on=null; INTRO.cool=0.8; ov.classList.remove('in'); setTimeout(()=>{ if(!INTRO.on) ov.hidden=true; },260); };
+  ov.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); hide(); });
+  // 화면 그림에서 그 물건 둘레를 잘라 작은 그림으로
+  const snap=(p)=>{ const c=document.createElement('canvas'); c.width=c.height=112; const g=c.getContext('2d'); try{ const sp=w2s(p.x,p.y), k=cv.width/W, R=Math.max(46,p.r*S*cam.z*1.15); g.drawImage(cv,(sp[0]-R)*k,(sp[1]-R)*k,R*2*k,R*2*k,0,0,112,112); }catch(_){ } return c; };
+  window.introOpen=function(it,p){ PROG.seen=PROG.seen||{}; PROG.seen['i_'+it.k]=1; saveProg(); Q.push({it,p,img:snap(p)}); if(!INTRO.on) next(); };
+  function next(){ const m=Q.shift(); if(!m) return; const {it,p,img}=m; INTRO.on={it,p}; const len=nm(it.n).length+nm(it.d).length; dur=clamp(2.4+len*0.075,3.6,7.5); left=dur;
+    ov.className=it.mon?'mon':''; const th=ov.querySelector('.thumb'); th.innerHTML=''; th.appendChild(img); ov.querySelector('.tag').textContent=tr(it.mon?'inNewMon':'inNew'); ov.querySelector('b').textContent=nm(it.n); ov.querySelector('.tx').textContent=nm(it.d);
+    ov.hidden=false; requestAnimationFrame(()=>ov.classList.add('in')); slowT=Math.max(slowT,0.45);
+    if(AC){ const q=AC.currentTime; bell(it.mon?2:5,q,0.1); bell(it.mon?6:9,q+0.09,0.1); } vib(10); }
+  window.introTick=function(dt){ if(!INTRO.on){ if(Q.length&&INTRO.cool<=0) next(); return; } if(paused) return; left-=dt; ov.querySelector('.bar').style.transform='scaleX('+Math.max(0,left/dur)+')'; if(left<=0||stage.cleared||titleOn) hide(); };
+  window.introHide=hide;
   // 설정: 도움말 다시 보기
   const st=document.getElementById('stog'); if(st){ const b=document.createElement('button'); b.id='s_bTips'; b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#5d554b" stroke-width="2"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6" fill="none" stroke="#5d554b" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.2" fill="#5d554b"/></svg><span></span>'; st.appendChild(b);
     const sync=()=>{ b.querySelector('span').textContent=tr('inReset'); }; sync(); const _al=applyLang; applyLang=function(){ _al(); sync(); };
     b.onclick=()=>{ for(const k of Object.keys(PROG.seen||{})) if(k.startsWith('i_')) delete PROG.seen[k]; saveProg(); showNote(tr('inResetDone'),1800); }; } }
-// 설명이 떠 있는 동안 게임을 멈춘다(그리기는 계속해서 그 물건이 빛나는 모습이 보인다)
-step=(function(_s){ return function(dt){ if(INTRO.on) return; return _s(dt); }; })(step);
+{ const _ll=loadLevel; loadLevel=function(id){ if(window.introHide) introHide(); INTRO.cool=1.2; _ll(id); }; }
 // 실제 화면에서만 살핀다(자동 테스트 브라우저에서는 띄우지 않는다)
-render=(function(_r){ return function(dt){ _r(dt);
-    if(INTRO.on||(navigator.webdriver&&!window.__introTest)||window.__qaNoIntro) return; INTRO.cool-=dt||0;
+render=(function(_r){ return function(dt){ _r(dt); dt=dt||0;
+    if((navigator.webdriver&&!window.__introTest)||window.__qaNoIntro) return; INTRO.cool-=dt; introTick(dt); if(INTRO.on) return;
     if(INTRO.cool>0||titleOn||paused||!LV||LV.boss||LV.id==='play'||stage.cleared||MECH.ending||(state!=='shell'&&state!=='flesh')) return;
     if(typeof BOOK!=='undefined'&&BOOK.on) return; const hit=introScan(); if(hit) introOpen(hit.it,hit.p); }; })(render);
-// 설명하는 물건 둘레에 반짝이는 고리와 화살표
-drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); const I=INTRO.on; if(!I) return; const p=I.p, o=p.o; const x=o?o.x:p.x, y=o?o.y:p.y, r=p.r;
-    ctx.save(); const k=0.5+0.5*Math.sin(performance.now()/160); ctx.strokeStyle=I.it.mon?'rgba(240,110,90,'+(0.55+0.4*k)+')':'rgba(255,200,90,'+(0.55+0.4*k)+')'; ctx.lineWidth=6; ctx.setLineDash([12,9]); ctx.lineDashOffset=-performance.now()/30; ctx.beginPath(); ctx.arc(x,y,r+6*k,0,TAU); ctx.stroke(); ctx.setLineDash([]);
-    const ay=y-r-30-8*k; ctx.fillStyle=I.it.mon?'#f06e5a':'#ffb84d'; ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x,ay+22); ctx.lineTo(x-16,ay); ctx.lineTo(x-6,ay); ctx.lineTo(x-6,ay-18); ctx.lineTo(x+6,ay-18); ctx.lineTo(x+6,ay); ctx.lineTo(x+16,ay); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }; })(drawMechFront);
+// 설명하는 물건 둘레에 고리와 화살표(설명이 떠 있는 동안 따라다닌다)
+drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); const I=INTRO.on; if(!I) return; const p=I.p, o=p.o; if(o&&!o.alive) return; const x=o?o.x:p.x, y=o?o.y:p.y, r=p.r;
+    ctx.save(); const k=0.5+0.5*Math.sin(performance.now()/160), col=I.it.mon?'240,110,90':'255,190,80'; ctx.strokeStyle='rgba('+col+','+(0.55+0.4*k)+')'; ctx.lineWidth=5; ctx.setLineDash([12,9]); ctx.lineDashOffset=-performance.now()/30; ctx.beginPath(); ctx.arc(x,y,r+6*k,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    const ay=y-r-26-7*k; ctx.fillStyle='rgb('+col+')'; ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x,ay+20); ctx.lineTo(x-14,ay); ctx.lineTo(x-5,ay); ctx.lineTo(x-5,ay-15); ctx.lineTo(x+5,ay-15); ctx.lineTo(x+5,ay); ctx.lineTo(x+14,ay); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }; })(drawMechFront);
 window.__g.introScan=()=>{ const h=introScan(); return h&&h.it.k; }; window.__g.INTRO=INTRO;
