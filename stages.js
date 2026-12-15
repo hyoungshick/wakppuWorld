@@ -130,7 +130,7 @@ defStage('s23',{en:'Swamp Scales',ko:'늪 위의 저울'},{
     GL(M.s1-620,M.s1-90,7,40); scale(M.s1,6,M.s1+500,260); thick(M.s1+760,90,120,2,{friend:2});
     spring(M.sp1); GA(M.sp1+100,M.sp1+500,6,50,30); GL(M.s2-520,M.s2-90,6,40); scale(M.s2,9,M.s2+600,300); GL(M.s2+700,M.s2+1000,3); hid(M.s2+300,330);
     spring(M.sp2); dripper(M.sp2+300,280,2,0); GA(M.sp2+100,M.s3-100,6,50,30); GL(M.s3-520,M.s3-90,6,40); scale(M.s3,11,M.s3+520,300);
-    stickyWall(M.w1,gY(M.w1)-300,360,56); rocks.push({x:M.w1+56,y:gY(M.w1)-300,w:240,h:360}); orb(M.w1+180,400,30,{friend:1}); spring(M.sp3); zone('slow',M.sp3+100,M.sp3+400);
+    stickyWall(M.w1,gY(M.w1)-300,360,56); rocks.push({x:M.w1+56,y:gY(M.w1)-300,w:240,h:360}); orb(M.w1+180,520,30,{friend:1}); spring(M.sp3); zone('slow',M.sp3+100,M.sp3+400);
     GA(M.sp3+100,M.s4-100,6,50,30); GL(M.s4-520,M.s4-90,6,40); scale(M.s4,13,M.s4+550,320); hid(M.s4+800,0); thick(M.s4+800,96,120,3,{friend:0});
     spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+300,M.sp4+1500,7); }
 });
@@ -329,7 +329,7 @@ function nope(b,h){ solid(b,h,0.7); sndTock(1); b.inv=Math.max(b.inv,0.15); puff
 function bossDefeat(B,comp){ if(B.dead) return; B.dead=true; B.o.alive=false; const x=B.o.x, y=B.o.y;
   confetti(60); bursts.push({x,y,t:0,r:260,ring:true,gold:true}); sparkle(x,y,40); stop(0.2); shake=Math.max(shake,22); sndBurst(); vib([40,30,80]);
   if(comp){ if(!PROG.comps.includes(comp)) PROG.comps.push(comp); saveProg(); const c=COMPS[comp]; friends.push({x,y,vx:0,vy:-520,r:34,col:c.in,t:0,hops:0,sq:0,sung:false,notes:[0,2,4,7,9].slice(0,4)}); stage.cols.push(c.in); }
-  story('defeat'); setTimeout(()=>{ if(LV&&LV.boss&&!stage.cleared) clearStage(); },comp?3600:2000); }
+  story('defeat'); const run=RUN; setTimeout(()=>{ if(RUN===run&&LV&&LV.boss&&!stage.cleared) clearStage(); },comp?3600:2000); }
 
 // 1. 풍선 대장: 땅에 내려앉을 때 돌진, 떠 있을 때 아래에서 쏘아 맞히기, 어지러울 때 아무렇게나
 defBoss('b1',{music:'bgm_boss',

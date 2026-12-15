@@ -96,7 +96,7 @@ function stickTo(q,k,s){ q.stick={k,s}; q.wj=null; q.vx=0; q.vy=0; q.sq=0.6; q.w
 // 벽에서 뛰기: 꼭대기 가까이면 벽 위로 넘어가고, 아니면 위로 솟았다가 다시 붙는다
 function wallJump(q,dn){ const k=q.stick.k, s=q.stick.s, nearTop=q.y-k.y<110;
   q.stick=null; q.stickCd=0.14;
-  if(nearTop){ q.vx=-s*(260+120*dn); q.vy=-(560+320*dn); }
+  if(nearTop){ q.vx=-s*(260+120*dn); q.vy=-(560+320*dn); if(q.y<k.y+q.r*0.5) q.y=k.y-q.r-4; }   // 모서리에 걸친 채 뛰면 벽에 막혀 제자리에서만 튀므로, 꼭대기 위로 올려서 넘긴다
   else { q.vx=s*(40+40*dn); q.vy=-(520+720*dn)*SKIN.kick; q.wj={k,s,t:1.2}; }
   q.sv+=5; q.wob=1; sndBoing(dn); }
 function freeze(q){ if(q.frz>0.5) return; q.frz=2.4; puff(q.x,q.y,10,'rgba(210,235,255,.95)',160,0.6,6,120); sndSnap(); sndCrack(0,0.6); vib([8,30,8]); setFace('shock',1); }
@@ -140,9 +140,10 @@ function melt(){ puff(ball.x,ball.y-ball.r,14,'rgba(255,240,225,.9)',160,0.8,7,-
 function scale(x,need,gateX,gateH){ const gy=gY(x); const pan={x:x-80,y:gy-3,w:160,h:30,pan:true}; rocks.push(pan);
   const gate={x:gateX-24,y:gY(gateX)-gateH,w:48,h:gateH+40,gate:true}; rocks.push(gate);
   const s={x,need,pan,gate,y0:pan.y,gy0:gate.y,down:0,hold:0,open:false,wob:0}; MECH.scales.push(s); return s; }
-function stepScales(dt){ for(const s of MECH.scales){ const on=state==='shell'&&Math.abs(ball.x-s.x)<s.pan.w/2+4&&ball.y+ball.r>s.pan.y-30-s.down;
-    if(on&&!s.open&&ball.size<s.need) ball.vx*=1-3*dt;
-    const heavy=on&&ball.size>=s.need, tgt=s.open?52:heavy?52:on?12:0; s.down+=(tgt-s.down)*Math.min(1,dt*6); s.pan.y=Math.max(gY(s.x-92),gY(s.x+92))-3+s.down;
+function stepScales(dt){ for(const s of MECH.scales){ // 껍질이 벗겨진 속살도 무게는 같다: 속살로 지나가도 문이 열려야 막히지 않는다
+    const bd=state==='shell'?ball:(state==='flesh'&&drops[0])||null, sz=bd?curSize():0, on=!!bd&&Math.abs(bd.x-s.x)<s.pan.w/2+4&&bd.y+bd.r>s.pan.y-30-s.down;
+    if(on&&!s.open&&sz<s.need) bd.vx*=1-3*dt;
+    const heavy=on&&sz>=s.need, tgt=s.open?52:heavy?52:on?12:0; s.down+=(tgt-s.down)*Math.min(1,dt*6); s.pan.y=Math.max(gY(s.x-92),gY(s.x+92))-3+s.down;
     if(on&&!heavy){ s.wob+=dt; if(s.wob>0.5){ s.wob=0; s.pan.y-=2; sndTock(0.5); } }
     if(heavy&&!s.open){ s.hold+=dt; if(s.hold>=0){ s.open=true; story('scale'); sndThud(1); sndCreak(); shake=Math.max(shake,10); vib([30,40,50]); sparkle(s.x,s.pan.y,14); } } else if(!heavy) s.hold=0;
     const gt=s.open?s.gy0-620:s.gy0; s.gate.y+=(gt-s.gate.y)*Math.min(1,dt*3); } }

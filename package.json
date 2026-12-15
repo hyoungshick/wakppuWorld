@@ -5,7 +5,9 @@
   "description": "Wak & Roll: a squishy, crunchy side-scrolling action game by HERSOFT",
   "scripts": {
     "build:www": "node scripts/sync-mobile.js",
-    "mobile:sync": "npm run build:www && npx cap sync android"
+    "mobile:sync": "npm run build:www && npx cap sync android",
+    "qa": "node tools/qa/check.js",
+    "qa:bot": "node tools/qa/bot.js"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.0"

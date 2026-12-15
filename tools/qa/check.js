@@ -1,0 +1,35 @@
+// Regression checks for bugs found in review. Run: npm run qa   (needs playwright and Chrome; set CHROME to the browser path)
+const path=require('path'); let pw; try{ pw=require('playwright'); }catch(_){ pw=require('/opt/npm-tools/node_modules/playwright'); }
+const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
+(async()=>{ const b=await pw.chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
+  const pg=await b.newPage({viewport:{width:844,height:390}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+  await pg.goto(URL); await pg.waitForTimeout(500);
+  const R=await pg.evaluate(()=>{ const out={fail:[]}; const g=__g, F=(m)=>out.fail.push(m); beatNow=()=>T/BEAT;
+    const ids=[]; for(const w of ORDER) for(const id of w) ids.push(id);
+    // 1. every level loads; soldiers stay near home; hidden friends: three, apart; no squeeze traps
+    for(const id of ids){ try{ g.startLevel(id); }catch(e){ F(id+' load '+e.message); continue; } const L=LV;
+      const home=waxes.filter(o=>o.type==='soldier'&&!o.boss).map(o=>[o,o.kind==='grunt'||!o.kind?o.x0:o.fx]);
+      for(let i=0;i<120*8;i++) g.step(1/120);
+      for(const [o,x] of home){ const lim=o.kind==='roller'?1400:o.kind==='flyer'?400:Math.max(o.range||0,o.prange||0)+60; if(Math.abs(o.x-x)>lim) F(id+' '+(o.kind||'soldier')+' drifted '+Math.round(o.x-x)); }
+      if(!L.boss){ const hs=waxes.filter(o=>o.type==='cage'&&o.hidden); if(hs.length!==3) F(id+' hidden='+hs.length);
+        for(let i=0;i<hs.length;i++) for(let j=i+1;j<hs.length;j++) if(Math.hypot(hs[i].x-hs[j].x,hs[i].y-hs[j].y)<200) F(id+' hidden overlap at '+Math.round(hs[i].x));
+        if(new Set(hs.map(o=>o.hi)).size!==hs.length) F(id+' hidden ids'); }
+      // squeeze: a walkable gap under a non-low rock that narrows below the largest ball (108) while still open (>8)
+      for(const k of rocks){ if(k.low||k.h>1400||k.pan||k.gate||k.key||k.bgate||k.candle||k.teach) continue; let prev=null; for(let x=k.x;x<=k.x+k.w;x+=25){ const gap=gY(x)-(k.y+k.h); if(gap>8&&gap<100&&prev!==null&&prev>=100) { F(id+' squeeze under rock at '+Math.round(x)+' gap '+Math.round(gap)); break; } prev=gap; } } }
+      // a wax floating just above a walkable rock top blocks the soft body, which cannot break it there
+      for(const k of rocks){ if(k.h>1400||k.w<120||k.pan||k.gate||k.key||k.bgate) continue; for(const o of waxes){ if(o.type==='soldier'||o.type==='plate'||o.x<k.x||o.x>k.x+k.w) continue; const half=o.round?o.r:o.h/2, gap=k.y-(o.y+half); if(gap>6&&gap<125&&k.y<gY(o.x)-60) F(id+' wax blocks rock top at '+Math.round(o.x)+' gap '+Math.round(gap)); } }
+    // 2. signature scenes are present
+    for(const [id,k] of Object.entries(SIGNATURE)){ if(!(LEVELS[id].M.pieces||[]).some(p=>p.k===k)) F('signature '+k+' missing in '+id); }
+    // 3. fever fires once per 20-combo and not again without new kills
+    g.startLevel('s12'); for(let i=0;i<60;i++) g.step(1/120); combo=20; comboT=2; let fires=0, was=false; for(let i=0;i<120*16;i++){ g.step(1/120); if(FV.on&&!was) fires++; was=FV.on; } if(fires!==1) F('fever fired '+fires+' times'); if(combo!==0) F('combo not reset: '+combo);
+    // 4. on-beat judgement needs a real launch
+    g.startLevel('s12'); for(let i=0;i<120;i++) g.step(1/120); ball.y-=400; ball.gT=1; ball.on=false; const p0=GSX.perfects; T=Math.round(T/BEAT)*BEAT; doRelease({depth:DMAX,wx:ball.x+100,hold:0.5}); if(GSX.perfects!==p0) F('on-beat counted without a launch');
+    return out; });
+  // 5. boss: a clear timer from an earlier run must not clear a restarted fight
+  const boss=await pg.evaluate(async()=>{ __g.startLevel('b1'); for(let i=0;i<60;i++) __g.step(1/120); bossDefeat(MECH.boss,null); __g.startLevel('b1'); await new Promise(r=>setTimeout(r,2600)); return {cleared:stage.cleared,alive:!MECH.boss.dead}; });
+  if(boss.cleared||!boss.alive) R.fail.push('boss restart auto-clear '+JSON.stringify(boss));
+  // 6. progress is saved at the moment of clearing
+  const sv=await pg.evaluate(()=>{ localStorage.removeItem('wakppu.prog'); for(const k in PROG.st) delete PROG.st[k]; PROG.hid={}; __g.startLevel('s12'); for(let i=0;i<60;i++) __g.step(1/120); stage.hidBits=5; clearStage(); const p=JSON.parse(localStorage.getItem('wakppu.prog')||'{}'); return {st:p.st&&p.st.s12,hid:p.hid&&p.hid.s12,v:villageCount()}; });
+  if(!sv.st||!(sv.st.b&1)||sv.hid!==5||sv.v!==2) R.fail.push('save at clear '+JSON.stringify(sv));
+  if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
+  console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();

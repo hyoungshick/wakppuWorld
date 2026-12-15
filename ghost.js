@@ -1,7 +1,7 @@
 // ════════ 최고 기록 고스트: 가장 빨랐던 내 판이 반투명하게 함께 달린다 ════════
 'use strict';
-Object.assign(I18N.en,{ghostOn:'Best-run ghost On',ghostOff:'Best-run ghost Off',bestTag:'BEST'});
-Object.assign(I18N.ko,{ghostOn:'최고 기록 고스트 켬',ghostOff:'최고 기록 고스트 끔',bestTag:'최고'});
+Object.assign(I18N.en,{ghostOn:'Ghost On',ghostOff:'Ghost Off',bestTag:'BEST'});
+Object.assign(I18N.ko,{ghostOn:'고스트 켬',ghostOff:'고스트 끔',bestTag:'최고'});
 const GH={rec:[],cur:null,k:0,on:true,DT:0.12};
 try{ GH.on=localStorage.getItem('wakppu.ghost')!=='0'; }catch(_){ }
 function ghLoad(id){ try{ const s=localStorage.getItem('wakppu.gh.'+id); if(s){ const o=JSON.parse(s); if(o&&o.p&&o.p.length>8) return o; } }catch(_){ } return null; }

@@ -10,7 +10,7 @@ const FOEINFO={
   flyer:{col:'#fbe4ee',name:{en:'Fluff Bat',ko:'솜털 박쥐'}},
   stomper:{col:'#e9e1fb',name:{en:'Keycap Thumper',ko:'키캡 쿵쿵이'}},
   guard:{col:'#e6dcf6',name:{en:'Beat Guard',ko:'박자 경비'}} };
-function foe(kind,x,extra){ const o=soldier(x,Object.assign({range:0,col:FOEINFO[kind].col},extra||{})); o.kind=kind; o.nodraw=true; o.fx=x; o.t=rnd(0,2); o.dir=-1; o.phs='idle'; o.yy=0; FOES.push(o); return o; }
+function foe(kind,x,extra){ const o=soldier(x,Object.assign({range:0,col:FOEINFO[kind].col},extra||{})); o.prange=o.range; o.range=0; o.kind=kind; o.nodraw=true; o.fx=x; o.t=rnd(0,2); o.dir=-1; o.phs='idle'; o.yy=0; FOES.push(o); return o; }
 function foeHurt(o,b,h){ solid(b,h,0.5); b.vx=(Math.sign(b.x-o.x)||1)*380; b.vy=-420; o.pop=1.15; if(b.inv<=0) hurtShell(Math.sign(b.x-o.x)||1,b.x-h.nx*b.r,b.y-h.ny*b.r); return 'done'; }
 function foeBreak(o,b,h){ o.thr=-1; return 'default'; }
 function plainHurt(o,b,h){ solid(b,h,0.45); o.pop=1.12; if(b.inv<=0) hurtShell(Math.sign(b.x-o.x)||1,b.x-h.nx*b.r,b.y-h.ny*b.r); return 'done'; }
@@ -34,10 +34,10 @@ function guard(x,extra){ const o=foe('guard',x,extra); o.shield=1;
   o.onHit=(b,h,pw)=>{ const front=(b.x-o.x)*o.dir>0; if(front&&o.shield>0.5){ solid(b,h,0.9); b.vx=Math.sign(b.x-o.x)*520; b.vy=-380; o.pop=1.1; clickSnd&&clickSnd(1); sparkle(o.x+o.dir*o.r,o.y,4); return 'done'; } return pw>SOLDIER_THR*0.55?foeBreak(o,b,h):'default'; }; return o; }
 
 function stepFoes(dt){ const f=focus(), fx=f.x;
-  for(const o of FOES){ if(!o.alive) continue; o.t+=dt; const gy=gY(o.x);
+  for(const o of FOES){ if(!o.alive){ if(o.kind!=='grunt'){ o.x0=o.fx; o.phs=o.kind==='stomper'?'up':'idle'; } continue; } o.t+=dt; const gy=gY(o.x);
     if(o.kind==='hopper'){ const P=1.25, u=((o.t+o.ph)%P)/P, air=u<0.55?Math.sin(u/0.55*Math.PI):0; const was=o.yy; o.yy=air*150; if(was>8&&o.yy<=8){ o.pop=1.22; if(Math.abs(o.x-fx)<700) sndThud(0.25); puff(o.x,gy,3,'rgba(255,248,236,.7)',60,0.3,4,100); } if(was<=1&&o.yy>1) o.pop=0.82;
       o.y=gy-o.r-o.yy; o.dir=Math.sign(fx-o.x)||-1; }
-    else if(o.kind==='snail'){ o.x+=o.dir*26*dt; if(Math.abs(o.x-o.fx)>o.range){ o.x=o.fx+Math.sign(o.x-o.fx)*o.range; o.dir*=-1; } o.y=gY(o.x)-o.r; }
+    else if(o.kind==='snail'){ o.x+=o.dir*26*dt; if(Math.abs(o.x-o.fx)>o.prange){ o.x=o.fx+Math.sign(o.x-o.fx)*o.prange; o.dir*=-1; } o.y=gY(o.x)-o.r; }
     else if(o.kind==='grunt'){ o.y=gy-o.r; }
     else if(o.kind==='roller'){ if(o.phs==='idle'){ o.x+=(o.fx-o.x)*Math.min(1,dt*2); if(Math.abs(fx-o.x)<620&&Math.abs(f.y-o.y)<260){ o.phs='wind'; o.t=0; o.dir=Math.sign(fx-o.x)||-1; } }
       else if(o.phs==='wind'){ o.spin-=o.dir*dt*6; if(o.t>0.45){ o.phs='roll'; o.t=0; o.v=0; } }
@@ -57,7 +57,8 @@ function stepFoes(dt){ const f=focus(), fx=f.x;
       else if(o.phs==='down'){ if(o.t>1.3){ o.phs='up'; o.t=0; } }
       o.x=o.fx; o.y=gy-o.r-o.yy; }
     else if(o.kind==='guard'){ o.dir=Math.sign(fx-o.x)||-1; const bp=beatNow(), up=Math.floor(bp)%2===0; o.shield+=((up?1:0)-o.shield)*Math.min(1,dt*14); o.y=gy-o.r; }
-    o.x0=o.x; } }
+    if(o.kind!=='grunt') o.x0=o.x; } }   // 굳덩이는 stepWax가 제자리(x0) 둘레로 순찰시킨다. x0을 건드리면 이동이 쌓여 멀리 달아난다
+
 { const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepFoes(dt); }; }
 
 // ───────── 그리기

@@ -5,10 +5,12 @@ Object.assign(I18N.ko,{village:'마을',vCount:n=>'돌아온 친구 '+n+' / 60',
 const VMILE=[5,10,20,30,45,60];
 const VIL={on:false,t:0,hop:{},n:0,beat:-1};
 function villageCount(){ let q=null; try{ q=new URLSearchParams(location.search).get('vil'); }catch(_){ } if(q!==null&&q!=='') return clamp(+q||0,0,60);
-  let n=0; const H2=PROG.hid||{}; for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; n+=Math.max(H2[id]||0,(stBits(id)&4)?3:0); } return Math.min(60,n); }
+  let n=0; const H2=PROG.hid||{}; for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; n+=pop3(hidBitsOf(id)); } return Math.min(60,n); }
 // 클리어할 때 그 판에서 구한 숨은 친구 수를 남긴다(셋을 다 못 구해도 마을에는 온다)
-clearStage=(function(_cs){ return function(){ const was=stage.cleared, id=LV&&LV.id, boss=LV&&LV.boss, h=Math.min(3,stage.hidden|0), n0=villageCount(); const r=_cs();
-    if(!was&&stage.cleared&&id&&!boss&&id!=='play'){ PROG.hid=PROG.hid||{}; if(h>(PROG.hid[id]||0)){ PROG.hid[id]=h; } const n1=villageCount(); if(VMILE.some(m=>n0<m&&n1>=m)) PROG.vnew=1; saveProg(); VIL.n=n1; } return r; }; })(clearStage);
+clearStage=(function(_cs){ return function(){ const was=stage.cleared, id=LV&&LV.id, boss=LV&&LV.boss, n0=villageCount();
+    if(!was&&id&&!boss&&id!=='play'){ PROG.hid=PROG.hid||{}; PROG.hid[id]=(hidBitsOf(id)|(stage.hidBits|0))&7; }
+    const r=_cs();
+    if(!was&&stage.cleared&&id&&!boss&&id!=='play'){ const n1=villageCount(); if(VMILE.some(m=>n0<m&&n1>=m)) PROG.vnew=1; saveProg(); VIL.n=n1; } return r; }; })(clearStage);
 
 { const st=document.createElement('style'); st.textContent=`
 #village{position:fixed;inset:0;z-index:6;-webkit-tap-highlight-color:transparent}
@@ -54,8 +56,8 @@ function drawVillage(dt){ VIL.t+=dt; const t=VIL.t, n=VIL.n, u=U(); ctx.setTrans
     const lx=W*0.74, ly=H*0.69; ctx.strokeStyle='#8fc6ff'; ctx.lineWidth=7*u; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(lx-26*u,ly-40*u); ctx.quadraticCurveTo(lx,ly-36*u,lx+30*u,ly+8*u); ctx.stroke(); ctx.strokeStyle='#d9b88f'; ctx.lineWidth=4*u; ctx.beginPath(); ctx.moveTo(lx-28*u,ly-40*u); ctx.lineTo(lx-28*u,ly+10*u); ctx.stroke(); }
   // 친구들
   const order=[]; for(let i=0;i<Math.min(60,n);i++) order.push(i); order.sort((a,b)=>vilSpot(a,u)[1]-vilSpot(b,u)[1]);
-  for(const i of order){ const p=vilSpot(i,u), play=n>=10, hp=VIL.hop[i]!==undefined?t-VIL.hop[i]:9, tap=hp<0.6?Math.sin(hp/0.6*Math.PI)*34*u:0, j=play?Math.abs(Math.sin(t*(2.4+hsh(i)*1.6)+i))*9*u:0, wx=play?Math.sin(t*0.5+i*2.1)*10*u:0;
-    bkMallang(p[0]+wx,p[1]-j-tap,13*u,FRIENDC[i%7],{face:(play||hp<1)?'happy':'',sq:tap?0:(play?(1-j/(9*u))*0.08:0),blink:((t*0.3+hsh(i))%1)>0.94}); if(hp<0.8) bkNote(p[0]+12*u,p[1]-30*u-hp*40*u,14*u,1-hp/0.8,FRIENDC[(i+3)%7]); }
+  for(const i of order){ const p=vilSpot(i,u), play=n>=10, hp=VIL.hop[i]!==undefined?t-VIL.hop[i]:9, tap=(hp>=0&&hp<0.6)?Math.sin(hp/0.6*Math.PI)*34*u:0, j=play?Math.abs(Math.sin(t*(2.4+hsh(i)*1.6)+i))*9*u:0, wx=play?Math.sin(t*0.5+i*2.1)*10*u:0;
+    bkMallang(p[0]+wx,p[1]-j-tap,13*u,FRIENDC[i%7],{face:(play||(hp>=0&&hp<1))?'happy':'',sq:tap?0:(play?(1-j/(9*u))*0.08:0),blink:((t*0.3+hsh(i))%1)>0.94}); if(hp>=0&&hp<0.8) bkNote(p[0]+12*u,p[1]-30*u-hp*40*u,14*u,1-hp/0.8,FRIENDC[(i+3)%7]); }
   // 주인공: 광장 한가운데
   { const hp=VIL.hop[Math.min(60,n)]!==undefined?t-VIL.hop[Math.min(60,n)]:9, tap=hp<0.6?Math.sin(hp/0.6*Math.PI)*40*u:0, x=W/2, y=H*0.74-tap-Math.abs(Math.sin(t*2))*4*u, r=30*u;
     bkMallang(x,y,r,'#8fdcc5',{shell:true,crack:true,glow:n>=5,face:n>0?'happy':''}); if(n>=60) drawCrown(x,y-r*0.95,r*0.5); }

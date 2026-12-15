@@ -5,7 +5,7 @@ Object.assign(I18N.ko,{perfectJ:'완벽!',greatJ:'좋아!',feverT:'피버!',chal
 
 // ───────── 스테이지 기록
 const GSX={maxCombo:0,burstBest:0,perfects:0,resp:0,caught:0,lastState:''};
-{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{maxCombo:0,burstBest:0,perfects:0,resp:0,caught:0,lastState:''}); FV.on=false; FV.t=0; _ll(id); placeHidden(LEVELS[id]); }; }
+{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{maxCombo:0,burstBest:0,perfects:0,resp:0,caught:0,lastState:''}); FV.on=false; FV.armed=true; FV.t=0; _ll(id); placeHidden(LEVELS[id]); }; }
 // ───────── 스테이지별 특별 도전(세 번째 도장 자리였던 크기 20을 대신한다)
 const L2c=(en,ko)=>({en,ko});
 const CHAL={
@@ -42,15 +42,13 @@ burstShell=(function(_bs){ return function(byHit,ix,iy){ const b0=stats.broken; 
 
 // ───────── 박자 판정: PERFECT(±50ms), GREAT(±100ms). 놓쳐도 벌점은 없다
 const JUDGE=[];
-doRelease=(function(_dr){ return function(p){ const err=Math.abs(beatErr())*BEAT, pre=state; const dn=_dr(p); const f=focus();
-    if(dn>0.2&&(pre==='shell'||pre==='flesh')&&(f.vy||0)<-200){ let k=''; if(err<0.05) k='perfectJ'; else if(err<0.1) k='greatJ';
-      if(k){ JUDGE.push({x:f.x,y:f.y-60,t:0,k}); if(k==='perfectJ'){ GSX.perfects++; fever=Math.min(1,fever+0.15); feverT=T; FV.g=Math.min(1,(FV.g||0)+0.08); } else { fever=Math.min(1,fever+0.06); feverT=T; } } }
-    return dn; }; })(doRelease);
+doRelease=(function(_dr){ return function(p){ const dn=_dr(p); if(REL.fired&&REL.g>0){ const f=focus(), k=REL.g===2?'perfectJ':'greatJ'; JUDGE.push({x:f.x,y:f.y-60,t:0,k}); GSX.perfects++;
+      if(REL.g===2){ fever=Math.min(1,fever+0.15); feverT=T; } else { fever=Math.min(1,fever+0.06); feverT=T; } } return dn; }; })(doRelease);
 
 // ───────── 궤적 예측: 실제 발사와 같은 배율(박자 보너스, 동료, 튕기는 땅)을 쓴다
 predict=(function(_pr){ return function(){ if(!press||press.hold<0.1) return null;
   const src=state==='shell'?ball:(state==='flesh'&&drops.length?drops.reduce((a,b)=>b.m>a.m?b:a):null); if(!src||src.gT>0.13||Math.abs(src.x-press.wx)>330) return null;
-  const dn=press.depth/DMAX, ob=dn>0.2&&Math.abs(beatErr())*BEAT<0.09, m=(ob?1.12:1)*kickMul(src);
+  const dn=press.depth/DMAX, gr=beatGrade(dn), ob=gr>0, m=BEATM[gr]*kickMul(src);
   const kk=ledgeAssist(src,press.wx,kickOf(src.x,press.wx,press.depth),dn); const D=d.slice(), V=vd.slice();
   const b={x:src.x,y:src.y,vx:src.vx+kk[0]*m,vy:Math.min(src.vy,0)+kk[1]*m,r:src.r,on:true,dent:0}; const pts=[]; let left=false, land=null, hit=null; const e=state==='shell'?0.12:0.02;
   for(let s=0;s<130;s++){ stepTerrain(D,V,null,0,[],STEP); b.vy+=G*STEP; b.x+=b.vx*STEP; b.y+=b.vy*STEP; const c=collideGround(b,D,V,e);
@@ -64,7 +62,7 @@ function drawPredict(){ if(!press||hitstop>0) return; const pts=predict(); if(!p
   if(pts.hit){ const o=pts.hit.o, rad=(o.round?o.r:Math.max(o.w,o.h)/2)+10; ctx.strokeStyle=pts.hit.ok?'rgba(80,200,120,.95)':'rgba(236,90,90,.95)'; ctx.lineWidth=4; ctx.setLineDash([8,6]); ctx.lineDashOffset=-T*40; ctx.beginPath(); ctx.arc(o.x,o.y,rad,0,TAU); ctx.stroke(); ctx.setLineDash([]); } }
 
 // ───────── 콤보 단계와 피버
-const FV={on:false,t:0,g:0,lastBeat:-1};
+const FV={on:false,armed:true,t:0,g:0,lastBeat:-1};
 function stepCombo(dt){ const f=focus();
   // 10콤보: 빨라지고 음악 위에 종소리가 얹힌다
   if(combo>=10&&state==='shell'){ const sp=Math.hypot(ball.vx,ball.vy); if(sp<900&&ball.on) ball.vx+=Math.sign(ball.vx||1)*120*dt; }
@@ -72,8 +70,9 @@ function stepCombo(dt){ const f=focus();
   // 15콤보: 둘레의 씨앗이 저절로 끌려온다
   if(combo>=15||FV.on) for(const p of pickups){ if(p.alive&&!p.free&&Math.hypot(p.x-f.x,p.y-f.y)<520){ p.free=true; p.t=0.45; p.vx=(f.x-p.x)*1.2; p.vy=(f.y-p.y)*1.2-150; } }
   // 20콤보: 피버
-  if(!FV.on&&combo>=20&&state==='shell'){ FV.on=true; FV.t=6.5; say('yahoo',true); bubble(tr('feverT'),1.2); shake=Math.max(shake,8); vib([20,30,20,30,60]); if(AC){ const q=qt(); [0,4,7,12,16].forEach((n,i)=>bell(n,q+i*S16,0.18)); } }
-  if(FV.on){ FV.t-=dt; if(state!=='shell'||FV.t<=0){ FV.on=false; } else { ball.inv=Math.max(ball.inv,0.12); if(ball.cracks>0&&Math.random()<dt){ ball.cracks--; ball.crk.pop(); }
+  if(combo<20) FV.armed=true;
+  if(!FV.on&&FV.armed&&combo>=20&&state==='shell'){ FV.on=true; FV.armed=false; FV.t=6.5; say('yahoo',true); bubble(tr('feverT'),1.2); shake=Math.max(shake,8); vib([20,30,20,30,60]); if(AC){ const q=qt(); [0,4,7,12,16].forEach((n,i)=>bell(n,q+i*S16,0.18)); } }
+  if(FV.on){ FV.t-=dt; if(state!=='shell'||FV.t<=0){ FV.on=false; combo=0; comboT=0; } else { ball.inv=Math.max(ball.inv,0.12); if(ball.cracks>0&&Math.random()<dt){ ball.cracks--; ball.crk.pop(); }
       for(const o of waxes){ if(o.alive&&o.type==='thick'&&Math.abs(o.x-ball.x)<o.w/2+ball.r+20&&Math.abs(o.y-ball.y)<o.h/2+ball.r+20) o.hp=1; }
       if(Math.random()<dt*40) parts.push({x:ball.x+rnd(-ball.r,ball.r),y:ball.y+rnd(-ball.r,ball.r),vx:-ball.vx*0.2+rnd(-40,40),vy:rnd(-60,20),life:0.5,max:0.5,col:pick(['#ffd65a','#fff2b0','#ffb84d']),size:rnd(3,6),star:true,g:0}); } } }
 function drawComboTrail(){ if(state!=='shell') return; const lvl=FV.on?3:combo>=10?2:combo>=5?1:0; if(!lvl) return; const tr0=ball.trail||[]; if(tr0.length<3) return;
@@ -95,7 +94,7 @@ function stepChain(){ const f=focus(); let k=0;
       s.chain=0; s.vx*=0.3; s.vy*=-0.3; o.hp-=1; if(o.hp<=0) shatter(o,s.x,s.y,s.vx*2,s.vy*2-100); else { crackStage(o,s.x,s.y); } break; } } }
 
 // ───────── 숨은 친구: 출발점 왼쪽에 두지 않고, 갈림길 위나 높은 곳에 둔다. 스테이지마다 꼭 셋
-function placeHidden(L){ if(!L||L.boss||L.id==='s11'||L.id==='play') return;
+function placeHidden(L){ if(!L||L.boss||L.id==='play') return; if(L.id==='s11'){ const all=waxes.filter(o=>o.type==='cage'&&o.hidden).sort((a,b)=>a.x-b.x).slice(0,3), bits=hidBitsOf(L.id); all.forEach((o,i)=>{ o.hi=i; o.found=!!(bits>>i&1); o.was=o.found; }); stage.hidBits=bits; stage.hidden=pop3(bits); return; }
   const cages=waxes.filter(o=>o.alive&&o.type==='cage'&&o.hidden);
   const spots=[]; for(const p of (L.M.pieces||[])){ if(p.k==='fork') spots.unshift({x:p.x0+1180,up:420}); else if(p.k==='bowl'||p.k==='ramp'||p.k==='steps'||p.k==='waves') spots.push({x:(p.x0+p.x1)/2,up:360}); }
   if(!spots.length) spots.push({x:LEN*0.55,up:360});
@@ -103,7 +102,16 @@ function placeHidden(L){ if(!L||L.boss||L.id==='s11'||L.id==='play') return;
   for(const o of left){ const sp=spots[(si++)%spots.length]; moveCage(o,sp.x,sp.up); }
   let all=waxes.filter(o=>o.alive&&o.type==='cage'&&o.hidden);
   while(all.length>3){ const o=all[all.length-1]; o.alive=false; waxes.splice(waxes.indexOf(o),1); all.pop(); }
-  while(all.length<3){ const sp=spots[(si++)%spots.length]; const o=cage(sp.x,sp.up); all.push(o); } }
+  while(all.length<3){ const sp=spots[(si++)%spots.length]; const o=cage(sp.x,sp.up); all.push(o); }
+  // 같은 자리에 겹치지 않게 벌려 놓는다
+  const x0=L.start+500, x1=(L.exit||LEN)-500, fr=[0.5,0.25,0.75,0.4,0.6,0.15,0.85,0.33,0.66];
+  for(let i=1;i<all.length;i++){ if(!all.slice(0,i).some(o=>Math.abs(o.x-all[i].x)<450)) continue; for(const f of fr){ const x=x0+(x1-x0)*f; if(all.some(o=>o!==all[i]&&Math.abs(o.x-x)<450)) continue; if(Math.abs(gY(x)-gY(x-250))>380||Math.abs(gY(x)-gY(x+250))>380) continue; moveCage(all[i],x,340); break; } }
+  // 친구마다 번호를 주고, 전에 구한 친구는 구한 것으로 표시한다(여러 판에 걸쳐 모을 수 있다)
+  all.sort((a,b)=>a.x-b.x); const bits=hidBitsOf(L.id); all.forEach((o,i)=>{ o.hi=i; o.found=!!(bits>>i&1); o.was=o.found; }); stage.hidBits=bits; stage.hidden=pop3(bits); }
+function hidBitsOf(id){ let b=((PROG.hid||{})[id]|0)&7; if(stBits(id)&4) b=7; return b; }
+function pop3(b){ return (b&1)+(b>>1&1)+(b>>2&1); }
+function hidOK(){ if(LV&&LV.boss) return stage.hidden>=3; if(LV&&LV.id==='play') return stage.hidden>=3; return pop3(stage.hidBits|0)>=3; }
+if(PROG.hidv!==2){ const h=PROG.hid||{}; for(const k in h) h[k]=(1<<Math.min(3,h[k]|0))-1; PROG.hid=h; PROG.hidv=2; }
 function moveCage(o,x,up){ o.x=o.x0=x; o.up=up; const y=gY(x)-up; o.y=o.y0=y; o.float=up>0; }
 
 { const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepRecords(); stepCombo(dt); stepChain(); }; }

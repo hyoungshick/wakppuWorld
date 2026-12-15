@@ -207,12 +207,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 // ───────── 말: 영어와 한국어. 기본은 영어이고, 고른 말은 기기에 기억한다
 const I18N={
  en:{title:'Wak & Roll',logo:'WAK&ROLL',settings:'Settings',desc:'Press the squishy ground to roll, let go to launch, and smash the wax!<br>Best played sideways with sound on.',s11:'1-1 Cracked Morning',play:'Playground',playSub:'Roll and smash freely',
-  paused:'Paused',resume:'Resume',spring:'Back to Spring',restart:'Restart',refill:'Refill Wax',homeS:'Home',sndOn:'Sound On',sndOff:'Sound Off',vibOn:'Haptics On',vibOff:'Haptics Off',full:'Fullscreen',lang:'English',
-  rescue:'Back to Spring',clear:'Stage Clear!',goal:'Reach Goal',size:'Size',hidden:'Hidden Friends',newT:'NEW!',best:'BEST!',retry:'Retry',home:'Home',stamps:'Stamps',route:n=>'Stamps '+n+'/3 · 1-2 coming soon',
+  paused:'Paused',resume:'Resume',spring:'Back to Spring',restart:'Restart',refill:'Refill Wax',homeS:'World Map',sndOn:'Sound On',sndOff:'Sound Off',vibOn:'Haptics On',vibOff:'Haptics Off',full:'Fullscreen',lang:'English',
+  rescue:'Back to Spring',clear:'Stage Clear!',goal:'Reach Goal',size:'Size',hidden:'Hidden Friends',newT:'NEW!',best:'BEST!',retry:'Retry',home:'Map',stamps:'Stamps',route:n=>'Stamps '+n+'/3 · 1-2 coming soon',
   goalT:'GOAL!',combo:n=>n+' Combo!',rotate:'Turn your phone sideways for a wider view',novib:"This device or browser can't vibrate",refilled:'Wax refilled',toSpring:'Back at the nearest wax spring',nofull:'Fullscreen is not available here'},
  ko:{title:'Wak & Roll',logo:'WAK&ROLL',settings:'설정',desc:'말랑한 땅을 꾹 눌러 굴리고, 떼어서 쏘아 올려 왁스를 부숩니다.<br>가로 화면에서 소리를 켜고 하면 더 좋습니다.',s11:'1-1 금 간 아침',play:'놀이터',playSub:'자유롭게 굴리고 부수기',
-  paused:'잠깐 쉬는 중',resume:'계속하기',spring:'샘에서 다시',restart:'처음부터',refill:'왁스 채우기',homeS:'처음 화면',sndOn:'소리 켬',sndOff:'소리 끔',vibOn:'진동 켬',vibOff:'진동 끔',full:'전체 화면',lang:'한국어',
-  rescue:'샘에서 다시 시작',clear:'스테이지 클리어',goal:'출구 도착',size:'크기',hidden:'숨은 친구',newT:'새 도장',best:'최고 기록',retry:'다시 하기',home:'처음으로',stamps:'도장',route:n=>'도장 '+n+'/3 · 다음 1-2 마을 뒷길은 준비 중',
+  paused:'잠깐 쉬는 중',resume:'계속하기',spring:'샘에서 다시',restart:'처음부터',refill:'왁스 채우기',homeS:'월드 지도',sndOn:'소리 켬',sndOff:'소리 끔',vibOn:'진동 켬',vibOff:'진동 끔',full:'전체 화면',lang:'한국어',
+  rescue:'샘에서 다시 시작',clear:'스테이지 클리어',goal:'출구 도착',size:'크기',hidden:'숨은 친구',newT:'새 도장',best:'최고 기록',retry:'다시 하기',home:'지도로',stamps:'도장',route:n=>'도장 '+n+'/3 · 다음 1-2 마을 뒷길은 준비 중',
   goalT:'도착!',combo:n=>n+'연속!',rotate:'휴대폰을 가로로 돌리면 더 넓게 보입니다',novib:'이 기기나 브라우저는 진동을 지원하지 않습니다',refilled:'왁스를 다시 채웠습니다',toSpring:'가까운 왁스 샘으로 돌아왔습니다',nofull:'이 화면에서는 전체 화면을 쓸 수 없습니다'}};
 let LANG='en'; try{ const l=localStorage.getItem('wakppu.lang'); if(l==='en'||l==='ko') LANG=l; }catch(_){ }
 function tr(k,...a){ const v=(I18N[LANG]||I18N.en)[k]; return typeof v==='function'?v(...a):(v??k); }
@@ -457,7 +457,7 @@ let titleOn=true;
 const capEl=document.getElementById('cap'); let capQ=[], capTimer=0;
 function capNext(){ clearTimeout(capTimer); if(titleOn){ capEl.style.opacity=0; return; } if(!capQ.length){ capEl.style.opacity=0; return; } capEl.textContent=capQ.shift(); capEl.style.opacity=1; capTimer=setTimeout(capNext,3600); }
 function story(key){ if(!LV||!LV.story||stage.seen[key]||!LV.story[key])return; stage.seen[key]=1; const idle=!capQ.length&&capEl.style.opacity!=='1'; const ln=LV.story[key]; capQ.push(...(ln[LANG]||ln.ko||ln)); if(idle) capNext(); }
-function loadLevel(id){ stopSting(); setTimeout(mixBgm,0);
+function loadLevel(id){ RUN++; stopSting(); setTimeout(mixBgm,0);
   LV=LEVELS[id]; LV.id=id; setTerrain(LV.cps,LV.len);
   waxes=[];rocks=[];springs=[];pickups=[];shards=[];parts=[];friends=[];bursts=[];splats=[];
   lock[0]=2;lock[N-1]=2; LV.build(); rocks.push({x:-60,y:-400,w:90,h:1400},{x:LEN-40,y:-400,w:90,h:1400});
@@ -471,8 +471,10 @@ function clearStage(){
   confetti(70);
   const f=focus(); sparkle(f.x,f.y,24); bursts.push({x:f.x,y:f.y,t:0,r:120,ring:true,gold:true}); fever=1; feverT=T;
   if(AC){ const q=qt(); [0,2,4,7,9].forEach((n,i)=>bell(n,q+i*S16*2,0.2)); } vib([20,40,20,40,60]); capQ=[]; story('exit'); capNext(); playSting(); mixBgm(); say('yahoo',true); setTimeout(()=>{ if(stage.cleared) say('giggle',true); },650);
-  const got=[true,typeof chalOK==='function'?chalOK():stage.maxSize>=20,stage.hidden>=3], sec=Math.round(T-stage.t0);
-  setTimeout(()=>{ if(stage.cleared) showResult(got,sec); },1900);
+  const got=[true,typeof chalOK==='function'?chalOK():stage.maxSize>=20,typeof hidOK==='function'?hidOK():stage.hidden>=3], sec=Math.round(T-stage.t0);
+  // 클리어하는 순간에 도장, 기록, 친구를 한꺼번에 저장한 뒤 연출을 시작한다
+  stage.saved=saveBest(got,sec); const run=RUN;
+  setTimeout(()=>{ if(stage.cleared&&RUN===run) showResult(got,sec); },1900);
 }
 function loadBest(){ let v=0,t=0; try{ v=+localStorage.getItem('wakppu.s11')||0; t=+localStorage.getItem('wakppu.s11.t')||0; }catch(_){ } return {v,t}; }
 function saveBest(got,sec){ const o=loadBest(); const now=o.v|(got[0]?1:0)|(got[1]?2:0)|(got[2]?4:0), best=!o.t||sec<o.t; try{ localStorage.setItem('wakppu.s11',now); if(best) localStorage.setItem('wakppu.s11.t',sec); }catch(_){ } showBest(); return {newBits:now&~o.v, best:best&&!!o.t, first:!o.v}; }
@@ -497,7 +499,7 @@ function sfxStamp(i){ if(!AC)return; const t=AC.currentTime; noise(t,0.05,'lowpa
 function sfxFanfare(){ if(!AC)return; const t=AC.currentTime+0.02, seq=[[0,0],[2,1],[4,2],[7,3],[9,5]]; for(const [n,k] of seq) bell(n,t+k*0.09,0.2); for(const f of [523.25,659.25,783.99]) tone(t+0.5,0.9,'triangle',f,0,0.06); }
 function sfxCount(){ if(!AC)return; const t=AC.currentTime; tone(t,0.02,'triangle',1900+Math.random()*500,0,0.08); }
 function showResult(got,sec){
-  const r=RES; r.on=true; r.got=got; r.sec=sec; r.flags=saveBest(got,sec); r.timers.forEach(clearTimeout); r.timers=[]; r.fx=[]; r.t0=performance.now();
+  const r=RES; r.on=true; r.got=got; r.sec=sec; r.flags=stage.saved||saveBest(got,sec); stage.saved=null; r.timers.forEach(clearTimeout); r.timers=[]; r.fx=[]; r.t0=performance.now();
   const el=document.getElementById('result'), card=document.getElementById('rcard');
   el.hidden=false; uiEl.hidden=true; rescueEl.hidden=true; card.classList.remove('in','shake'); document.getElementById('ribbon').classList.remove('in');
   ['st0','st1','st2'].forEach((id,i)=>{ const e=document.getElementById(id); e.className='seal'; e.querySelector('.sv').innerHTML=sealSVG(['exit','size','hid'][i],false); e.querySelector('em').classList.remove('in'); });
@@ -769,7 +771,7 @@ function stop(t){ if(T-lastStopT>0.12||t>0.06){ hitstop=Math.max(hitstop,t); las
 function shatter(o,ix,iy,bvx,bvy,opt){
   opt=opt||{}; o.alive=false; o.rt=RESPAWN; stats.broken++; if(o.onBreak) o.onBreak();
   if(o.type==='plate') setPlateLock(o,0);
-  if(o.hidden){ stage.hidden++; hudT=T; { const sp=w2s(o.x,o.y); hud.flies.push({kind:'hid',slot:stage.hidden-1,sx:sp[0],sy:sp[1],t:0,d:0.95,col:'#ffcf5a'}); } story('hidden'); bursts.push({x:o.x,y:o.y,t:0,r:130,ring:true,gold:true}); if(AC){ const q=qt(); bell(4,q,0.2); bell(7,q+S16*2,0.2); bell(9,q+S16*4,0.22); } }
+  if(o.hidden&&!o.found){ o.found=true; stage.hidBits=(stage.hidBits||0)|(1<<(o.hi||0)); stage.hidden++; hudT=T; { const sp=w2s(o.x,o.y); hud.flies.push({kind:'hid',slot:stage.hidden-1,sx:sp[0],sy:sp[1],t:0,d:0.95,col:'#ffcf5a'}); } story('hidden'); bursts.push({x:o.x,y:o.y,t:0,r:130,ring:true,gold:true}); if(AC){ const q=qt(); bell(4,q,0.2); bell(7,q+S16*2,0.2); bell(9,q+S16*4,0.22); } }
   if(o.round) shardsCircle(o.x,o.y,o.r,o.col,ix,iy,bvx,bvy); else shardsRect(o,ix,iy,bvx,bvy);
   const big=o.type==='thick', mid=o.type==='soldier'||o.h>=80;
   puff(ix,iy,big?16:8,'rgba(255,252,244,.9)',big?260:170,0.5,big?9:6,200);
@@ -1046,14 +1048,18 @@ function ledgeAssist(b,px,k,dn){
   const need=Math.sqrt(2*G*(H+b.r+36))*Math.min(1,0.6+dn*0.5), vx=dir*Math.max(dir*k[0],240+at*0.7);
   return [vx,Math.min(k[1],-need)];
 }
+let RUN=0; const REL={fired:false,g:0,dn:0}, BEATM=[1,1.1,1.15];
+// 박자 등급 하나로 발사 배율, 화면 판정, 도전 집계를 모두 정한다: 2 PERFECT(±50ms), 1 GREAT(±90ms)
+function beatGrade(dn){ if(dn<=0.2) return 0; const be=Math.abs(beatErr())*BEAT; return be<0.05?2:be<0.09?1:0; }
 function doRelease(p){
-  const dn=p.depth/DMAX; relT=T; let fired=false;
-  if(state==='flesh'&&dn>0.12){ for(const q of drops) if(q.stick&&!(q.frz>0)){ wallJump(q,dn); fired=true; } if(fired){ sndPong(dn); return dn; } } const ob=dn>0.2&&Math.abs(beatErr())*BEAT<0.09, m=ob?1.12:1;
+  const dn=p.depth/DMAX; relT=T; let fired=false; REL.fired=false; REL.g=0; REL.dn=dn;
+  if(state==='flesh'&&dn>0.12){ for(const q of drops) if(q.stick&&!(q.frz>0)){ wallJump(q,dn); fired=true; } if(fired){ REL.fired=true; sndPong(dn); return dn; } } const gr=beatGrade(dn), ob=gr>0, m=BEATM[gr];
   if(dn>0.12){ const bs=state==='shell'?[ball]:state==='flesh'?drops:[]; for(const b of bs){ if(b.gT>0.13||b.frz>0)continue; const k=ledgeAssist(b,p.wx,kickOf(b.x,p.wx,p.depth),dn); if(k[1]===0)continue; fired=true; const km=kickMul(b); b.vx+=k[0]*m*km; b.vy=Math.min(b.vy,0)+k[1]*m*km; if(b===ball&&dn>0.2)b.launchT=1.5; } }
   if(state==='shell'&&ball.gT<0.05&&T-landT<0.13) perfect({nx:0,ny:-1});
   if(fired&&dn>0.2){ if(ob) beatHit(); else beatStreak=0; }
   if(fired&&state==='flesh'){ for(const q of drops){ q.sv+=4+dn*5; q.wob=1; } sndBoing(dn); }
   if(fired&&dn>0.35&&!ob) say(dn>0.8&&Math.random()<0.5?'jump2':'jump');
+  REL.fired=fired; REL.g=fired?gr:0;
   return dn;
 }
 function predict(){
@@ -1074,7 +1080,7 @@ function predict(){
 }
 
 function step(dt){
-  T+=dt; comboT=Math.max(0,comboT-dt); if(T-feverT>2.5) fever=Math.max(0,fever-0.07*dt);
+  T+=dt; comboT=Math.max(0,comboT-dt); if(comboT<=0) combo=0; if(T-feverT>2.5) fever=Math.max(0,fever-0.07*dt);
   let px=null, depth=0;
   if(press&&state!=='trapped'){ press.hold+=dt; press.wx=s2wx(press.sx); press.pv+=((press.wx-press.pwx)/dt-press.pv)*Math.min(1,dt*20); press.pwx=press.wx; if(lockAt(press.wx)){ if(!press.ticked){press.ticked=true;sndTick();vib(5);bursts.push({x:press.wx,y:gY(press.wx),t:0,r:26,ring:true});} } else press.ticked=false;
     depth=DMAX*(1-Math.exp(-press.hold/0.32)); press.depth=depth; px=press.wx; }
@@ -1461,6 +1467,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="waxkinds.js"></script>
 <script src="ghost.js"></script>
 <script src="village.js"></script>
+<script src="polish.js"></script>
 <script>requestAnimationFrame(frame);</script>
 </body>
 </html>

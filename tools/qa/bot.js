@@ -1,0 +1,36 @@
+// 범용 자동 조작: 굴리기, 장애물 앞에서 쏘기, 낮은 틈과 높은 벽 앞에서 껍질 터뜨리기, 끈적한 벽에서 뛰기
+const { chromium } = (()=>{ try{ return require('playwright'); }catch(_){ return require('/opt/npm-tools/node_modules/playwright'); } })();
+(async()=>{ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
+  const pg=await b.newPage({viewport:{width:844,height:390}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
+  await pg.goto('file://'+require('path').resolve(__dirname,'../../index.html')+'?unlock=1'); await pg.waitForTimeout(500);
+  const ids=process.argv[2]?process.argv[2].split(','):await pg.evaluate(()=>__g.ORDER.flat().filter(i=>i[0]==='s'));
+  const skills=(process.argv[3]||'1,2').split(',').map(Number);
+  for(const id of ids) for(const skill of skills){
+    const r=await pg.evaluate(([id,skill])=>{ const g=window.__g; beatNow=()=>T/BEAT; g.startLevel(id); if(id==='s11') g.breakOut(); const L=g.LV;
+      const body=()=>g.state==='shell'?g.ball:(g.drops[0]||g.ball);
+      let t=0,cd=0,mode='roll',mt=0,lastX=0,lastT=0,resp=0,prev='',stuck=[],maxX=0,bursts=0,wj=0;
+      const lim=120*60*(+L.len>20000?7:5);
+      for(;t<lim&&!g.stage.cleared;t++){ const f=body(); maxX=Math.max(maxX,f.x);
+        if(g.state==='shell'||g.state==='flesh'){
+          const q=g.drops[0];
+          if(g.state==='flesh'&&q&&q.stick){ if(mode!=='wall'){ if(g.press) g.up(); mode='wall'; mt=0; g.hold(f.x); } else { mt++; if(mt>40){ g.up(); mode='roll'; cd=10; wj++; } } }
+          else if(mode==='wall'){ mode='roll'; }
+          if(mode==='roll'){
+            // 앞의 낮은 틈이나 높은 벽: 껍질이면 터뜨린다
+            if(g.state==='shell'&&L.burst&&cd<=0){ for(const k of g.rocks){ const dx=k.x-f.x; if(dx<-10||dx>230) continue; const top=k.y, bot=k.y+k.h, gy=g.gY(k.x);
+                const low=!!k.low; if(k.pan||k.gate) continue; const tall=!k.key&&!k.bgate&&!k.gate&&!k.pan&&!k.candle&&top<gy-200&&bot>gy-20&&k.h<1400; const stick=g.MECH.sticky.includes(k);
+                if((tall&&(stick||g.MECH.sticky.some(s=>Math.abs(s.x-k.x)<80)))){ if(g.press) g.up(); g.burstShell(false); bursts++; cd=60; break; } } }
+            if(!g.press) g.hold(f.x+150); g.press.wx=f.x+150;
+            let ob=null; for(const o of g.waxes){ if(!o.alive||o.type==='plate'||o.boss)continue; const dx=o.x-f.x; if(dx>60&&dx<(skill===2?420:300)&&(!ob||dx<ob.x-f.x))ob=o; }
+            let wallAhead=false; for(const k of g.rocks){ const dx=k.x-f.x; if(dx>20&&dx<200&&k.y<f.y&&k.y>f.y-420&&!k.low&&k.h<1400) wallAhead=true; }
+            if(cd<=0&&f.gT<0.05&&((ob)||wallAhead||(t-lastT>120*2.5&&Math.abs(f.x-lastX)<60))){ mode='charge'; mt=0; g.up(); g.hold(f.x+(ob&&ob.float?70:(wallAhead?150:110))); }
+          } else if(mode==='charge'){ mt++; if(mt>(skill===2?55:48)){ g.up(); mode='roll'; cd=70; } }
+          if(cd>0)cd--;
+          if(t-lastT>120*3){ if(Math.abs(f.x-lastX)<60) stuck.push(Math.round(f.x)); lastX=f.x; lastT=t; }
+        } else if(g.press) g.up();
+        g.step(1/120);
+        if(g.state==='respawn'&&prev!=='respawn') resp++; prev=g.state; }
+      return {st:g.state+(g.drops[0]&&g.drops[0].stick?'+stick':'')+' sz'+curSize()+' mode:'+mode+' y'+Math.round(focus().y)+' gy'+Math.round(gY(focus().x))+' wg'+WG.meter,id,skill,cleared:g.stage.cleared,sec:Math.round(t/120),x:Math.round(body().x),maxX:Math.round(maxX),exit:L.exit,resp,bursts,wj,hidden:g.stage.hidden,size:g.stage.maxSize,broken:g.stats.broken,stuck:[...new Set(stuck)].slice(0,10)};
+    },[id,skill]);
+    console.log(JSON.stringify(r)); }
+  console.log('ERR',errs.slice(0,5)); await b.close(); })();

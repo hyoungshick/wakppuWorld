@@ -33,8 +33,10 @@ const PIECE_SETS=[null,
   ['beat','keys','pit','gauntlet','steps','tunnel','ramp','mine','bowl','breach','waves']];
 function worldOfSeed(t){ return (t.M&&t.M._w)||1; }
 // 섞기 구간: 월드의 조각들을 섞어 길이 L만큼 이어 붙인다
-function extTB(t,L){ const x0=t.x, w=EXT_W||1, R=rngOf((EXT_ID||'')+':'+(t.P.length)); const set=PIECE_SETS[w].slice();
+function extTB(t,L){ const x0=t.x, w=EXT_W||1, R=rngOf((EXT_ID||'')+':'+(t.P.length)); let set=PIECE_SETS[w].slice();
   for(let i=set.length-1;i>0;i--){ const j=(R()*(i+1))|0; [set[i],set[j]]=[set[j],set[i]]; }
+  // 대표 장면은 뽑기에 맡기지 않고 정해진 스테이지에 반드시 넣는다
+  const sig=SIGNATURE[EXT_ID]; if(sig&&!t.M._sig){ t.M._sig=1; set=[sig].concat(set.filter(k=>k!==sig)); } else set=set.filter(k=>!SIGSET.has(k));
   const list=(t.M.pieces=t.M.pieces||[]); let i=0;
   while(t.x-x0<L){ const k=set[i%set.length]; i++; const a=t.x; PIECES[k].tb(t); list.push({k,x0:a,x1:t.x}); t.flat(140); }
   (t.M.ext=t.M.ext||[]).push([x0,t.x]); return t; }
@@ -44,8 +46,8 @@ function fillExt(M,w){ const R=rngOf('fill'+w+(M.ext?M.ext.length:0));
 // ───────── 갈림길: 위(정밀 점프와 숨은 친구), 가운데(연속 격파와 속도), 아래(안전하게 샘에서 회복)
 PIECES.fork={tb:t=>{ t.flat(220).down(260,170).flat(760).up(260,170).flat(240); },
   fill:(p,w,R)=>{ const top=gY(p.x0+200); // 가운데 다리 두 토막 사이에 틈이 있어, 느리면 아래로 떨어진다
-    rocks.push({x:p.x0+240,y:top-2,w:520,h:26,bridge:true}); rocks.push({x:p.x0+880,y:top-2,w:620,h:26,bridge:true});
-    for(let i=0;i<6;i++){ const x=p.x0+330+i*95+(i>2?420:0); block(x,46,52,{lift:gY(x)-top+24}); }
+    rocks.push({x:p.x0+240,y:top-2,w:520,h:26,bridge:true}); rocks.push({x:p.x0+880,y:top-2,w:310,h:26,bridge:true});   // 오르막 위는 덮지 않는다: 아래 길에서 다 큰 몸으로도 빠져나올 수 있어야 한다
+    for(let i=0;i<6;i++){ const x=i>2?p.x0+925+(i-3)*95:p.x0+330+i*95; block(x,46,52,{lift:gY(x)-top+24}); }
     spring(p.x0+820); waxField(p.x0+560,p.x0+1100,5,14);   // 아래: 샘과 왁스
     for(let i=0;i<3;i++) wall(p.x0+420+i*260,top-210-i*70,22,150,{ledge:true}); GA(p.x0+420,p.x0+1100,7,300,90); } };
 for(let w=1;w<=5;w++) if(PIECE_SETS[w]&&!PIECE_SETS[w].includes('fork')) PIECE_SETS[w].splice(1,0,'fork');
@@ -53,6 +55,9 @@ for(let w=1;w<=5;w++) if(PIECE_SETS[w]&&!PIECE_SETS[w].includes('fork')) PIECE_S
 PIECES.cake={tb:t=>{ t.flat(200).down(1300,280).flat(300); }, fill:(p,w)=>{ for(let i=0;i<5;i++){ const x=p.x0+380+i*230; tower(x,3+(i%2),60,44); } thick(p.x0+1450,110,160,2,{friend:2,loot:2}); GA(p.x0+300,p.x0+1400,10,50,30); }};
 if(!PIECE_SETS[1].includes('cake')) PIECE_SETS[1].splice(3,0,'cake');
 
+// 월드 4의 대표 장면: 커다란 말랑이를 밟고 구름 위까지 튀어 오른다
+PIECES.megajump={tb:t=>{ t.flat(500).up(160,50).flat(1700); }, fill:(p,w)=>{ zone('bouncy',p.x0+60,p.x0+420); launcher(p.x0+470,50,-58,2250); GA(p.x0+560,p.x0+1900,14,380,620); for(let i=0;i<3;i++) orb(p.x0+900+i*300,760+((i%2)*120),30,{loot:1}); waxField(p.x0+1900,p.x0+2250,6,14); }};
+const SIGNATURE={s12:'cake',s42:'megajump'}, SIGSET=new Set(['cake','megajump']);
 let EXT_W=1, EXT_ID='';
 function foeOf(w,x,R){ const r=R?R():Math.random(); const pool=[null,['grunt','hopper'],['snail','hopper','grunt'],['roller','grunt'],['flyer','snail','grunt'],['stomper','guard','grunt']][w]; const k=pool[(r*pool.length)|0];
   if(k==='grunt') return soldier(x,{range:30}); if(k==='hopper') return hopper(x); if(k==='snail') return snail(x); if(k==='roller') return roller(x); if(k==='flyer') return flyer(x,210); if(k==='stomper') return stomper(x,240); return guard(x); }
