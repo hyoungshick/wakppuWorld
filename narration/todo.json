@@ -1,5 +1,29 @@
 [
  {
+  "key": "nar_en_ef6b883d",
+  "lang": "en",
+  "where": "s21.wall.0",
+  "text": "Jump at the sticky wall and you stick! Tap to kick your way up!"
+ },
+ {
+  "key": "nar_ko_998e85e4",
+  "lang": "ko",
+  "where": "s21.wall.0",
+  "text": "끈적이 벽에 뛰어들면 찰싹 붙어! 그때 누르면 벽을 차고 올라!"
+ },
+ {
+  "key": "nar_en_a3ead8c",
+  "lang": "en",
+  "where": "s24.chase.0",
+  "text": "It's rising! Kick up the sticky walls!"
+ },
+ {
+  "key": "nar_ko_6bfba0dd",
+  "lang": "ko",
+  "where": "s24.chase.0",
+  "text": "차오른다! 끈적이 벽을 차고 올라!"
+ },
+ {
   "key": "nar_en_923aaac1",
   "lang": "en",
   "where": "b1.start.0",

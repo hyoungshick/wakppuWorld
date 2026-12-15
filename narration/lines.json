@@ -516,16 +516,16 @@
   "text": "늪이다! 뭐든 끈적하고 느려진다."
  },
  {
-  "key": "nar_en_f4034f2",
+  "key": "nar_en_ef6b883d",
   "lang": "en",
   "where": "s21.wall.0",
-  "text": "Stick to the wall, then press and let go to jump up!"
+  "text": "Jump at the sticky wall and you stick! Tap to kick your way up!"
  },
  {
-  "key": "nar_ko_704cad35",
+  "key": "nar_ko_998e85e4",
   "lang": "ko",
   "where": "s21.wall.0",
-  "text": "끈적한 벽에 붙어서 눌렀다 떼면 위로 점프!"
+  "text": "끈적이 벽에 뛰어들면 찰싹 붙어! 그때 누르면 벽을 차고 올라!"
  },
  {
   "key": "nar_en_ffdfe2aa",
@@ -636,16 +636,16 @@
   "text": "왁스가 늪을 메운다!"
  },
  {
-  "key": "nar_en_890b23bb",
+  "key": "nar_en_a3ead8c",
   "lang": "en",
   "where": "s24.chase.0",
-  "text": "It's rising! Burst your shell and climb!"
+  "text": "It's rising! Kick up the sticky walls!"
  },
  {
-  "key": "nar_ko_29dfbcbd",
+  "key": "nar_ko_6bfba0dd",
   "lang": "ko",
   "where": "s24.chase.0",
-  "text": "차오른다! 껍질을 터뜨리고 절벽을 올라!"
+  "text": "차오른다! 끈적이 벽을 차고 올라!"
  },
  {
   "key": "nar_en_679f70b2",

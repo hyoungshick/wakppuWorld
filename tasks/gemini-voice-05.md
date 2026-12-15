@@ -8,11 +8,11 @@ Next step after delivery: Claude levels the files, encodes them, and adds them t
 
 ## Why
 
-The first four bosses were rebuilt from several parts that move and break on their own: the Balloon General is now an airship with three balloons, a gondola and a shield; the Great Slurp has two arms; the Marble Serpent splits in two when a knot breaks; King Mallang fights with two giant hands. The tip lines at the start of each fight, and the lines when the fight changes, had to be rewritten.
+Two stage lines changed too, because the shell can now stick to sticky walls and kick off walls. The first four bosses were rebuilt from several parts that move and break on their own: the Balloon General is now an airship with three balloons, a gondola and a shield; the Great Slurp has two arms; the Marble Serpent splits in two when a knot breaks; King Mallang fights with two giant hands. The tip lines at the start of each fight, and the lines when the fight changes, had to be rewritten.
 
 ## Lines
 
-The 18 lines are in `narration/todo.json` (9 English, 9 Korean). Each entry has `key` (the file name to use, without extension), `lang`, `where` and `text`. Read the text exactly as written.
+The 22 lines are in `narration/todo.json` (11 English, 11 Korean). Each entry has `key` (the file name to use, without extension), `lang`, `where` and `text`. Read the text exactly as written.
 
 | where | English | Korean |
 | --- | --- | --- |
@@ -25,6 +25,8 @@ The 18 lines are in `narration/todo.json` (9 English, 9 Korean). Each entry has 
 | `b3.split.0` | It split in two! Watch both heads! | 둘로 갈라졌다! 머리가 둘이야! |
 | `b4.tip.0` | Break the hands while they are stuck or dizzy! | 손이 박히거나 어지러울 때 부숴! |
 | `b4.crown.0` | No more hands! Bounce off the belly and smash the crown! | 손이 없다! 배를 밟고 뛰어올라 왕관을 부숴! |
+| `s21.wall.0` | Jump at the sticky wall and you stick! Tap to kick your way up! | 끈적이 벽에 뛰어들면 찰싹 붙어! 그때 누르면 벽을 차고 올라! |
+| `s24.chase.0` | It's rising! Kick up the sticky walls! | 차오른다! 끈적이 벽을 차고 올라! |
 
 ## Voice
 

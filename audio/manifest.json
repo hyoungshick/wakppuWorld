@@ -788,20 +788,6 @@
    "gain": 1,
    "lazy": true
   },
-  "nar_en_f4034f2": {
-   "files": [
-    "nar_en_f4034f2.mp3"
-   ],
-   "gain": 1,
-   "lazy": true
-  },
-  "nar_ko_704cad35": {
-   "files": [
-    "nar_ko_704cad35.mp3"
-   ],
-   "gain": 1,
-   "lazy": true
-  },
   "nar_en_ffdfe2aa": {
    "files": [
     "nar_en_ffdfe2aa.mp3"
@@ -924,20 +910,6 @@
   "nar_ko_927dbfc5": {
    "files": [
     "nar_ko_927dbfc5.mp3"
-   ],
-   "gain": 1,
-   "lazy": true
-  },
-  "nar_en_890b23bb": {
-   "files": [
-    "nar_en_890b23bb.mp3"
-   ],
-   "gain": 1,
-   "lazy": true
-  },
-  "nar_ko_29dfbcbd": {
-   "files": [
-    "nar_ko_29dfbcbd.mp3"
    ],
    "gain": 1,
    "lazy": true

@@ -16,6 +16,8 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideBars();
+        // 켜자마자 처음 화면의 음악과 로고 소리가 나도록, 첫 터치 전에도 소리를 허락한다
+        if (this.bridge != null) this.bridge.getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
     }
 
     @Override

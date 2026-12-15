@@ -154,7 +154,7 @@ function compSVG(c,locked,size){ const s=size||64, id=c.id; const g=c.g; let acc
 `; document.head.appendChild(st); }
 renderMap=(function(_rm){ return function(){ _rm(); const cbox=document.getElementById('mComps'); let h='<div class="cps">';
   for(const id of COMP_ORDER){ const c=COMPS[id], has=PROG.comps.includes(id)||UNLOCK_ALL; h+='<button class="cp'+(PROG.sel===id?' on':'')+(has?'':' lk')+'" data-c="'+id+'" style="--c:'+c.ring+'">'+compSVG(c,!has,46)+'</button>'; }
-  const sc=COMPS[PROG.sel]||COMPS.wakppu; h+='</div><div class="cpc" style="--c:'+sc.ring+'">'+compSVG(sc,false,72)+'<div class="tx"><span class="ttl">'+nm(sc.title)+'</span><br><b>'+compName(sc)+'</b> <span class="ln">“'+nm(sc.line)+'”</span><br>'+nm(sc.desc)+'<br><span class="sk">★ '+nm(sc.skill.name)+'</span> '+nm(sc.skill.desc)+'</div></div>';
+  const sc=COMPS[PROG.sel]||COMPS.wakppu; h+='</div><div class="cpc" style="--c:'+sc.ring+'">'+compSVG(sc,false,72)+'<div class="tx"><span class="ttl">'+nm(sc.title)+'</span><br><b>'+compName(sc)+'</b> <span class="ln">“'+nm(sc.line)+'”</span><br>'+(sc.trait?'<span class="sk">◆ '+nm(sc.trait.name)+'</span> '+nm(sc.trait.desc):nm(sc.desc))+'<br><span class="sk">★ '+nm(sc.skill.name)+'</span> '+nm(sc.skill.desc)+'</div></div>';
   cbox.innerHTML=h; cbox.style.display='';
   for(const b of cbox.querySelectorAll('.cp')) b.onclick=()=>{ if(b.classList.contains('lk')){ sndTock&&sndTock(1); return; } const was=PROG.sel; PROG.sel=b.dataset.c; saveProg(); renderMap(); if(AC&&was!==PROG.sel){ const q=qt(); bell(4,q,0.14); const c=COMPS[PROG.sel], o=SKIN; SKIN=c; say('hey',true); SKIN=o; } }; }; })(renderMap);
 
