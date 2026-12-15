@@ -1,6 +1,6 @@
 # Task gemini-voice-01: storybook narration in English and Korean
 
-Status: open
+Status: delivered
 Assigned to: Gemini
 Branch: `gemini/voice-01` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-01-report.md`
