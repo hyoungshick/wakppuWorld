@@ -6,10 +6,12 @@ Object.assign(ITEMDEF,{
   hop:{w:3,col:'#7ad08a',t:12,glyph:'⇡',name:{en:'Spring Jelly',ko:'용수철 젤리'},desc:{en:'Launch much higher',ko:'훨씬 높이 날아올라'}},
   giant:{w:2,col:'#ff6f91',t:8,glyph:'●',name:{en:'Big Bun',ko:'왕 찐빵'},desc:{en:'Huge! Crush everything',ko:'몸이 커져서 닿는 대로 으깨'}},
   tiny:{w:2,col:'#9b8cff',t:10,glyph:'·',name:{en:'Mini Drop',ko:'꼬마 물방울'},desc:{en:'Small and quick, slip through gaps',ko:'작고 날쌔져서 틈도 빠져나가'}},
-  wing:{w:2,col:'#7cc8ff',t:7,glyph:'∿',name:{en:'Cloud Wings',ko:'구름 날개'},desc:{en:'Hold to fly',ko:'꾹 누르고 있으면 날아'}},
+  wing:{w:2,col:'#7cc8ff',t:8,glyph:'∿',name:{en:'Cloud Wings',ko:'구름 날개'},desc:{en:'Touch where to fly. Let go to float down',ko:'가고 싶은 곳을 누르면 그리로 날아. 떼면 천천히 내려와'}},
   shot:{w:2,col:'#ff7a4a',t:10,glyph:'⁍',name:{en:'Wax Popper',ko:'왁스 탄'},desc:{en:'Fires on every beat',ko:'박자마다 한 발씩 쏴'}} });
 const SHOTS=[]; const PU={wasOn:false,lastBeat:-1,shotN:0};
 
+// 손가락이 가리키는 세계 좌표. 봇이나 시험 입력(fixed)은 누른 x만 있으므로 공 위쪽을 목표로 삼는다
+function wingTarget(){ if(!press) return null; if(press.fixed) return {x:press.wx,y:ball.y-160}; const sx=press.sx, sy=press.sy; return {x:cam.x+(sx-W/2)/(S*cam.z), y:cam.y+(sy-H*0.62)/(S*cam.z)}; }
 function shellScale(){ return ITEM.act.giant?1.75:ITEM.act.tiny?0.55:1; }
 function puActive(k){ return !!ITEM.act[k]&&state==='shell'; }
 function stepPowerups(dt){ const b=ball; const sh=state==='shell';
@@ -21,7 +23,10 @@ function stepPowerups(dt){ const b=ball; const sh=state==='shell';
   // 용수철 젤리: 땅을 떠나는 순간 더 세게 튀어 오른다
   if(sh){ if(PU.wasOn&&!b.on&&b.vy<-260&&ITEM.act.hop){ b.vy*=1.45; sndBoing(); sparkle(b.x,b.y+b.r,8); } PU.wasOn=b.on; }
   // 구름 날개: 누르고 있으면 위로 뜬다
-  if(puActive('wing')&&press&&!b.on){ const hi=gY(b.x)-b.y; if(hi<620){ b.vy-=G*1.25*dt; if(b.vy<-520) b.vy=-520; } else b.vy=Math.max(b.vy,-40); const dir=Math.sign(press.wx-b.x)||1; if(Math.abs(b.vx)<760||Math.sign(b.vx)!==dir) b.vx+=dir*900*dt; if(Math.random()<dt*20) puff(b.x+rnd(-b.r,b.r),b.y+b.r,1,'rgba(255,255,255,.9)',60,0.5,8,-40); }
+  // 구름 날개: 손가락을 댄 곳으로 날아간다. 손을 떼면 천천히 내려온다
+  if(puActive('wing')&&press){ const T2=wingTarget(); if(T2){ const dx=T2.x-b.x, dy=T2.y-b.y, d=Math.hypot(dx,dy)||1, sp=Math.min(760,d*3.2);
+      let tvx=dx/d*sp, tvy=dy/d*sp; if(gY(b.x)-b.y>700&&tvy<0) tvy=0; const k=Math.min(1,dt*5);
+      b.vx+=(tvx-b.vx)*k; b.vy+=(tvy-b.vy)*k-G*dt; if(Math.random()<dt*20) puff(b.x+rnd(-b.r,b.r),b.y+b.r,1,'rgba(255,255,255,.9)',60,0.5,8,-40); } }
   else if(puActive('wing')&&!b.on&&b.vy>260) b.vy=260;
   // 왕 찐빵: 닿는 왁스를 으깬다
   if(puActive('giant')){ b.inv=Math.max(b.inv,0.15); let n=0; for(const o of waxes){ if(!o.alive||o.boss||o.type==='ibox') continue; const half=o.round?o.r:Math.max(o.w||0,o.h||0)/2, d=Math.hypot(o.x-b.x,o.y-b.y); if(d>b.r+half*0.8) continue;
@@ -44,6 +49,7 @@ resetMech=(function(_r){ return function(){ _r(); SHOTS.length=0; for(const k of
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1);
   for(const s of SHOTS){ ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.t*14); ctx.fillStyle='#ffb35c'; ctx.beginPath(); ctx.arc(0,0,11,0,TAU); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(-3,-3,3,0,TAU); ctx.fill(); ctx.restore(); }
   if(state==='shell'){ const b=ball;
+    if(ITEM.act.wing&&press&&!press.fixed){ const T2=wingTarget(); ctx.save(); ctx.setLineDash([10,12]); ctx.lineDashOffset=-T*80; ctx.strokeStyle='rgba(124,200,255,.8)'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(T2.x,T2.y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='rgba(124,200,255,.35)'; ctx.beginPath(); ctx.arc(T2.x,T2.y,22+Math.sin(T*8)*4,0,TAU); ctx.fill(); ctx.restore(); }
     if(ITEM.act.wing){ for(const s of [-1,1]){ ctx.save(); ctx.translate(b.x+s*b.r*0.8,b.y-b.r*0.2); ctx.scale(s,1); ctx.rotate(-0.4+Math.sin(T*(press?22:8))*0.35); ctx.fillStyle='rgba(255,255,255,.95)'; ctx.strokeStyle='#9fd3ff'; ctx.lineWidth=3;
       ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(b.r*0.9,-b.r*0.9,b.r*1.3,-b.r*0.2); ctx.quadraticCurveTo(b.r*0.8,b.r*0.1,0,0); ctx.fill(); ctx.stroke(); ctx.restore(); } }
     if(ITEM.act.dash){ ctx.strokeStyle='rgba(255,190,60,.7)'; ctx.lineWidth=4; const dir=Math.sign(b.vx)||1; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(b.x-dir*(b.r+8),b.y-b.r*0.5+i*b.r*0.5); ctx.lineTo(b.x-dir*(b.r+40+i*10),b.y-b.r*0.5+i*b.r*0.5); ctx.stroke(); } }
@@ -56,3 +62,5 @@ function placeBoxes(){ if(!LV||LV.boss||LV.bonus||LV.id==='play') return; const 
   for(let i=0;i<want*3&&put<want;i++){ const x=x0+(x1-x0)*((i%want)+0.5+(i/want|0)*0.23)/want;
     if(pitAt(x)||waxes.some(o=>o.alive&&Math.abs(o.x-x)<220)||springs.some(s=>Math.abs(s.x-x)<160)) continue; itemBox(x,170); put++; } }
 startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ placeBoxes(); }catch(e){ console.log(e); } return r; }; })(startLevel);
+// 날개를 단 동안에는 공을 톡 쳐도 껍질이 터지지 않는다(날아가려고 누른 손이 공 근처일 수 있다)
+startSelfBurst=(function(_f){ return function(){ if(ITEM.act&&ITEM.act.wing) return; return _f.apply(this,arguments); }; })(startSelfBurst);
