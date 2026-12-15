@@ -3,7 +3,7 @@ const path=require('path'); let pw; try{ pw=require('playwright'); }catch(_){ pw
 const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
 (async()=>{ const b=await pw.chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
   const pg=await b.newPage({viewport:{width:844,height:390}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
-  await pg.goto(URL); await pg.waitForTimeout(500);
+  await pg.addInitScript(()=>{ window.__qaDirectBoss=1; }); await pg.goto(URL); await pg.waitForTimeout(500);
   const R=await pg.evaluate(()=>{ const out={fail:[]}; const g=__g, F=(m)=>out.fail.push(m); beatNow=()=>T/BEAT;
     const ids=[]; for(const w of ORDER) for(const id of w) ids.push(id);
     // 1. every level loads; soldiers stay near home; hidden friends: three, apart; no squeeze traps
@@ -48,7 +48,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   R.fail.push(...lowg);
   // 9. text: both languages have every key, every story line exists in both, in-stage Korean stays in the short game tone, and every line has a recording
   const txt=await pg.evaluate(()=>{ const bad=[], lines=[]; for(const k of Object.keys(I18N.en)) if(!(k in I18N.ko)) bad.push('ko lacks '+k); for(const k of Object.keys(I18N.ko)) if(!(k in I18N.en)) bad.push('en lacks '+k);
-    for(const id of Object.keys(LEVELS)){ const st=LEVELS[id].story; if(!st){ if(id!=='play') bad.push(id+' has no story lines'); continue; } for(const k of Object.keys(st)){ const v=st[k]; if(!v.en||!v.ko||v.en.length!==v.ko.length) bad.push(id+'.'+k+' languages differ');
+    for(const id of Object.keys(LEVELS)){ const st=LEVELS[id].story; if(!st){ if(id!=='play'&&!LEVELS[id].run) bad.push(id+' has no story lines'); continue; } for(const k of Object.keys(st)){ const v=st[k]; if(!v.en||!v.ko||v.en.length!==v.ko.length) bad.push(id+'.'+k+' languages differ');
         for(const t of v.ko||[]) if(/(니다|세요|어요|아요|해요)[.!?]*$/.test(t)) bad.push(id+'.'+k+' polite ending: '+t); for(const lang of ['en','ko']) for(const t of v[lang]||[]) lines.push(narrKey(lang,t)); } }
     for(const k of Object.keys(BOOKS)) for(const pg of BOOKS[k]) for(const lang of ['en','ko']) lines.push(narrKey(lang,pg[lang]));
     return {bad,lines}; });
@@ -65,5 +65,14 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     bookEnd(); document.getElementById('endcard').hidden=true; document.getElementById('endcard').classList.remove('true'); if(trueReady()) bad.push('true ending would play twice');
     openMap(); if(BOOK.on) bad.push('true ending replayed on the next map open'); if(BOOKS.true.length!==3) bad.push('true ending shots='+BOOKS.true.length); return bad; });
   R.fail.push(...te);
+  // 11. boss run: every boss has a run level, it is long enough, has no hidden friends, and reaching its exit moves on to the boss
+  const br=await pg.evaluate(async()=>{ const bad=[]; for(let w=1;w<=5;w++){ const rid='b'+w+'r'; if(!LEVELS[rid]){ bad.push(rid+' missing'); continue; } __g.startLevel(rid); if(LEN<8000) bad.push(rid+' short '+LEN); if(waxes.some(o=>o.hidden&&o.type==='cage')) bad.push(rid+' has hidden friends'); }
+    __g.startLevel('b2r'); clearStage(); await new Promise(r=>setTimeout(r,1600)); if(LV.id!=='b2') bad.push('run exit went to '+LV.id); window.__qaDirectBoss=0; openMap(2); startLevel('b2'); if(LV.id!=='b2r') bad.push('map start did not go to the run: '+LV.id); window.__qaDirectBoss=1; return bad; });
+  R.fail.push(...br);
+  // 12. impact: a fast hit breaks a hard block at once, a slow one does not
+  const im=await pg.evaluate(()=>{ const bad=[]; const g=__g; g.startLevel('s12'); const o=thick(1500,80,100,2,{thr:950,hard:true}); o.y=gY(1500)-o.h/2;
+    toShell(1380,6); ball.y=o.y; ball.vx=600; ball.vy=0; for(let i=0;i<40;i++) g.step(1/120); if(!o.alive) bad.push('hard block broke at 600'); const hp0=o.hp;
+    toShell(1380,6); ball.y=o.y; ball.vx=1650; ball.vy=0; for(let i=0;i<30;i++){ ball.vx=Math.max(ball.vx,1600); g.step(1/120); if(!o.alive) break; } if(o.alive) bad.push('hard block survived a 1650 hit (hp '+hp0+'->'+o.hp+')'); return bad; });
+  R.fail.push(...im);
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();

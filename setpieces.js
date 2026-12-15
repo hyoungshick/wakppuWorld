@@ -26,7 +26,7 @@ const PIECES={
   beat:{tb:t=>{ t.flat(950); }, fill:(p,w)=>{ beatGate(p.x0+300,70,260,2,0); guard(p.x0+600); beatGate(p.x0+820,70,260,2,0.5); GL(p.x0+150,p.x0+900,6,50); }, worlds:[5]},
   // 질주: 발판, 긴 내리막, 줄지어 선 적을 들이받고, 끝의 점프대로 날아오른다
   dash:{tb:t=>{ t.flat(260).down(640,150).flat(560).up(150,90).flat(30); t.to(40,0); t.flat(460); },
-    fill:(p,w,R)=>{ if(typeof dashPad==='function') dashPad(p.x0+70); GL(p.x0+300,p.x0+880,7,44); foeOf(w,p.x0+1080,R); foeOf(w,p.x0+1290,R); GA(p.x0+1560,p.x0+1980,6,170,90); }},
+    fill:(p,w,R)=>{ if(typeof dashPad==='function') dashPad(p.x0+70); GL(p.x0+300,p.x0+880,7,44); thick(p.x0+960,80,100,2,{thr:950,hard:true,col:'#e8b46c',friend:2,loot:6}); foeOf(w,p.x0+1150,R); foeOf(w,p.x0+1330,R); GA(p.x0+1560,p.x0+1980,6,170,90); }},
   keys:{tb:t=>{ t.flat(900); }, fill:(p,w)=>{ keycap(p.x0+300,120,90); stomper(p.x0+620,240); GL(p.x0+500,p.x0+800,4,60); }, worlds:[5]} };
 const PIECE_SETS=[null,
   ['hills','steps','tunnel','gauntlet','breach','paved','drop','mine','waves','bowl','ramp'],
@@ -36,7 +36,9 @@ const PIECE_SETS=[null,
   ['beat','keys','pit','gauntlet','steps','tunnel','ramp','mine','bowl','breach','waves']];
 function worldOfSeed(t){ return (t.M&&t.M._w)||1; }
 // 섞기 구간: 월드의 조각들을 섞어 길이 L만큼 이어 붙인다
-function extTB(t,L){ const x0=t.x, w=EXT_W||1, R=rngOf((EXT_ID||'')+':'+(t.P.length)); let set=PIECE_SETS[w].slice();
+// 스테이지를 길게: 추격 스테이지(각 월드의 4번째)를 뺀 모든 스테이지의 섞기 구간을 3.2배로
+const EXT_MUL=3.2;
+function extTB(t,L){ if(!/^s\d4$/.test(EXT_ID||'')) L*=EXT_MUL; const x0=t.x, w=EXT_W||1, R=rngOf((EXT_ID||'')+':'+(t.P.length)); let set=PIECE_SETS[w].slice();
   for(let i=set.length-1;i>0;i--){ const j=(R()*(i+1))|0; [set[i],set[j]]=[set[j],set[i]]; }
   // 대표 장면은 뽑기에 맡기지 않고 정해진 스테이지에 반드시 넣는다
   const sig=SIGNATURE[EXT_ID]; if(sig&&!t.M._sig){ t.M._sig=1; set=[sig].concat(set.filter(k=>k!==sig)); } else set=set.filter(k=>!SIGSET.has(k));
@@ -46,7 +48,8 @@ function extTB(t,L){ const x0=t.x, w=EXT_W||1, R=rngOf((EXT_ID||'')+':'+(t.P.len
   (t.M.ext=t.M.ext||[]).push([x0,t.x]); return t; }
 function fillExt(M,w){ const R=rngOf('fill'+w+(M.ext?M.ext.length:0));
   for(const [x0] of (M.ext||[])) spring(x0+40);
-  let n=0; for(const p of (M.pieces||[])){ if(n>0&&n%3===0&&p.k!=='tunnel'&&p.k!=='mine'&&p.k!=='pit') spring(p.x0+60); PIECES[p.k].fill(p,w,R); n++; } }
+  let n=0; for(const p of (M.pieces||[])){ if(n>0&&n%4===0&&p.k!=='tunnel'&&p.k!=='mine'&&p.k!=='pit') spring(p.x0+60); PIECES[p.k].fill(p,w,R); n++;
+    if(n>1&&R()<0.45+0.08*w) foeOf(w,p.x1+70,R); } }
 // ───────── 갈림길: 위(정밀 점프와 숨은 친구), 가운데(연속 격파와 속도), 아래(안전하게 샘에서 회복)
 PIECES.fork={tb:t=>{ t.flat(220).down(260,170).flat(760).up(260,170).flat(240); },
   fill:(p,w,R)=>{ const top=gY(p.x0+200); // 가운데 다리 두 토막 사이에 틈이 있어, 느리면 아래로 떨어진다

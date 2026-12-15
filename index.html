@@ -251,7 +251,8 @@ const DX=14; let LEN=9800, N=Math.floor(LEN/DX)+1;
 const DMAX=96, SIG=92, SIGW=290, WIDE=0.3, KP=900, CPR=52, KR=250, CR=7, TEN=1500;
 const RESPAWN=14;
 // 병사를 부수는 데 필요한 힘. 이보다 느리게 닿으면 제 껍질에 금이 간다. 바람을 가르는 선이 보이면 부술 수 있다
-const SOLDIER_THR=560;
+const SOLDIER_THR=560, IMPACT_STEP=380;   // 충격량이 문턱을 380 넘을 때마다 한 겹씩 더 깨진다
+function impactFX(x,y,n){ shake=Math.max(shake,4+n*2.5); stop(0.04+n*0.015); bursts.push({x,y,t:0,r:60+n*30,ring:true,gold:n>=3}); if(typeof sndCrack==='function') sndCrack(Math.min(2,n-1),1); vib(10+n*8); }
 // 왁스 덩이의 크기 배율. 빠르게 지나가면서도 맞히기 쉽고, 부서질 때 조각이 많아진다
 const WS=1.4;
 
@@ -922,7 +923,10 @@ function stepBall(dt){
     if(o.onHit){ const r=o.onHit(b,h,pw); if(r!=='default'){ if(state!=='shell')return; continue; } }
     const vn=b.vx*h.nx+b.vy*h.ny;
     if(pw>o.thr&&(vn<-60||(o.type==='soldier'&&vn<0))){
-      const ix=b.x-h.nx*b.r, iy=b.y-h.ny*b.r; o.hp--;
+      const ix=b.x-h.nx*b.r, iy=b.y-h.ny*b.r;
+      // 충격량 = 부딪는 방향의 속도 × 무게(크기, 동료의 무게). 문턱을 넘은 만큼 한 번에 여러 겹이 깨진다
+      const J=Math.max(0,-vn)*(1+b.size*0.02)*(b.launchT>0&&!b.on?1.45:1)*SKIN.pw, dmg=J>o.thr?1+Math.floor((J-o.thr)/IMPACT_STEP):1;
+      o.hp-=dmg; if(dmg>=2){ impactFX(ix,iy,dmg); }
       if(o.hp<=0){ shatter(o,ix,iy,b.vx,b.vy); setFace('happy',0.7);
         if(!was&&!b.on){ b.vy=h.ny<-0.3?Math.min(b.vy*-0.3,-720):Math.min(b.vy*0.9,-600); b.launchT=1.1; } else if(Math.hypot(b.vx,b.vy)<1500){ b.vx*=1.02+Math.min(combo,8)*0.012+(fever>0.75?0.02:0); } }
       else { crackStage(o,ix,iy); solid(b,h,0.55); if(b.vy>-260&&h.ny<0.3)b.vy=-260; }
@@ -1508,6 +1512,8 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="speed.js"></script>
 <script src="trueend.js"></script>
 <script src="chars.js"></script>
+<script src="monsters.js"></script>
+<script src="bossrun.js"></script>
 <script src="langpick.js"></script>
 <script>requestAnimationFrame(frame);</script>
 </body>
