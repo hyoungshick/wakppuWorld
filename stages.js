@@ -185,7 +185,7 @@ defStage('s13',{en:'Paved Road',ko:'포장된 길'},{
 
 defStage('s14',{en:'Wax Slide',ko:'촛농 내리막'},{
   terrain(){ const t=TB(420); t.flat(900).mark('sp0').flat(400).mark('ch').down(1400,180).flat(200).down(1400,170).mark('sp1').flat(300).down(1500,180).flat(200).mark('kick').up(200,80).flat(30).down(700,190).mark('land').down(800,90).mark('st').flat(250).drop(120).flat(320).drop(120).flat(320).drop(140).mark('st1').flat(250).down(1500,180).mark('sp2').flat(300)
-    .down(1600,200).flat(200).mark('kick2').up(180,70).flat(30).down(800,200).mark('land2').down(1500,160).sc(['smashdown','collapse']).mark('end').flat(300).up(600,130).mark('top').flat(500).mark('sp3').flat(300)
+    .down(1600,200).flat(200).mark('kick2').up(180,70).flat(30).down(800,200).mark('land2').down(1500,160).sc(['smashdown','crumble2']).mark('end').flat(300).up(600,130).mark('top').flat(500).mark('sp3').flat(300)
     // 언덕 위에서 촛농이 굳는 것을 내려다보고, 마을까지 내리막
     .down(1400,180).mark('fin').flat(1300); return t; },
   build(M){ spring(300); spring(M.sp0); GL(500,1100,4);

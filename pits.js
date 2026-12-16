@@ -113,8 +113,11 @@ function collapseBridge(a,L,ey,slope,o){ o=o||{}; const planks=plankBridge(a+2,a
 resetMech=(function(_r){ return function(){ _r(); COLL.length=0; }; })(resetMech);
 function stepCollapse(dt){ const f=focus();
   for(const C of COLL){ if(C.done) continue;
-    if(!C.active){ if((state==='shell'||state==='flesh')&&f.x>C.a+40&&f.x<C.b){ C.active=true; C.front=C.a-200; C.t=0; C.v0=C.v0||C.v; C.v=C.vStart||C.v0; if(AC){ const t=AC.currentTime; noise(t,1.2,'lowpass',120,0.7,0.35); tone(t,0.8,'sawtooth',60,40,0.08); } shake=Math.max(shake,10); showNote(tr('runNow'),900); } continue; }
-    C.t+=dt; C.v=Math.min(C.vmax,C.v+C.acc*dt); C.front+=C.v*dt; C.rot+=C.v*dt/90;
+    if(!C.active){ if((state==='shell'||state==='flesh')&&f.x>C.a+40&&f.x<C.b){ C.active=true; C.front=C.a+60; C.t=0; C.drop=0; C.v0=C.v0||C.v; C.v=C.vStart||C.v0; if(AC){ const t=AC.currentTime; noise(t,1.2,'lowpass',120,0.7,0.35); tone(t,0.8,'sawtooth',60,40,0.08); } shake=Math.max(shake,10); showNote(tr('runNow'),900); } continue; }
+    C.t+=dt;
+    // 바위는 하늘에서 떨어져 다리 들머리에 쿵 내려앉은 뒤에 구르기 시작한다(0.7초). 떨어지는 동안은 깔리지 않는다
+    if(C.drop!=null&&C.drop<BDROP){ C.drop+=dt; if(C.drop>=BDROP) boulderLand(C); else { if(C.drop>BDROP-0.32&&!C.whist){ C.whist=true; if(AC) tone(AC.currentTime,0.3,'sine',900,260,0.06); } continue; } }
+    C.v=Math.min(C.vmax,C.v+C.acc*dt); C.front+=C.v*dt; C.rot+=C.v*dt/90;
     if(Math.random()<dt*12) shake=Math.max(shake,3);
     for(const k of C.planks){ if(k.t<0&&!k.gone&&k.x<C.front+40){ k.t=0; k.wait=0.05; plankCrack(k); } }
     // 바위에 깔리면 끝
@@ -125,13 +128,25 @@ function stepCollapse(dt){ const f=focus();
   // 죽고 나면 다리를 되살려 다시 도전할 수 있게
   // 다시 시작하면 다시 시작점보다 앞에 있는 다리는 모두 처음 모습으로(어떤 이유로 죽었든)
   if(state==='respawn'){ const rx=(respawn&&respawn.to!=null)?respawn.to:(lastSp?lastSp.x:0);
-    for(const C of COLL){ if(C.b<rx) continue; C.active=false; C.done=false; C.front=C.a-260;
+    for(const C of COLL){ if(C.b<rx) continue; C.active=false; C.done=false; C.front=C.a-260; C.drop=null; C.whist=false;
       for(const k of C.planks){ k.t=-1; k.vy=0; k.y=C.ey+k.i*C.slope; if(k.gone){ k.gone=false; } if(!rocks.includes(k)) rocks.push(k); } }
     for(const k of PLANKS){ if(k.coll) continue; if(k.x>rx&&(k.gone||k.t>=0)){ k.gone=false; k.t=-1; k.vy=0; k.y=k.y0??k.y; if(!rocks.includes(k)) rocks.push(k); } } }
 }
 stepMech=(function(_s){ return function(dt){ if(LV) stepCollapse(dt); _s(dt); }; })(stepMech);
-drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const C of COLL){ if(!C.active) continue; const x=C.front, r=150;
-  const k=C.planks.find(q=>q.x+q.w>x)||C.planks[C.planks.length-1]; const y=(k?k.y:C.ey)-r+10;
+const BDROP=0.7;
+function boulderY(C,x,r){ const k=C.planks.find(q=>q.x+q.w>x)||C.planks[C.planks.length-1]; return (k?k.y:C.ey)-r+10; }
+function boulderLand(C){ const x=C.front, y=boulderY(C,x,150)+150; shake=Math.max(shake,18); stop(0.06); vib([30,20,50]);
+  bursts.push({x,y,t:0,r:220,ring:true}); puff(x,y-10,18,'rgba(245,215,166,.9)',320,0.7,9,300);
+  for(let i=0;i<14;i++) parts.push({x:x+rnd(-140,140),y:y-6,vx:rnd(-380,380),vy:-rnd(200,560),life:0.7,max:0.7,col:pick(['#f5d7a6','#fbefd9','#e9c48e']),size:rnd(5,10),g:1100,star:false});
+  for(const k of C.planks) if(k.t<0&&!k.gone&&k.x<x+60){ k.t=0; k.wait=0.05; plankCrack(k); }
+  if(AC){ const t=AC.currentTime; noise(t,0.5,'lowpass',160,1,0.12); tone(t,0.45,'sine',110,38,0.22); } }
+drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const C of COLL){ if(!C.active) continue; const x=C.front, r=150, yl=boulderY(C,x,r);
+  // 떨어지는 중: 땅에 점점 커지는 그림자, 위에서 내려오는 바위와 바람 줄
+  if(C.drop!=null&&C.drop<BDROP){ const p=C.drop/BDROP, y=yl-(1-p*p)*1300;
+    ctx.fillStyle='rgba(60,30,50,'+(0.12+0.3*p)+')'; ctx.beginPath(); ctx.ellipse(x,yl+r-6,r*(0.35+0.65*p),18*(0.4+0.6*p),0,0,TAU); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=4; ctx.lineCap='round'; for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(x+i*70,y-r-30); ctx.lineTo(x+i*70,y-r-150-60*p); ctx.stroke(); }
+    drawBoulder(x,y,r,C.rot+p*0.6); continue; }
+  const y=yl;
   drawBoulder(x,y,r,C.rot);
   for(let i=0;i<3;i++) parts.push({x:x-r*0.6+rnd(-20,20),y:y+r-10,vx:-rnd(60,180),vy:-rnd(80,240),life:0.5,max:0.5,col:pick(['#f5d7a6','#fbefd9']),size:rnd(4,8),g:900,star:false}); } }; })(drawMechFront);
 Object.assign(I18N.en,{runNow:'RUN!'}); Object.assign(I18N.ko,{runNow:'달려!'});
