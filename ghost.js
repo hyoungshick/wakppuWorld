@@ -1,9 +1,9 @@
 // ════════ 최고 기록 고스트: 가장 빨랐던 내 판이 반투명하게 함께 달린다 ════════
 'use strict';
-Object.assign(I18N.en,{ghostOn:'Ghost On',ghostOff:'Ghost Off',bestTag:'BEST'});
-Object.assign(I18N.ko,{ghostOn:'고스트 켬',ghostOff:'고스트 끔',bestTag:'최고'});
+Object.assign(I18N.en,{ghostOn:'Best-run ghost On',ghostOff:'Best-run ghost Off',bestTag:'MY BEST'});
+Object.assign(I18N.ko,{ghostOn:'최고 기록 고스트 켬',ghostOff:'최고 기록 고스트 끔',bestTag:'내 최고 기록'});
 const GH={rec:[],cur:null,k:0,on:true,DT:0.12};
-try{ GH.on=localStorage.getItem('wakppu.ghost')!=='0'; }catch(_){ }
+GH.on=false; try{ GH.on=localStorage.getItem('wakppu.ghost2')==='1'; }catch(_){ }   // 처음 하는 사람에게 헷갈리므로 기본은 끔, 설정에서 켠다
 function ghLoad(id){ try{ const s=localStorage.getItem('wakppu.gh.'+id); if(s){ const o=JSON.parse(s); if(o&&o.p&&o.p.length>8) return o; } }catch(_){ } return null; }
 { const _ll=loadLevel; loadLevel=function(id){ _ll(id); GH.rec=[]; GH.k=0; GH.cur=(id==='play')?null:ghLoad(id); }; }
 function stepGhost(){ if(!LV||LV.id==='play'||stage.cleared||titleOn) return; const t=T-stage.t0, f=focus(); while(GH.rec.length/2*GH.DT<=t&&GH.rec.length<6000) GH.rec.push(Math.round(f.x),Math.round(f.y)); }
@@ -20,4 +20,4 @@ function drawGhostDelta(){ if(!GH.on||!GH.cur||titleOn||stage.cleared||state==='
 { const _ms=drawMechScreen; drawMechScreen=function(){ _ms(); drawGhostDelta(); }; }
 { const st=document.getElementById('stog'), b=document.createElement('button'); b.id='s_bGhost'; b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#5d554b" stroke-width="2" stroke-dasharray="4 3"/><circle cx="9.5" cy="11" r="1.3" fill="#5d554b"/><circle cx="14.5" cy="11" r="1.3" fill="#5d554b"/><path class="x" d="M3 3l18 18" stroke="#ec6a5c" stroke-width="2.6" stroke-linecap="round"/></svg><span></span>'; st.appendChild(b);
   const sync=()=>{ b.setAttribute('aria-pressed',GH.on?'true':'false'); b.querySelector('span').textContent=tr(GH.on?'ghostOn':'ghostOff'); }; sync(); const _al=applyLang; applyLang=function(){ _al(); sync(); };
-  b.onclick=()=>{ GH.on=!GH.on; try{ localStorage.setItem('wakppu.ghost',GH.on?'1':'0'); }catch(_){ } sync(); }; }
+  b.onclick=()=>{ GH.on=!GH.on; try{ localStorage.setItem('wakppu.ghost2',GH.on?'1':'0'); }catch(_){ } sync(); }; }
