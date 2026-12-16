@@ -34,10 +34,10 @@ addEventListener('pointerdown',e=>{ if(e.pointerId===77) return; DEV.last=e.poin
 addEventListener('keydown',e=>{ DEV.last='key'; },true);
 function aimOff(){ const t=AIM.tilt, o=t<0?140+t*90:140+t*115; return AIM.dir*clamp(o,40,260); }
 gpGame=function(s,E,dt){ if(GP.foc) gpFocus(null); if(GP.pad&&(s.a||s.b||s.x2||s.y2||s.x||s.y)&&!Object.values(GP.kb).some(Boolean)) DEV.last='pad';
+  if(E.st&&!titleOn&&!paused&&!stage.cleared&&!MECH.ending){ setPause(true); return; }
   if(titleOn||paused||stage.cleared||MECH.ending||state==='respawn'){
     GPFLY=null; GP.held=false; if(press&&press.fixed) cancelPress(); return;
   }
-  if(E.st){ setPause(true); return; }
   const f=focus();
   // 방향과 각도: 스틱을 놓으면 기본 각도로 부드럽게
   if(s.x) AIM.dir=Math.sign(s.x);
