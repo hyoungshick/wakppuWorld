@@ -13,20 +13,22 @@ stepChase=(function(_s){ return function(dt){ const c=MECH.chase; if(!c||!CH_SID
   // 솟아오르는 동안은 거의 움직이지 않는다
   if(c.intro<2.2){ c.intro+=dt; c.emerge=Math.min(1,c.intro/1.6); shake=Math.max(shake,3+4*(1-c.emerge)); if(((c.intro*6)|0)!==(((c.intro-dt)*6)|0)) vib(6); c.front+=60*dt; return; }
   // 무너지는 다리 구간에서는 바위가 쫓아오므로 촛농 괴물은 다리 앞 벼랑에서 멈춰 기다린다. 다리를 다 건너면 뒤에서 다시 솟아오른다
-  const br=(typeof COLL!=='undefined')?COLL.find(C=>f.x>C.a-500&&f.x<C.b+350):null;
-  if(br){ c.paused=br; c.front=Math.min(c.front,br.a-380); c.spd*=Math.exp(-3*dt); return; }
-  if(c.paused){ c.paused=null; c.front=f.x-1000; c.intro=0; c.emerge=0; c.spd=0; c.t=0; return; }
+  // 무너지는 다리: 촛농 괴물은 계속 쫓아오다가 다리에 올라서는 순간 다리와 함께 떨어진다. 다리를 다 건너면 뒤에서 다시 솟아오른다
+  if(c.fall){ c.fall.t+=dt; if(c.fall.t>1.7) c.gone=true;
+    if(c.gone&&!COLL.some(C=>f.x>C.a-500&&f.x<C.b+350)){ c.fall=null; c.gone=false; c.front=f.x-1000; c.intro=0; c.emerge=0; c.spd=0; c.t=0; } return; }
+  if(typeof COLL!=='undefined'){ const C=COLL.find(C=>c.front>C.a+40&&c.front<C.b&&f.x>C.a-200); if(C){ c.fall={t:0,x:c.front};
+      if(AC){ const q=AC.currentTime; tone(q,0.9,'triangle',520,90,0.12); noise(q+0.05,0.5,'lowpass',700,0.8,0.18); } shake=Math.max(shake,8); vib([20,30,40]); return; } }
   c.t+=dt; const gap=f.x-c.front; let v=Math.min(c.vmax,c.v+c.t*c.acc)*0.85;               // 예전보다 15% 천천히
   if(gap>c.lag) v+=Math.min(c.vmax*0.9,(gap-c.lag)*0.7);                 // 멀어지면 서서히 조금 더 빨리
   v*=Math.max(0.6,1-0.1*(c.miss||0));                    // 같은 곳에서 자꾸 잡히면 조금씩 느려진다
   c.spd+=(v-c.spd)*Math.min(1,dt*1.2); c.front+=c.spd*dt*(0.78+0.44*Math.max(0,Math.sin(T*5)));   // 출렁출렁 몸을 밀어 내며 움직인다
-  if(alive&&f.x<c.front+18) caught();
+  if(alive&&!c.fall&&f.x<c.front+18) caught();
   if(alive&&f.x>c.x1){ c.done=true; story('safe'); } }; })(stepChase);
 caught=(function(_c){ return function(){ _c.apply(this,arguments); const c=MECH.chase; if(!c||!CH_SIDE(c.kind)) return; c.miss=(c.missCp===c.cp?(c.miss||0):0)+1; c.missCp=c.cp; c.hold=0.6; c.front=c.cp-950; c.intro=0; c.emerge=0; c.spd=0; c.t=0; }; })(caught);
 
 // ───── 카메라: 쫓기는 동안 뒤쪽까지 보이게 줌 아웃
 let CHK=0, CHZ=0.8;
-function chaseCam(dt,f){ const c=MECH.chase, on=!!(c&&c.active&&!c.done&&!c.paused&&CH_SIDE(c.kind)&&(state==='shell'||state==='flesh'||state==='respawn'));
+function chaseCam(dt,f){ const c=MECH.chase, on=!!(c&&c.active&&!c.done&&!c.gone&&CH_SIDE(c.kind)&&(state==='shell'||state==='flesh'||state==='respawn'));
   CHK+=((on?1:0)-CHK)*Math.min(1,dt*(on?3:0.9)); if(CHK<0.002||!c) return;
   const left=c.front-(c.intro<2.2?720:620), right=f.x+420, need=W/(S*Math.max(600,right-left));
   CHZ+=(clamp(need,0.42,0.92)-CHZ)*Math.min(1,dt*3);
@@ -35,7 +37,10 @@ function chaseCam(dt,f){ const c=MECH.chase, on=!!(c&&c.active&&!c.done&&!c.paus
   cam.x+=(cx-cam.x)*CHK; cam.x=clamp(cam.x,hw+8,LEN-hw-8); }
 
 // ───── 거대한 녹은 양초: 둥근 몸, 흘러내리는 촛농, 머리 위 심지 불꽃, 앞으로 뻗는 손, 화났지만 귀여운 얼굴
-drawWaxWave=function(c){ const e=c.emerge==null?1:c.emerge, fx=c.front, gy=gY(fx), sp=clamp((c.spd||0)/700,0,1);
+drawWaxWave=function(c){ if(c.gone) return; if(c.fall){ const t=c.fall.t, gy0=gY(c.fall.x); ctx.save(); ctx.translate(c.fall.x-280,gy0); ctx.rotate(-Math.min(0.9,t*0.8)); ctx.translate(0,t*t*900); ctx.translate(-(c.fall.x-280),-gy0); c.fallFace=true; drawWaxWave_(c); c.fallFace=false; ctx.restore();
+    if(t<0.5) for(let i=0;i<8;i++){ const a=i/8*Math.PI+Math.PI, k=t/0.5; ctx.fillStyle='rgba(255,226,180,'+(1-k)+')'; ctx.beginPath(); ctx.arc(c.fall.x-120+Math.cos(a)*120*k,gy0+Math.sin(a)*90*k,8,0,TAU); ctx.fill(); } return; }
+  return drawWaxWave_(c); };
+function drawWaxWave_(c){ const e=c.emerge==null?1:c.emerge, fx=c.front, gy=gY(fx), sp=clamp((c.spd||0)/700,0,1);
   const H0=310*(0.15+0.85*e*e*(3-2*e)), bob=Math.sin(T*5)*6*e, lean=sp*40, sq=1+Math.sin(T*7)*0.025;
   const topY=gy-H0+bob, cx=fx-280;
   ctx.save();
@@ -68,13 +73,14 @@ drawWaxWave=function(c){ const e=c.emerge==null?1:c.emerge, fx=c.front, gy=gY(fx
     const fg=ctx.createRadialGradient(wx+4,wy-48,4,wx+4,wy-48,90); fg.addColorStop(0,'rgba(255,200,110,.55)'); fg.addColorStop(1,'rgba(255,200,110,0)'); ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(wx+4,wy-48,90,0,TAU); ctx.fill();
     ctx.fillStyle='#ff9a3c'; ctx.beginPath(); ctx.ellipse(wx+4,wy-52,15*fl,30*fl,0.1,0,TAU); ctx.fill(); ctx.fillStyle='#ffe9a0'; ctx.beginPath(); ctx.ellipse(wx+5,wy-44,7,13,0.1,0,TAU); ctx.fill(); ctx.globalAlpha=1; }
   // 앞으로 뻗는 두 손 (번갈아 휘젓는다)
-  if(e>0.5) for(let i=0;i<2;i++){ const ph=T*5+i*Math.PI, ax=fx-40+lean+Math.cos(ph)*30+i*14, ay=gy-H0*0.38+Math.sin(ph)*26-i*30;
+  if(e>0.5&&c.grabT==null) for(let i=0;i<2;i++){ const ph=T*5+i*Math.PI, ax=fx-40+lean+Math.cos(ph)*30+i*14, ay=gy-H0*0.38+Math.sin(ph)*26-i*30;
     ctx.fillStyle=i?'#ffcf96':'#ffd9a8'; ctx.strokeStyle='#d98946'; ctx.lineWidth=5; ctx.beginPath(); ctx.ellipse(ax,ay,46,30,-0.3+Math.sin(ph)*0.2,0,TAU); ctx.fill(); ctx.stroke();
     ctx.fillStyle='#ffd9a8'; for(let j=0;j<3;j++){ ctx.beginPath(); ctx.arc(ax+34,ay-14+j*14,11,0,TAU); ctx.fill(); ctx.stroke(); } }
   // 발 앞으로 튀는 촛농
   ctx.fillStyle='#ffd29b'; for(let i=0;i<6;i++){ const ph=(T*1.6+i/6)%1; ctx.beginPath(); ctx.arc(fx+30+ph*120*(0.4+sp),gy-10-Math.sin(ph*Math.PI)*(60+70*sp),8*(1-ph)+3,0,TAU); ctx.fill(); }
   // 얼굴
-  const f=focus(); cuteFace(cx+20+lean*0.7,topY+H0*0.42,2.0*(0.5+0.5*e),'angry',clamp((f.x-cx)/500,-1,1)); };
+  const f=focus(); cuteFace(cx+20+lean*0.7,topY+H0*0.42,2.0*(0.5+0.5*e),c.fallFace?'shock':c.grabT!=null&&c.grabT>0.6?'happy':'angry',clamp((f.x-cx)/500,-1,1));
+  if(c.grabT!=null&&c.grabT>0.85&&c.grabT<1.4){ const k=(c.grabT-0.85)/0.55, bx=fx-120-k*240, by=gy-H0*0.42; ctx.fillStyle='#ffd29b'; ctx.strokeStyle='#d98946'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(bx,by,30*(1-k*0.5),0,TAU); ctx.fill(); ctx.stroke(); } }
 
 // ───── 화면 밖에 있을 때는 왼쪽 가장자리가 숨 쉬듯 붉어진다
 drawMechScreen=(function(_d){ return function(){ _d.apply(this,arguments); const c=MECH.chase; if(!c||!c.active||c.done||!CH_SIDE(c.kind)) return;
@@ -83,3 +89,6 @@ drawMechScreen=(function(_d){ return function(){ _d.apply(this,arguments); const
 
 // 쫓기는 동안에는 목표 카드가 괴물을 가리지 않게 띄우지 않는다
 showGoals=(function(_g){ return function(){ const c=MECH.chase; if(c&&c.active&&!c.done&&CH_SIDE(c.kind)) return; return _g.apply(this,arguments); }; })(showGoals);
+
+// 쫓기는 구간의 왁스 덩어리는 한 번에 부서지도록 무르게 둔다(쫓기면서 막히지 않게)
+startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); const c=MECH.chase; if(c&&CH_SIDE(c.kind)) for(const o of waxes){ if(o.alive&&o.x>c.x0-200&&o.x<c.x1&&(o.type==='block'||o.type==='thick')){ o.hp=1; o.maxHp=1; o.thr=Math.min(o.thr||230,110); } } return r; }; })(startLevel);
