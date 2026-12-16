@@ -669,7 +669,9 @@ defBoss('b5',{music:'bgm_final',
     B.lump=true; MECH.boss=B; at(500,()=>story('tip')); }});
 function ringBreak(B,o){ o.alive=false; shardsRect(o,o.x,o.y,0,-200); confetti(16); sndCrack(2,1.1); sndTinkle(); }
 // 마지막 입력: 스스로 껍질을 터뜨리면 튄 조각이 이름이 든 마지막 왁스 덩이에 가 닿는다
-function finaleBurst(){ const B=MECH.boss; if(!B||B.phase!=='wait') return false; B.phase='shard'; recordBossWin(); B.shard={x0:ball.x,y0:ball.y,x:ball.x,y:ball.y,t:0}; return true; }
+function finaleBurst(){ const B=MECH.boss; if(!B||B.phase!=='wait') return false; B.phase='shard';
+  // 마지막 입력과 엔딩 사이에 앱을 닫아도 도장과 엔딩이 같은 저장에 남도록 한다.
+  PROG.ended=true; recordBossWin(); B.shard={x0:ball.x,y0:ball.y,x:ball.x,y:ball.y,t:0}; return true; }
 function finaleName(B){ B.lump=false; B.phase='name'; B.t=0; const cx=B.cx, y=gY(cx)-1010;
   bursts.push({x:cx,y,t:0,r:200,ring:true,gold:true}); sparkle(cx,y,40); sndCrack(1,1); stop(0.25); shake=Math.max(shake,14); vib([30,40,30,40,120]);
   // 이름의 노래: 처음 듣는데도 한 번도 잊은 적이 없는 노래

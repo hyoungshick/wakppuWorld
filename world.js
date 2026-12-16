@@ -35,7 +35,10 @@ const PROG=(()=>{ let p=null; try{ p=JSON.parse(localStorage.getItem('wakppu.pro
   // 항목 하나가 손상돼도 정상 도장과 기록은 유지한다. 배열은 문자열 키가 저장되지 않는다.
   for(const key of ['st','seen','hid','par','bonus']) if(!record(p[key])) p[key]={};
   if(!Array.isArray(p.comps)) p.comps=['wakppu'];
-  p.sel=p.sel||'wakppu'; p.ended=!!p.ended; p.village=p.village||0;
+  p.sel=p.sel||'wakppu'; p.village=p.village||0;
+  // 이전 버전에서 마지막 입력 직후 종료하면 보스 도장만 저장될 수 있다.
+  const finalBits=record(p.st.b5)?p.st.b5.b:0;
+  p.ended=!!p.ended||[1,3,5,7].includes(finalBits);
   // 이전 버전의 엔딩 기록은 클리어만 복원한다. 시간과 추가 도장은 추정하지 않는다.
   if(p.ended){
     if(!record(p.st.b5)) p.st.b5={};

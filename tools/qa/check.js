@@ -901,12 +901,46 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...resultLabels);
+  // A fast restart can render before the first physics tick of the new level.
+  const finaleExit=await pg.evaluate(()=>{
+    const bad=[];
+    const waitForTap=()=>{
+      startLevel('b5');
+      const B=MECH.boss;
+      for(const ring of B.rings) ring.alive=false;
+      step(STEP); B.t=9; step(STEP);
+      if(!FIN.on||!finaleWait()) bad.push('missing final tap prompt');
+    };
+    PROG.ended=false; delete PROG.st.b5;
+    for(const target of ['s12','b5','x1']){
+      waitForTap();
+      if(target!=='b5'){
+        setPause(true); document.getElementById('bHome').onclick();
+        if(FIN.on) bad.push('final prompt survived map exit '+target);
+      }
+      startLevel(target);
+      if(FIN.on||FIN.t||FIN.done) bad.push('final prompt leaked into '+target);
+      if(!LV.boss){
+        try{ drawMechScreen(); }catch(e){ bad.push(target+' first frame '+e.message); }
+      }
+      if(PROG.ended||stBits('b5')&1) bad.push('exiting before last input granted victory');
+    }
+    waitForTap(); burstShell(false);
+    const p=JSON.parse(localStorage.getItem('wakppu.prog'));
+    if(!p.ended||!(p.st.b5?.b&1)) bad.push('ending not saved with last input');
+    startLevel('s12');
+    stop(0.2); shake=15; JUDGE.push({x:0,y:0,t:0,k:'perfectJ'});
+    startLevel('s12');
+    if(hitstop>0||shake||JUDGE.length) bad.push('previous impact survived restart');
+    return bad;
+  });
+  R.fail.push(...finaleExit);
   // 39. Start fresh documents in actual script order. Changing just the hash would reuse the page.
   const boot=await b.newPage({viewport:{width:844,height:390}});
   boot.on('pageerror',e=>errs.push(e.message));
   await boot.addInitScript(()=>{
     window.requestAnimationFrame=()=>0;
-    localStorage.setItem('wakppu.prog',JSON.stringify({st:{s11:{b:5,t:40}},hid:'old',par:true,bonus:'old'}));
+    localStorage.setItem('wakppu.prog',JSON.stringify({st:{s11:{b:5,t:40},b5:{b:3,t:145}},hid:'old',par:true,bonus:'old'}));
   });
   const entries=await pg.evaluate(()=>[
     ...ORDER.flat(),...ORDER.flat().filter(id=>id[0]==='b').map(id=>id+'r'),
@@ -920,6 +954,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       if(/^[sb]/.test(id)&&PLOG_CUR?.id!==id) bad.push(id+' missing play log');
       if(id[0]==='x'&&!BX.on) bad.push(id+' missing bonus timer');
       if(id[0]==='s'&&id!=='s11'&&state!=='shell') bad.push(id+' incomplete level initialization');
+      if(id==='s11'&&(!PROG.ended||stBits('b5')!==3||PROG.st.b5.t!==145)) bad.push('interrupted ending not recovered');
       if(id==='s11'&&stage.hidden!==3) bad.push('direct start lost rescued friends');
       if(id==='s12'||id==='x2'){
         stage.hidBits=5; clearStage();
