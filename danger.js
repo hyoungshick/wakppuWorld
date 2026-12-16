@@ -28,14 +28,19 @@ startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments);
 // 같은 구덩이에 세 번 떨어지면 구덩이 위에 꿀 발판이 떠오르고, 여섯 번이면 더 촘촘해진다.
 // 같은 자리에서 세 번 맞아 지면 그 근처에 새로 깐 공격수가 물러난다.
 const MERCY={pit:{},spot:{}};
-startLevel=(function(_s){ return function(){ MERCY.pit={}; MERCY.spot={}; MERCY.used=false; return _s.apply(this,arguments); }; })(startLevel);
-function mercyBridge(p,step){ const top=p.top-6; let n=0; for(let x=p.a+130;x<p.b-90;x+=step){ plat(x-85,top,170,{col:'#ffe08a'}); sparkle(x,top-10,3); n++; }
-  /* 좁은 구덩이는 위 계산으로는 발판이 하나도 안 놓인다. 가운데에 하나를 놓는다 */
-  if(!n&&!p.mercy){ const w=Math.min(170,Math.max(90,p.b-p.a-70)), x=(p.a+p.b)/2; plat(x-w/2,top,w,{col:'#ffe08a'}); sparkle(x,top-10,3); } p.mercy=true;
-  if(AC){ const q=AC.currentTime; [0,4,7,12].forEach((n,i)=>bell(n+12,q+i*0.07,0.12)); } }
+// 목숨을 다 잃어 같은 판을 처음부터 다시 하거나 '다시 하기'를 눌러도, 같은 판이면 구덩이에서 떨어진 횟수와 도움 발판을 그대로 둔다
+startLevel=(function(_s){ return function(id){ const same=MERCY.id===id; if(!same){ MERCY.pit={}; MERCY.used=false; } MERCY.spot={}; MERCY.id=id; const r=_s.apply(this,arguments);
+  if(same) try{ for(const k in MERCY.pit){ const p=PITS[k], n=MERCY.pit[k]; if(!p) continue; if(n>=3) mercyBridge(p,n>=6?2:1,true); } }catch(e){} return r; }; })(startLevel);
+// 도움 발판: 구덩이를 고르게 나눠 덮는다. 처음(level 1)에는 발판 사이 틈이 200 이하, 더 떨어지면(level 2) 110 이하가 되게 놓는다.
+// (예전에는 520 간격으로 놓아 폭 300~450 구덩이에는 발판 하나에 넘기 힘든 틈이 남았다)
+function mercyBridge(p,level,quiet){ const top=p.top-6, w=170, gap=level>=2?110:200, span=p.b-p.a;
+  const old=PLATS.filter(k=>k.mercy&&k.x<p.b&&k.x+k.w>p.a); for(const k of old){ let i=rocks.indexOf(k); if(i>=0) rocks.splice(i,1); i=PLATS.indexOf(k); if(i>=0) PLATS.splice(i,1); }
+  const n=Math.max(1,Math.ceil((span-gap)/(w+gap))), g=(span-n*w)/(n+1);
+  for(let i=0;i<n;i++){ const x=p.a+g+i*(w+g); const k=plat(x,top,w,{col:'#ffe08a'}); k.mercy=true; if(!quiet) sparkle(x+w/2,top-10,3); }
+  if(AC&&!quiet){ const q=AC.currentTime; [0,4,7,12].forEach((n,i)=>bell(n+12,q+i*0.07,0.12)); } }
 fallPit=(function(_f){ return function(){ const f=focus(), x=f.x; _f.apply(this,arguments);
   const i=PITS.findIndex(p=>x>p.a-80&&x<p.b+80); if(i<0) return; const n=MERCY.pit[i]=(MERCY.pit[i]||0)+1, p=PITS[i];
-  if(n===3){ mercyBridge(p,520); MERCY.used=true; } else if(n===6) mercyBridge(p,260); }; })(fallPit);
+  if(n===3){ mercyBridge(p,1); MERCY.used=true; } else if(n===6) mercyBridge(p,2); }; })(fallPit);
 function mercySpot(x,w){ const k=Math.round(x/500), n=MERCY.spot[k]=(MERCY.spot[k]||0)+(w||1); if(n<3) return; MERCY.used=true;
   for(const o of FOES) if(o.dz&&o.alive&&Math.abs(o.fx-x)<800){ o.alive=false; o.gone=true; o.nodraw=true; puff(o.x,o.y,10,'rgba(255,255,255,.8)',200,0.5,6,100); }
   // 그래도 같은 자리에서 다섯 번 넘게 지면, 그 근처 졸병 줄에 섞인 몬스터도 물러난다
