@@ -935,6 +935,59 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...finaleExit);
+  // Saved rescues are already home. Only newly rescued friends should fly to the HUD.
+  const rewardHUD=await pg.evaluate(()=>{
+    const bad=[];
+    for(const id of ORDER.flat().filter(id=>id[0]==='s')){
+      const old=PROG.hid[id], best=PROG.st[id];
+      try{
+        delete PROG.st[id]; PROG.hid[id]=5; startLevel(id);
+        if(hud.hidShown!==2||stage.hidden!==2) bad.push(id+' missing saved friends on HUD');
+        const cage=waxes.find(o=>o.hidden&&o.hi===1);
+        if(!cage){ bad.push(id+' missing third friend'); continue; }
+        shatter(cage,cage.x,cage.y,0,0);
+        drawHUD(1);
+        if(hud.hidShown!==3||!hidOK()) bad.push(id+' incomplete rescue display');
+      } finally {
+        if(old===undefined) delete PROG.hid[id]; else PROG.hid[id]=old;
+        if(best!==undefined) PROG.st[id]=best;
+      }
+    }
+    for(const body of ['shell','flesh']) for(const size of [18,19,20]){
+      startLevel('s12'); toShell(800,size);
+      if(body==='flesh') burstShell(false);
+      const b=focus();
+      pickups=[];
+      for(let i=0;i<5;i++) pickups.push({x:b.x,y:b.y,alive:true,free:true,vx:0,vy:0,t:0});
+      stepPickups(STEP);
+      if(curSize()!==20||curSize()-hud.pend!==size) bad.push(body+' size dipped at '+size);
+      if(hud.flies.filter(f=>f.kind==='glit').length!==5) bad.push('missing pickup feedback');
+      drawHUD(0.6);
+      if(hud.pend!==0) bad.push('stale size gain');
+    }
+    startLevel('s12');
+    return bad;
+  });
+  R.fail.push(...rewardHUD);
+  // A stamp has a delayed impact. Skipping or leaving the results cancels that impact.
+  const lateStamps=await pg.evaluate(async()=>{
+    const bad=[], sound=sfxStamp;
+    let hits=0;
+    try{
+      sfxStamp=()=>{ hits++; };
+      for(const action of ['skip','leave','normal']){
+        startLevel('s12'); showResult([true,false,false],17);
+        hits=0; stampAt(0);
+        if(action==='skip') finishResult();
+        if(action==='leave') startLevel('s13');
+        await new Promise(resolve=>setTimeout(resolve,300));
+        if(hits!==(action==='normal'?1:0)) bad.push('incorrect stamp sound after '+action);
+        hideResult();
+      }
+    } finally { sfxStamp=sound; }
+    return bad;
+  });
+  R.fail.push(...lateStamps);
   // 39. Start fresh documents in actual script order. Changing just the hash would reuse the page.
   const boot=await b.newPage({viewport:{width:844,height:390}});
   boot.on('pageerror',e=>errs.push(e.message));
