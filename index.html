@@ -829,7 +829,7 @@ function burstShell(byHit,ix,iy){
     let n=0; if(!crumb) bursts.push({x:b.x,y:b.y,t:0,r:R,ring:true});
     for(const o of waxes){ if(!o.alive)continue; const dx=o.x-b.x, dy=o.y-b.y, half=o.round?o.r:Math.max(o.w,o.h)/2, reach=R+half;
       if(dx*dx+dy*dy>reach*reach)continue; const dist=Math.hypot(dx,dy)||1, ix=o.x-dx/dist*Math.min(dist,half*0.8), iy=o.y-dy/dist*Math.min(dist,half*0.8);
-      if(o.boss||o.hard)continue; /* 단단한 왁스는 또르의 내려찍기로만 깨진다 */ if(crumb) crumbToward(b,o); o.hp-=SKIN.twice?2:1; n++; if(o.hp<=0) shatter(o,ix,iy,dx/dist*260,dy/dist*260,{quiet:n>2}); else crackStage(o,ix,iy); }
+      if(o.boss||o.vault)continue; /* 또르 상자는 또르만 깬다 */ if(crumb) crumbToward(b,o); o.hp-=SKIN.twice?2:1; n++; if(o.hp<=0) shatter(o,ix,iy,dx/dist*260,dy/dist*260,{quiet:n>2}); else crackStage(o,ix,iy); }
     if(!crumb) sparkle(b.x,b.y,10); stats.scattered=true;
   }
   drops=[mkDrop(b.x,b.y,b.vx*0.6,Math.min(b.vy*0.5,-60)-150,clamp(b.size,1,20))]; drops[0].sq=-0.5; b.cracks=0; b.crk=[]; hudT=T;

@@ -43,7 +43,6 @@ function drawAcc(x,y,r,A){ const top=y-r*0.62;
 // ───────── 말풍선 상태(전용 스킬과 게이지는 없앴다: 친구마다 늘 가진 힘 하나로 논다)
 const SK={bub:null,idleSaid:false,dir:1};
 function skOn(){ return !titleOn&&!stage.cleared&&LV&&LV.id!=='s11'&&LV.id!=='play'&&!MECH.ending; }
-function skGain(){}
 function confettiAt(x,y,c){ for(let i=0;i<18;i++){ const a=rnd(TAU); parts.push({x,y,vx:Math.cos(a)*rnd(150,360),vy:Math.sin(a)*rnd(150,360)-150,life:1,max:1,col:i%3?c:'#fff',size:rnd(5,9),g:700,conf:true,ph:rnd(TAU)}); } }
 function puffRing(x,y){ for(let i=0;i<14;i++){ const a=Math.PI+i/13*Math.PI; parts.push({x:x+Math.cos(a)*30,y,vx:Math.cos(a)*rnd(160,260),vy:-rnd(20,90),life:0.5,max:0.5,col:'rgba(255,240,248,.9)',size:rnd(7,12)}); } }
 { const _sm=stepMech; stepMech=function(dt){ _sm(dt); const f=focus(); if(f&&Math.abs(f.vx||0)>40) SK.dir=Math.sign(f.vx); stepQuips(dt); stepSqueeze(dt); }; }

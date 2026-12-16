@@ -14,17 +14,17 @@ for(const k in CHAL) if(CHAL[k].l&&CHAL[k].l.ko==='다시 시작 없이') CHAL[k
 chalOf=(function(_c){ return function(id){ const c=_c(id); if(c.l&&c.l.ko==='다시 시작 없이') c.l=NODOWN; return c; }; })(chalOf);
 Object.assign(I18N.ko,{gBossA:'한 번도 안 쓰러지기',noFall:'한 번도 안 쓰러지기'}); Object.assign(I18N.en,{gBossA:'Never go down',noFall:'Never go down'});
 
-// ───────── 3. 동료마다 늘 가진 힘(스킬 게이지와 상관없이 늘 켜져 있다)
+// ───────── 3. 동료마다 늘 가진 힘(전용 스킬과 게이지 없이 늘 켜져 있다. 이름과 설명은 power.js에서 마무리한다)
 // 벽차기 횟수: 공중에서 벽에 닿았을 때 누르면 벽을 차고 반대로 뛴다. 땅에 닿으면 다시 찬다.
 const TRAIT={
   wakppu:{kicks:2,name:{en:'Lantern sight',ko:'등불 눈'},desc:{en:'Hidden friends glow nearby. Two wall kicks in a row.',ko:'숨은 친구가 가까우면 등불이 빛난다. 벽차기 두 번.'}},
-  sparkle:{kicks:2,name:{en:'Sparkle dash',ko:'반짝 대시'},desc:{en:'Light and quick. Tap once in the air to dash forward.',ko:'가볍고 날쌔다. 공중에서 한 번 누르면 앞으로 반짝 대시.'}},
+  sparkle:{kicks:2,name:{en:'Double jump',ko:'이중 점프'},desc:{en:'Light and quick. Tap in the air to jump once more, toward where you tap.',ko:'가볍고 날쌔다. 공중에서 누르면 누른 쪽으로 한 번 더 뛴다.'}},
   torr:{kicks:1,name:{en:'Heavy landing',ko:'쿵 착지'},desc:{en:'Heavy. Landing from high up cracks the wax around it. One wall kick.',ko:'무겁다. 높은 데서 떨어지면 둘레 왁스가 쩍 갈라진다. 벽차기 한 번.'}},
   chewy:{kicks:99,name:{en:'Sticky body',ko:'찰싹 몸'},desc:{en:'Sticks to every wall, not just sticky ones, and wall kicks without limit. Bounces higher.',ko:'끈적이 벽이 아니어도 모든 벽에 찰싹 붙고, 벽차기를 끝없이 한다. 높이 튄다.'}},
   rainbow:{kicks:2,name:{en:'Rainbow glide',ko:'무지개 활공'},desc:{en:'Keep pressing in the air to glide down slowly.',ko:'공중에서 계속 누르고 있으면 천천히 미끄러지듯 내려온다.'}} };
 for(const id in TRAIT) COMPS[id].trait=TRAIT[id];
-Object.assign(I18N.en,{wkHint:'Tap now: wall kick!',stickHint:'Stuck on! Tap to kick off the wall',dashHint:'Tap in the air: sparkle dash!',glideHint:'Keep pressing: glide'});
-Object.assign(I18N.ko,{wkHint:'지금 눌러! 벽차기',stickHint:'찰싹! 누르면 벽을 차고 올라',dashHint:'공중에서 누르면 반짝 대시!',glideHint:'계속 누르면 둥실 활공'});
+Object.assign(I18N.en,{wkHint:'Tap now: wall kick!',stickHint:'Stuck on! Tap to kick off the wall',dashHint:'Tap in the air: double jump!',glideHint:'Keep pressing: glide'});
+Object.assign(I18N.ko,{wkHint:'지금 눌러! 벽차기',stickHint:'찰싹! 누르면 벽을 차고 올라',dashHint:'공중에서 누르면 한 번 더 점프!',glideHint:'계속 누르면 둥실 활공'});
 function hintOnce(key,text){ PROG.seen=PROG.seen||{}; const n=PROG.seen[key]||0; if(n>=3) return; PROG.seen[key]=n+1; saveProg(); bubble(text,1.6); }
 
 // 벽 찾기: 땅이 아닌 세운 바위의 옆면. 낮은 틈, 저울, 다리, 성문, 너무 낮은 턱은 빼고
@@ -59,7 +59,7 @@ function wallKick(){ const b=ball; if(state!=='shell'||b.on) return false; const
   b.cling=null; b.wk=null; b.launchT=0.5; b.on=false; b.sq=-0.5;
   const wx=s<0?k.x:k.x+k.w; puff(wx,b.y,8,'rgba(255,252,244,.95)',220,0.4,6,100); bursts.push({x:wx,y:b.y,t:0,r:70,ring:true}); sndPong(1); sndSquish(0.6); vib([10,16]); setFace('happy',0.6);
   return true; }
-// 반짝 대시(반짝이): 공중에서 한 번, 보는 쪽으로 쏜살같이
+// 반짝이의 공중 동작(rules.js에서 이중 점프로 바꿨다)
 function sparkleDash(){ const b=ball; if(COMPID!=='sparkle'||state!=='shell'||b.on||b.gT<0.12||b.dashed||b.dashCd>0) return false;
   const dir=Math.sign(b.vx)||SK.dir||1; b.dashed=true; b.dashCd=0.4; b.vx=dir*Math.max(Math.abs(b.vx),980); b.vy=Math.min(b.vy,-160); b.launchT=0.6;
   for(let i=0;i<16;i++) parts.push({x:b.x-dir*b.r,y:b.y+rnd(-b.r,b.r)*0.7,vx:-dir*rnd(120,300),vy:rnd(-60,60),life:0.5,max:0.5,col:i%2?'#ffe07a':'#fff',size:rnd(4,8),star:true});

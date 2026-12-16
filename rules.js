@@ -48,8 +48,6 @@ sparkleDash=function(){ const b=ball; if(COMPID!=='sparkle'||state!=='shell'||b.
   for(let i=0;i<14;i++){ const a=i/14*TAU; parts.push({x:b.x+Math.cos(a)*b.r,y:b.y+b.r*0.8+Math.sin(a)*8,vx:Math.cos(a)*240,vy:Math.abs(Math.sin(a))*120+60,life:0.45,max:0.45,col:i%2?'#ffe07a':'#fff',size:rnd(4,7),g:0,star:true}); }
   bursts.push({x:b.x,y:b.y+b.r,t:0,r:70,ring:true,gold:true});
   if(AC){ const q=AC.currentTime; tone(q,0.16,'square',520,1040,0.05); bell(7,q,0.12); bell(11,q+0.05,0.1); } vib(12); return true; };
-TRAIT.sparkle.name={en:'Double jump',ko:'이중 점프'};
-TRAIT.sparkle.desc={en:'Light and quick. Tap once in the air to jump again.',ko:'가볍고 날쌔다. 공중에서 한 번 더 누르면 한 번 더 뛴다.'};
 // 쓴 샘은 흐려져서 다시 쓸 수 없음을 보여 준다(되살아나는 자리로는 그대로 쓰인다)
 drawSpring=(function(_d){ return function(s){ if(!s.used) return _d(s); ctx.save(); ctx.globalAlpha*=0.45; _d(s); ctx.restore(); }; })(drawSpring);
 // 샘을 처음 쓸 때 한 번만 알려 준다: 샘은 한 번만 고쳐 준다

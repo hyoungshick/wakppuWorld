@@ -4,11 +4,11 @@
 
 // ───────── 1. 늘 가진 힘의 설명
 Object.assign(TRAIT.wakppu,{name:{en:'Lantern mend',ko:'등불 수선'},desc:{en:'Once per stage, the lantern mends the shell just before it breaks. If you lose the shell in front of wax, the lantern puts it back on. Hidden friends glow nearby.',ko:'판마다 한 번, 껍질이 깨지기 직전에 등불이 고쳐 준다. 껍질 없이 왁스 앞에 막히면 등불이 껍질을 다시 입혀 준다. 숨은 친구가 가까우면 빛난다.'}});
-Object.assign(TRAIT.torr,{name:{en:'Ground pound',ko:'쿵 내려찍기'},desc:{en:'Tap in the air to slam straight down. Hits hard, and slams break even hard wax. One wall kick.',ko:'공중에서 누르면 곧장 내리꽂힌다. 세게 부딪고, 내려찍으면 단단한 왁스도 깨진다. 벽차기 한 번.'}});
+Object.assign(TRAIT.torr,{name:{en:'Ground pound',ko:'쿵 내려찍기'},desc:{en:'Tap in the air to slam straight down. Hits hard, and slams break even Torr boxes. One wall kick.',ko:'공중에서 누르면 곧장 내리꽂힌다. 세게 부딪고, 내려찍으면 또르 상자도 깨진다. 벽차기 한 번.'}});
 Object.assign(TRAIT.chewy,{name:{en:'Sticky body',ko:'찰싹 몸'},desc:{en:'Sticks to every wall and wall kicks without limit. Climbs where nobody else can.',ko:'모든 벽에 찰싹 붙고 벽차기를 끝없이 한다. 남들이 못 오르는 곳을 오른다.'}});
 Object.assign(TRAIT.rainbow,{name:{en:'Glide and dive',ko:'활공과 급강하'},desc:{en:'Hold in the air to glide and ride rising air. Let go to dive fast.',ko:'공중에서 누르고 있으면 활공하며 올라가는 바람을 탄다. 떼면 빠르게 내리꽂는다.'}});
-Object.assign(I18N.ko,{mendNow:'등불이 껍질을 고쳤어!',mendStuck:'등불이 껍질을 다시 입혀 줬어!',slamHint:'공중에서 누르면 쿵 내려찍기!',diveHint:'손을 떼면 급강하!',nookTip:'친구마다 보물에 가는 길이 달라!',hardWax:'단단한 왁스는 또르의 내려찍기로만 깨져.'});
-Object.assign(I18N.en,{mendNow:'The lantern mended your shell!',mendStuck:'The lantern put your shell back on!',slamHint:'Tap in the air: ground pound!',diveHint:'Let go to dive!',nookTip:'Each friend has a different way to the treasure!',hardWax:'Only Torr\'s ground pound breaks hard wax.'});
+Object.assign(I18N.ko,{mendNow:'등불이 껍질을 고쳤어!',mendStuck:'등불이 껍질을 다시 입혀 줬어!',slamHint:'공중에서 누르면 쿵 내려찍기!',diveHint:'손을 떼면 급강하!',nookTip:'친구마다 보물에 가는 길이 달라!',hardWax:'또르 상자는 또르만 깰 수 있어.'});
+Object.assign(I18N.en,{mendNow:'The lantern mended your shell!',mendStuck:'The lantern put your shell back on!',slamHint:'Tap in the air: ground pound!',diveHint:'Let go to dive!',nookTip:'Each friend has a different way to the treasure!',hardWax:'Only Torr can break a Torr box.'});
 
 // ───────── 2. 작은 말랑이: 등불 수선(판마다 한 번)
 const MEND={used:false};
@@ -34,7 +34,7 @@ function hardHit(o,n,x,y){ o.hp-=n; if(o.hp<=0) shatter(o,x,y,0,-300,{quiet:fals
 stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on; _sb(dt); if(state!=='shell') return;
   // 내려찍고 땅에 닿았다: 더 넓게, 단단한 왁스까지 깬다
   if(b.slam&&b.on&&!wasOn){ b.slam=false; const R=240; bursts.push({x:b.x,y:b.y+b.r,t:0,r:R,ring:true,gold:true}); shake=Math.max(shake,15); stop(0.06);
-    for(const o of waxes){ if(!o.alive||o.boss||o.float||o.type==='plate'||o.type==='soldier') continue; const d=Math.hypot(o.x-b.x,o.y-b.y); if(d>R+(o.round?o.r:Math.max(o.w,o.h)/2)) continue; hardHit(o,o.hard?2:1,o.x,o.y); } }
+    for(const o of waxes){ if(!o.alive||o.boss||o.float||o.type==='plate'||o.type==='soldier') continue; const d=Math.hypot(o.x-b.x,o.y-b.y); if(d>R+(o.round?o.r:Math.max(o.w,o.h)/2)) continue; hardHit(o,o.vault?2:1,o.x,o.y); } }
   if(b.on) b.slam=false;
   if(b.slam&&Math.random()<dt*40) parts.push({x:b.x+rnd(-b.r,b.r)*0.6,y:b.y-b.r,vx:0,vy:-rnd(80,200),life:0.3,max:0.3,col:'rgba(207,225,251,.9)',size:rnd(5,9)});
   if(COMPID==='torr'&&!b.on&&b.gT>0.45&&gY(b.x)-b.y>260) hintOnce('slam',tr('slamHint'));
@@ -79,7 +79,7 @@ drawSpring=(function(_d){ return function(s){ _d(s); if(titleOn) return; const y
 
 // ───────── 5. 친구마다 다른 길: 보물 쉼터
 // 높은 선반 위 보물: 쫀득이는 매달린 기둥을 타고, 반짝이는 이중 점프로, 무지개는 올라가는 바람을 타고 오른다.
-// 선반 아래 단단한 왁스 속 보물: 또르만 내려찍어 깬다(다른 친구는 넘어가면 된다).
+// 선반 아래 또르 상자 속 보물: 또르만 내려찍어 깬다(다른 친구는 넘어가면 된다).
 const NOOK={list:[]};
 function updraftAt(x,y){ for(const n of NOOK.list){ const u=n.up; if(x>u.a&&x<u.b&&y<n.gy+40&&y>u.top-60) return u; } return null; }
 function nookSpot(){ const L=LV, ex=L.exit||LEN, end=ex-900, a=Math.max(L.start+1200,ex*0.3), cand=[];
@@ -101,7 +101,7 @@ function buildNook(){ NOOK.list=[]; if(!LV||LV.boss||LV.bonus||LV.id==='s11'||LV
   const pillar={x:px,y:gy-H,w:40,h:H-175+(gY(px+20)-gy),nook:true}; rocks.push(pillar);                    // 쫀득이가 붙어 오르는 매달린 기둥
   for(let i=0;i<5;i++){ const t=i/4, xx=px+80+(pw-110)*t, yy=gy-H-50-Math.sin(t*Math.PI)*40; glit(xx,gY(xx)-yy); }                                                               // 선반 위 보물
   const up={a:px-230,b:px-95,top:gy-H-110,x:px-162};                                          // 무지개가 타는 올라가는 바람
-  const lump=block(px+pw*0.55,64,44,{hard:true,thr:1e9,hp:2,col:'#d9c6a6',fill:'#a8916f',loot:6,nook:true});
+  const lump=block(px+pw*0.55,64,44,{vault:true,thr:1e9,hp:2,col:'#d9c6a6',fill:'#a8916f',loot:6,nook:true});
   lump.onHit=(b,h,pw2)=>{ const vn=b.vx*h.nx+b.vy*h.ny; if(COMPID==='torr'&&(b.slam||pw2>420)&&vn<-60){ hardHit(lump,b.slam?2:1,b.x-h.nx*b.r,b.y-h.ny*b.r); if(lump.alive) solid(b,h,0.5); return 'done'; } nope(b,h); lump.flash=1; if(COMPID!=='torr') hintOnce('hardWax',tr('hardWax')); return 'done'; };
   lump.can=(J,h,b,pw2)=>COMPID==='torr'&&(b.slam||pw2==null||pw2>420)?'ok':'guard';
   NOOK.list.push({x,gy,H,shelf,pillar,up,lump,said:false}); }
@@ -115,13 +115,30 @@ stepMech=(function(_s){ return function(dt){ _s(dt); for(const n of NOOK.list){ 
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const n of NOOK.list){ if(n.x<x0-800||n.x>x1+800) continue; const u=n.up;
     // 올라가는 바람: 흰 줄이 위로 흐른다
     ctx.save(); for(let i=0;i<7;i++){ const t=(T*0.7+i/7)%1, xx=u.a+(u.b-u.a)*((i*0.37)%1), yy=n.gy-t*(n.gy-u.top); ctx.globalAlpha=0.5*Math.sin(t*Math.PI); ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(xx+Math.sin(T*3+i)*6,yy); ctx.quadraticCurveTo(xx+10,yy-30,xx+Math.sin(T*3+i+1)*6,yy-60); ctx.stroke(); } ctx.restore();
-    // 단단한 왁스의 표식(또르)
+    // 또르 상자의 표식
     const L=n.lump; if(L.alive){ drawEmblem('torr',L.x,L.y-L.h/2-18,10); if(L.flash>0){ L.flash-=0.04; } }
     // 갈림길 표지판: 이 보물에 갈 수 있는 친구들
     const sx=u.a-250, sy=gY(sx); ctx.save(); ctx.fillStyle='#b89870'; ctx.fillRect(sx-4,sy-120,8,120); ctx.fillStyle='#fff8ec'; ctx.strokeStyle='#b89870'; ctx.lineWidth=3; ctx.beginPath(); ctx.roundRect(sx-62,sy-150,124,40,12); ctx.fill(); ctx.stroke(); ctx.restore();
     ['chewy','sparkle','rainbow','torr'].forEach((id,i)=>drawEmblem(id,sx-45+i*30,sy-130,9)); } }; })(drawMechFront);
-// 단단한 왁스는 껍질 색을 진하게, 금속 같은 테로 그린다
-drawWax=(function(_dw){ return function(o){ _dw(o); if(!o.hard||!o.alive) return; ctx.save(); ctx.strokeStyle='rgba(120,95,70,.75)'; ctx.lineWidth=4; ctx.beginPath(); ctx.roundRect(o.x-o.w/2+3,o.y-o.h/2+3,o.w-6,o.h-6,8); ctx.stroke(); ctx.fillStyle='rgba(120,95,70,.7)'; for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ ctx.beginPath(); ctx.arc(o.x+dx*(o.w/2-11),o.y+dy*(o.h/2-11),3.5,0,TAU); ctx.fill(); } ctx.restore(); }; })(drawWax);
+// 또르 상자는 진한 왁스에 쇠테와 못을 그린다(아주 빠르게 들이받으면 깨지는 원래의 단단한 왁스와 다르다)
+drawWax=(function(_dw){ return function(o){ _dw(o); if(!o.vault||!o.alive) return; ctx.save(); ctx.strokeStyle='rgba(120,95,70,.75)'; ctx.lineWidth=4; ctx.beginPath(); ctx.roundRect(o.x-o.w/2+3,o.y-o.h/2+3,o.w-6,o.h-6,8); ctx.stroke(); ctx.fillStyle='rgba(120,95,70,.7)'; for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ ctx.beginPath(); ctx.arc(o.x+dx*(o.w/2-11),o.y+dy*(o.h/2-11),3.5,0,TAU); ctx.fill(); } ctx.restore(); }; })(drawWax);
 
 // ───────── 6. 마지막 보스의 겹에도 같은 표식
 // (stages.js의 겹 그리기 뒤에 그린다)
+// ───────── 7. 힘을 쓸 때 친구 말버릇(예전 스킬 대사)과 목소리
+{ const cheer=()=>{ if(typeof charLine==='function') charLine('cheer'); };
+  const _sd=sparkleDash; sparkleDash=function(){ const r=_sd.apply(this,arguments); if(r){ cheer(); say('jump2'); } return r; };
+  const _ts=torrSlam; torrSlam=function(){ const r=_ts.apply(this,arguments); if(r){ cheer(); say('yahoo'); } return r; };
+  stepBall=(function(_sb){ return function(dt){ const g0=ball.glide, c0=ball.cling; _sb(dt); if(state!=='shell') return;
+    if(COMPID==='rainbow'&&!g0&&ball.glide) cheer();
+    if(COMPID==='chewy'&&!c0&&ball.cling) cheer(); }; })(stepBall); }
+
+// ───────── 8. 처음 보는 것 안내에 또르 상자와 올라가는 바람을 더한다
+if(typeof ITEMS!=='undefined'){
+  ITEMS.push({k:'vault',n:IL2('Torr box','또르 상자'),d:IL2('Only Torr can break it.','또르만 깰 수 있어.'),f:()=>NOOK.list.filter(n=>n.lump.alive).map(n=>({x:n.lump.x,y:n.lump.y,r:Math.max(n.lump.w,n.lump.h)/2+16}))});
+  ITEMS.push({k:'updraft',n:IL2('Rising air','올라가는 바람'),d:IL2('Rainbow glides up on it.','무지개가 활공하면 타고 올라.'),f:()=>NOOK.list.map(n=>({x:n.up.x,y:n.gy-200,r:90}))}); }
+
+// ───────── 9. 왼쪽 위 얼굴에도 친구 표식(작은 말랑이는 등불 수선을 쓰면 흐려진다)
+drawHUD=(function(_h){ return function(dt){ const r=_h.apply(this,arguments); if(titleOn||MECH.ending||!LV) return r;
+  const u=clamp(Math.min(W,H)/390,0.9,1.35), L=12+SA.l, Tp=12+SA.t-(stage.cleared?clamp((T-stage.clearT)/0.4,0,1)*90:0), pr=25*u;
+  drawEmblem(COMPID,L+pr+4*u+pr*0.78,Tp+pr+4*u+pr*0.78,7.5*u,COMPID==='wakppu'&&MEND.used); return r; }; })(drawHUD);

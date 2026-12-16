@@ -23,7 +23,7 @@ function stepDanger(dt){ const on=!titleOn&&!paused&&!stage.cleared&&state==='sh
 // (다) 아슬아슬: 빠르게 구르며 탄이나 몬스터를 스치고 지나가면 콤보가 오르고 반짝 조각을 받는다
 const NEAR=[]; Object.assign(I18N.en,{nearMiss:'Close call!'}); Object.assign(I18N.ko,{nearMiss:'아슬아슬!'});
 function stepNear(dt){ if(state!=='shell'||ball.inv>0) return; const b=ball, sp=Math.hypot(b.vx,b.vy); if(sp<520) return;
-  const chk=(o,r)=>{ if(o._nm) return; const d=Math.hypot(o.x-b.x,o.y-b.y); if(d<r+b.r+34&&d>r+b.r+2){ o._nm=1; combo=(comboT>0?combo+1:1); comboT=2; NEAR.push({x:b.x,y:b.y-b.r-30,t:0}); if(AC){ const q=AC.currentTime; bell(10,q,0.09); bell(13,q+0.05,0.08); } if(typeof skGain==='function') skGain(0.04); } };
+  const chk=(o,r)=>{ if(o._nm) return; const d=Math.hypot(o.x-b.x,o.y-b.y); if(d<r+b.r+34&&d>r+b.r+2){ o._nm=1; combo=(comboT>0?combo+1:1); comboT=2; NEAR.push({x:b.x,y:b.y-b.r-30,t:0}); if(AC){ const q=AC.currentTime; bell(10,q,0.09); bell(13,q+0.05,0.08); } } };
   if(typeof PROJ!=='undefined') for(const p of PROJ) chk(p,p.r||9);
   for(const o of waxes) if(o.alive&&o.type==='soldier'&&o.kind&&Math.abs(o.x-b.x)<160) chk(o,o.r||30); }
 // (라) 번개 기록: 판마다 목표 시간이 있고, 오른쪽 위 시계가 남은 시간을 보여 준다. 안에 들어오면 번개 표시를 준다
