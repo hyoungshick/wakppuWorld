@@ -1,6 +1,6 @@
 # Task gemini-voice-07: one rewritten opening line and one boss line
 
-Status: open
+Status: delivered
 Assigned to: Gemini
 Branch: `gemini/voice-07` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-07-report.md`
