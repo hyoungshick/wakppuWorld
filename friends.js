@@ -123,8 +123,30 @@ const LOOK={sparkle:{en:'A small golden star with sequins and a star clip. Winks
     /* 새 친구로 바꿀지는 고르게 한다. 고르지 않으면 지금 친구 그대로다 */
     ov.querySelector('.go').onclick=()=>{ ov.hidden=true; PROG.sel=id; saveProg(); if(typeof renderMap==='function') try{ renderMap(); }catch(_){ } sndPop&&sndPop(4); };
     ov.querySelector('.keep').onclick=()=>{ ov.hidden=true; sndPop&&sndPop(2); }; };
-  let NEWF=null;
-  bossDefeat=(function(_bd){ return function(B,comp){ const isNew=comp&&!PROG.comps.includes(comp); _bd(B,comp); if(isNew) NEWF=comp; }; })(bossDefeat);
-  showResult=(function(_sr){ return function(){ const r=_sr.apply(this,arguments); if(NEWF){ const id=NEWF; NEWF=null; setTimeout(()=>showNewFriend(id),1400); } return r; }; })(showResult);
+  let pendingFriend=null, friendTimer=null;
+  bossDefeat=(function(_bd){ return function(B,comp){
+    const isNew=!B.dead&&comp&&!PROG.comps.includes(comp);
+    _bd(B,comp);
+    if(isNew) pendingFriend={id:comp,run:RUN};
+  }; })(bossDefeat);
+  function presentFriend(){
+    clearTimeout(friendTimer);
+    const f=pendingFriend; pendingFriend=null;
+    if(f&&f.run===RUN&&RES.on&&!titleOn) showNewFriend(f.id);
+  }
+  showResult=(function(_sr){ return function(){
+    const r=_sr.apply(this,arguments);
+    if(pendingFriend) friendTimer=setTimeout(presentFriend,1400);
+    return r;
+  }; })(showResult);
+  // 결과 연출을 건너뛰면 선택도 바로 보여 주고, 판을 떠나면 예약된 창을 취소한다.
+  finishResult=(function(_finish){ return function(){
+    _finish(); if(RES.on&&pendingFriend) presentFriend();
+  }; })(finishResult);
+  hideResult=(function(_hide){ return function(){
+    clearTimeout(friendTimer); pendingFriend=null; ov.hidden=true;
+    return _hide();
+  }; })(hideResult);
+  window.__g.finishResult=()=>finishResult();
   window.__g.showNewFriend=id=>showNewFriend(id); }
 
