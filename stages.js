@@ -736,8 +736,9 @@ buildRoute=function(){ const w=LV.world||1, ids=ORDER[w-1]; let h='';
 const _showResult=showResult;
 showResult=function(got,sec){ _showResult(got,sec);
   const lab=LV.boss?[nm(BOSSNAME[LV.id]),tr('noFall'),tr('fast')]:null;
-  if(lab){ document.querySelector('#st0 b').textContent=lab[0]; document.getElementById('st1l').textContent=lab[1]; document.getElementById('st2l').textContent=lab[2]; }
-  document.querySelector('#rleft .rname, .rname').textContent=(LV.boss?tr('bossT')+' · ':LV.world+'-'+(ORDER[LV.world-1].indexOf(LV.id)+1)+' ')+nm(LV.name);
+  document.querySelector('#st0 b').textContent=lab?lab[0]:tr('goal');
+  if(lab){ document.getElementById('st1l').textContent=lab[1]; document.getElementById('st2l').textContent=lab[2]; }
+  document.querySelector('#rleft .rname, .rname').textContent=LV.boss?tr('bossT')+' · '+nm(LV.name):stageTitle(LV.id);
   const n=nextOf(LV.id), nb=document.getElementById('bNext'); nb.style.display=(LV.id==='b5'||!n||!unlocked(n))?'none':''; };
 const _clearStage=clearStage;
 clearStage=function(){
@@ -834,7 +835,6 @@ const _toTitle=toTitle; toTitle=function(){ document.getElementById('map').hidde
 
 // ════════ 시작 ════════
 loadLevel('s11'); applyLang(); showBest(); requestAnimationFrame(()=>fitCard('tcard'));
-{ const hs=location.hash.slice(1); if(hs&&LEVELS[hs]){ titleOn=false; titleEl.hidden=true; uiEl.hidden=false; loadLevel(hs); } }
 // step은 뒤에서 아이템과 링 등의 처리를 덧붙이므로 QA도 매번 실제 게임 루프의 함수를 읽는다.
 Object.defineProperties(window.__g,Object.getOwnPropertyDescriptors({get step(){return step;},burstShell:(a,b,c)=>burstShell(a,b,c),MECH,LEVELS,ORDER,PROG,setComp,get COMPID(){return COMPID;},openMap,startLevel:id=>startLevel(id),unlocked,captureHero,finaleBurst,get rocks(){return rocks;}}));
 

@@ -16,13 +16,17 @@ for(let w=1;w<=5;w++){ const id='x'+w;
 // 시간과 모은 수
 const BX={on:false,t:0,got:0,n0:0};
 { const el=document.createElement('div'); el.id='bxclock'; el.style.cssText='position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));z-index:3;pointer-events:none;font:900 13px/1 system-ui,sans-serif;color:#5d4a40;background:#fffaf2;border:2px solid rgba(93,74,64,.16);border-radius:999px;padding:6px 12px;box-shadow:0 3px 0 rgba(93,74,64,.10);display:none;font-variant-numeric:tabular-nums'; document.body.appendChild(el); BX.el=el; }
-{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); BX.on=!!(LEVELS[id]&&LEVELS[id].bonus); BX.t=60; BX.got=0; BX.el.style.display='none'; if(BX.on) setTimeout(()=>showNote(tr('bxStart'),2200),600); }; }
-{ const _sp=stepPickups; stepPickups=function(dt){ let n0=0; if(BX.on) for(const p of pickups) if(p.alive) n0++; _sp(dt); if(BX.on){ let n1=0; for(const p of pickups) if(p.alive) n1++; if(n1<n0) BX.got+=n0-n1; } }; }
+{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); BX.on=!!(LEVELS[id]&&LEVELS[id].bonus); BX.t=60; BX.got=0; BX.el.style.display='none'; if(BX.on){
+    const run=RUN;
+    setTimeout(()=>{ if(run===RUN&&!titleOn&&!stage.cleared) showNote(tr('bxStart'),2200); },600);
+  } }; }
+{ const _sp=stepPickups; stepPickups=function(dt){ if(BX.on&&stage.cleared) return; let n0=0; if(BX.on) for(const p of pickups) if(p.alive) n0++; _sp(dt); if(BX.on){ let n1=0; for(const p of pickups) if(p.alive) n1++; if(n1<n0) BX.got+=n0-n1; } }; }
 step=(function(_s){ return function(dt){ _s(dt); if(!BX.on||titleOn||stage.cleared||state==='trapped') return; BX.t-=dt; if(BX.t<=0){ BX.t=0; clearStage(); } }; })(step);
 drawMechScreen=(function(_d){ return function(){ _d(); const show=BX.on&&!titleOn&&!uiEl.hidden; BX.el.style.display=show?'block':'none'; if(!show) return; const s=Math.ceil(BX.t);
   BX.el.textContent='⏱ '+s+'  ✦ '+BX.got; BX.el.style.color=s<=10?'#e0605a':'#5d4a40'; }; })(drawMechScreen);
-clearStage=(function(_c){ return function(){ if(BX.on&&!stage.cleared){ const w=LV.world; PROG.bonus=PROG.bonus||{}; const best=Math.max(PROG.bonus[w]||0,BX.got); PROG.bonus[w]=best; saveProg();
-      setTimeout(()=>showNote(tr('bxGot',BX.got)+'  '+tr('bxBest',best),3200),700); } return _c.apply(this,arguments); }; })(clearStage);
+clearStage=(function(_c){ return function(){ if(BX.on&&!stage.cleared){ const w=LV.world, run=RUN, got=BX.got;
+      const best=Math.max(PROG.bonus[w]||0,got); PROG.bonus[w]=best; saveProg();
+      setTimeout(()=>{ if(run===RUN&&!titleOn) showNote(tr('bxGot',got)+'  '+tr('bxBest',best),3200); },700); } return _c.apply(this,arguments); }; })(clearStage);
 // 결과 화면의 '다음'은 지도로
 { const _sr=showResult; showResult=function(){ const r=_sr.apply(this,arguments); if(LV&&LV.bonus){ const nb=document.getElementById('bNext'); if(nb) nb.style.display='none'; } return r; }; }
 // 지도: 월드 아래에 보너스 판 단추(잠김이면 도장 수, 열리면 바로 시작)
@@ -32,7 +36,12 @@ renderMap=(function(_r){ return function(w){ const out=_r.apply(this,arguments);
     b.className=open?'on':''; b.textContent=open?'★ '+nm(BONUS_NAME[cw])+(best?'  ('+tr('bxBest',best)+')':''):'☆ '+tr('bxLock',n);
     b.onclick=()=>{ if(!open){ sndTock&&sndTock(1); return; } audioInit(); document.getElementById('map').hidden=true; startLevel('x'+cw); }; return out; }; })(renderMap);
 // 도장이 12개가 되는 순간 알려 준다
-{ const _cs=clearStage; clearStage=function(){ const w=LV&&LV.world, before=w?worldStamps(w):0; const r=_cs.apply(this,arguments); setTimeout(()=>{ if(w&&!LV.bonus&&before<12&&worldStamps(w)>=12) showNote('★ '+tr('bxOpen'),3200); },1600); return r; }; }
+{ const _cs=clearStage; clearStage=function(){ const w=LV&&LV.world, run=RUN, before=w?worldStamps(w):0;
+    const r=_cs.apply(this,arguments);
+    if(w&&!LV.bonus&&before<12&&worldStamps(w)>=12){
+      setTimeout(()=>{ if(run===RUN&&!titleOn) showNote('★ '+tr('bxOpen'),3200); },1600);
+    }
+    return r; }; }
 // 목표 카드: 보너스 판은 출구, 시간, 모은 수만
 Object.assign(I18N.en,{bxGoal1:'Grab as many shards as you can',bxGoal2:'60 seconds'}); Object.assign(I18N.ko,{bxGoal1:'반짝 조각 최대한 모으기',bxGoal2:'60초 안에'});
 goalsHTML=(function(_g){ return function(id,live){ if(!(LEVELS[id]&&LEVELS[id].bonus)) return _g(id,live); const best=(PROG.bonus||{})[LEVELS[id].world]||0;

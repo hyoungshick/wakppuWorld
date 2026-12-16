@@ -689,5 +689,88 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...vaultApproach);
+  // 36. Leaving just before the exit must not advance the level behind the map.
+  const leaveAtExit=await pg.evaluate(()=>{
+    const bad=[];
+    for(const id of ['s12','s23','x2','b2r']){
+      startLevel(id); toShell(LV.exit-175,10); ball.vx=1600;
+      const x=ball.x;
+      setPause(true); document.getElementById('bHome').onclick();
+      const save=localStorage.getItem('wakppu.prog');
+      for(let i=0;i<90;i++) step(STEP);
+      if(!titleOn||stage.cleared||ball.x!==x) bad.push(id+' progressed behind map');
+      if(localStorage.getItem('wakppu.prog')!==save||BOSSRUN.b2) bad.push(id+' saved after leaving');
+    }
+    startLevel('s12'); toShell(LV.exit+10,5);
+    const original=clearStage; let calls=0;
+    try{
+      clearStage=function(){ calls++; return original.apply(this,arguments); };
+      for(let i=0;i<180;i++) step(STEP);
+    }finally{ clearStage=original; }
+    if(!stage.cleared||calls!==1) bad.push('exit processed '+calls+' times');
+    return bad;
+  });
+  R.fail.push(...leaveAtExit);
+  // 37. Expired bonus runs must keep the score that was actually saved.
+  const bonusScore=await pg.evaluate(()=>{
+    const bad=[];
+    for(let w=1;w<=5;w++){
+      startLevel('x'+w);
+      BX.got=8; BX.t=STEP/2; step(STEP);
+      const final=BX.got;
+      pickups.push({free:true,alive:true,t:0,x:ball.x,y:ball.y,vx:0,vy:0});
+      step(STEP);
+      if(!stage.cleared||BX.got!==final||JSON.parse(localStorage.getItem('wakppu.prog')).bonus[w]<final)
+        bad.push('bonus '+w+' score drifted');
+    }
+    return bad;
+  });
+  R.fail.push(...bonusScore);
+  // 38. The boss label and stage number must not leak into the next result.
+  const resultLabels=await pg.evaluate(()=>{
+    const bad=[], label=()=>document.querySelector('#st0 b').textContent;
+    for(const id of ['b1','s21','x2']){
+      startLevel(id); clearStage(); showResult([true,false,false],12);
+      if(label()!==(LV.boss?nm(BOSSNAME[id]):tr('goal'))) bad.push(id+' stale goal label');
+      if(id==='x2'&&document.querySelector('#rleft .rname, .rname').textContent!==nm(LV.name))
+        bad.push('bonus numbered as 2-0');
+      hideResult();
+    }
+    openMap(2);
+    return bad;
+  });
+  R.fail.push(...resultLabels);
+  // 39. Start fresh documents in actual script order. Changing just the hash would reuse the page.
+  const boot=await b.newPage({viewport:{width:844,height:390}});
+  boot.on('pageerror',e=>errs.push(e.message));
+  await boot.addInitScript(()=>{
+    window.requestAnimationFrame=()=>0;
+    localStorage.setItem('wakppu.prog',JSON.stringify({st:{s11:{b:5,t:40}},hid:'old',par:true,bonus:'old'}));
+  });
+  const entries=await pg.evaluate(()=>[
+    ...ORDER.flat(),...ORDER.flat().filter(id=>id[0]==='b').map(id=>id+'r'),
+    ...ORDER.map((_,i)=>'x'+(i+1)),'play'
+  ]);
+  for(const id of entries){
+    await boot.goto(URL+'&entry='+id+'#'+id);
+    const errors=await boot.evaluate(id=>{
+      const bad=[];
+      if(titleOn||LV.id!==id) return [id+' failed to start from URL'];
+      if(/^[sb]/.test(id)&&PLOG_CUR?.id!==id) bad.push(id+' missing play log');
+      if(id[0]==='x'&&!BX.on) bad.push(id+' missing bonus timer');
+      if(id[0]==='s'&&id!=='s11'&&state!=='shell') bad.push(id+' incomplete level initialization');
+      if(id==='s11'&&stage.hidden!==3) bad.push('direct start lost rescued friends');
+      if(id==='s12'||id==='x2'){
+        stage.hidBits=5; clearStage();
+        const p=JSON.parse(localStorage.getItem('wakppu.prog'));
+        if(p.st.s11?.b!==5||p.st.s11?.t!==40||!(p.st[id]?.b&1)) bad.push(id+' failed to preserve progress');
+        if(id==='s12'&&p.hid.s12!==5) bad.push('hidden friends not persisted');
+        if(id==='x2'&&p.bonus[2]!==BX.got) bad.push('bonus score not persisted');
+      }
+      return bad;
+    },id);
+    R.fail.push(...errors);
+  }
+  await boot.close();
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();
