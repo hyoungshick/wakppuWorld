@@ -4,7 +4,7 @@
 'use strict';
 Object.assign(I18N.en,{padTip:'A: press and launch · Stick: aim · X: pop shell'});
 Object.assign(I18N.ko,{padTip:'A: 누르고 쏘기 · 스틱: 누를 자리 · X: 껍질 깨기'});
-const GP={off:140,prev:{},foc:null,kb:{},taps:null,keys:new Map(),last:0,used:false,rep:0,tipped:false,held:false};
+const GP={off:140,prev:{},foc:null,kb:{},taps:null,keys:new Map(),last:0,used:false,rep:0,tipped:false,held:false,padA:false};
 { const st=document.createElement('style'); st.textContent=`.gpf{outline:4px solid #ffb84d!important;outline-offset:3px;border-radius:14px}
 #gptip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:rgba(60,48,66,.86);color:#fff;border-radius:14px;padding:8px 14px;font:700 13px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;pointer-events:none;transition:opacity .5s;white-space:nowrap}`; document.head.appendChild(st); }
 const KMAP={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',' ':'a',Enter:'a',z:'a',Z:'a',x:'x',X:'x',c:'y',C:'y',p:'st',P:'st',Backspace:'b'};
@@ -34,6 +34,7 @@ function gpRead(){ const s={x:0,y:0,a:false,b:false,x2:false,y2:false,st:false};
   if(GP.pad&&(!pad||GP.pad.index!==pad.index)&&typeof onPadLost==='function') onPadLost(GP.pad.index);
   if(pad){ const B=i=>!!(pad.buttons[i]&&pad.buttons[i].pressed), ax=pad.axes[0]||0, ay=pad.axes[1]||0; s.x=Math.abs(ax)>0.25?ax:0; s.y=Math.abs(ay)>0.4?ay:0; if(B(14)) s.x=-1; if(B(15)) s.x=1; if(B(12)) s.y=-1; if(B(13)) s.y=1;
     s.a=B(0); s.b=B(1); s.x2=B(2); s.y2=B(3)||B(5)||B(7); s.st=B(9); if(s.a||s.b||s.x2||s.y2||s.st||s.x||s.y) GP.used=true; GP.pad=pad; }
+  GP.padA=s.a; // 키보드 입력을 합치기 전에 패드의 실제 누름을 기억한다.
   const k=GP.taps?{...GP.kb,...GP.taps}:GP.kb;
   GP.taps=null;
   if(k.l) s.x=-1; if(k.r) s.x=1; if(k.u) s.y=-1; if(k.d) s.y=1; if(k.a) s.a=true; if(k.x) s.x2=true; if(k.y) s.y2=true; if(k.st){ s.st=true; } if(k.b) s.b=true; return s; }

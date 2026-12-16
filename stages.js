@@ -513,7 +513,10 @@ function recordBossWin(){
   stage.bossWin={got,sec,flags:saveBest(got,sec)};
   if(typeof plogEnd==='function') plogEnd(true);
 }
-function bossDefeat(B,comp){ if(B.dead) return; B.dead=true; B.o.alive=false; const x=B.o.x, y=B.o.y;
+function bossDefeat(B,comp){ if(B.dead) return; B.dead=true;
+  // 승리 연출 중에도 속살 충돌과 조준은 waxes를 읽는다. 사라진 방패, 몸통, 마디도 함께 끈다.
+  for(const o of waxes) if(o.boss) o.alive=false;
+  const x=B.o.x, y=B.o.y;
   confetti(60); bursts.push({x,y,t:0,r:260,ring:true,gold:true}); sparkle(x,y,40); stop(0.2); shake=Math.max(shake,22); sndBurst(); vib([40,30,80]);
   if(comp){ if(!PROG.comps.includes(comp)) PROG.comps.push(comp); saveProg(); const c=COMPS[comp]; friends.push({x,y,vx:0,vy:-520,r:34,col:c.in,t:0,hops:0,sq:0,sung:false,notes:[0,2,4,7,9].slice(0,4)}); stage.cols.push(c.in); }
   recordBossWin();
