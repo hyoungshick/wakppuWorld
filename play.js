@@ -4,8 +4,8 @@ Object.assign(I18N.en,{perfectJ:'PERFECT',greatJ:'GREAT',feverT:'FEVER!',chalPfx
 Object.assign(I18N.ko,{perfectJ:'완벽!',greatJ:'좋아!',feverT:'피버!',chalPfx:'도전'});
 
 // ───────── 스테이지 기록
-const GSX={maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0,lastState:''};
-{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0,lastState:''}); FV.on=false; FV.armed=true; FV.t=0; _ll(id); placeHidden(LEVELS[id]); }; }
+const GSX={maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0};
+{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0}); FV.on=false; FV.armed=true; FV.t=0; _ll(id); placeHidden(LEVELS[id]); }; }
 // ───────── 스테이지별 특별 도전(세 번째 도장 자리였던 크기 20을 대신한다)
 const L2c=(en,ko)=>({en,ko});
 const CHAL={
@@ -34,8 +34,8 @@ function chalOf(id){ return CHAL[id]||{l:L2c('No respawn','한 번도 안 쓰러
 function chalOK(){ if(LV&&!LV.boss&&LV.id!=='play') return !!chalOf(LV.id).t(); return stage.maxSize>=20; }
 showResult=(function(_sr){ return function(got,sec){ _sr(got,sec); if(LV&&!LV.boss&&LV.id!=='play'){ const c=chalOf(LV.id); document.getElementById('st1l').textContent=nm(c.l); } }; })(showResult);
 
-// ───────── 죽음과 붙잡힘 세기
-function stepRecords(){ if(combo>GSX.maxCombo) GSX.maxCombo=combo; if(state==='respawn'&&GSX.lastState!=='respawn'){ GSX.resp++; if(MECH.chase&&MECH.chase.active&&!MECH.chase.done) GSX.caught++; } GSX.lastState=state; }
+// 쓰러짐과 붙잡힘은 death.js에서 각 사건이 시작될 때 한 번만 센다.
+function stepRecords(){ if(combo>GSX.maxCombo) GSX.maxCombo=combo; }
 
 // ───────── 한 번 터뜨려 깬 왁스 수
 burstShell=(function(_bs){ return function(byHit,ix,iy){ const b0=stats.broken; const r=_bs(byHit,ix,iy); if(!byHit){ const n=stats.broken-b0; if(n>GSX.burstBest) GSX.burstBest=n; } return r; }; })(burstShell);

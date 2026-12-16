@@ -8,6 +8,8 @@ const CH_SIDE=k=>k==='wave'||k==='fall'||k==='dark';
 stepChase=(function(_s){ return function(dt){ const c=MECH.chase; if(!c||!CH_SIDE(c.kind)) return _s(dt);
   if(c.done||MECH.captured) return; const f=focus(), alive=state==='shell'||state==='flesh';
   if(!c.active){ if(alive&&f.x>c.x0){ c.active=true; c.t=0; c.cp=c.x0; c.front=f.x-950; c.intro=0; CHZ=cam.z; c.emerge=0; if(typeof goalEl!=='undefined'){ goalEl.classList.remove('in'); goalTok++; } c.spd=0; story('chase'); sndCreak(); vib([30,30,30]); } return; }
+  // 이미 탈출선을 넘었다면 같은 틱에 붙잡히지 않는다.
+  if(alive&&f.x>c.x1){ c.done=true; story('safe'); return; }
   if(c.hold>0){ c.hold-=dt; return; }
   if(alive&&lastSp&&lastSp.x>c.cp&&lastSp.x<c.x1) c.cp=lastSp.x;
   // 솟아오르는 동안은 거의 움직이지 않는다
@@ -22,8 +24,7 @@ stepChase=(function(_s){ return function(dt){ const c=MECH.chase; if(!c||!CH_SID
   if(gap>c.lag) v+=Math.min(c.vmax*0.9,(gap-c.lag)*0.7);                 // 멀어지면 서서히 조금 더 빨리
   v*=Math.max(0.6,1-0.1*(c.miss||0));                    // 같은 곳에서 자꾸 잡히면 조금씩 느려진다
   c.spd+=(v-c.spd)*Math.min(1,dt*1.2); c.front+=c.spd*dt*(0.78+0.44*Math.max(0,Math.sin(T*5)));   // 출렁출렁 몸을 밀어 내며 움직인다
-  if(alive&&!c.fall&&f.x<c.front+18) caught();
-  if(alive&&f.x>c.x1){ c.done=true; story('safe'); } }; })(stepChase);
+  if(alive&&!c.fall&&f.x<c.front+18) caught(); }; })(stepChase);
 caught=(function(_c){ return function(){ _c.apply(this,arguments); const c=MECH.chase; if(!c||!CH_SIDE(c.kind)) return; c.miss=(c.missCp===c.cp?(c.miss||0):0)+1; c.missCp=c.cp; c.hold=0.6; c.front=c.cp-950; c.intro=0; c.emerge=0; c.spd=0; c.t=0; }; })(caught);
 
 // ───── 카메라: 쫓기는 동안 뒤쪽까지 보이게 줌 아웃

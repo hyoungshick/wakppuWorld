@@ -19,7 +19,7 @@ function deathText(){ const k=DEATH_TXT[DEATH.cause]||DEATH_TXT.hit, ko=LANG==='
   return ko?'껍질이 깨진 채 '+base:'Without a shell: '+base; }
 function hitCause(){ const h=window.LASTHIT; if(h&&T-h.t<0.4) return h.k; return LV&&LV.boss?'boss':'hit'; }
 function deathStart(cause){
-  plogFall();
+  GSX.resp++; plogFall();
   const f=focus(); (window.__dl=window.__dl||[]).push(cause+'@'+(f.x|0)); DEATH.t=0; DEATH.hold=0.9; DEATH.grab=null; DEATH.cause=cause; DEATH.flesh=state==='flesh'; DEATH.x=f.x; DEATH.y=Math.min(f.y,(MECH.pitY||f.y+400)-40); DEATH.show=1; window.LASTHIT=null; window.DEATH_NEXT=null; }
 
 // 누가 때렸는지 적어 둔다
@@ -30,7 +30,7 @@ boom=(function(_f){ return function(){ window.LASTHIT={k:'bomb',t:T}; return _f.
 fallPit=(function(_f){ return function(){ const c=window.DEATH_NEXT||'pit'; const was=state; const r=_f.apply(this,arguments); if(state==='respawn'&&was!=='respawn') deathStart(c); return r; }; })(fallPit);
 caught=(function(_f){ return function(){ const ch=MECH.chase, k=ch&&ch.kind; const c=k==='dark'?'dark':k==='rise'?'rise':'chaser'; const was=state, f=focus(), fx=f.x, fy=f.y;
   const keep=ch?{front:ch.front,emerge:ch.emerge,intro:ch.intro}:null; const r=_f.apply(this,arguments);
-  if(state==='respawn'&&was!=='respawn'){ deathStart(c);
+  if(state==='respawn'&&was!=='respawn'){ GSX.caught++; deathStart(c);
     // 촛농 괴물: 바로 죽지 않고 손으로 붙잡아 끌어당겨 꿀꺽 삼킨 뒤에 샘으로 돌아간다
     if(c==='chaser'&&ch&&keep){ ch.after={front:ch.front,emerge:ch.emerge,intro:ch.intro}; Object.assign(ch,keep); ch.spd=0; ch.grabT=0; ch.hold=2.4; DEATH.grab={x:fx,y:fy}; DEATH.hold=1.55; } }
   return r; }; })(caught);
