@@ -30,6 +30,6 @@ spawnFriend=(function(_f){ return function(x,y,k){ const r=_f.apply(this,argumen
 bossHit=(function(_b){ return function(B,ix,iy,big){ const r=_b.apply(this,arguments); if(big){ ML.boss=Math.min(4,ML.boss+1); mlEnqueue('8th',t=>mlStab(t,ML.boss*2)); } return r; }; })(bossHit);
 bpBreak=(function(_b){ return function(B,p,big){ const r=_b.apply(this,arguments); ML.boss=Math.min(4,ML.boss+1); mlEnqueue('8th',t=>mlStab(t,ML.boss*2)); return r; }; })(bpBreak);
 // 완벽한 착지: 다음 첫 박에 심벌
-{ const _jc=jbChain; jbChain=function(x,y){ _jc(x,y); mlEnqueue('beat',mlCym); }; }
-{ const _dr=doRelease; doRelease=function(p){ const s0=JB.streak; const r=_dr(p); if(JB.streak>s0) mlEnqueue('beat',t=>{ mlCym(t); }); return r; }; }
+// 착지 판정 뒤 실제 발사할 때 한 번만 울린다. 세 번째 성공은 연속 수가 0으로 돌아간다.
+{ const launch=jbLaunched; jbLaunched=function(m){ launch(m); if(m.perfect) mlEnqueue('beat',mlCym); }; }
 resetMech=(function(_r){ return function(){ _r(); ML.queue.length=0; ML.boss=0; ML.b8=-1; }; })(resetMech);

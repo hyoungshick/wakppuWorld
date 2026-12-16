@@ -6,7 +6,7 @@
 'use strict';
 Object.assign(I18N.ko,{jbPerfect:'완벽한 착지!',jbGood:'좋은 착지',jbChain:'바운스 3연속!',jbHint:'내려올 때 땅을 누르고 있다가, 닿는 순간 떼 봐!'});
 Object.assign(I18N.en,{jbPerfect:'Just bounce!',jbGood:'Good landing',jbChain:'Bounce x3!',jbHint:'Hold while falling, then let go the moment you land!'});
-const JB={landT:-9,airVy:0,wasOn:true,pending:0,pendT:-9,streak:0,airT:0,used:true,early:-9,starT:-9};
+const JB={landT:-9,airVy:0,wasOn:true,pending:0,pendT:-9,streak:0,airT:0,used:true,early:null,starT:-9};
 // 판정은 착지 한 번에 한 번만 한다(used). 보너스와 연출은 실제로 땅을 떠날 때 준다.
 // 착지 0.08초 전에 미리 뗀 것도 완벽으로 받아 준다(입력 버퍼). 착지 뒤 0.28초 안에 떼지 않으면 연속이 끊긴다.
 function jbLaunched(m){ const f=focus(); if(m.perfect){ JB.streak++; JB.starT=T; JUDGE.push({x:f.x,y:f.y-80,t:0,k:'jbPerfect'});
@@ -14,11 +14,15 @@ function jbLaunched(m){ const f=focus(); if(m.perfect){ JB.streak++; JB.starT=T;
     for(let i=0;i<12;i++){ const a=i/12*TAU; parts.push({x:ball.x+Math.cos(a)*ball.r,y:ball.y+ball.r,vx:Math.cos(a)*300,vy:Math.sin(a)*120-80,life:0.45,max:0.45,col:i%2?'#ffd65a':'#fff',size:rnd(4,8),g:200,star:true}); }
     if(JB.streak>=3){ JB.streak=0; jbChain(f.x,f.y); } }
   else { JB.streak=0; JUDGE.push({x:f.x,y:f.y-80,t:0,k:'jbGood'}); if(AC) bell(5,AC.currentTime,0.09); } }
-stepMech=(function(_s){ return function(dt){ _s(dt); if(!LV||state!=='shell'){ JB.wasOn=true; JB.pending=0; return; } const b=ball;
+stepMech=(function(_s){ return function(dt){ _s(dt); if(!LV||state!=='shell'){ if(!JB.wasOn||JB.pending||JB.streak||!JB.used) resetBounce(); return; } const b=ball;
   if(!b.on){ JB.airT+=dt; JB.airVy=Math.max(JB.airVy,b.vy); }
   if(b.on&&!JB.wasOn){ if(JB.airT>0.35&&JB.airVy>380){ JB.landT=T; JB.landVy=JB.airVy; JB.used=false; if(press&&JB.airT>0.5) hintOnce('jb',tr('jbHint'));
       // 미리 뗀 입력: 착지 0.08초 전 안이면 지금 완벽 발사로 처리
-      if(T-JB.early<0.08&&!press){ JB.used=true; JB.early=-9; b.vy=-Math.min(1900,Math.max(1500,JB.landVy*1.05)); b.vx*=1.15; b.on=false; b.launchT=Math.max(b.launchT||0,0.8); jbLaunched({perfect:true}); } }
+      const early=JB.early;
+      JB.early=null;
+      // 방향과 세기를 보존한다. 충돌 때 적용한 perfect 보너스는 중복 적용하지 않는다.
+      if(early&&T-early.t<=0.08&&!press&&!b.frz) doRelease({wx:b.x+early.off,depth:early.depth,buffered:true});
+    }
     JB.airT=0; JB.airVy=0; }
   // 착지한 뒤 판정 시간 안에 떼지 않음: 연속 끊김
   if(!JB.used&&T-JB.landT>0.28){ JB.used=true; JB.streak=0; }
@@ -28,7 +32,11 @@ stepMech=(function(_s){ return function(dt){ _s(dt); if(!LV||state!=='shell'){ J
   JB.wasOn=b.on; }; })(stepMech);
 doRelease=(function(_dr){ return function(p){ const wasShell=state==='shell', dtl=T-JB.landT, air=wasShell&&!ball.on; const dn=_dr(p);
   if(!wasShell||dn<0.25) return dn;
-  if(air&&JB.airT>0.3){ JB.early=T; return dn; }
+  if(air&&JB.airT>0.3){
+    const off=p.wx-ball.x;
+    JB.early=(!REL.fired&&ball.vy>0&&!ball.frz&&Math.abs(off)<330)?{t:T,off,depth:p.depth}:null;
+    return dn;
+  }
   if(JB.used) return dn;
   JB.used=true;
   if(!REL.fired){ JB.streak=0; return dn; }
@@ -47,4 +55,7 @@ function jbChain(x,y){ const R=260; bursts.push({x,y,t:0,r:R,ring:true,gold:true
   for(const o of waxes){ if(!o.alive||o.boss||o.type==='plate'||o.type==='cage'&&o.hidden&&false) continue; const d=Math.hypot(o.x-x,o.y-y), half=o.round?o.r:Math.max(o.w||0,o.h||0)/2; if(d>R+half) continue; o.hp-=2; n++; if(o.hp<=0) shatter(o,o.x,o.y,(o.x-x)/d*300,-260,{quiet:n>2}); else crackStage(o,o.x,o.y); }
   JUDGE.push({x,y:y-130,t:0,k:'jbChain'});
   if(AC){ const t=AC.currentTime, bp=beatNow(), w=(Math.ceil(bp*2)-bp*2)*BEAT/2; [0,4,7,12].forEach((n2,i)=>{ bell(n2+2,t+w+i*BEAT/4,0.14); }); noise(t,0.2,'lowpass',300,0.7,0.25); } }
-resetMech=(function(_r){ return function(){ _r(); Object.assign(JB,{landT:-9,airVy:0,wasOn:true,pending:0,streak:0,airT:0,used:true,early:-9}); }; })(resetMech);
+function resetBounce(){
+  Object.assign(JB,{landT:-9,airVy:0,wasOn:true,pending:0,streak:0,airT:0,used:true,early:null,starT:-9});
+}
+resetMech=(function(_r){ return function(){ _r(); resetBounce(); }; })(resetMech);

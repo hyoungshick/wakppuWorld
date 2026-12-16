@@ -90,5 +90,74 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       const L=g.BPLOG; if(L.tele.length&&Math.min(...L.tele)<0.5) bad.push(id+' telegraph '+Math.min(...L.tele)+' s'); if(L.win.length&&Math.min(...L.win)<1) bad.push(id+' opening '+Math.min(...L.win)+' s'); }
     return bad; });
   R.fail.push(...bp);
+  // 14. Controls and recovery. Use the actual collision step and DOM listeners.
+  const controls=await pg.evaluate(()=>{
+    const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };
+    const pointer=(type,id,x,y)=>cv.dispatchEvent(new PointerEvent(type,{pointerId:id,clientX:x,clientY:y,pointerType:'touch'}));
+    __g.startLevel('s21');
+    const k=MECH.sticky[0], q=mkDrop(k.x-14,k.y+180,0,0,2);
+    state='flesh'; drops=[q]; stickTo(q,k,-1);
+    const [x,y]=w2s(q.x,q.y);
+    pointer('pointerdown',91,x,y); ticks(3); pointer('pointerup',91,x,y);
+    if(q.stick||q.vy>=0) bad.push('short tap on stuck drop did not jump');
+
+    __g.startLevel('s21');
+    ball.cling={k:MECH.sticky[0],s:-1,t:1}; ball.on=false;
+    gpGame({x:-1,y:0},{},1/60);
+    __g.startLevel('s12');
+    const spawn=ball.x; ticks(1);
+    if(ball.cling||Math.abs(ball.x-spawn)>5||GP.off!==140) bad.push('wall or aim carried across levels');
+    for(const type of ['pointercancel','lostpointercapture']){
+      ball.on=true; ball.gT=0; ball.vx=ball.vy=0;
+      pointer('pointerdown',92,30,30);
+      if(!press){ bad.push(type+' missing press'); continue; }
+      press.moved=true; press.depth=DMAX; press.wx=ball.x+140;
+      pointer(type,93,30,30);
+      if(!press) bad.push(type+' cancelled another finger');
+      pointer(type,92,30,30);
+      if(press||ball.vx||ball.vy) bad.push(type+' launched or retained press');
+    }
+    GP.kb.a=true; gpGame({a:true,x:0,y:0},{a:true},1/60);
+    window.dispatchEvent(new Event('blur'));
+    if(!paused||press||GP.held||GP.kb.a) bad.push('blur retained input or did not pause');
+    setPause(false);
+
+    const device=DEV.last, pad=GP.pad;
+    GP.pad={index:42}; DEV.last='pad';
+    gpGame({a:true,x:0,y:0},{a:true},1/60);
+    if(typeof onPadLost==='function') onPadLost(42);
+    if(!paused||press||GP.held||GP.pad) bad.push('pad disconnect retained input or did not pause');
+    GP.pad=pad; DEV.last=device; setPause(false);
+
+    __g.startLevel('s12');
+    ball.on=true; ball.gT=0; ball.vx=ball.vy=0;
+    gpGame({a:true,x:1,y:0},{a:true},1/60);
+    if(press) press.depth=DMAX;
+    gpGame({a:false,x:-1,y:0},{},1/60);
+    if(ball.vx>=0) bad.push('aim ignored direction on release frame');
+
+    for(const off of [-140,140,440]){
+      __g.startLevel('s12');
+      ball.x=1000; ball.y=gY(ball.x)-365; ball.on=false; ball.gT=0.2; ball.vx=ball.vy=0;
+      ticks(68);
+      doRelease({wx:ball.x+off,depth:DMAX}); ticks(15);
+      if(off===440 ? JB.streak||ball.vy<-500 : JB.streak!==1||ball.vx*off<=0||ball.vy>=0)
+        bad.push('incorrect buffered launch at offset '+off);
+    }
+    __g.startLevel('s34');
+    const sp=springs.filter(s=>!s.rescue).sort((a,b)=>b.x-a.x)[0];
+    ball.x=sp.x; ticks(1);
+    if(lastSp!==sp) bad.push('missed last checkpoint');
+    ball.cracks=2;
+    const back=()=>document.getElementById('bSpring').onclick();
+    back();
+    if(ball.x!==sp.x||ball.cracks||!sp.used||GSX.resp!==1) bad.push('wrong spring or heal');
+    ball.cracks=2; back();
+    if(ball.x!==sp.x||ball.cracks!==2||GSX.resp!==1) bad.push('used spring healed twice');
+    __g.startLevel('s11'); breakOut(); back();
+    if(ball.x!==Math.min(...springs.filter(s=>!s.rescue).map(s=>s.x))) bad.push('lost first spring rescue');
+    return bad;
+  });
+  R.fail.push(...controls);
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();

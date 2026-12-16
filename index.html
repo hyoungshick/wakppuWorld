@@ -458,7 +458,7 @@ function loadLevel(id){ RUN++; stopSting(); setTimeout(mixBgm,0);
   lock[0]=2;lock[N-1]=2; LV.build(); rocks.push({x:-60,y:-400,w:90,h:1400},{x:LEN-40,y:-400,w:90,h:1400});
   stage.hidden=0; stage.maxSize=1; stage.t0=T; stage.cleared=false; stage.seen={}; stage.sx=0; stage.st=T; stage.wore=false; stage.cols=[];
   hud.flies=[]; hud.pop=null; hud.pend=0; hud.friendShown=0; hud.hidShown=0; hud.hurtT=-9; const rs=document.getElementById('bRescue'); if(rs) rs.hidden=true; slowT=0; capQ=[]; capNext();
-  press=null; resetPlayer(); story('start');
+  resetPlayer(); story('start');
   document.getElementById('bRefill').style.display=LV.respawn?'':'none'; document.getElementById('bHome').style.gridColumn=LV.respawn?'':'span 2';
 }
 function clearStage(){
@@ -574,6 +574,9 @@ function drawCelebration(dt){ const cv2=document.getElementById('rcel'), c=cv2.g
   for(let i=0;i<6;i++){ const a=ce.t*0.8+i*TAU/6, x=w/2+Math.cos(a)*170, y=h*0.4+Math.sin(a)*60, s=6+4*Math.sin(ce.t*4+i); c.save(); c.translate(x,y); c.rotate(ce.t*2+i); c.fillStyle='#ffe07a'; c.beginPath(); for(let k=0;k<8;k++){ const aa=k/8*TAU, r=k%2?s*0.4:s; c.lineTo(Math.cos(aa)*r,Math.sin(aa)*r); } c.closePath(); c.fill(); c.restore(); }
 }
 function resetPlayer(){
+  cancelPress();
+  healT=-9;
+  cam.lead=0;
   trap.t=-1; trap.cr=[]; trap.pop=1; ball.breakT=-1; talk=[];
   const sx=LV.start; state='trapped'; ball.x=sx; ball.size=1; ball.r=shellR(1); ball.y=gY(sx)-70; ball.vx=ball.vy=0; ball.cracks=0; ball.crk=[]; ball.inv=0; drops=[]; reshell=null; respawn=null; lastSp=null; veil=0; fever=0; beatStreak=0; splats=[];
   cam.x=sx; cam.y=gY(sx)-110; cam.z=1; combo=0; stats.broken=0; stats.friends=0; stats.launched=stats.scattered=stats.merged=false; stats.moved=0;
@@ -836,6 +839,10 @@ function burstShell(byHit,ix,iy){
   b.breakT=-1; b.crumb=null;
 }
 function toShell(x,total){
+  // 이전 벽이나 공중 동작이 새 껍질을 끌어당기지 않게 한다.
+  Object.assign(ball,{on:false,air:0,cling:null,wk:null,clingCd:0,kicks:0,dashed:false,dashCd:0,rockT:-9});
+  relT=landT=-9;
+  if(typeof resetBounce==='function') resetBounce();
   ball.size=clamp(Math.round(total),1,20); ball.r=shellR(ball.size); ball.x=x; ball.y=gY(x)-ball.r-6; ball.vx=0; ball.vy=-390; ball.cracks=0; ball.crk=[]; ball.inv=0.5; ball.va=0; ball.gT=9; ball.launchT=0; ball.coat=0; ball.pvx=0; ball.pvy=ball.vy; ball.ix=ball.iy=ball.ivx=ball.ivy=0;
   drops=[]; state='shell'; reshell=null; sparkle(ball.x,ball.y,16); sndCoat(); vib([12,40,22]); setFace('proud',1.5); story('shell'); stage.wore=true; say('hehe');
 }
@@ -1052,10 +1059,17 @@ let RUN=0; const REL={fired:false,g:0,dn:0}, BEATM=[1,1.1,1.15];
 // 박자 등급 하나로 발사 배율, 화면 판정, 도전 집계를 모두 정한다: 2 PERFECT(±50ms), 1 GREAT(±90ms)
 function beatGrade(dn){ if(dn<=0.2) return 0; const be=Math.abs(beatErr())*BEAT; return be<0.05?2:be<0.09?1:0; }
 function doRelease(p){
-  const dn=p.depth/DMAX; relT=T; let fired=false; REL.fired=false; REL.g=0; REL.dn=dn;
-  if(state==='flesh'&&dn>0.12){ for(const q of drops) if(q.stick&&!(q.frz>0)){ wallJump(q,dn); fired=true; } if(fired){ REL.fired=true; sndPong(dn); return dn; } } const gr=beatGrade(dn), ob=gr>0, m=BEATM[gr];
+  const dn=p.depth/DMAX;
+  relT=!p.buffered&&state==='shell'&&dn>0.12&&Math.abs(p.wx-ball.x)<330&&!ball.frz?T:-9;
+  let fired=false; REL.fired=false; REL.g=0; REL.dn=dn;
+  if(state==='flesh'){
+    // 벽에 붙었을 때는 짧은 탭도 한 번의 벽차기로 처리한다. 길게 누르면 더 높이 뛴다.
+    for(const q of drops) if(q.stick&&!(q.frz>0)){ wallJump(q,Math.max(dn,0.68)); fired=true; }
+    if(fired){ REL.fired=true; return Math.max(dn,0.68); }
+  }
+  const gr=beatGrade(dn), ob=gr>0, m=BEATM[gr];
   if(dn>0.12){ const bs=state==='shell'?[ball]:state==='flesh'?drops:[]; for(const b of bs){ if(b.gT>0.13||b.frz>0)continue; const k=ledgeAssist(b,p.wx,kickOf(b.x,p.wx,p.depth),dn); if(k[1]===0)continue; fired=true; const km=kickMul(b); b.vx+=k[0]*m*km; b.vy=Math.min(b.vy,0)+k[1]*m*km; if(b===ball&&dn>0.2)b.launchT=1.5; } }
-  if(state==='shell'&&ball.gT<0.05&&T-landT<0.13) perfect({nx:0,ny:-1});
+  if(fired&&relT===T&&ball.gT<0.05&&T-landT<0.13) perfect({nx:0,ny:-1});
   if(fired&&dn>0.2){ if(ob) beatHit(); else beatStreak=0; }
   if(fired&&state==='flesh'){ for(const q of drops){ q.sv+=4+dn*5; q.wob=1; } sndBoing(dn); }
   if(fired&&dn>0.35&&!ob) say(dn>0.8&&Math.random()<0.5?'jump2':'jump');
@@ -1111,10 +1125,17 @@ function release(e){
   if(!press||e.pointerId!==press.id)return; const p=press; press=null; pressStop();
   const dur=performance.now()-p.t0;
   if(dur<230&&!p.moved&&state==='shell'){ const s=w2s(ball.x,ball.y); if(Math.hypot(p.sx-s[0],p.sy-s[1])<Math.max(46,ball.r*S*cam.z*1.8)){ if(LV.burst) startSelfBurst(); else { ball.sq=0.9; ball.ivy-=ball.r*3; sndSquish(0.7); vib(8); setFace('happy',0.7); } return; } }
-  if(dur<230&&!p.moved&&state==='flesh'){ for(const q of drops){ const s=w2s(q.x,q.y); if(Math.hypot(p.sx-s[0],p.sy-s[1])<Math.max(40,q.r*S*cam.z*1.7)){ q.sq=0.9; sndSquish(0.6); vib(8); return; } } }
+  if(dur<230&&!p.moved&&state==='flesh'&&!drops.some(q=>q.stick)){ for(const q of drops){ const s=w2s(q.x,q.y); if(Math.hypot(p.sx-s[0],p.sy-s[1])<Math.max(40,q.r*S*cam.z*1.7)){ q.sq=0.9; sndSquish(0.6); vib(8); return; } } }
   const dn=doRelease(p); if(dn>0.12){ sndPong(dn); vib(Math.round(6+dn*14)); if(dn>0.45)stats.launched=true; }
 }
-cv.addEventListener('pointerup',release); cv.addEventListener('pointercancel',release);
+// 시스템 제스처, 포인터 캡처 해제는 사용자가 손을 뗀 동작과 구분한다.
+function cancelPress(e){
+  if(!press||(e&&press.id!==e.pointerId)) return;
+  press=null; pressStop();
+}
+cv.addEventListener('pointerup',release);
+cv.addEventListener('pointercancel',cancelPress);
+cv.addEventListener('lostpointercapture',cancelPress);
 for(const ev of ['pointerup','touchend','click']) window.addEventListener(ev,()=>{ if(AC&&AC.state==='suspended')AC.resume().catch(()=>{}); },{passive:true});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(!titleOn&&!stage.cleared) setPause(true); if(AC)AC.suspend().catch(()=>{}); } else if(AC&&!paused) AC.resume().catch(()=>{}); });
@@ -1122,11 +1143,34 @@ const bSnd=document.getElementById('bSnd'), bVib=document.getElementById('bVib')
 bSnd.onclick=()=>{ sndOn=!sndOn; bSnd.setAttribute('aria-pressed',sndOn); bSnd.querySelector('span').textContent=tr(sndOn?'sndOn':'sndOff'); audioInit(); if(master)master.gain.value=sndOn?0.9:0; };
 bVib.onclick=()=>{ vibOn=!vibOn; bVib.setAttribute('aria-pressed',vibOn); bVib.querySelector('span').textContent=tr(vibOn?'vibOn':'vibOff'); if(vibOn){ if(navigator.vibrate)vib(20); else showNote(tr('novib')); } };
 document.getElementById('bRefill').onclick=()=>{ for(const o of waxes){ if(!o.alive){o.alive=true;o.hp=o.maxHp;o.cr=[];o.falling=false;o.vy=0;o.pop=0.2;o.x=o.x0;if(o.float)o.y=o.y0;if(o.type==='plate')setPlateLock(o,1);} } for(const p of pickups) if(!p.alive&&!p.free){p.alive=true;p.x=p.home[0];} showNote(tr('refilled'),1500); };
-document.getElementById('bSpring').onclick=()=>{ if(state==='trapped'||state==='reshell'||state==='respawn'||stage.cleared||titleOn)return; const f=focus(); let sp=springs[0]; for(const q of springs) if(q.x<=f.x+60) sp=q; const m=curSize(), wasShell=state==='shell', c0=ball.cracks, crk=ball.crk.slice(); press=null; pressStop(); toShell(sp.x,m);
-  /* 샘은 한 번만 고쳐 준다: 이미 쓴 샘으로 돌아가면 지금의 금이 그대로 남는다. 새로 고쳐지면 다시 하기로 센다 */
-  if(sp.used&&wasShell&&c0>0){ ball.cracks=c0; ball.crk=crk; } const healed=!wasShell||(c0>0&&!sp.used); if(healed&&!sp.rescue) sp.used=true;
-  if(typeof GSX!=='undefined'){ GSX.manual=(GSX.manual||0)+1; if(healed) GSX.resp++; }
-  showNote(tr(sp.used&&wasShell&&c0>0?'toSpringUsed':'toSpring'),1700); };
+document.getElementById('bSpring').onclick=()=>{
+  if(state==='trapped'||state==='reshell'||state==='respawn'||stage.cleared||titleOn)return;
+  // 샘 배열은 지형 순서가 아니다. 자동 부활과 같은 체크포인트로 돌아간다.
+  let sp=lastSp;
+  if(!sp){
+    const x=focus().x;
+    let first=null;
+    for(const s of springs){
+      if(s.rescue) continue;
+      if(!first||s.x<first.x) first=s;
+      if(s.x<=x+60&&(!sp||s.x>sp.x)) sp=s;
+    }
+    if(!sp) sp=first; // 첫 샘 앞에서 시작하는 1-1과 놀이터의 기존 구제 동작
+  }
+  const m=curSize(), wasShell=state==='shell', cracks=ball.cracks, lines=ball.crk.slice();
+  const keep=wasShell&&cracks>0&&(!sp||sp.used);
+  const healed=!wasShell||(cracks>0&&!keep);
+  cancelPress();
+  toShell(sp?sp.x:LV.start,m);
+  if(keep){ ball.cracks=cracks; ball.crk=lines; }
+  if(healed){
+    if(sp) sp.used=true;
+    stage.noFall=false;
+    GSX.resp++;
+  }
+  GSX.manual++;
+  showNote(tr(keep?'toSpringUsed':'toSpring'),1700);
+};
 document.getElementById('bFull').onclick=()=>{ try{ if(document.fullscreenElement)document.exitFullscreen(); else document.documentElement.requestFullscreen().then(()=>{ try{screen.orientation.lock('landscape').catch(()=>{});}catch(_){ } }).catch(()=>showNote(tr('nofull'))); }catch(_){ showNote(tr('nofull')); } };
 
 // ───────── 그리기
