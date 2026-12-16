@@ -13,4 +13,17 @@ for (const dir of ['icons', 'audio']) {
   const src = path.join(root, dir);
   if (fs.existsSync(src)) fs.cpSync(src, path.join(www, dir), { recursive: true, filter: s => !s.includes(path.join('audio', 'inbox')) });
 }
+// 새 버전이 바로 보이게: 스크립트 주소에 빌드 번호를 붙이고, 열 때마다 version.json을 확인해 낡은 페이지면 한 번 새로 연다
+{
+  let id = String(Date.now());
+  try { id = require('child_process').execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim() + '-' + id.slice(-6); } catch (_) {}
+  const ip = path.join(www, 'index.html');
+  let html = fs.readFileSync(ip, 'utf8');
+  html = html.replace(/<script src="([^"?]+\.js)"><\/script>/g, (m, f) => `<script src="${f}?v=${id}"></script>`);
+  const guard = `<script>window.BUILD='${id}';(function(){try{if(location.protocol.indexOf('http')!==0)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===window.BUILD)return;var k='wk.reload.'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString());}).catch(function(){});}catch(e){}})();</script>`;
+  html = html.replace('<head>', '<head>\n' + guard + '\n<meta http-equiv="Cache-Control" content="no-cache">');
+  fs.writeFileSync(ip, html);
+  fs.writeFileSync(path.join(www, 'version.json'), JSON.stringify({ v: id }));
+  console.log('build', id);
+}
 console.log('Copied web game into ./www');
