@@ -218,7 +218,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     const box=waxes.find(o=>o.alive&&o.type==='ibox'); if(box){ toShell(box.x-200,2); state='flesh'; drops=[mkDrop(box.x,box.y,0,0,3)]; for(let i=0;i<10;i++) step(STEP); if(box.alive) bad.push('bare jelly did not open the item drop'); }
     return bad; });
   R.fail.push(...lanes);
-  // 16. Call lift: wait below, carry the rider up, then stay put when boarded from above.
+  // 18. Call lift: wait below, carry the rider up, then stay put when boarded from above.
   const lift=await pg.evaluate(()=>{
     const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };
     __g.startLevel('s21');
@@ -238,7 +238,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...lift);
-  // 17. Overlays own the input even when result or settings buttons still have focus.
+  // 19. Overlays own the input even when result or settings buttons still have focus.
   const dialogs=await pg.evaluate(()=>{
     const bad=[], el=id=>document.getElementById(id);
     const nf=el('nfriend'), log=el('plog'), settings=el('settings');
@@ -273,5 +273,82 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...dialogs);
+  // 20. Save victories at impact. The result animation must not change time, unlocks or logs.
+  const progress=await pg.evaluate(()=>{
+    const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };
+    const entries=id=>plogLoad().filter(row=>row.id===id);
+    const saved=()=>JSON.parse(localStorage.getItem('wakppu.prog'));
+    __g.startLevel('b1'); delete PROG.st.b1;
+    const n=entries('b1').length;
+    PLOG_CUR.t0=stage.t0=T-119;
+    bossDefeat(MECH.boss,'sparkle');
+    if(!(saved().st.b1?.b&1)) bad.push('boss win missing before results');
+    ticks(420); clearStage();
+    if(stBits('b1')!==7||PROG.st.b1.t!==119) bad.push('boss animation changed fast stamp or time');
+    if(entries('b1').length!==n+1||entries('b1').at(-1).sec!==119) bad.push('wrong or duplicate boss log');
+    __g.startLevel('b2'); delete PROG.st.b2;
+    PLOG_CUR.t0=stage.t0=T-121; stage.noFall=false;
+    bossDefeat(MECH.boss,'torr'); openMap(2); __g.startLevel('s12');
+    if(saved().st.b2?.b!==1||entries('b2').at(-1)?.ok!==1) bad.push('leaving after victory lost the win');
+
+    fallPit(); ticks(200); TL.start=T-TIME_LIMIT.s12; ticks(200);
+    if(PLOG_CUR.falls!==2) bad.push('missed pit or timeout in play log');
+    const falls=PLOG_CUR.falls;
+    burstShell(false); loseFlesh(drops[0]);
+    if(PLOG_CUR.falls!==falls+1) bad.push('bare jelly defeat not counted exactly once');
+    __g.startLevel('s14'); caught();
+    if(PLOG_CUR.falls!==1) bad.push('missed chase defeat');
+
+    // Last ring requires a burst. A second burst must still be possible with no fresh spring.
+    __g.startLevel('b5'); delete PROG.st.b5; PROG.ended=false;
+    const B=MECH.boss, ring=B.rings.find(o=>o.need==='rainbow');
+    for(const o of B.rings) o.alive=o===ring;
+    for(const sp of springs) sp.used=true;
+    setComp('rainbow'); ball.x=ring.x-215; ball.y=ring.y; burstShell(false); ticks(1400);
+    if(B.phase!=='wait'||state!=='shell'||!FIN.on) bad.push('missing final shell after burst');
+    gpGame({x:0,y:0},{x2:true},1/60); ticks(840);
+    if(!saved().ended||!(saved().st.b5?.b&1)||!stage.cleared) bad.push('final victory not persisted');
+    openMap(5);
+    if(entries('b5').at(-1)?.ok!==1) bad.push('final victory logged as a loss');
+    const log=localStorage.getItem(PLOG_KEY);
+    localStorage.setItem(PLOG_KEY,'{}');
+    if(!Array.isArray(plogLoad())) bad.push('invalid log can block the next win');
+    localStorage.setItem(PLOG_KEY,log);
+    return bad;
+  });
+  R.fail.push(...progress);
+  // 21. Jump past the rescue target at speed. The next spring must stay out of reach until it breaks.
+  const rescue=await pg.evaluate(()=>{
+    const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };
+    __g.startLevel('s34'); toShell(LV.M.trap+1,5); ticks(235);
+    const c=MECH.captured;
+    if(c?.ph!=='rescue') return ['rescue did not start'];
+    ball.x=c.x-430; ball.y=gY(ball.x)-ball.r; ball.vx=800; ball.vy=-1300; ball.on=false;
+    ticks(260);
+    if(c.cage.alive&&(focus().x>c.x+600||lastSp?.x>c.x)) bad.push('skipped rescue and reached next spring');
+    if(c.cage.alive) shatter(c.cage,c.x,c.cage.y,0,-150);
+    ticks(60);
+    if(MECH.captured||COMPID!==c.prev||ball.size!==c.keep) bad.push('rescue failed to restore player');
+    return bad;
+  });
+  R.fail.push(...rescue);
+  // 22. Exercise cancellation only. Never activate the erase button.
+  const resetMenu=await pg.evaluate(()=>{
+    const bad=[], el=id=>document.getElementById(id), before=localStorage.getItem('wakppu.prog');
+    el('settings').hidden=false;
+    el('s_bReset').click();
+    const q=el('resetq');
+    if(!q||gpLayer()!==q) bad.push('reset dialog lost input to settings');
+    else {
+      gpMenu(q,{x:0,y:0},{},1/60);
+      if(GP.foc!==q.querySelector('.rqno')) bad.push('reset did not default to cancel');
+      gpMenu(q,{x:0,y:0},{b:true},1/60);
+      if(el('resetq')||el('settings').hidden||localStorage.getItem('wakppu.prog')!==before)
+        bad.push('cancel reset changed progress or left settings');
+    }
+    el('settings').hidden=true;
+    return bad;
+  });
+  R.fail.push(...resetMenu);
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();

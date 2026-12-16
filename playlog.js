@@ -4,13 +4,19 @@
 Object.assign(I18N.en,{plog:'Play log',plogNone:'No plays recorded yet.',plogCopy:'Copy',plogCopied:'Copied the play log',plogClear:'Clear',plogClose:'Close',plogHead:['Stage','Tries','Cleared','Falls / try','Time']});
 Object.assign(I18N.ko,{plog:'플레이 기록',plogNone:'아직 기록이 없어.',plogCopy:'복사',plogCopied:'플레이 기록을 복사했어',plogClear:'지우기',plogClose:'닫기',plogHead:['판','도전','성공','도전당 넘어짐','시간']});
 const PLOG_KEY='wakppu.playlog';
-function plogLoad(){ try{ return JSON.parse(localStorage.getItem(PLOG_KEY)||'[]'); }catch(_){ return []; } }
+function plogLoad(){
+  try{
+    const rows=JSON.parse(localStorage.getItem(PLOG_KEY)||'[]');
+    return Array.isArray(rows)?rows.filter(r=>r&&typeof r.id==='string'):[];
+  }catch(_){ return []; }
+}
 function plogSave(a){ try{ localStorage.setItem(PLOG_KEY,JSON.stringify(a.slice(-600))); }catch(_){ } }
 let PLOG_CUR=null;
 function plogEnd(ok){ const c=PLOG_CUR; PLOG_CUR=null; if(!c||window.__qaNoLog) return; const sec=Math.round(T-c.t0); if(!ok&&sec<5) return;
   const a=plogLoad(); a.push({id:c.id,ok:ok?1:0,sec,falls:c.falls,hurts:BPLOG.hurtsAll,comp:COMPID,v:1,at:Date.now()}); plogSave(a); }
 { const _ll=loadLevel; loadLevel=function(id){ if(PLOG_CUR&&!PLOG_CUR.done) plogEnd(false); _ll(id); if(LEVELS[id]&&/^[sb]\d+r?$/.test(id)) PLOG_CUR={id,t0:T,falls:0}; }; }
-{ const _lf=loseFlesh; loseFlesh=function(q){ if(PLOG_CUR) PLOG_CUR.falls++; return _lf.apply(this,arguments); }; }
+// 낙사, 추격 실패, 시간 초과, 속살 피격은 모두 deathStart에서 한 번만 센다.
+function plogFall(){ if(PLOG_CUR) PLOG_CUR.falls++; }
 { const _cs=clearStage; clearStage=function(){ if(PLOG_CUR&&!PLOG_CUR.done){ plogEnd(true); } return _cs.apply(this,arguments); }; }
 { const _om=openMap; openMap=function(){ if(PLOG_CUR&&!PLOG_CUR.done) plogEnd(false); return _om.apply(this,arguments); }; }
 function plogName(id){ let m=id.match(/^s(\d)(\d)$/); if(m) return m[1]+'-'+m[2]; m=id.match(/^b(\d)(r?)$/); if(m) return nm(BOSSNAME[id.replace(/r$/,'')])+(m[2]?(LANG==='ko'?' 가는 길':' (run)'):''); return id; }

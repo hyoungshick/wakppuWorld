@@ -500,10 +500,23 @@ function bossHit(B,ix,iy,big){ BOSS_HIT=T;  stop(big?0.12:0.08); shake=Math.max(
   for(let k=0;k<(big?14:6);k++){ const q=rnd(6,13); pushShard([[-q,-q*0.6],[q,-q*0.4],[q*0.5,q],[-q*0.7,q*0.6]],ix+rnd(-20,20),iy+rnd(-20,20),B.shellCol||'#f3e6d4',B.o.x,B.o.y,rnd(-300,300),-rnd(100,400),0.95); }
   combo=(comboT>0?combo+1:1); comboT=2; fever=Math.min(1,fever+0.25); feverT=T; if(AC) bell(Math.min(combo+2,9),qt(),0.18); say(big?'yahoo':'giggle'); }
 function nope(b,h){ solid(b,h,0.7); sndTock(1); b.inv=Math.max(b.inv,0.15); puff(b.x-h.nx*b.r,b.y-h.ny*b.r,5,'rgba(255,255,255,.9)',140,0.3,4,0); }
+// 마지막 일격 때 기록을 확정한다. 뒤따르는 연출과 결과창은 이 기록을 다시 쓴다.
+function recordBossWin(){
+  if(stage.bossWin) return;
+  const elapsed=T-stage.t0, sec=Math.round(elapsed);
+  const got=[true,stage.noFall,elapsed<120];
+  stage.bossWin={got,sec,flags:saveBest(got,sec)};
+  if(typeof plogEnd==='function') plogEnd(true);
+}
 function bossDefeat(B,comp){ if(B.dead) return; B.dead=true; B.o.alive=false; const x=B.o.x, y=B.o.y;
   confetti(60); bursts.push({x,y,t:0,r:260,ring:true,gold:true}); sparkle(x,y,40); stop(0.2); shake=Math.max(shake,22); sndBurst(); vib([40,30,80]);
   if(comp){ if(!PROG.comps.includes(comp)) PROG.comps.push(comp); saveProg(); const c=COMPS[comp]; friends.push({x,y,vx:0,vy:-520,r:34,col:c.in,t:0,hops:0,sq:0,sung:false,notes:[0,2,4,7,9].slice(0,4)}); stage.cols.push(c.in); }
-  story('defeat'); const run=RUN; setTimeout(()=>{ if(RUN===run&&LV&&LV.boss&&!stage.cleared) clearStage(); },comp?3600:2000); }
+  recordBossWin();
+  story('defeat'); const run=RUN; setTimeout(()=>{
+    if(RUN!==run||titleOn||!LV||!LV.boss||stage.cleared) return;
+    if(paused){ stage.bossWin.pending=true; return; }
+    clearStage();
+  },comp?3600:2000); }
 
 // 1. 풍선 대장: 땅에 내려앉을 때 돌진, 떠 있을 때 아래에서 쏘아 맞히기, 어지러울 때 아무렇게나
 defBoss('b1',{music:'bgm_boss',
@@ -619,6 +632,8 @@ defBoss('b5',{music:'bgm_final',
         if(B.phase==='rings'){ B.drop-=dt; if(B.drop<=0){ B.drop=1.3; const x=f.x+rnd(-260,260); MECH.hot.push({x,y:gy-1100,vy:200,r:12,life:4}); }
           if(rings.every(o=>!o.alive)){ B.phase='wick'; B.t=0; story('wick'); } }
         if(B.phase==='wick'){ if(B.t>4.2&&!B.why){ B.why=true; story('why'); } if(B.t>9){ B.phase='wait'; story('tap'); LV.tap=[0,1e9]; stats.scattered=false; } }
+        // 마지막 겹을 터뜨려 깼다면 이미 쓴 샘에 의존하지 않고 마지막 입력을 준비한다.
+        if(B.phase==='wait'&&state==='flesh') toShell(f.x,curSize());
         if(B.phase==='name'){ B.nameT=(B.nameT||0)+dt; if(B.nameT>4.0) startEnding(B); }
         if(B.shard){ const s=B.shard; s.t+=dt; const k=Math.min(1,s.t/0.9), e=k*k*(3-2*k); s.x=lerp(s.x0,cx,e); s.y=lerp(s.y0,gy-1030,e)-Math.sin(k*Math.PI)*260;
           if(k>=1){ B.shard=null; finaleName(B); } } },
@@ -646,7 +661,7 @@ defBoss('b5',{music:'bgm_final',
     B.lump=true; MECH.boss=B; at(500,()=>story('tip')); }});
 function ringBreak(B,o){ o.alive=false; shardsRect(o,o.x,o.y,0,-200); confetti(16); sndCrack(2,1.1); sndTinkle(); }
 // 마지막 입력: 스스로 껍질을 터뜨리면 튄 조각이 이름이 든 마지막 왁스 덩이에 가 닿는다
-function finaleBurst(){ const B=MECH.boss; if(!B||B.phase!=='wait') return false; B.phase='shard'; B.shard={x0:ball.x,y0:ball.y,x:ball.x,y:ball.y,t:0}; return true; }
+function finaleBurst(){ const B=MECH.boss; if(!B||B.phase!=='wait') return false; B.phase='shard'; recordBossWin(); B.shard={x0:ball.x,y0:ball.y,x:ball.x,y:ball.y,t:0}; return true; }
 function finaleName(B){ B.lump=false; B.phase='name'; B.t=0; const cx=B.cx, y=gY(cx)-1010;
   bursts.push({x:cx,y,t:0,r:200,ring:true,gold:true}); sparkle(cx,y,40); sndCrack(1,1); stop(0.25); shake=Math.max(shake,14); vib([30,40,30,40,120]);
   // 이름의 노래: 처음 듣는데도 한 번도 잊은 적이 없는 노래
@@ -660,8 +675,20 @@ function captureHero(x){ if(state!=='shell'&&state!=='flesh') return; const keep
   const helper=PROG.comps.includes('torr')?'torr':(PROG.comps.includes('sparkle')?'sparkle':'wakppu');
   const C=MECH.captured={cage,keep,prev,x:hx,t:0,ph:'caught',helper};
   cage.onBreak=()=>{ if(MECH.captured===C){ C.ph='freed'; C.t=0; } }; }
+Object.assign(I18N.ko,{rescueBack:'← 친구를 가둔 왁스를 깨 줘!'});
+Object.assign(I18N.en,{rescueBack:'← Break the wax to free your friend!'});
 function stepCapture(dt){ const C=MECH.captured; if(!C) return; C.t+=dt;
   if(C.ph==='caught'){ if(state==='shell'){ ball.x=C.x; ball.y=C.cage.y; ball.vx=ball.vy=0; } if(C.t>1.8){ C.ph='rescue'; story('rescue'); setComp(C.helper,true); toShell(C.x-650,10); ball.vx=240; } }
+  else if(C.ph==='rescue'&&(state==='shell'||state==='flesh')){
+    // 우리를 뛰어넘어도 다음 샘이 체크포인트가 되기 전에 구출 목표로 돌려보낸다.
+    const b=state==='shell'?ball:drops[0];
+    if(b&&b.x>C.x+220&&!C.warned){ C.warned=true; bubble(tr('rescueBack'),2.4); }
+    if(b&&b.x<C.x+140) C.warned=false;
+    if(b&&b.x>C.x+520&&b.vx>=0){
+      b.vx=-Math.max(620,Math.abs(b.vx)*0.75); b.vy=Math.min(b.vy,-180);
+      sparkle(b.x,b.y,8); sndBoing(0.6); vib(10);
+    }
+  }
   else if(C.ph==='freed'&&C.t>0.4){ MECH.captured=null; story('freed'); setComp(C.prev,true); toShell(C.x,C.keep); ball.vy=-320; } }
 
 // ════════ 엔딩: 불을 살리고, 큰 초가 집집의 작은 등불로 나뉘고, 잔치가 열린다 ════════
@@ -708,7 +735,15 @@ showResult=function(got,sec){ _showResult(got,sec);
   document.querySelector('#rleft .rname, .rname').textContent=(LV.boss?tr('bossT')+' · ':LV.world+'-'+(ORDER[LV.world-1].indexOf(LV.id)+1)+' ')+nm(LV.name);
   const n=nextOf(LV.id), nb=document.getElementById('bNext'); nb.style.display=(LV.id==='b5'||!n||!unlocked(n))?'none':''; };
 const _clearStage=clearStage;
-clearStage=function(){ if(LV.boss){ stage.maxSize=stage.noFall?20:1; stage.hidden=(T-stage.t0)<120?3:0; } if(LV.id==='b5') return; _clearStage(); };
+clearStage=function(){
+  if(LV.id==='b5') return;
+  if(LV.boss){
+    recordBossWin();
+    stage.maxSize=stage.bossWin.got[1]?20:1;
+    stage.hidden=stage.bossWin.got[2]?3:0;
+  }
+  _clearStage();
+};
 
 // ════════ 스테이지 불러오기에 기믹 붙이기 ════════
 const _loadLevel=loadLevel;
