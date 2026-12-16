@@ -370,5 +370,93 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     for(const id of have){ g.startLevel(id); const n=NOOK.list[0]; if(PITS.some(p=>n.shelf.x+n.shelf.w>p.a-100&&n.up.a<p.b+100)) bad.push(id+' nook over a pit'); if(n.gy>1300) bad.push(id+' nook in a pit'); }
     return bad; });
   R.fail.push(...power);
+  // 24. The new companion powers must respect damage, input and shell boundaries.
+  const powerEdges=await pg.evaluate(()=>{
+    const bad=[], g=__g;
+    const setup=id=>{ g.startLevel('s12'); setComp(id); toShell(2000,1); ball.inv=0; };
+    setup('wakppu');
+    ball.cracks=2; giveItem(ball.x,ball.y,'shield'); hurtShell(1);
+    if(ball.shield||MEND.used||ball.cracks!==2) bad.push('shield must absorb damage before lantern mend');
+    for(const damage of [2,3]){
+      setup('wakppu'); ball.cracks=3-damage; DMG=damage; hurtShell(1);
+      if(state!=='shell'||ball.cracks||!MEND.used||DMG!==1) bad.push('lantern missed lethal hit of '+damage);
+      ball.inv=0; DMG=3; hurtShell(1);
+      if(state!=='flesh') bad.push('lantern prevented a second break');
+    }
+    setup('wakppu'); DMG=2; hurtShell(1);
+    if(ball.cracks!==2||MEND.used) bad.push('nonlethal hit spent lantern');
+    const air=id=>{
+      setup(id); Object.assign(ball,{y:gY(ball.x)-480,vy:350,gT:0.5,on:false});
+      g.hold(ball.x+100); pressStart(); g.step(STEP);
+    };
+    air('rainbow');
+    if(!ball.glide) bad.push('glide did not start');
+    cancelPress(); g.step(STEP);
+    if(ball.glide||ball.vy>500) bad.push('cancel triggered a dive');
+    air('rainbow'); setPause(true); setPause(false); g.step(STEP);
+    if(ball.glide||ball.vy>500) bad.push('pause triggered a dive');
+    air('rainbow'); GP.held=true; gpGame({x:0,y:0},{b:true},STEP); g.step(STEP);
+    if(ball.glide||ball.vy>500||press) bad.push('pad cancel triggered a dive');
+    air('rainbow'); g.up(); g.step(STEP);
+    if(ball.vy<900) bad.push('normal release lost dive');
+    air('rainbow'); cancelPress(); toShell(2000,1); g.step(STEP);
+    if(ball.glide||ball.vy>0) bad.push('new shell inherited dive');
+    air('torr');
+    if(!ball.slam) bad.push('slam did not start');
+    setComp('sparkle');
+    if(ball.slam) bad.push('switched friend kept slam');
+    air('torr'); g.startLevel('s12');
+    if(ball.slam) bad.push('restart kept slam');
+    // Inspect which symbols are actually drawn, including a normal spring.
+    const original=drawEmblem;
+    try{
+      let symbol; drawEmblem=id=>{ symbol=id; };
+      setComp('chewy'); drawSpring(springs[0]);
+      if(symbol!=='chewy') bad.push('ordinary spring should keep friend');
+      g.startLevel('b5'); setComp('wakppu');
+      const swaps=springs.filter(s=>s.comp);
+      if(swaps.length!==5) bad.push('expected five final boss springs');
+      for(const s of swaps){
+        setComp('wakppu'); symbol=null; drawSpring(s);
+        if(symbol!==s.comp) bad.push('spring '+s.comp+' showed '+symbol);
+        toShell(s.x,4); g.step(STEP);
+        if(COMPID!==s.comp) bad.push('wrong shell at '+s.comp+' spring');
+      }
+    } finally { drawEmblem=original; }
+    return bad;
+  });
+  R.fail.push(...powerEdges);
+  // 25. Only Torr can open a vault. Area damage must still work on regular hard wax.
+  const vault=await pg.evaluate(()=>{
+    const bad=[], g=__g;
+    const id=ORDER.flat().find(i=>{ if(!/^s\d\d$/.test(i)) return false; g.startLevel(i); return NOOK.list.length; });
+    if(!id) return ['no Torr box for damage checks'];
+    function box(){
+      g.startLevel(id); setComp('sparkle');
+      const o=NOOK.list[0].lump;
+      toShell(o.x,1); ball.y=o.y;
+      return o;
+    }
+    for(const [name,hit] of [
+      ['burst',()=>burstShell(false)],
+      ['bounce',o=>jbChain(o.x-10,o.y)],
+      ['blast',o=>giveItem(o.x,o.y,'boom')],
+      ['bomb',o=>boom(o.x,o.y,100)],
+      ['giant',()=>{ ITEM.act.giant=1; stepPowerups(STEP); }],
+      ['shot',o=>{ SHOTS.push({x:o.x,y:o.y,vx:0,vy:0,t:0,b:0,n:0}); stepPowerups(STEP); }],
+      ['shards',o=>{ shards.push({chain:1,x:o.x,y:o.y,vx:600,vy:0}); stepChain(); }],
+      ['rainbow',o=>{ const w=block(o.x+80,48,48,{mat:'rainbow'}); shatter(w,w.x,w.y,0,-100); if(RBQ.includes(o)) bad.push('rainbow targeted vault'); }]
+    ]){
+      const o=box(); hit(o);
+      if(!o.alive||o.hp!==2) bad.push(name+' damaged a Torr box');
+    }
+    const v=box(); setComp('torr'); ball.vy=1500; ball.slam=true;
+    v.onHit(ball,{nx:0,ny:-1,pen:1},1500);
+    if(v.alive) bad.push('Torr slam failed to break box');
+    const w=block(ball.x+60,48,48,{hard:true,hp:2}); jbChain(w.x-20,w.y);
+    if(w.alive) bad.push('regular hard wax lost shockwave damage');
+    return bad;
+  });
+  R.fail.push(...vault);
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();

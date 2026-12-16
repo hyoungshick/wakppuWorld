@@ -44,7 +44,7 @@ shatter=(function(_sh){ return function(o,ix,iy,bvx,bvy,opt){ const m=o.mat, n0=
   else if(m==='rainbow'){ const R=190; bursts.push({x:o.x,y:o.y,t:0,r:R,ring:true,gold:true}); const cs=['#ff9fb8','#ffd27a','#9fe0b5','#8fc6ff','#c7a2ff'];
     for(let k=0;k<20;k++){ const a=k/20*TAU; parts.push({x:o.x,y:o.y,vx:Math.cos(a)*rnd(260,420),vy:Math.sin(a)*rnd(260,420),life:0.7,max:0.7,col:cs[k%5],size:rnd(5,9),star:true}); }
     if(AC){ const q=qt(); [0,4,7,11,14].forEach((n,i)=>bell(n,q+i*S16*0.5,0.12)); }
-    const near=waxes.filter(x=>x.alive&&x!==o&&!x.boss&&!x.hero&&!x.kind&&x.type!=='plate'&&x.type!=='cage'&&x.type!=='soldier'&&Math.hypot(x.x-o.x,x.y-o.y)<R+Math.max(x.w,x.h)/2);
+    const near=waxes.filter(x=>x.alive&&x!==o&&!x.boss&&!x.vault&&!x.hero&&!x.kind&&x.type!=='plate'&&x.type!=='cage'&&x.type!=='soldier'&&Math.hypot(x.x-o.x,x.y-o.y)<R+Math.max(x.w,x.h)/2);
     near.forEach((x,i)=>{ x.rb=T+0.09*(i+1); RBQ.push(x); }); }
   return r; }; })(shatter);
 const RBQ=[];

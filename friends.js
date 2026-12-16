@@ -40,7 +40,7 @@ stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on, pvy=b.vy
       else if(b.vy<-60){ b.vx=0; b.x=s<0?k.x-b.r*0.97:k.x+k.w+b.r*0.97; } }
     // 쿵 착지(또르): 높은 데서 떨어지면 둘레 왁스가 갈라진다
     if(COMPID==='torr'&&b.on&&!wasOn&&pvy>820){ const R=150; shake=Math.max(shake,12); bursts.push({x:b.x,y:b.y+b.r,t:0,r:R,ring:true}); puff(b.x,b.y+b.r,12,'rgba(210,225,250,.9)',260,0.5,8,300); sndThud(1); vib([20,20,30]);
-      for(const o of waxes){ if(!o.alive||o.boss||o.float||o.type==='plate') continue; const d=Math.hypot(o.x-b.x,o.y-b.y); if(d>R+(o.round?o.r:Math.max(o.w,o.h)/2)) continue; if(o.type==='soldier'){ if(o.onHit) continue; } o.hp-=1; if(o.hp<=0) shatter(o,o.x,o.y+((o.h||o.r*2)/2),0,-300,{quiet:true}); else crackStage(o,o.x,o.y); } }
+      for(const o of waxes){ if(!o.alive||o.boss||o.vault||o.float||o.type==='plate') continue; const d=Math.hypot(o.x-b.x,o.y-b.y); if(d>R+(o.round?o.r:Math.max(o.w,o.h)/2)) continue; if(o.type==='soldier'){ if(o.onHit) continue; } o.hp-=1; if(o.hp<=0) shatter(o,o.x,o.y+((o.h||o.r*2)/2),0,-300,{quiet:true}); else crackStage(o,o.x,o.y); } }
     // 무지개 활공: 공중에서 누르고 있으면 천천히 내려온다
     if(COMPID==='rainbow'&&press&&!b.on&&b.gT>0.12&&b.vy>210){ b.vy=210; if(Math.random()<dt*30){ const c=['#ff9fb8','#ffd27a','#9fe0b5','#8fc6ff','#c7a2ff'][(Math.random()*5)|0]; parts.push({x:b.x+rnd(-b.r,b.r),y:b.y+b.r*0.6,vx:rnd(-40,40),vy:rnd(30,80),life:0.7,max:0.7,col:c,size:rnd(5,8)}); } if(b.gT>0.4) hintOnce('glide',tr('glideHint')); }
     // 벽에 붙기: 끈적이 벽(쫀득이는 모든 벽)에 공중에서 닿으면 찰싹 붙어 천천히 미끄러진다

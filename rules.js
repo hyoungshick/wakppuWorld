@@ -11,9 +11,12 @@ for(let i=ITEMS.length-1;i>=0;i--) if(ITEMS[i].k==='heart') ITEMS.splice(i,1);
 // 2. 공격 세기
 let DMG=1;
 const FOE_DMG={spiky:2,stomper:2,ghost:2,bomber:2,guard:1,grunt:1,hopper:1,snail:1,roller:1,flyer:1,cannon:1,thrower:1};
-// 피해 처리 순서: 1 무적이면 끝 → 2 비눗방울 코팅이면 통째로 막고 끝 → 3 세기만큼 금 → 4 금 모양 → 5 소리와 진동(원래 처리)
+// 피해 처리 순서: 1 무적이면 끝 → 2 비눗방울 코팅이면 통째로 막고 끝 → 3 깨질 때 등불 수선 → 4 세기만큼 금 → 5 소리와 진동(원래 처리)
 hurtShell=(function(_h){ return function(nx,ix,iy){ const d=(LV&&LV.boss&&DMG<2)?2:DMG; DMG=1;   /* 보스의 공격은 모두 두 칸 */ const b=ball;
   if(b.inv>0||b.shield) return _h(nx,ix,iy);
+  if(state==='shell'&&b.cracks+d>=3&&typeof lanternMend==='function'&&lanternMend('hit')){
+    b.vx=nx*340; b.vy=-400; return;
+  }
   if(d>1){ const extra=Math.min(2-b.cracks,d-1); const a=ix!==undefined?Math.atan2(iy-b.y,ix-b.x)-b.ang:rnd(TAU);
     for(let i=0;i<extra;i++){ b.crk.push(mkCrack(a+(i+1)*0.9,true)); } b.cracks+=Math.max(0,extra); }
   return _h(nx,ix,iy); }; })(hurtShell);

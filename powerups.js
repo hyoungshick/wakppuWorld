@@ -29,14 +29,14 @@ function stepPowerups(dt){ const b=ball; const sh=state==='shell';
       b.vx+=(tvx-b.vx)*k; b.vy+=(tvy-b.vy)*k-G*dt; if(Math.random()<dt*20) puff(b.x+rnd(-b.r,b.r),b.y+b.r,1,'rgba(255,255,255,.9)',60,0.5,8,-40); } }
   else if(puActive('wing')&&!b.on&&b.vy>260) b.vy=260;
   // 왕 찐빵: 닿는 왁스를 으깬다
-  if(puActive('giant')){ b.inv=Math.max(b.inv,0.15); let n=0; for(const o of waxes){ if(!o.alive||o.boss||o.type==='ibox') continue; const half=o.round?o.r:Math.max(o.w||0,o.h||0)/2, d=Math.hypot(o.x-b.x,o.y-b.y); if(d>b.r+half*0.8) continue;
+  if(puActive('giant')){ b.inv=Math.max(b.inv,0.15); let n=0; for(const o of waxes){ if(!o.alive||o.boss||o.vault||o.type==='ibox') continue; const half=o.round?o.r:Math.max(o.w||0,o.h||0)/2, d=Math.hypot(o.x-b.x,o.y-b.y); if(d>b.r+half*0.8) continue;
       o.hp=0; shatter(o,o.x,o.y,(o.x-b.x)*3,-260,{quiet:n++>1}); shake=Math.max(shake,6); }
     if(b.on&&Math.abs(b.vy)<5&&PU.giantLand!==true){ PU.giantLand=true; } }
   // 왁스 탄: 박자마다 한 발
   if(puActive('shot')){ const bt=Math.floor(beatNow()*2); if(bt!==PU.lastBeat){ PU.lastBeat=bt; fireShot(); } }
   for(let i=SHOTS.length-1;i>=0;i--){ const s=SHOTS[i]; s.t+=dt; s.vy+=G*0.35*dt; s.x+=s.vx*dt; s.y+=s.vy*dt;
     const gy=gY(s.x); if(s.y>gy-8){ s.y=gy-8; s.vy=-Math.abs(s.vy)*0.55; s.b++; }
-    let hit=false; for(const o of waxes){ if(!o.alive||o.boss||o.type==='ibox'||o.type==='cage'&&o.hidden&&false) continue; const half=o.round?o.r:Math.max(o.w||0,o.h||0)/2; if(Math.hypot(o.x-s.x,o.y-s.y)>half+12) continue;
+    let hit=false; for(const o of waxes){ if(!o.alive||o.boss||o.vault||o.type==='ibox'||o.type==='cage'&&o.hidden&&false) continue; const half=o.round?o.r:Math.max(o.w||0,o.h||0)/2; if(Math.hypot(o.x-s.x,o.y-s.y)>half+12) continue;
       o.hp-=2; if(o.hp<=0) shatter(o,s.x,s.y,s.vx*0.3,-200,{quiet:true}); else crackStage(o,s.x,s.y); hit=true; break; }
     if(hit){ if(AC){ const t=AC.currentTime; bell([4,7,9,11][s.n%4],t,0.12); noise(t,0.04,'highpass',2400,0.9,0.12); } puff(s.x,s.y,6,'#ffd9b0',220,0.35,6,400); }
     if(hit||s.t>1.4||s.b>3||s.x>focus().x+1600) SHOTS.splice(i,1); } }
