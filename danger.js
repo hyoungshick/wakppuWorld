@@ -29,7 +29,9 @@ startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments);
 // 같은 자리에서 세 번 맞아 지면 그 근처에 새로 깐 공격수가 물러난다.
 const MERCY={pit:{},spot:{}};
 startLevel=(function(_s){ return function(){ MERCY.pit={}; MERCY.spot={}; MERCY.used=false; return _s.apply(this,arguments); }; })(startLevel);
-function mercyBridge(p,step){ const top=p.top-6; for(let x=p.a+130;x<p.b-90;x+=step){ plat(x-85,top,170,{col:'#ffe08a'}); sparkle(x,top-10,3); }
+function mercyBridge(p,step){ const top=p.top-6; let n=0; for(let x=p.a+130;x<p.b-90;x+=step){ plat(x-85,top,170,{col:'#ffe08a'}); sparkle(x,top-10,3); n++; }
+  /* 좁은 구덩이는 위 계산으로는 발판이 하나도 안 놓인다. 가운데에 하나를 놓는다 */
+  if(!n&&!p.mercy){ const w=Math.min(170,Math.max(90,p.b-p.a-70)), x=(p.a+p.b)/2; plat(x-w/2,top,w,{col:'#ffe08a'}); sparkle(x,top-10,3); } p.mercy=true;
   if(AC){ const q=AC.currentTime; [0,4,7,12].forEach((n,i)=>bell(n+12,q+i*0.07,0.12)); } }
 fallPit=(function(_f){ return function(){ const f=focus(), x=f.x; _f.apply(this,arguments);
   const i=PITS.findIndex(p=>x>p.a-80&&x<p.b+80); if(i<0) return; const n=MERCY.pit[i]=(MERCY.pit[i]||0)+1, p=PITS[i];

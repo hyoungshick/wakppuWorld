@@ -93,9 +93,11 @@ function laTarget(f){ if(titleOn||paused||MECH.ending||stage.cleared||(state!=='
   return Q?laFit(P,Q):null; }
 function laStep(dt,f){ const t=laTarget(f)||{dx:0,dy:0,dz:0}, touch=press&&!press.fixed;
   // 손가락으로 누르는 동안 가로 이동과 줌을 바꾸면 손가락 밑의 땅이 달라져 조준이 흔들린다. 세로만 움직인다
-  const ease=(a,b)=>a+(b-a)*Math.min(1,dt*(Math.abs(b)>Math.abs(a)?7:2.4));
-  if(!touch){ LA.ax=ease(LA.ax,t.dx); LA.az=ease(LA.az,t.dz); }
-  LA.ay=ease(LA.ay,t.dy);
+  // 두 번 걸러서 따라간다: 볼 곳이 바뀌는 순간에도 화면이 툭 끊기지 않고 부드럽게 출발한다
+  const ease=(a,b,up,dn)=>a+(b-a)*Math.min(1,dt*(Math.abs(b)>Math.abs(a)?up:dn));
+  LA.tx=ease(LA.tx||0,t.dx,9,4); LA.ty=ease(LA.ty||0,t.dy,9,4); LA.tz=ease(LA.tz||0,t.dz,9,4);
+  if(!touch){ LA.ax=ease(LA.ax,LA.tx,8,3.2); LA.az=ease(LA.az,LA.tz,8,3.2); }
+  LA.ay=ease(LA.ay,LA.ty,8,3.2);
   if(Math.abs(LA.ax)<0.3) LA.ax=0; if(Math.abs(LA.ay)<0.3) LA.ay=0; if(Math.abs(LA.az)<0.001) LA.az=0; }
 chaseCam=(function(_c){ return function(dt,f){ _c(dt,f); laStep(dt,f);
   const x0=cam.x, y0=cam.y, z0=cam.z; cam.z=z0+LA.az; const hw=W/2/(S*cam.z);
@@ -103,5 +105,5 @@ chaseCam=(function(_c){ return function(dt,f){ _c(dt,f); laStep(dt,f);
   LA.px=cam.x-x0; LA.py=cam.y-y0; LA.pz=cam.z-z0; LA.cx=cam.x; LA.cy=cam.y; LA.cz=cam.z; }; })(chaseCam);
 // 덧붙인 이동량은 다음 프레임이 시작할 때 걷어 낸다. 그 사이 누군가 카메라를 옮겼으면(판 시작, 다시 시작) 그대로 두고 처음부터 다시 얹는다
 render=(function(_r){ return function(dt){
-  if(LA.cx===cam.x&&LA.cy===cam.y&&LA.cz===cam.z){ cam.x-=LA.px; cam.y-=LA.py; cam.z-=LA.pz; } else { LA.ax=LA.ay=LA.az=0; }
+  if(LA.cx===cam.x&&LA.cy===cam.y&&LA.cz===cam.z){ cam.x-=LA.px; cam.y-=LA.py; cam.z-=LA.pz; } else { LA.ax=LA.ay=LA.az=0; LA.tx=LA.ty=LA.tz=0; }
   LA.px=LA.py=LA.pz=0; LA.cx=null; return _r(dt); }; })(render);

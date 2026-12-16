@@ -19,9 +19,9 @@ drawHint=(function(_dh){ return function(){ if(LV&&LV.id==='s11'&&state==='shell
           if(lift>0){ ctx.beginPath(); ctx.moveTo(0,-30); ctx.lineTo(0,-52); ctx.moveTo(-7,-45); ctx.lineTo(0,-52); ctx.lineTo(7,-45); ctx.stroke(); } ctx.restore(); return; } } }
     return _dh(); }; })(drawHint);
 // 스킬 버튼을 처음 쓸 수 있게 되면 한 번 짚어 준다
-{ let tip=null; function skillTip(){ if(PROG.seen.skillTip||!SK.ready||SK.g<1||skEl.hidden) return; PROG.seen.skillTip=1; saveProg(); tip=document.createElement('div'); tip.textContent=tr('tSkill');
+{ let tip=null; function skillTip(){ /* 놀고 있을 때만 보여 주고, 결과나 멈춤 화면으로 넘어가면 바로 치운다 */ const away=titleOn||paused||stage.cleared||uiEl.hidden||(state!=='shell'&&state!=='flesh'); if(tip&&away){ tip.remove(); tip=null; } if(away||PROG.seen.skillTip||!SK.ready||SK.g<1||skEl.hidden) return; PROG.seen.skillTip=1; saveProg(); tip=document.createElement('div'); tip.textContent=tr('tSkill');
     Object.assign(tip.style,{position:'fixed',right:'calc(100px + env(safe-area-inset-right))',bottom:'calc(34px + env(safe-area-inset-bottom))',background:'#fffdf8',border:'2px solid '+SKIN.ring,borderRadius:'14px',padding:'7px 12px',font:'800 13px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif',color:'#5d4f66',zIndex:3,boxShadow:'0 4px 0 rgba(80,60,90,.12)',pointerEvents:'none',transition:'opacity .4s'});
-    document.body.appendChild(tip); setTimeout(()=>{ tip.style.opacity=0; setTimeout(()=>tip.remove(),500); },4200); }
+    document.body.appendChild(tip); const mine=tip; setTimeout(()=>{ mine.style.opacity=0; setTimeout(()=>{ mine.remove(); if(tip===mine) tip=null; },500); },4200); }
   (function loop(){ try{ skillTip(); }catch(_){ } requestAnimationFrame(loop); })(); }
 
 // 낮은 턱 도움: 앞에 넘을 만한 턱이 있으면, 누른 깊이가 조금 모자라도 턱 위까지는 올려 준다 (땅의 턱에 주던 도움을 돌 턱에도 준다)

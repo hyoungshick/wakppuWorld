@@ -194,6 +194,14 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     if(!n||sum/n>45) bad.push('predicted landing off by '+(n?(sum/n).toFixed(0):'n/a')+' px');
     return bad; });
   R.fail.push(...sight);
+  // 16. Help after repeated falls also reaches narrow pits (a centred honey plate after the third fall).
+  const mercy=await pg.evaluate(()=>{ const bad=[]; __g.startLevel('s33'); for(let i=0;i<60;i++) step(STEP); if(state==='trapped') breakOut();
+    const p=PITS.find(q=>q.b-q.a<220); if(!p) return ['no narrow pit to test in s33'];
+    const over=()=>PLATS.filter(k=>k.x+k.w>p.a&&k.x<p.b).length, n0=over();
+    for(let n=0;n<3;n++){ toShell(p.a-200,2); ball.x=(p.a+p.b)/2; ball.y=p.top+200; fallPit(); let g=0; while(state==='respawn'&&g++<600) step(STEP); }
+    if(over()<=n0) bad.push('no help plate over a narrow pit after three falls');
+    return bad; });
+  R.fail.push(...mercy);
   // 16. Call lift: wait below, carry the rider up, then stay put when boarded from above.
   const lift=await pg.evaluate(()=>{
     const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };
