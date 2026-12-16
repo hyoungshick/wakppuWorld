@@ -52,7 +52,7 @@ function jbStars(){ if(state!=='shell'||!JB.streak) return; const b=ball, R=b.r+
 drawBall=(function(_d){ return function(){ const r=_d.apply(this,arguments); try{ jbStars(); }catch(e){} return r; }; })(drawBall);
 // 세 번 연속: 둥근 충격파
 function jbChain(x,y){ const R=260; bursts.push({x,y,t:0,r:R,ring:true,gold:true}); shake=Math.max(shake,12); stop(0.06); vib([20,30,40]); let n=0;
-  for(const o of waxes){ if(!o.alive||o.boss||o.type==='plate'||o.type==='cage'&&o.hidden&&false) continue; const d=Math.hypot(o.x-x,o.y-y), half=o.round?o.r:Math.max(o.w||0,o.h||0)/2; if(d>R+half) continue; o.hp-=2; n++; if(o.hp<=0) shatter(o,o.x,o.y,(o.x-x)/d*300,-260,{quiet:n>2}); else crackStage(o,o.x,o.y); }
+  for(const o of waxes){ if(!o.alive||o.boss||o.vault||o.type==='plate') continue; const d=Math.hypot(o.x-x,o.y-y), half=o.round?o.r:Math.max(o.w||0,o.h||0)/2; if(d>R+half) continue; o.hp-=2; n++; if(o.hp<=0) shatter(o,o.x,o.y,(o.x-x)/d*300,-260,{quiet:n>2}); else crackStage(o,o.x,o.y); }
   JUDGE.push({x,y:y-130,t:0,k:'jbChain'});
   if(AC){ const t=AC.currentTime, bp=beatNow(), w=(Math.ceil(bp*2)-bp*2)*BEAT/2; [0,4,7,12].forEach((n2,i)=>{ bell(n2+2,t+w+i*BEAT/4,0.14); }); noise(t,0.2,'lowpass',300,0.7,0.25); } }
 function resetBounce(){

@@ -47,7 +47,7 @@ function ghost(x,up,extra){ const o=foe('ghost',x,Object.assign({r:30},extra||{}
 // ───────── 움직임
 function boom(x,y,R){ shake=Math.max(shake,12); vib([30,20,40]); sndThud(1); if(typeof sndCrack==='function') sndCrack(2,1);
   bursts.push({x,y,t:0,r:R*1.2,ring:true}); puff(x,y,26,'rgba(255,220,160,.95)',420,0.6,10,120); puff(x,y,14,'rgba(90,80,100,.6)',260,0.9,14,-80);
-  for(const w of waxes){ if(!w.alive||w.boss||w.type==='plate'||w.type==='cage') continue; const d=Math.hypot(w.x-x,w.y-y); if(d<R+(w.r||w.w/2||0)){ w.hp=0; shatter(w,w.x,w.y,(w.x-x)*3,-300); } }
+  for(const w of waxes){ if(!w.alive||w.boss||w.vault||w.type==='plate'||w.type==='cage') continue; const d=Math.hypot(w.x-x,w.y-y); if(d<R+(w.r||w.w/2||0)){ w.hp=0; shatter(w,w.x,w.y,(w.x-x)*3,-300); } }
   const f=focus(); if(Math.hypot(f.x-x,f.y-y)<R){ window.LASTHIT={k:'bomb',t:T}; if(state==='shell') hurtShell(Math.sign(f.x-x)||1,f.x,f.y); else if(state==='flesh') for(const q of drops) hurtFlesh(q,Math.sign(q.x-x)||1); } }
 function shoot(x,y,vx,vy,kind){ PROJ.push({x,y,vx,vy,kind,t:0,r:kind==='blob'?11:9}); if(AC){ const q=AC.currentTime; tone(q,0.12,'triangle',kind==='blob'?300:520,kind==='blob'?180:240,0.12); noise(q,0.08,'bandpass',900,1,0.06); } }
 function stepMonsters(dt){ const f=focus(), fx=f.x, fy=f.y;

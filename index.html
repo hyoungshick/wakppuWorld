@@ -842,7 +842,7 @@ function burstShell(byHit,ix,iy){
 }
 function toShell(x,total){
   // 이전 벽이나 공중 동작이 새 껍질을 끌어당기지 않게 한다.
-  Object.assign(ball,{on:false,air:0,cling:null,wk:null,wj:null,clingCd:0,kicks:0,dashed:false,dashCd:0,rockT:-9});
+  Object.assign(ball,{on:false,air:0,cling:null,wk:null,wj:null,clingCd:0,kicks:0,dashed:false,dashCd:0,slam:false,glide:false,rockT:-9});
   relT=landT=-9;
   if(typeof resetBounce==='function') resetBounce();
   ball.size=clamp(Math.round(total),1,20); ball.r=shellR(ball.size); ball.x=x; ball.y=gY(x)-ball.r-6; ball.vx=0; ball.vy=-390; ball.cracks=0; ball.crk=[]; ball.inv=0.5; ball.va=0; ball.gT=9; ball.launchT=0; ball.coat=0; ball.pvx=0; ball.pvy=ball.vy; ball.ix=ball.iy=ball.ivx=ball.ivy=0;

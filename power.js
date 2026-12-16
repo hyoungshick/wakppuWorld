@@ -17,9 +17,6 @@ function mendFx(x,y){ bursts.push({x,y,t:0,r:130,ring:true,gold:true}); sparkle(
 function lanternMend(how){ if(COMPID!=='wakppu'||MEND.used||!LV||LV.boss||LV.id==='s11'||LV.id==='play') return false;
   if(how==='stuck'){ if(state!=='flesh'||!drops.length) return false; const q=drops.reduce((a,b)=>b.m>a.m?b:a); MEND.used=true; toShell(q.x,curSize()); ball.y=Math.min(ball.y,q.y); mendFx(ball.x,ball.y); showNote(tr('mendStuck'),3000); return true; }
   MEND.used=true; ball.cracks=0; ball.crk=[]; ball.coat=0.3; ball.inv=1.0; hudT=T; mendFx(ball.x,ball.y); bubble(tr('mendNow'),1.8); return true; }
-hurtShell=(function(_h){ return function(nx,ix,iy){ const b=ball;
-  if(COMPID==='wakppu'&&state==='shell'&&b.inv<=0&&b.cracks>=2&&lanternMend('hit')){ b.vx=nx*340; b.vy=-400; return; }
-  return _h.apply(this,arguments); }; })(hurtShell);
 loadLevel=(function(_l){ return function(){ MEND.used=false; return _l.apply(this,arguments); }; })(loadLevel);
 
 // ───────── 3. 또르: 쿵 내려찍기 / 무지개: 놓으면 급강하
@@ -33,7 +30,7 @@ pressStart=(function(_ps){ return function(){ if(press&&!titleOn&&!stage.cleared
 function hardHit(o,n,x,y){ o.hp-=n; if(o.hp<=0) shatter(o,x,y,0,-300,{quiet:false}); else { crackStage(o,x,y); o.pop=1.15; } }
 stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on; _sb(dt); if(state!=='shell') return;
   // 내려찍고 땅에 닿았다: 더 넓게, 단단한 왁스까지 깬다
-  if(b.slam&&b.on&&!wasOn){ b.slam=false; const R=240; bursts.push({x:b.x,y:b.y+b.r,t:0,r:R,ring:true,gold:true}); shake=Math.max(shake,15); stop(0.06);
+  if(COMPID==='torr'&&b.slam&&b.on&&!wasOn){ b.slam=false; const R=240; bursts.push({x:b.x,y:b.y+b.r,t:0,r:R,ring:true,gold:true}); shake=Math.max(shake,15); stop(0.06);
     for(const o of waxes){ if(!o.alive||o.boss||o.float||o.type==='plate'||o.type==='soldier') continue; const d=Math.hypot(o.x-b.x,o.y-b.y); if(d>R+(o.round?o.r:Math.max(o.w,o.h)/2)) continue; hardHit(o,o.vault?2:1,o.x,o.y); } }
   if(b.on) b.slam=false;
   if(b.slam&&Math.random()<dt*40) parts.push({x:b.x+rnd(-b.r,b.r)*0.6,y:b.y-b.r,vx:0,vy:-rnd(80,200),life:0.3,max:0.3,col:'rgba(207,225,251,.9)',size:rnd(5,9)});
@@ -41,8 +38,23 @@ stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on; _sb(dt);
   if(COMPID==='rainbow'){
     const up=updraftAt(b.x,b.y);
     if(press&&!b.on&&b.gT>0.1){ if(b.vy>150||up){ b.glide=true; } if(up){ b.vy=Math.max(b.vy-3600*dt,-560); if(b.y>up.top+40) b.vx+=((up.x-b.x)*4-b.vx)*Math.min(1,dt*3); else b.vx+=(320-b.vx)*Math.min(1,dt*4); if(Math.random()<dt*30) parts.push({x:b.x+rnd(-b.r,b.r),y:b.y+b.r,vx:rnd(-20,20),vy:rnd(60,140),life:0.5,max:0.5,col:'rgba(255,255,255,.8)',size:rnd(4,7)}); } }
-    else if(b.glide&&!press&&!b.on){ b.glide=false; b.vy=Math.max(b.vy,950); b.vx*=1.1; b.launchT=0.35; bursts.push({x:b.x,y:b.y,t:0,r:60,ring:true}); if(AC){ const q=AC.currentTime; tone(q,0.16,'sine',900,300,0.08); } hintOnce('dive',tr('diveHint')); }
-    if(b.on) b.glide=false; } }; })(stepBall);
+    if(b.on||!press) b.glide=false; } }; })(stepBall);
+
+// 취소, 포커스 상실, 일시정지는 손을 뗀 입력이 아니다. 실제 활공 종료에서만 급강하한다.
+doRelease=(function(release){ return function(p){
+  const b=ball, dive=COMPID==='rainbow'&&state==='shell'&&b.glide&&!b.on&&!p.buffered;
+  const dn=release(p);
+  if(dive){
+    b.glide=false;
+    if(!REL.fired){
+      b.vy=Math.max(b.vy,950); b.vx*=1.1; b.launchT=0.35;
+      bursts.push({x:b.x,y:b.y,t:0,r:60,ring:true});
+      if(AC) tone(AC.currentTime,0.16,'sine',900,300,0.08);
+      hintOnce('dive',tr('diveHint'));
+    }
+  }
+  return dn;
+}; })(doRelease);
 
 // ───────── 4. 껍질 생김새: 친구 색 껍질, 위로 서 있는 표식, 금이 가면 사라지는 테두리
 const EMB={wakppu:'lantern',sparkle:'star',torr:'pound',chewy:'heart',rainbow:'arc'};
@@ -74,8 +86,8 @@ drawBall=(function(_db){ return function(dt){ const r0=_db.apply(this,arguments)
   // 굴러도 늘 위를 보는 표식
   const k=ballSq?ballSq():0; drawEmblem(COMPID,0,-r*(1.02-k*0.5),r*0.34,COMPID==='wakppu'&&MEND.used);
   ctx.restore(); return r0; }; })(drawBall);
-// 샘: 내 친구의 표식이 김 속에 떠 있다(이 샘에서 내 껍질을 입는다)
-drawSpring=(function(_d){ return function(s){ _d(s); if(titleOn) return; const y=gY(s.x); ctx.save(); ctx.globalAlpha*=s.used?0.35:0.85; drawEmblem(COMPID,s.x,y-72+Math.sin(T*2+s.x)*5,11); ctx.restore(); }; })(drawSpring);
+// 교체 샘은 받게 될 친구, 일반 샘은 지금 친구의 표식을 보여 준다.
+drawSpring=(function(_d){ return function(s){ _d(s); if(titleOn) return; const y=gY(s.x); ctx.save(); ctx.globalAlpha*=s.used?0.35:0.85; drawEmblem(s.comp||COMPID,s.x,y-72+Math.sin(T*2+s.x)*5,11); ctx.restore(); }; })(drawSpring);
 
 // ───────── 5. 친구마다 다른 길: 보물 쉼터
 // 높은 선반 위 보물: 쫀득이는 매달린 기둥을 타고, 반짝이는 이중 점프로, 무지개는 올라가는 바람을 타고 오른다.

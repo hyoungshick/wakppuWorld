@@ -23,7 +23,9 @@ const COMPS={
   rainbow:{id:'rainbow',name:{en:'Rainbow',ko:'무지개'},fill:{en:'Rainbow jelly',ko:'무지개'},desc:{en:'Glide and dive: hold to float, let go to drop.',ko:'활공과 급강하: 누르면 뜨고 떼면 내리꽂는다.'},in:'#c6a7f3',g:['#f1e6ff','#cfb4f6','#a888e6'],line:'rgba(110,70,170,.35)',crack:'rgba(200,170,245,.95)',pw:1,kick:1,burst:1,twice:false,e:0.14,rainbow:true}};
 const COMP_ORDER=['wakppu','sparkle','torr','chewy','rainbow'];
 let SKIN=COMPS.wakppu, COMPID='wakppu';
-function setComp(id,fx){ if(!COMPS[id]) id='wakppu'; const was=COMPID; COMPID=id; SKIN=COMPS[id];
+function setComp(id,fx){ if(!COMPS[id]) id='wakppu'; const was=COMPID;
+  if(was!==id){ ball.slam=false; ball.glide=false; }
+  COMPID=id; SKIN=COMPS[id];
   if(fx&&was!==id){ const f=focus(); sparkle(f.x,f.y,14); bursts.push({x:f.x,y:f.y,t:0,r:110,ring:true,gold:true}); if(AC){ const q=qt(); bell(3,q,0.16); bell(5,q+S16,0.16); bell(7,q+S16*2,0.18); } vib([10,20,16]); } }
 
 // ───────── 진행 저장: 기기에만 둔다

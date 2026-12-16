@@ -99,7 +99,7 @@ function drawFeverScreen(dt){ for(let i=JUDGE.length-1;i>=0;i--){ const j=JUDGE[
 shatter=(function(_sh){ return function(o,ix,iy,bvx,bvy,opt){ const n0=shards.length; const r=_sh(o,ix,iy,bvx,bvy,opt); for(let i=n0;i<shards.length;i++){ shards[i].chain=1; shards[i].src=o; } return r; }; })(shatter);
 function stepChain(){ const f=focus(); let k=0;
   for(const s of shards){ if(!s.chain||s.rest||k>60) continue; const sp=Math.hypot(s.vx,s.vy); if(sp<330) continue; k++;
-    for(const o of waxes){ if(!o.alive||o===s.src||o.boss||o.type==='plate'||o.type==='cage'||o.kind||Math.abs(o.x-s.x)>140) continue; const hh=o.round?{dx:s.x-o.x,dy:s.y-o.y,r:o.r}:null;
+    for(const o of waxes){ if(!o.alive||o===s.src||o.boss||o.vault||o.type==='plate'||o.type==='cage'||o.kind||Math.abs(o.x-s.x)>140) continue; const hh=o.round?{dx:s.x-o.x,dy:s.y-o.y,r:o.r}:null;
       const inside=o.round?hh.dx*hh.dx+hh.dy*hh.dy<(o.r+4)*(o.r+4):Math.abs(s.x-o.x)<o.w/2+4&&Math.abs(s.y-o.y)<o.h/2+4; if(!inside) continue;
       s.chain=0; s.vx*=0.3; s.vy*=-0.3; o.hp-=1; if(o.hp<=0) shatter(o,s.x,s.y,s.vx*2,s.vy*2-100); else { crackStage(o,s.x,s.y); } break; } } }
 
