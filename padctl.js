@@ -6,13 +6,18 @@
 const AIM={dir:1,tilt:0};          // tilt -1(높이) .. 0(기본) .. 1(멀리)
 const DEV={last:'touch'};          // touch | mouse | pad | key
 let GPFLY=null;
+// 화면 전환 전의 키와 조준은 버린다. 패드 버튼을 계속 누르고 있으면 새 입력으로 읽지 않도록 GP.prev는 유지한다.
+function clearControlInput(){
+  GP.keys.clear(); GP.kb={}; GP.taps=null; GP.held=false; GPFLY=null;
+}
 function resetAim(){
-  AIM.dir=1; AIM.tilt=0; GP.off=aimOff(); GP.held=false; GPFLY=null;
+  clearControlInput();
+  AIM.dir=1; AIM.tilt=0; GP.off=aimOff();
 }
 resetMech=(function(reset){ return function(){ reset(); resetAim(); }; })(resetMech);
 // 포커스나 패드를 잃으면 누르기를 취소한다. 다음 프레임의 키 떼기로 발사하지 않는다.
 function interruptInput(){
-  GP.keys.clear(); GP.kb={}; GP.taps=null; GP.prev={}; GP.held=false; GPFLY=null;
+  clearControlInput(); GP.prev={};
   cancelPress();
   if(!titleOn&&!stage.cleared&&!paused&&!MECH.ending) setPause(true);
 }
