@@ -97,7 +97,12 @@ const SCENES={
     for(let i=0;i<3;i++){ const xx=k+700+i*560; RINGS.push({x:xx,y:top-150-Math.sin(i/2*Math.PI)*40,t:0,hit:0}); }
     GA(k+160,k+2000,16,0,40,top-120); orb(k+1150,0,30,{float:true,y:top-200,loot:3}); orb(k+1650,0,30,{float:true,y:top-170,friend:1});
     // 땅길: 느리게 만드는 것들
-    thick(k+420,80,110,4,{friend:1,loot:1}); foeW(w,k+800,0); thick(k+1150,80,110,4,{friend:1}); foeW(w,k+1550,1); thick(k+1950,90,120,4,{friend:2,loot:2});
+    // 발판 아래는 구조 샘 자동 배치에서 제외된다. 적을 지날 때마다 다음 벽 앞에서 껍질을 되찾을 수 있게 한다.
+    // 샘을 이미 썼어도 가장 큰 속살이 벽을 넘어 발판 아래로 지나갈 틈을 남긴다.
+    thick(k+420,80,65,4,{friend:1,loot:1}); foeW(w,k+800,0); spring(k+980,{rescue:true});
+    thick(k+1150,80,30,4,{friend:1}); foeW(w,k+1550,1); spring(k+1750,{rescue:true});
+    // 마지막 벽은 발판 끝에서 큰 젤리 하나가 지나갈 만큼 띄운다.
+    thick(k+2260,90,120,4,{friend:2,loot:2});
     GL(k+300,k+2100,10,40); }}
 };
 { const _TB=TB; TB=function(y){ const o=_TB(y); o.sc=function(list){ for(const k of list){ const x0=o.x; SCENES[k].tb(o); (o.M.scenes=o.M.scenes||[]).push({k,x0,x1:o.x}); } return o; }; return o; }; }
@@ -830,7 +835,8 @@ const _toTitle=toTitle; toTitle=function(){ document.getElementById('map').hidde
 // ════════ 시작 ════════
 loadLevel('s11'); applyLang(); showBest(); requestAnimationFrame(()=>fitCard('tcard'));
 { const hs=location.hash.slice(1); if(hs&&LEVELS[hs]){ titleOn=false; titleEl.hidden=true; uiEl.hidden=false; loadLevel(hs); } }
-Object.defineProperties(window.__g,Object.getOwnPropertyDescriptors({burstShell:(a,b,c)=>burstShell(a,b,c),MECH,LEVELS,ORDER,PROG,setComp,get COMPID(){return COMPID;},openMap,startLevel:id=>startLevel(id),unlocked,captureHero,finaleBurst,get rocks(){return rocks;}}));
+// step은 뒤에서 아이템과 링 등의 처리를 덧붙이므로 QA도 매번 실제 게임 루프의 함수를 읽는다.
+Object.defineProperties(window.__g,Object.getOwnPropertyDescriptors({get step(){return step;},burstShell:(a,b,c)=>burstShell(a,b,c),MECH,LEVELS,ORDER,PROG,setComp,get COMPID(){return COMPID;},openMap,startLevel:id=>startLevel(id),unlocked,captureHero,finaleBurst,get rocks(){return rocks;}}));
 
 // ════════ 보스 체력 표시: 가운데 위, 이름과 남은 겹 ════════
 function bossLeft(){ const B=MECH.boss; if(!B) return [0,1];

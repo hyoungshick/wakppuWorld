@@ -4,7 +4,7 @@
 'use strict';
 Object.assign(I18N.en,{padTip:'A: press and launch · Stick: aim · X: pop shell'});
 Object.assign(I18N.ko,{padTip:'A: 누르고 쏘기 · 스틱: 누를 자리 · X: 껍질 깨기'});
-const GP={off:140,prev:{},foc:null,kb:{},keys:new Map(),last:0,used:false,rep:0,tipped:false,held:false};
+const GP={off:140,prev:{},foc:null,kb:{},taps:null,keys:new Map(),last:0,used:false,rep:0,tipped:false,held:false};
 { const st=document.createElement('style'); st.textContent=`.gpf{outline:4px solid #ffb84d!important;outline-offset:3px;border-radius:14px}
 #gptip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:rgba(60,48,66,.86);color:#fff;border-radius:14px;padding:8px 14px;font:700 13px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;pointer-events:none;transition:opacity .5s;white-space:nowrap}`; document.head.appendChild(st); }
 const KMAP={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',' ':'a',Enter:'a',z:'a',Z:'a',x:'x',X:'x',c:'y',C:'y',p:'st',P:'st',Backspace:'b'};
@@ -18,6 +18,8 @@ addEventListener('keydown',e=>{
   e.preventDefault();
   if(e.repeat) return;
   GP.keys.set(e.code||e.key.toLowerCase(),k);
+  // 한 프레임 사이에 눌렀다 뗀 키도 다음 입력 처리에서 한 번 읽는다.
+  if(!GP.kb[k]) (GP.taps||(GP.taps={}))[k]=true;
   GP.kb[k]=true; GP.used=true;
 });
 addEventListener('keyup',e=>{
@@ -32,7 +34,9 @@ function gpRead(){ const s={x:0,y:0,a:false,b:false,x2:false,y2:false,st:false};
   if(GP.pad&&(!pad||GP.pad.index!==pad.index)&&typeof onPadLost==='function') onPadLost(GP.pad.index);
   if(pad){ const B=i=>!!(pad.buttons[i]&&pad.buttons[i].pressed), ax=pad.axes[0]||0, ay=pad.axes[1]||0; s.x=Math.abs(ax)>0.25?ax:0; s.y=Math.abs(ay)>0.4?ay:0; if(B(14)) s.x=-1; if(B(15)) s.x=1; if(B(12)) s.y=-1; if(B(13)) s.y=1;
     s.a=B(0); s.b=B(1); s.x2=B(2); s.y2=B(3)||B(5)||B(7); s.st=B(9); if(s.a||s.b||s.x2||s.y2||s.st||s.x||s.y) GP.used=true; GP.pad=pad; }
-  const k=GP.kb; if(k.l) s.x=-1; if(k.r) s.x=1; if(k.u) s.y=-1; if(k.d) s.y=1; if(k.a) s.a=true; if(k.x) s.x2=true; if(k.y) s.y2=true; if(k.st){ s.st=true; } if(k.b) s.b=true; return s; }
+  const k=GP.taps?{...GP.kb,...GP.taps}:GP.kb;
+  GP.taps=null;
+  if(k.l) s.x=-1; if(k.r) s.x=1; if(k.u) s.y=-1; if(k.d) s.y=1; if(k.a) s.a=true; if(k.x) s.x2=true; if(k.y) s.y2=true; if(k.st){ s.st=true; } if(k.b) s.b=true; return s; }
 function gpVisible(el){ return el&&!el.hidden&&el.offsetParent!==null; }
 function gpLayer(){ const ids=['resetq','langpick','hsIntro','nfriend','plog','book','mCard','village','settings','result','endcard','pause','map','title']; for(const id of ids){ const el=document.getElementById(id); if(!el||el.hidden) continue; if(id==='pause'&&!paused) continue; if(id==='hsIntro'&&getComputedStyle(el).display==='none') continue; if(el.offsetParent===null&&getComputedStyle(el).position!=='fixed') continue; if(getComputedStyle(el).display==='none'||getComputedStyle(el).visibility==='hidden') continue; return el; } return null; }
 function gpButtons(L){ return [...L.querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'); }
@@ -53,16 +57,23 @@ function gpGame(s,E,dt){ if(GP.foc) gpFocus(null); if(E.st){ setPause(true); ret
 const GP_CANCEL={resetq:'.rqno',nfriend:'.keep',plog:'.x'};
 function gpDismissOverlay(L){
   if(!L) return false;
-  const close=GP_CANCEL[L.id];
-  if(!close) return false;
-  L.querySelector(close).click();
+  const id=L.id, close=GP_CANCEL[id];
+  if(close) L.querySelector(close).click();
+  else if(id==='mCard') L.hidden=true;
+  else if(id==='village') closeVillage();
+  else if(id==='settings') document.getElementById('bSetX').click();
+  else if(id==='pause') setPause(false);
+  else if(id==='map') document.getElementById('mBack').click();
+  else if(id==='book') bookEnd();
+  else return false;
+  GP.taps=null;
   gpFocus(null);
   return true;
 }
 function gpMenu(L,s,E,dt){ if(GP.held&&press&&press.fixed){ press=null; pressStop(); GP.held=false; }
   const id=L.id;
+  if(E.b||(E.st&&id==='pause')){ gpDismissOverlay(L); return; }
   if(GP_CANCEL[id]){
-    if(E.b){ gpDismissOverlay(L); return; }
     // 뒤 화면의 버튼을 누르지 않도록 현재 창의 안전한 선택지부터 시작한다.
     if(!GP.foc||!L.contains(GP.foc)){
       gpFocus(L.querySelector(GP_CANCEL[id]));
@@ -72,7 +83,7 @@ function gpMenu(L,s,E,dt){ if(GP.held&&press&&press.fixed){ press=null; pressSto
   const dir=s.x||s.y; if(dir){ GP.rep-=dt; if(E.dir||GP.rep<=0){ GP.rep=E.dir?0.34:0.16; gpMove(L,Math.abs(s.x)>Math.abs(s.y)?Math.sign(s.x):0,Math.abs(s.x)>Math.abs(s.y)?0:Math.sign(s.y)); } }
   if(E.a){ audioInit(); if(id==='hsIntro'){ gpClick(L); return; } if(id==='book'){ if(GP.foc&&GP.foc.classList.contains('skip')&&gpVisible(GP.foc)) bookEnd(); else bookPage(BOOK.i+1); return; } if(id==='result'&&RES.on&&RES.step<9){ finishResult(); return; }
     const bs=gpButtons(L); if(!GP.foc||!bs.includes(GP.foc)){ gpMove(L,1,0); if(id==='title'||id==='mCard') gpClick(GP.foc); return; } gpClick(GP.foc); }
-  if(E.b||(E.st&&id==='pause')){ if(id==='mCard') L.hidden=true; else if(id==='village') closeVillage(); else if(id==='settings') document.getElementById('bSetX').click(); else if(id==='pause') setPause(false); else if(id==='map') document.getElementById('mBack').click(); else if(id==='book') bookEnd(); } }
+}
 { let lt=performance.now(); (function loop(now){ const dt=Math.min(0.05,(now-lt)/1000); lt=now; try{ const s=gpRead(), P=GP.prev, E={a:s.a&&!P.a,b:s.b&&!P.b,x2:s.x2&&!P.x2,y2:s.y2&&!P.y2,st:s.st&&!P.st,dir:(!!(s.x||s.y))&&!(P.x||P.y)}; GP.prev=s;
       if(GP.used){ const L=gpLayer(); if(L) gpMenu(L,s,E,dt); else gpGame(s,E,dt); } }catch(_){ } requestAnimationFrame(loop); })(lt); }
 // 누를 자리 표시
