@@ -92,7 +92,7 @@ const BOOKS={
 for(const p of BOOKS.end){ p.en=ENDING.en[p.line]; p.ko=ENDING.ko[p.line]; }
 // 짧은 판: 게임을 시작할 때와 끝낼 때는 세 컷만 큰 글씨로 빠르게 보여 준다. 긴 그림책은 설정의 '이야기'에서 볼 수 있다
 const QK=(src,en,ko)=>({en,ko,draw:src.draw,quick:1});
-BOOKS.intro=[QK(BOOKS.open[0],'Long ago in the Mallang land, every name had its own little song.','옛날 말랑이 나라에서는 이름마다 저만의 짧은 노래가 있었어.'),
+BOOKS.intro=[QK(BOOKS.open[0],'Long ago in the Mallang land, everyone sang their own name as a little song.','옛날 말랑이 나라에서는 모두가 자기 이름을 짧은 노래로 불렀어.'),
   QK(BOOKS.open[2],'But the Great Candle grew afraid of burning down, and began to gather all the wax in the land.','그런데 타서 작아지는 게 무서워진 큰 초가 온 나라의 왁스를 긁어모으기 시작했어.'),
   {en:'Every Mallang the wax covered hardened, forgot its name, and wore a scary face.',ko:'왁스에 덮인 말랑이들은 딱딱하게 굳어 이름을 잊었고, 얼굴도 무섭게 변했어.',quick:1,draw:t=>{ const u=U(); bkSky('#d9c6e0','#e9d6dc','#f4e6dc'); bkHills(H*0.66,'#dccbd8',16*u,0.006,0);
      ctx.save(); ctx.translate(W/2,H*0.34); ctx.scale(0.38*u,0.38*u); bkCandle(0,0,1,{layers:3}); ctx.restore();
