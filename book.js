@@ -161,16 +161,20 @@ bookEl.addEventListener('pointerdown',e=>{ if(e.target.classList.contains('skip'
 
 // ───────── 연결: 처음 시작할 때 시작 이야기, 큰 초 뒤에 엔딩 이야기
 document.getElementById('bS11').onclick=()=>{ audioInit(); const any=Object.keys(PROG.st).length>0; if(any) return openMap(); if(!PROG.seen.open){ PROG.seen.open=1; saveProg(); titleEl.hidden=true; playBook('intro',()=>{ startLevel('s11'); stage.seen.start=1; capQ=[]; stopSpeak(); capEl.style.opacity=0; }); } else startLevel('s11'); };
-startEnding=function(B){ B.phase='ending'; B.t=0; PROG.ended=true; saveProg(); if(press){ press=null; pressStop(); } uiEl.hidden=true; rescueEl.hidden=true; capQ=[]; clearTimeout(capTimer);
+startEnding=function(B){ B.phase='ending'; B.t=0;
+  PROG.ended=true; recordBossWin(); saveProg();
+  stage.cleared=true; stage.clearT=T; if(press){ press=null; pressStop(); } uiEl.hidden=true; rescueEl.hidden=true; capQ=[]; clearTimeout(capTimer);
   playSting('bgm_ending',true); if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.5); say('wow',true); MECH.ending={t:0,step:()=>{},draw:()=>{},screen:()=>{}};
-  setTimeout(()=>playBook('outro',()=>showEndCard()),1600); };
+  const run=RUN;
+  setTimeout(()=>{ if(run===RUN&&!titleOn&&MECH.boss===B) playBook('outro',()=>showEndCard()); },1600); };
 // 설정에서 이야기 다시 보기
 // 설정의 그림책 버튼은 없앴다. 이야기는 처음 시작할 때의 데모 하나로 합쳤다. 그 자리에는 완전 초기화를 둔다
 Object.assign(I18N.en,{resetAll:'Reset all',resetQ:'Erase all progress and settings and start over?',resetYes:'Erase',resetNo:'Cancel'});
 Object.assign(I18N.ko,{resetAll:'처음부터',resetQ:'모든 기록과 설정을 지우고 처음부터 할까요?',resetYes:'지우기',resetNo:'취소'});
 { const st=document.getElementById('stog'); const b=document.createElement('button'); b.id='s_bReset'; b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="#5d554b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>'; st.appendChild(b);
   const sync=()=>{ b.querySelector('span').textContent=tr('resetAll'); }; sync(); const _al=applyLang; applyLang=function(){ _al(); sync(); };
-  b.onclick=()=>{ const ov=document.createElement('div'); ov.id='resetq';
+  b.onclick=()=>{ if(document.getElementById('resetq')) return;
+    const ov=document.createElement('div'); ov.id='resetq';
     ov.innerHTML='<div class="box"><p></p><div class="rqb"><button class="rqno"></button><button class="rqyes"></button></div></div>';
     ov.querySelector('p').textContent=tr('resetQ'); ov.querySelector('.rqno').textContent=tr('resetNo'); ov.querySelector('.rqyes').textContent=tr('resetYes');
     document.body.appendChild(ov); ov.querySelector('.rqno').onclick=()=>ov.remove();

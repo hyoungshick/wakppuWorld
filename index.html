@@ -456,7 +456,7 @@ function loadLevel(id){ RUN++; stopSting(); setTimeout(mixBgm,0);
   LV=LEVELS[id]; LV.id=id; setTerrain(LV.cps,LV.len);
   waxes=[];rocks=[];springs=[];pickups=[];shards=[];parts=[];friends=[];bursts=[];splats=[];
   lock[0]=2;lock[N-1]=2; LV.build(); rocks.push({x:-60,y:-400,w:90,h:1400},{x:LEN-40,y:-400,w:90,h:1400});
-  stage.hidden=0; stage.maxSize=1; stage.t0=T; stage.cleared=false; stage.seen={}; stage.sx=0; stage.st=T; stage.wore=false; stage.cols=[];
+  stage.hidden=0; stage.maxSize=1; stage.t0=T; stage.cleared=false; stage.saved=null; stage.bossWin=null; stage.seen={}; stage.sx=0; stage.st=T; stage.wore=false; stage.cols=[];
   hud.flies=[]; hud.pop=null; hud.pend=0; hud.friendShown=0; hud.hidShown=0; hud.hurtT=-9; const rs=document.getElementById('bRescue'); if(rs) rs.hidden=true; slowT=0; capQ=[]; capNext();
   resetPlayer(); story('start');
   document.getElementById('bRefill').style.display=LV.respawn?'':'none'; document.getElementById('bHome').style.gridColumn=LV.respawn?'':'span 2';
@@ -466,9 +466,11 @@ function clearStage(){
   confetti(70);
   const f=focus(); sparkle(f.x,f.y,24); bursts.push({x:f.x,y:f.y,t:0,r:120,ring:true,gold:true}); fever=1; feverT=T;
   if(AC){ const q=qt(); [0,2,4,7,9].forEach((n,i)=>bell(n,q+i*S16*2,0.2)); } vib([20,40,20,40,60]); capQ=[]; story('exit'); capNext(); playSting(); mixBgm(); say('yahoo',true); setTimeout(()=>{ if(stage.cleared) say('giggle',true); },650);
-  const got=[true,typeof chalOK==='function'?chalOK():stage.maxSize>=20,typeof hidOK==='function'?hidOK():stage.hidden>=3], sec=Math.round(T-stage.t0);
+  const win=stage.bossWin;
+  const got=win?win.got:[true,typeof chalOK==='function'?chalOK():stage.maxSize>=20,typeof hidOK==='function'?hidOK():stage.hidden>=3];
+  const sec=win?win.sec:Math.round(T-stage.t0);
   // 클리어하는 순간에 도장, 기록, 친구를 한꺼번에 저장한 뒤 연출을 시작한다
-  stage.saved=saveBest(got,sec); const run=RUN;
+  stage.saved=win?win.flags:saveBest(got,sec); const run=RUN;
   setTimeout(()=>{ if(stage.cleared&&RUN===run&&!titleOn) showResult(got,sec); },1900);
 }
 function loadBest(){ let v=0,t=0; try{ v=+localStorage.getItem('wakppu.s11')||0; t=+localStorage.getItem('wakppu.s11.t')||0; }catch(_){ } return {v,t}; }
@@ -1094,6 +1096,9 @@ function predict(){
 }
 
 function step(dt){
+  if(stage.bossWin&&stage.bossWin.pending&&!paused&&!titleOn){
+    stage.bossWin.pending=false; clearStage();
+  }
   T+=dt; comboT=Math.max(0,comboT-dt); if(comboT<=0) combo=0; if(T-feverT>2.5) fever=Math.max(0,fever-0.07*dt);
   let px=null, depth=0;
   if(press&&state!=='trapped'){ press.hold+=dt; press.wx=s2wx(press.sx); press.pv+=((press.wx-press.pwx)/dt-press.pv)*Math.min(1,dt*20); press.pwx=press.wx; if(lockAt(press.wx)){ if(!press.ticked){press.ticked=true;sndTick();vib(5);bursts.push({x:press.wx,y:gY(press.wx),t:0,r:26,ring:true});} } else press.ticked=false;

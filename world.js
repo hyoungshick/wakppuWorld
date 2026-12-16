@@ -28,8 +28,17 @@ function setComp(id,fx){ if(!COMPS[id]) id='wakppu'; const was=COMPID; COMPID=id
 
 // ───────── 진행 저장: 기기에만 둔다
 const PROG=(()=>{ let p=null; try{ p=JSON.parse(localStorage.getItem('wakppu.prog')||'null'); }catch(_){ }
-  if(!p||typeof p!=='object') p={};
-  p.st=p.st||{}; p.comps=p.comps||['wakppu']; p.sel=p.sel||'wakppu'; p.ended=!!p.ended; p.seen=p.seen||{}; p.village=p.village||0;
+  const record=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  if(!record(p)) p={};
+  if(!record(p.st)) p.st={};
+  if(!Array.isArray(p.comps)) p.comps=['wakppu'];
+  if(!record(p.seen)) p.seen={};
+  p.sel=p.sel||'wakppu'; p.ended=!!p.ended; p.village=p.village||0;
+  // 이전 버전의 엔딩 기록은 클리어만 복원한다. 시간과 추가 도장은 추정하지 않는다.
+  if(p.ended){
+    if(!record(p.st.b5)) p.st.b5={};
+    p.st.b5.b=(p.st.b5.b||0)|1;
+  }
   try{ const v=+localStorage.getItem('wakppu.s11')||0, t=+localStorage.getItem('wakppu.s11.t')||0; if(v&&!p.st.s11) p.st.s11={b:v,t}; }catch(_){ }
   return p; })();
 function saveProg(){ try{ localStorage.setItem('wakppu.prog',JSON.stringify(PROG)); }catch(_){ } }
