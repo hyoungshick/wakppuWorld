@@ -1,6 +1,6 @@
 # Task gemini-voice-06: fewer lines, a real human voice
 
-Status: delivered
+Status: wired (2026-12-16). All 84 recordings (Achernar) are leveled to the loudness of the earlier narration, encoded and in audio/manifest.json.
 Assigned to: Gemini
 Branch: `gemini/voice-06` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-06-report.md`
