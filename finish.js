@@ -1,6 +1,6 @@
 // ════════ 판의 끝과 통과의 쾌감, 판마다 다른 음악 ════════
 // 1) 종점: 원래의 파스텔 등불 아치 아래에 친구가 잠든 왁스 방울이 있다. 가까워지면 음이 차오르고 남은 거리가 오른쪽 끝에 뜬다.
-// 2) 통과: 방울이 꾹 눌리고, 박자에 맞춰 금이 세 번 가고, 팡 깨지며 친구가 튀어나온다. 짧은 마무리 가락과 파스텔 불꽃.
+// 2) 통과: 방울이 꾹 눌리고, 박자에 맞춰 금이 세 번 가고, 팡 깨지며 친구가 튀어나온다(구한 친구 수에 더해진다). 짧은 마무리 가락과 파스텔 불꽃.
 // 3) 음악: 월드마다 자기 편곡을 쓰되, 판에 따라 신나는 팝, 스윙 재즈, 8비트 편곡이 섞여 나온다(모두 같은 가락, 같은 박자).
 'use strict';
 const STAGE_MUSIC={ s11:'bgm_w1', s12:'bgm_pop',  s13:'bgm_jazz', s14:'bgm_w1',
@@ -61,7 +61,7 @@ stepMech=(function(_s){ return function(dt){ _s(dt); if(GOALFX.flash>0) GOALFX.f
       shellChips(14,ex,cy,1,1.4); shellChips(14,ex,cy,-1,1.4); puff(ex,cy,18,'rgba(255,240,246,.95)',320,0.6,7,200);
       for(let i=0;i<3;i++) bursts.push({x:ex,y:cy,t:0,r:90+i*55,ring:true,gold:i===0}); sparkle(ex,cy,22); confetti(110);
       sndCrack(1,1.2); sndSnap(); if(AC){ const t=AC.currentTime; noise(t,0.18,'lowpass',1400,0.8,0.25); [0,4,7,12].forEach((n,k)=>bell(n+2,t+0.04+k*0.05,0.13)); }
-      SEAL.out={x:ex,y:cy,vx:120,vy:-620,sq:0,n:0};
+      SEAL.out=null; spawnFriend(ex,cy,0); { const fr=friends[friends.length-1]; if(fr){ fr.col='#bcd3f7'; fr.vx=120; fr.vy=-620; fr.t=0; stage.cols[stage.cols.length-1]='#bcd3f7'; } }   // 구한 친구 수에 들어간다
       for(let i=0;i<6;i++) fwRocket(ex+rnd(-60,60),cy-20,0.35+i*0.16,FW_COLS[i%FW_COLS.length]); }
     const o=SEAL.out; if(o){ o.vy+=1500*dt; o.x+=o.vx*dt; o.y+=o.vy*dt; o.sq*=Math.exp(-10*dt); const g=gY(o.x)-25;
       if(o.y>g){ o.y=g; if(o.n<4){ o.vy=-[560,460,380,300][o.n]; o.n++; o.sq=-0.25; if(AC) tone(AC.currentTime,0.1,'sine',300+o.n*90,700+o.n*120,0.09); } else { o.vy=0; o.vx=0; } } o.vx*=1-dt*0.8; } }
