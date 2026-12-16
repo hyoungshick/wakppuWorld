@@ -106,7 +106,7 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); ctx.save();
     for(const n of NEAR){ ctx.globalAlpha=Math.min(1,(0.8-n.t)*4); ctx.fillStyle='#ff7a5a'; ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.font='900 26px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeText(tr('nearMiss'),n.x,n.y-n.t*40); ctx.fillText(tr('nearMiss'),n.x,n.y-n.t*40); }
     ctx.globalAlpha=1;
     // 비눗방울 코팅과 별 껍질의 모습
-    if(state==='shell'){ const b=ball; if(b.shield){ ctx.strokeStyle='rgba(150,205,255,.85)'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(b.x,b.y,b.r+9+Math.sin(T*6)*2,0,TAU); ctx.stroke(); ctx.fillStyle='rgba(200,230,255,.18)'; ctx.fill(); }
+    if(state==='shell'){ const b=ball; if(b.shield){ ctx.save(); ctx.translate(b.x,b.y); ballSquash(b.r+9); ctx.translate(-b.x,-b.y); ctx.strokeStyle='rgba(150,205,255,.85)'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(b.x,b.y,b.r+9+Math.sin(T*6)*2,0,TAU); ctx.stroke(); ctx.fillStyle='rgba(200,230,255,.18)'; ctx.fill(); ctx.restore(); }
       if(ITEM.act.star){ ctx.strokeStyle='hsla('+((T*400)%360)+',90%,70%,.85)'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(b.x,b.y,b.r+6,0,TAU); ctx.stroke(); } }
     ctx.restore(); }; })(drawMechFront);
 // 화면 왼쪽 아래: 켜진 아이템과 남은 시간

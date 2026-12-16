@@ -1229,6 +1229,10 @@ function drawSpring(s){
 }
 // 몸 테두리 색: 몸 색의 어두운 쪽을 더 짙게 (동료마다 자기 색의 테두리를 갖는다)
 function skinInk(al){ const h=(SKIN.g&&SKIN.g[2])||'#6fc6ab', n=parseInt(h.slice(1),16); return 'rgba('+(((n>>16)&255)*0.62|0)+','+(((n>>8)&255)*0.62|0)+','+((n&255)*0.62|0)+','+al+')'; }
+// 껍질도 함께 눌린다: 착지할 때와 땅을 꾹 누를 때 납작해지고, 아래쪽은 땅에 붙은 채로 퍼진다.
+// 껍질 무늬, 비누방울 보호막, 손그림 선도 모두 같은 눌림을 쓴다.
+function ballSq(){ const b=ball; let k=b.sq*0.2; if(press&&state==='shell'&&press.depth) k=Math.max(k,clamp(press.depth/40,0,1)*0.16); return k; }
+function ballSquash(r){ const k=ballSq(); ctx.translate(0,r*k*0.9); ctx.scale(1+k,1-k); }
 function drawBall(dt){
   // 왁뿌볼: 말랑이가 우윳빛 왁스 껍질 속에 들어 있고, 껍질 안에서 출렁인다
   const b=ball, r=b.r, ri=r*0.65; dt=Math.max(dt||0.016,0.008);
@@ -1236,7 +1240,7 @@ function drawBall(dt){
   const tx=clamp(-ax*0.0004,-1,1)*r*0.13, ty=clamp((G-ay)*0.0004,-1,1)*r*0.13;
   b.ivx+=((tx-b.ix)*170-b.ivx*9)*dt; b.ivy+=((ty-b.iy)*170-b.ivy*9)*dt; b.ix=clamp(b.ix+b.ivx*dt,-r*0.16,r*0.16); b.iy=clamp(b.iy+b.ivy*dt,-r*0.16,r*0.16);
   b.coat=Math.min(1,b.coat+dt*3.2);
-  ctx.save(); ctx.translate(b.x,b.y); ctx.scale(1+b.sq*0.06,1-b.sq*0.06);
+  ctx.save(); ctx.translate(b.x,b.y); ballSquash(r);
   if(b.dash){ ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=3; ctx.lineCap='round'; const a=Math.atan2(b.vy,b.vx); for(let k=-2;k<=2;k++){ const ox=-Math.cos(a)*(r+10)-Math.sin(a)*k*r*0.36, oy=-Math.sin(a)*(r+10)+Math.cos(a)*k*r*0.36, l=30+((k*37+((T*30)|0)*13)%25+25)%25; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox-Math.cos(a)*l,oy-Math.sin(a)*l); ctx.stroke(); } }
   // 껍질 안쪽의 빈 곳
   ctx.beginPath(); ctx.arc(0,0,r*0.92,0,TAU); ctx.fillStyle='rgba(255,251,243,.55)'; ctx.fill();

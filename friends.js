@@ -79,12 +79,12 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const k of M
 { const _db=drawBall; drawBall=function(dt){ _db(dt); const b=ball; if(state!=='shell') return; const W=b.cling||b.wk; ctx.save();
     if(W){ const s=W.s, a=0.6+0.4*Math.sin(T*18); ctx.strokeStyle='rgba(255,200,90,'+a+')'; ctx.lineWidth=5; ctx.lineCap='round'; const x=b.x+s*(b.r+18), y=b.y-b.r*0.2; ctx.beginPath(); ctx.moveTo(x-s*4,y+14); ctx.lineTo(x+s*16,y-10); ctx.moveTo(x+s*16,y-10); ctx.lineTo(x+s*2,y-12); ctx.moveTo(x+s*16,y-10); ctx.lineTo(x+s*14,y+4); ctx.stroke(); }
     // 동료마다 다른 껍질 무늬: 한눈에 누가 들어 있는지 보이게
-    const r=b.r, id=COMPID; ctx.translate(b.x,b.y);
+    const r=b.r, id=COMPID; ctx.translate(b.x,b.y); ballSquash(r);
     if(id==='sparkle'){ ctx.fillStyle='#ffd23f'; for(let i=0;i<6;i++){ const a=i*TAU/6+b.ang; star5(ctx,Math.cos(a)*r*0.86,Math.sin(a)*r*0.86,r*0.11,r*0.05); ctx.fill(); } }
     else if(id==='torr'){ ctx.strokeStyle='rgba(79,127,196,.85)'; ctx.lineWidth=r*0.12; ctx.beginPath(); ctx.arc(0,0,r*0.9,b.ang-0.7,b.ang+0.7); ctx.stroke(); ctx.fillStyle='#e0edfd'; for(let i=-1;i<=1;i++){ const a=b.ang+i*0.45; ctx.beginPath(); ctx.arc(Math.cos(a)*r*0.9,Math.sin(a)*r*0.9,r*0.07,0,TAU); ctx.fill(); } }
     else if(id==='chewy'){ ctx.fillStyle='rgba(255,255,255,.85)'; for(let i=0;i<10;i++){ const a=i*2.4+b.ang; ctx.beginPath(); ctx.arc(Math.cos(a)*r*0.84,Math.sin(a)*r*0.84,r*0.035,0,TAU); ctx.fill(); } ctx.strokeStyle='rgba(234,139,176,.8)'; ctx.lineWidth=r*0.06; ctx.beginPath(); ctx.arc(0,0,r*0.95,0,TAU); ctx.stroke(); }
     else if(id==='rainbow'){ const cols=['#ff9fb8','#ffd27a','#9fe0b5','#8fc6ff','#c7a2ff']; ctx.lineWidth=r*0.07; cols.forEach((c,i)=>{ ctx.strokeStyle=c; ctx.globalAlpha=0.75; ctx.beginPath(); ctx.arc(0,0,r*(0.97-i*0.06),Math.PI*1.1+Math.sin(T)*0.2,Math.PI*1.9+Math.sin(T)*0.2); ctx.stroke(); }); ctx.globalAlpha=1; }
-    else { ctx.strokeStyle='rgba(111,198,171,.75)'; ctx.lineWidth=r*0.05; ctx.setLineDash([r*0.12,r*0.1]); ctx.beginPath(); ctx.arc(0,0,r*0.9,0,TAU); ctx.stroke(); ctx.setLineDash([]); }
+    /* 기본 말랑이는 무늬 없이 둔다(전에는 뜻 없는 점선 원이 있었다) */
     ctx.restore(); }; }
 
 // ───────── 5. 새 친구 소개: 보스를 이겨 친구가 합류하면, 결과 화면 위에 그 친구의 생김새와 힘을 보여 준다
