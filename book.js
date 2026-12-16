@@ -98,7 +98,7 @@ BOOKS.intro=[QK(BOOKS.open[0],'Mallang Village, where everyone had a song.','누
      for(let i=0;i<9;i++){ const x=W*(0.1+i*0.1), k=Math.max(0,Math.min(1,(t-0.25-i*0.08)*1.6)), y=H*0.56+(i%2)*10*u;
        ctx.fillStyle='rgba(243,228,206,.9)'; ctx.beginPath(); ctx.ellipse(x,H*0.3+k*(y-H*0.3),9*u,13*u,0,0,TAU); ctx.fill();
        if(k>=1) bkMallang(x,y,24*u,'#e4d8c6',{shell:true,face:'angry'}); else bkMallang(x,y,24*u,FRIENDC[i%7],{face:'happy'}); } }},
-  {en:'Chorong was sealed in wax too. But one crack still glowed. Let\'s save our friends.',ko:'초롱이도 왁스 속에 갇혀 버렸어. 하지만 금 하나가 반짝였지. 친구들을 구하자.',quick:1,draw:t=>{ const u=U(); bkSky('#e9dcef','#f3e6ea','#fbf1e6'); bkHills(H*0.66,'#e6d6e2',16*u,0.006,0);
+  {en:'Chorong was sealed in wax too. Only Chorong\'s shell still had a small crack. Wake up and save your friends.',ko:'초롱이도 왁스 속에 갇혀 버렸어. 그런데 초롱이 껍질에만 작은 금이 하나 남아 있었지. 어서 깨어나 친구들을 구하자.',quick:1,draw:t=>{ const u=U(); bkSky('#e9dcef','#f3e6ea','#fbf1e6'); bkHills(H*0.66,'#e6d6e2',16*u,0.006,0);
      for(let i=0;i<10;i++){ if(i===4||i===5) continue; const x=W*(0.06+i*0.098), y=H*0.6+(i%2)*10*u; bkMallang(x,y,22*u,'#e4d8c6',{shell:true,face:'angry'}); }
      // 왁스가 떨어져 초롱이를 덮고, 게임 첫 장면과 같은 네모난 왁스 덩어리가 된다
      const x=W/2, y=H*0.42, k=Math.max(0,Math.min(1,(t-0.2)/0.9));
