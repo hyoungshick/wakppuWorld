@@ -12,17 +12,21 @@ stepChase=(function(_s){ return function(dt){ const c=MECH.chase; if(!c||!CH_SID
   if(alive&&lastSp&&lastSp.x>c.cp&&lastSp.x<c.x1) c.cp=lastSp.x;
   // 솟아오르는 동안은 거의 움직이지 않는다
   if(c.intro<2.2){ c.intro+=dt; c.emerge=Math.min(1,c.intro/1.6); shake=Math.max(shake,3+4*(1-c.emerge)); if(((c.intro*6)|0)!==(((c.intro-dt)*6)|0)) vib(6); c.front+=60*dt; return; }
-  c.t+=dt; const gap=f.x-c.front; let v=Math.min(c.vmax,c.v+c.t*c.acc);
-  if(gap>c.lag) v+=Math.min(c.vmax*1.6,(gap-c.lag)*1.2);                 // 멀어지면 서서히 더 빨리
+  // 무너지는 다리 구간에서는 바위가 쫓아오므로 촛농 괴물은 다리 앞 벼랑에서 멈춰 기다린다. 다리를 다 건너면 뒤에서 다시 솟아오른다
+  const br=(typeof COLL!=='undefined')?COLL.find(C=>f.x>C.a-500&&f.x<C.b+350):null;
+  if(br){ c.paused=br; c.front=Math.min(c.front,br.a-380); c.spd*=Math.exp(-3*dt); return; }
+  if(c.paused){ c.paused=null; c.front=f.x-1000; c.intro=0; c.emerge=0; c.spd=0; c.t=0; return; }
+  c.t+=dt; const gap=f.x-c.front; let v=Math.min(c.vmax,c.v+c.t*c.acc)*0.85;               // 예전보다 15% 천천히
+  if(gap>c.lag) v+=Math.min(c.vmax*0.9,(gap-c.lag)*0.7);                 // 멀어지면 서서히 조금 더 빨리
   v*=Math.max(0.6,1-0.1*(c.miss||0));                    // 같은 곳에서 자꾸 잡히면 조금씩 느려진다
-  c.spd+=(v-c.spd)*Math.min(1,dt*1.5); c.front+=c.spd*dt;
+  c.spd+=(v-c.spd)*Math.min(1,dt*1.2); c.front+=c.spd*dt*(0.78+0.44*Math.max(0,Math.sin(T*5)));   // 출렁출렁 몸을 밀어 내며 움직인다
   if(alive&&f.x<c.front+18) caught();
   if(alive&&f.x>c.x1){ c.done=true; story('safe'); } }; })(stepChase);
 caught=(function(_c){ return function(){ _c.apply(this,arguments); const c=MECH.chase; if(!c||!CH_SIDE(c.kind)) return; c.miss=(c.missCp===c.cp?(c.miss||0):0)+1; c.missCp=c.cp; c.hold=0.6; c.front=c.cp-950; c.intro=0; c.emerge=0; c.spd=0; c.t=0; }; })(caught);
 
 // ───── 카메라: 쫓기는 동안 뒤쪽까지 보이게 줌 아웃
 let CHK=0, CHZ=0.8;
-function chaseCam(dt,f){ const c=MECH.chase, on=!!(c&&c.active&&!c.done&&CH_SIDE(c.kind)&&(state==='shell'||state==='flesh'||state==='respawn'));
+function chaseCam(dt,f){ const c=MECH.chase, on=!!(c&&c.active&&!c.done&&!c.paused&&CH_SIDE(c.kind)&&(state==='shell'||state==='flesh'||state==='respawn'));
   CHK+=((on?1:0)-CHK)*Math.min(1,dt*(on?3:0.9)); if(CHK<0.002||!c) return;
   const left=c.front-(c.intro<2.2?720:620), right=f.x+420, need=W/(S*Math.max(600,right-left));
   CHZ+=(clamp(need,0.42,0.92)-CHZ)*Math.min(1,dt*3);

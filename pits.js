@@ -118,7 +118,7 @@ function stepCollapse(dt){ const f=focus();
     if(Math.random()<dt*12) shake=Math.max(shake,3);
     for(const k of C.planks){ if(k.t<0&&!k.gone&&k.x<C.front+40){ k.t=0; k.wait=0.05; plankCrack(k); } }
     // 바위에 깔리면 끝
-    if((state==='shell'||state==='flesh')&&f.x>C.a-100&&f.x<C.b&&f.x<C.front+110){ fallPit(); C.active=false; for(const k of C.planks) if(!k.gone){ k.t=-1; } C.front=C.a-260;
+    if((state==='shell'||state==='flesh')&&f.x>C.a-100&&f.x<C.b&&f.x<C.front+110){ window.DEATH_NEXT='boulder'; fallPit(); C.active=false; for(const k of C.planks) if(!k.gone){ k.t=-1; } C.front=C.a-260;
       // 여러 번 깔리면 바위가 조금씩 느려진다(최소 55%)
       C.miss=(C.miss||0)+1; const m=C.miss>=5?0.3:Math.max(0.45,1-0.15*C.miss); C.v0=C.v0||C.v; C.vmax0=C.vmax0||C.vmax; C.v=C.v0*m; C.vmax=C.vmax0*m; C.vStart=C.v; }
     if(C.front>C.b+200){ C.done=true; } }

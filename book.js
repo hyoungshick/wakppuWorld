@@ -98,10 +98,16 @@ BOOKS.intro=[QK(BOOKS.open[0],'Mallang Village, where everyone had a song.','누
      for(let i=0;i<9;i++){ const x=W*(0.1+i*0.1), k=Math.max(0,Math.min(1,(t-0.25-i*0.08)*1.6)), y=H*0.56+(i%2)*10*u;
        ctx.fillStyle='rgba(243,228,206,.9)'; ctx.beginPath(); ctx.ellipse(x,H*0.3+k*(y-H*0.3),9*u,13*u,0,0,TAU); ctx.fill();
        if(k>=1) bkMallang(x,y,24*u,'#e4d8c6',{shell:true,face:'angry'}); else bkMallang(x,y,24*u,FRIENDC[i%7],{face:'happy'}); } }},
-  {en:'Only one shell kept a crack. Let\'s save our friends.',ko:'금이 간 껍질 하나만 아직 말랑해. 친구들을 구하자.',quick:1,draw:t=>{ const u=U(); bkSky('#e9dcef','#f3e6ea','#fbf1e6'); bkHills(H*0.66,'#e6d6e2',16*u,0.006,0);
-     for(let i=0;i<10;i++){ if(i===4||i===5) continue; const x=W*(0.06+i*0.098), y=H*0.58+(i%2)*10*u; bkMallang(x,y,22*u,'#e4d8c6',{shell:true,face:'angry'}); }
-     const x=W/2, y=H*0.4; const g=ctx.createRadialGradient(x,y,0,x,y,150*u); g.addColorStop(0,'rgba(255,214,130,'+(0.45+0.2*Math.sin(t*3))+')'); g.addColorStop(1,'rgba(255,214,130,0)'); ctx.fillStyle=g; ctx.fillRect(x-160*u,y-160*u,320*u,320*u);
-     bkMallang(x,y,52*u,'#8fdcc5',{shell:true,crack:true,glow:true,face:'happy'}); }}];
+  {en:'Chorong was sealed in wax too. But one crack still glowed. Let\'s save our friends.',ko:'초롱이도 왁스 속에 갇혀 버렸어. 하지만 금 하나가 반짝였지. 친구들을 구하자.',quick:1,draw:t=>{ const u=U(); bkSky('#e9dcef','#f3e6ea','#fbf1e6'); bkHills(H*0.66,'#e6d6e2',16*u,0.006,0);
+     for(let i=0;i<10;i++){ if(i===4||i===5) continue; const x=W*(0.06+i*0.098), y=H*0.6+(i%2)*10*u; bkMallang(x,y,22*u,'#e4d8c6',{shell:true,face:'angry'}); }
+     // 왁스가 떨어져 초롱이를 덮고, 게임 첫 장면과 같은 네모난 왁스 덩어리가 된다
+     const x=W/2, y=H*0.42, k=Math.max(0,Math.min(1,(t-0.2)/0.9));
+     for(let i=0;i<6;i++){ const d=Math.max(0,Math.min(1,(t-i*0.12)*1.6)); if(d>=1) continue; ctx.fillStyle='rgba(243,228,206,.95)'; ctx.beginPath(); ctx.ellipse(x+(i-2.5)*18*u,H*0.05+d*(y-H*0.05),9*u,14*u,0,0,TAU); ctx.fill(); }
+     if(k<1) bkMallang(x,y,44*u,'#8fdcc5',{shell:true,face:'shock'});
+     ctx.save(); ctx.translate(x,y); ctx.scale(1.25*u,1.25*u); ctx.globalAlpha=k;
+     drawWax({x:0,y:0,w:130,h:140,col:'#efe4d4',type:'block',cr:[[[-65,-20],[-30,-8],[-12,-30],[6,-6],[20,-22]],[[6,-6],[10,20],[30,34]]],pop:1+Math.sin(t*3)*0.01,round:false});
+     if(k>=1){ const g=ctx.createRadialGradient(18,-12,0,18,-12,60); g.addColorStop(0,'rgba(255,214,130,'+(0.5+0.3*Math.sin(t*4))+')'); g.addColorStop(1,'rgba(255,214,130,0)'); ctx.fillStyle=g; ctx.fillRect(-50,-80,140,140); }
+     ctx.globalAlpha=k*0.85; eyes(0,6,34,'sleep',0,0,false); ctx.restore(); }}];
 BOOKS.outro=[QK(BOOKS.end[0],'Chorong! The lost name is back.','초롱! 잃어버렸던 이름을 되찾았어.'),
   QK(BOOKS.end[4],'The Great Candle became little candles for every home.','큰 초는 작은 초로 나뉘어 집집마다 불을 밝혔어.'),
   QK(BOOKS.end[6],'The Mallang land is singing again.','말랑이 나라에 다시 노래가 울려 퍼져.')];

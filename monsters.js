@@ -48,7 +48,7 @@ function ghost(x,up,extra){ const o=foe('ghost',x,Object.assign({r:30},extra||{}
 function boom(x,y,R){ shake=Math.max(shake,12); vib([30,20,40]); sndThud(1); if(typeof sndCrack==='function') sndCrack(2,1);
   bursts.push({x,y,t:0,r:R*1.2,ring:true}); puff(x,y,26,'rgba(255,220,160,.95)',420,0.6,10,120); puff(x,y,14,'rgba(90,80,100,.6)',260,0.9,14,-80);
   for(const w of waxes){ if(!w.alive||w.boss||w.type==='plate'||w.type==='cage') continue; const d=Math.hypot(w.x-x,w.y-y); if(d<R+(w.r||w.w/2||0)){ w.hp=0; shatter(w,w.x,w.y,(w.x-x)*3,-300); } }
-  const f=focus(); if(Math.hypot(f.x-x,f.y-y)<R){ if(state==='shell') hurtShell(Math.sign(f.x-x)||1,f.x,f.y); else if(state==='flesh') for(const q of drops) hurtFlesh(q,Math.sign(q.x-x)||1); } }
+  const f=focus(); if(Math.hypot(f.x-x,f.y-y)<R){ window.LASTHIT={k:'bomb',t:T}; if(state==='shell') hurtShell(Math.sign(f.x-x)||1,f.x,f.y); else if(state==='flesh') for(const q of drops) hurtFlesh(q,Math.sign(q.x-x)||1); } }
 function shoot(x,y,vx,vy,kind){ PROJ.push({x,y,vx,vy,kind,t:0,r:kind==='blob'?11:9}); if(AC){ const q=AC.currentTime; tone(q,0.12,'triangle',kind==='blob'?300:520,kind==='blob'?180:240,0.12); noise(q,0.08,'bandpass',900,1,0.06); } }
 function stepMonsters(dt){ const f=focus(), fx=f.x, fy=f.y;
   for(const o of FOES){ if(!o.alive) continue; const gy=gY(o.x), dx=fx-o.x, far=Math.abs(dx)>900;
@@ -70,9 +70,9 @@ function stepMonsters(dt){ const f=focus(), fx=f.x, fy=f.y;
     for(const k of rocks){ if(k.h<1400&&p.x>k.x&&p.x<k.x+k.w&&p.y>k.y&&p.y<k.y+k.h){ gone=true; break; } }
     if(!gone&&(state==='shell'||state==='flesh')){ const bs=state==='shell'?[ball]:drops; for(const b of bs){ if(Math.hypot(p.x-b.x,p.y-b.y)>b.r+p.r) continue; gone=true;
         if(state==='shell'&&p.kind!=='blob'&&Math.hypot(b.vx,b.vy)*(SKIN.pw||1)>SOLDIER_THR*0.9){ sparkle(p.x,p.y,6); sndTock&&sndTock(0.8); combo=(comboT>0?combo+1:1); comboT=2; }
-        else if(state==='shell') hurtShell(Math.sign(b.x-p.x)||1,p.x,p.y); else hurtFlesh(b,Math.sign(b.x-p.x)||1); break; } }
+        else { window.LASTHIT={k:p.kind,t:T}; if(state==='shell') hurtShell(Math.sign(b.x-p.x)||1,p.x,p.y); else hurtFlesh(b,Math.sign(b.x-p.x)||1); } break; } }
     if(gone) PROJ.splice(i,1); }
-  for(let i=PUDDLE.length-1;i>=0;i--){ const q=PUDDLE[i]; q.t+=dt; if(q.t>1.3){ PUDDLE.splice(i,1); continue; } const f2=focus(); if(Math.abs(f2.x-q.x)<26&&f2.y>gY(q.x)-f2.r-12){ if(state==='shell'&&ball.inv<=0) hurtShell(Math.sign(f2.x-q.x)||1,q.x,gY(q.x)); else if(state==='flesh') for(const d of drops) if(d.inv<=0) hurtFlesh(d,Math.sign(d.x-q.x)||1); } } }
+  for(let i=PUDDLE.length-1;i>=0;i--){ const q=PUDDLE[i]; q.t+=dt; if(q.t>1.3){ PUDDLE.splice(i,1); continue; } const f2=focus(); if(Math.abs(f2.x-q.x)<26&&f2.y>gY(q.x)-f2.r-12){ window.LASTHIT={k:'puddle',t:T}; if(state==='shell'&&ball.inv<=0) hurtShell(Math.sign(f2.x-q.x)||1,q.x,gY(q.x)); else if(state==='flesh') for(const d of drops) if(d.inv<=0) hurtFlesh(d,Math.sign(d.x-q.x)||1); } } }
 { const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepMonsters(dt); }; }
 { const _ll=loadLevel; loadLevel=function(id){ PROJ.length=0; PUDDLE.length=0; _ll(id); }; }
 

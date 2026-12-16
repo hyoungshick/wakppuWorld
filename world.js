@@ -130,7 +130,7 @@ function stepDrips(dt){ const bp=beatNow();
     const gy=gY(h.x); let gone=h.life<=0;
     if(h.y>gy-4){ gone=true; splats.push({x:h.x,w:rnd(14,20),col:'rgba(255,170,80,.85)',life:1.6}); noise(AC?AC.currentTime:0,0.08,'highpass',3000,0.8,0.1); puff(h.x,gy,4,'rgba(255,240,220,.8)',80,0.4,4,-60); }
     if(state==='shell'){ const dx=ball.x-h.x, dy=ball.y-h.y; if(dx*dx+dy*dy<(ball.r+h.r)**2&&ball.inv<=0){ gone=true; melt(); } }
-    else if(state==='flesh'){ for(const q of drops){ const dx=q.x-h.x, dy=q.y-h.y; if(dx*dx+dy*dy<(q.r+h.r)**2){ gone=true; hurtFlesh(q,Math.sign(dx)||1); break; } } }
+    else if(state==='flesh'){ for(const q of drops){ const dx=q.x-h.x, dy=q.y-h.y; if(dx*dx+dy*dy<(q.r+h.r)**2){ gone=true; window.LASTHIT={k:'drip',t:T}; hurtFlesh(q,Math.sign(dx)||1); break; } } }
     if(gone) MECH.hot.splice(i,1); } }
 // 뜨거운 촛농에 맞으면 껍질이 녹아 속살이 된다
 function melt(){ puff(ball.x,ball.y-ball.r,14,'rgba(255,240,225,.9)',160,0.8,7,-120); for(let i=0;i<6;i++) parts.push({x:ball.x+rnd(-ball.r,ball.r),y:ball.y,vx:rnd(-60,60),vy:rnd(-40,40),life:0.9,max:0.9,col:'rgba(251,239,217,.95)',size:rnd(4,7),g:900,goo:true});

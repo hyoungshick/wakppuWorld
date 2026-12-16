@@ -971,7 +971,7 @@ function stepDrops(dt){
       let ft=1; const gyq=gY(q.x); for(const k of rocks){ if(k.h>1000)continue; if(q.x>k.x-q.r*1.25&&q.x<k.x+k.w+q.r*1.25){ const avail=gyq-(k.y+k.h); if(avail>4&&avail<q.r*2) ft=Math.min(ft,clamp(avail/(q.r*2),0.28,1)); } }
       q.flat+=(ft-q.flat)*Math.min(1,dt*14); }
     mechDrop(q,dt);
-    for(const o of waxes){ if(!o.alive||o.type==='plate'||Math.abs(o.x-q.x)>(o.boss?520:200))continue; const h=hitTest(q,o); if(!h)continue; solid(q,h,0.1); if(o.bounceFlesh){ q.vy=-1150; q.vx=(Math.sign(q.x-o.x)||1)*240; sndBoing(1); continue; } if(o.frost){ freeze(q); continue; } if(o.type==='soldier'||o.harm){ const dir=h.nx>=0?1:-1; if(q.inv<=0){ o.pop=1.1; hurtFlesh(q,dir); if(state!=='flesh')return; } else { q.vx=dir*260; q.vy=-300; } } }
+    for(const o of waxes){ if(!o.alive||o.type==='plate'||Math.abs(o.x-q.x)>(o.boss?520:200))continue; const h=hitTest(q,o); if(!h)continue; solid(q,h,0.1); if(o.bounceFlesh){ q.vy=-1150; q.vx=(Math.sign(q.x-o.x)||1)*240; sndBoing(1); continue; } if(o.frost){ freeze(q); continue; } if(o.type==='soldier'||o.harm){ const dir=h.nx>=0?1:-1; if(q.inv<=0){ o.pop=1.1; window.LASTHIT={k:o.kind||(o.type==='soldier'?'soldier':'hit'),t:T}; hurtFlesh(q,dir); if(state!=='flesh')return; } else { q.vx=dir*260; q.vy=-300; } } }
     q.sq*=Math.exp(-7*dt); q.x=clamp(q.x,40,LEN-50);
   }
   // 왁스 샘
@@ -1542,6 +1542,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="chasecam.js"></script>
 <script src="danger.js"></script>
 <script src="finish.js"></script>
+<script src="death.js"></script>
 <script src="langpick.js"></script>
 <script>requestAnimationFrame(frame);</script>
 </body>
