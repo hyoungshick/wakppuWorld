@@ -123,14 +123,14 @@ function freeze(q){ if(q.frz>0.5) return; q.frz=2.4; puff(q.x,q.y,10,'rgba(210,2
 function chase(kind,x0,x1,opt){ MECH.chase=Object.assign({kind,x0,x1,active:false,done:false,front:0,t:0,v:430,acc:9,vmax:620,lag:1250,cp:x0},opt||{}); return MECH.chase; }
 function stepChase(dt){ const c=MECH.chase; if(!c||c.done||MECH.captured) return; const f=focus(); const alive=state==='shell'||state==='flesh';
   if(!c.active){ if(alive&&f.x>c.x0){ c.active=true; c.t=0; c.cp=c.x0; if(c.kind==='rise') c.front=gY(f.x)+520; else c.front=f.x-760; story('chase'); shake=Math.max(shake,8); sndCreak(); vib([30,30,30]); } return; }
+  // 이미 탈출선을 넘었다면 같은 틱에 붙잡히지 않는다.
+  if(alive&&f.x>c.x1){ c.done=true; story('safe'); return; }
   c.t+=dt;
   if(alive&&lastSp&&lastSp.x>c.cp&&lastSp.x<c.x1) c.cp=lastSp.x;
   if(c.kind==='rise'){ const v=Math.min(c.vmax,c.v+c.t*c.acc); c.front-=v*dt; const low=gY(f.x)+c.lag; if(c.front>low) c.front=low;
-    if(alive&&f.y>c.front-8) caught();
-    if(alive&&f.x>c.x1){ c.done=true; story('safe'); } }
+    if(alive&&f.y>c.front-8) caught(); }
   else { const v=Math.min(c.vmax,c.v+c.t*c.acc); c.front+=v*dt; if(f.x-c.front>c.lag) c.front=f.x-c.lag;
-    if(alive&&f.x<c.front+18) caught();
-    if(alive&&f.x>c.x1){ c.done=true; story('safe'); } }
+    if(alive&&f.x<c.front+18) caught(); }
 }
 function caught(){ const c=MECH.chase; const f=focus(); puff(f.x,f.y,18,c.kind==='dark'?'rgba(60,50,70,.8)':'rgba(255,200,130,.9)',300,0.7,8,200); sndGone(); vib([30,40,30]); hud.hurtT=T;
   respawn={t:0,x:f.x,y:f.y,moved:false,keep:curSize(),to:c.cp}; drops=[]; state='respawn'; if(press){ press=null; pressStop(); }

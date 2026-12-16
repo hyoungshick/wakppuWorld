@@ -695,6 +695,44 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...chaseReturn);
+  // Chase challenges count actual captures. Crossing the finish must not also kill the player.
+  const chaseOutcomes=await pg.evaluate(()=>{
+    const bad=[];
+    for(const id of ['s14','s24','s34','s44','s54']){
+      for(const mode of ['fall','timeout','caught','escape','return']){
+        startLevel(id);
+        const c=MECH.chase, sp=springs.find(s=>!s.rescue&&s.x>c.x0+200&&s.x<c.x1);
+        if(!sp){ bad.push(id+' missing checkpoint'); break; }
+        lastSp=sp;
+        toShell(mode==='escape'?c.x1+1:sp.x+500,6);
+        const rise=c.kind==='rise', near=mode==='caught'||mode==='escape';
+        Object.assign(c,{active:true,cp:sp.x,intro:4,t:4,spd:340,
+          front:rise?(near?ball.y-1:mode==='return'?gY(sp.x)+40:ball.y+500):ball.x-(near?1:300)});
+        if(mode==='return'){
+          setPause(true); document.getElementById('bSpring').onclick();
+          for(let i=0;i<60;i++) step(STEP);
+          if(state!=='shell'||GSX.caught||PLOG_CUR.falls||c.done||!c.active||c.cp!==sp.x) bad.push(id+' caught after manual return');
+          continue;
+        }
+        if(mode==='escape'){
+          stepChase(STEP);
+          if(!c.done||state!=='shell'||GSX.caught||PLOG_CUR.falls) bad.push(id+' simultaneous escape and death');
+          continue;
+        }
+        if(mode==='fall') fallPit();
+        if(mode==='timeout') TL.start=T-TIME_LIMIT[id];
+        if(mode==='caught') stepChase(STEP);
+        for(let i=0;i<4;i++) step(STEP);
+        if(state!=='respawn'||GSX.resp!==1||PLOG_CUR.falls!==1||GSX.caught!==Number(mode==='caught'))
+          bad.push(id+' wrong chase counters '+mode);
+        if(['s14','s24','s44'].includes(id)&&chalOK()!==(mode!=='caught')) bad.push(id+' wrong escape stamp '+mode);
+        if(id==='s54'&&chalOK()) bad.push('5-4 no-respawn challenge ignored '+mode);
+      }
+    }
+    startLevel('s12');
+    return bad;
+  });
+  R.fail.push(...chaseOutcomes);
   // 34. Restart during the grab animation must detach the previous pursuer.
   const grabRestart=await pg.evaluate(()=>{
     const bad=[];

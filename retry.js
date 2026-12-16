@@ -27,6 +27,18 @@ stepMech=(function(_s){ return function(dt){ _s(dt);
 // 같은 자리에서 거듭 쓰러졌는지 센다
 deathStart=(function(_d){ return function(c){ const r=_d.apply(this,arguments);
   RETRY.n=Math.abs(DEATH.x-RETRY.x)<1500?RETRY.n+1:1; RETRY.x=DEATH.x; RETRY.fast=RETRY.n>=2; RETRY.skip=false; return r; }; })(deathStart);
+// 샘으로 돌아온 직후 추격자와 겹치지 않게 한다. 멀리 있는 추격자는 당기지 않는다.
+function giveChaseSpace(x,manual=false){
+  const c=MECH.chase;
+  if(!c||!c.active||c.done) return;
+  // 수동 귀환을 반복해 추격을 계속 멈추지 못하도록 위험한 거리에서만 물린다.
+  if(c.kind==='rise'){
+    const floor=gY(x);
+    if(c.front<floor+(manual?180:900)){ c.t=0; c.hold=0.6; c.front=floor+900; }
+  } else if(c.front>x-(manual?300:950)){
+    Object.assign(c,{t:0,hold:0.6,front:x-950,spd:0,intro:0,emerge:0,fall:null,gone:false});
+  }
+}
 stepRespawn=(function(_s){ return function(dt){ const rs=respawn;
   if(rs&&!rs.moved){
     // 다시 시작할 자리: 추격 중이 아니고, 깃발이 마지막 샘보다 앞이며 쓰러진 곳보다 뒤일 때
@@ -37,15 +49,7 @@ stepRespawn=(function(_s){ return function(dt){ const rs=respawn;
     if(DEATH.hold>lim) DEATH.hold=lim;
     if((RETRY.fast||RETRY.skip)&&DEATH.t>=DEATH.hold&&rs.t<0.2) rs.t=0.2; }
   const result=_s(dt);
-  // 잡혔을 때는 caught가 추격자를 되돌린다. 낙사나 시간 초과로 샘에 돌아온 경우에도
-  // 추격자가 부활 지점을 이미 지나쳤다면 조작하기도 전에 다시 잡히게 된다.
-  const chase=MECH.chase;
-  if(rs&&!respawn&&rs.to==null&&chase&&chase.active&&!chase.done){
-    const x=focus().x;
-    // 이미 충분히 뒤에 있는 추격자는 그대로 둔다(떨어질 때마다 추격자가 당겨지지 않게)
-    if(chase.kind==='rise'){ const y=gY(x)+900; if(chase.front<y){ chase.t=0; chase.hold=0.6; chase.front=y; } }
-    else if(chase.front>x-950){ chase.t=0; chase.hold=0.6; Object.assign(chase,{front:x-950,spd:0,intro:0,emerge:0,fall:null,gone:false}); }
-  }
+  if(rs&&!respawn&&rs.to==null) giveChaseSpace(focus().x);
   // 깃발은 위치만 저장한다. 일반 샘이나 추격전 복귀에는 기존 회복 규칙을 쓴다.
   if(rs&&rs.flagged&&rs.damage&&state==='shell'&&!respawn) Object.assign(ball,rs.damage);
   return result; }; })(stepRespawn);
