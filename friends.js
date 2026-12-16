@@ -93,8 +93,8 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const k of M
     ctx.restore(); }; }
 
 // ───────── 5. 새 친구 소개: 보스를 이겨 친구가 합류하면, 결과 화면 위에 그 친구의 생김새와 힘을 보여 준다
-Object.assign(I18N.en,{nfTitle:'New friend!',nfLook:'Looks',nfTrait:'Always',nfSkill:'Skill',nfGo:'Go with this friend',nfKeep:'Stay with my friend',nfTip:'You can switch friends on the map any time.'});
-Object.assign(I18N.ko,{nfTitle:'새 친구!',nfLook:'생김새',nfTrait:'늘 가진 힘',nfSkill:'스킬',nfGo:'이 친구와 가기',nfKeep:'지금 친구와 가기',nfTip:'지도에서 언제든 친구를 바꿀 수 있어.'});
+Object.assign(I18N.en,{nfTitle:'New friend!',nfLook:'Looks',nfTrait:'Always',nfSkill:'Skill',nfGo:'Go with this friend',nfKeep:'Stay with my friend',scaleWait:'Too light? Stay on the scale a little longer. It sinks slowly!',nfTip:'You can switch friends on the map any time.'});
+Object.assign(I18N.ko,{nfTitle:'새 친구!',nfLook:'생김새',nfTrait:'늘 가진 힘',nfSkill:'스킬',nfGo:'이 친구와 가기',nfKeep:'지금 친구와 가기',scaleWait:'가벼우면 저울 위에서 조금 더 버텨 봐. 천천히 내려가!',nfTip:'지도에서 언제든 친구를 바꿀 수 있어.'});
 const LOOK={sparkle:{en:'A small golden star with sequins and a star clip. Winks a lot.',ko:'스팽글을 두른 작은 금빛 별, 머리에 별 핀. 윙크를 잘한다.'},
   torr:{en:'A round blue marble with a headband. Says almost nothing.',ko:'머리띠를 맨 동그란 파란 구슬. 말이 거의 없다.'},
   chewy:{en:'A tall pink rice cake with long ears. Hides behind them when shy.',ko:'귀가 긴 키 큰 분홍 떡. 부끄러우면 귀로 얼굴을 가린다.'},

@@ -123,7 +123,7 @@ PIECES.avalanche={tb:t=>{ t.flat(320).down(2400,560).flat(200).up(140,80).flat(5
     SCN.decor.push({kind:'avalanche',x0:p.x0+320,x1:p.x0+2900,in:false,t:0}); }};
 // 5 딸깍 탑: 지금까지 구한 친구들이 길가에서 박자에 맞춰 연주하는 마지막 질주
 PIECES.parade={tb:t=>{ t.flat(2700); },
-  fill:(p,w)=>{ for(let i=0;i<12;i++){ const x=p.x0+360+i*185; if(i%4===3) orb(x,170,28,{loot:1}); else block(x,46,54); } keycap(p.x0+1500,120,80); GA(p.x0+1560,p.x0+1900,6,220,120); for(let i=0;i<4;i++) orb(p.x0+2000+i*150,130+(i%2)*90,28); GL(p.x0+300,p.x0+2600,12,44);
+  fill:(p,w)=>{ for(let i=0;i<12;i++){ const x=p.x0+360+i*185; if(x>p.x0+1440&&x<p.x0+1680) continue; /* 키캡 자리에는 놓지 않는다(키캡 속에 묻혀 깰 수 없었다) */ if(i%4===3) orb(x,170,28,{loot:1}); else block(x,46,54); } keycap(p.x0+1500,120,80); GA(p.x0+1560,p.x0+1900,6,220,120); for(let i=0;i<4;i++) orb(p.x0+2000+i*150,130+(i%2)*90,28); GL(p.x0+300,p.x0+2600,12,44);
     SCN.decor.push({kind:'parade',x0:p.x0+200,x1:p.x0+2650,in:false,t:0,beat:-1}); }};
 Object.assign(SIGNATURE,{s22:'gulp',s32:'avalanche',s53:'parade'}); for(const k of ['gulp','avalanche','parade']) SIGSET.add(k);
 function stepScenes(dt){ const f=focus(); for(const D of SCN.decor){ const inside=f.x>D.x0&&f.x<D.x1; D.t+=dt;

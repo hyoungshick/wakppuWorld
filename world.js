@@ -64,6 +64,8 @@ function groundE(b){ const z=zoneType(b.x); return z==='bouncy'?0.62:(b===ball?S
 function kickMul(b){ const z=zoneType(b.x); return (z==='bouncy'?1.42:1)*(b===ball?SKIN.kick:(SKIN.kick*0.5+0.5)); }
 
 // 끈적한 벽: 속살이 닿으면 달라붙고, 붙은 채 눌렀다 떼면 위로 뛰어오른다
+// 바위(벽, 고원, 기둥)가 이 자리의 땅에서 up 높이까지를 차지하는가. 자동으로 놓는 것들이 바위 속이나 벽 바로 옆에 놓이지 않게 한다
+function rockNear(x,up,padX){ const gy=gY(x); return rocks.some(k=>!k.plat&&!k.plank&&k.h>=60&&x>k.x-padX&&x<k.x+k.w+padX&&k.y<gy-10&&k.y+k.h>gy-up-80); }
 function stickyWall(x,top,h,w){ const k={x,y:top,w:w||46,h,sticky:true}; rocks.push(k); MECH.sticky.push(k); return k; }
 function cliffWall(x){ const top=gY(x+40); const h=gY(x-60)-top; return stickyWall(x-58,top,h+10,46); }
 function wall(x,top,h,w,extra){ const k=Object.assign({x,y:top,w:w||46,h},extra||{}); rocks.push(k); return k; }
@@ -152,6 +154,8 @@ function stepScales(dt){ for(const s of MECH.scales){ // 껍질이 벗겨진 속
     if(on&&!s.open&&sz<s.need) bd.vx*=1-3*dt;
     const heavy=on&&sz>=s.need, tgt=s.open?52:heavy?52:on?12:0; s.down+=(tgt-s.down)*Math.min(1,dt*6); s.pan.y=Math.max(gY(s.x-92),gY(s.x+92))-3+s.down;
     if(on&&!heavy){ s.wob+=dt; if(s.wob>0.5){ s.wob=0; s.pan.y-=2; sndTock(0.5); } }
+    // 막힘 방지: 쓰러져 작아진 뒤에는 앞의 왁스 조각을 이미 다 먹어 무게를 채울 길이 없을 수 있다. 가벼워도 저울 위에서 7초를 버티면 저울이 내려간다
+    if(on&&!heavy&&!s.open){ s.stay=(s.stay||0)+dt; if(s.stay>2.5&&typeof hintOnce==='function') hintOnce('scaleWait',tr('scaleWait')); if(s.stay>=7){ s.need=sz; } }
     if(heavy&&!s.open){ s.hold+=dt; if(s.hold>=0){ s.open=true; story('scale'); sndThud(1); sndCreak(); shake=Math.max(shake,10); vib([30,40,50]); sparkle(s.x,s.pan.y,14); } } else if(!heavy) s.hold=0;
     const gt=s.open?s.gy0-620:s.gy0; s.gate.y+=(gt-s.gate.y)*Math.min(1,dt*3); } }
 

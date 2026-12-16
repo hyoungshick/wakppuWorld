@@ -222,7 +222,7 @@ defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
     wall1(M.w2,280); hid(M.w2+190,340); GL(M.w2+400,M.w2+900,4); spring(M.sp2);
     cluster(M.sp2+350); wall1(M.w3,300); orb(M.w3-150,360,30,{loot:2}); GL(M.w3+400,M.w3+1100,5); spring(M.sp3);
     wall1(M.w4,330); spring(M.w4+520); orb(M.w4-160,380,30,{friend:1}); hid(M.w4+190,430);
-    GL(M.w4+700,M.w4+1200,4); spring(M.sp4); soldier(M.sp4+300,{range:30}); soldier(M.sp4+550,{range:30,ph:0});
+    GL(M.w4+700,M.w4+1200,4); spring(M.sp4); soldier(M.sp4+250,{range:30}); soldier(M.sp4+420,{range:30,ph:0});
     wall1(M.w5,320); spring(M.w5+520); GL(M.w5+500,M.w5+1200,5); spring(M.sp5); tower(M.sp5+400,4,56,42); GL(M.sp5+200,M.sp5+1100,6);
     { const gy=gY(M.tw), H=440; plateau(M.tw,H,1300,true); spring(M.tw+200,{y:0}); GA(M.tw+260,M.tw+1300,10,0,50,gy-H-50); cage(M.tw+700,H+210,{y:gy-H-210}); spring(M.tw+1100,{y:0});
       orb(M.tw-150,420,30,{loot:2});
@@ -251,7 +251,7 @@ defStage('s22',{en:'Wax Rain',ko:'촛농 비'},{
     dashPad(M.rn-240,200); for(let i=0;i<9;i++) dripper(M.rn+200+i*270,300+(i%2)*40,1,0.08*i); GA(M.rn+100,M.rn1,14,50,40); ringArc(M.rn1-500,3,110,50);
     // 처마 밑
     roof(M.eav+80,900); waxField(M.eav+160,M.eav+960,9,12); spring(M.eav+1180); hid(M.eav+1350,320);
-    spring(M.sp6); PIECES.gulp.fill({x0:M.gu,x1:M.gu1},2); GA(M.gu1+100,M.fin,6,50,30); orb(M.fin+400,140,30,{friend:1}); cluster(M.fin+900); }
+    spring(M.sp6); GA(M.gu1+100,M.fin,6,50,30); orb(M.fin+400,140,30,{friend:1}); cluster(M.fin+900); }
 });
 
 defStage('s23',{en:'Swamp Scales',ko:'늪 위의 저울'},{
@@ -315,7 +315,7 @@ defStage('s32',{en:'Marble Avalanche',ko:'구슬 사태'},{
     spring(M.sp1); zone('ice',M.a2,M.a2+1300); chute(M.a2+40,2.4,9,60); wick(M.a2+1450,-1); wick(M.a2+1700,-1); soldier(M.a2+2000,{range:20}); orb(M.a2+1600,230,30,{loot:1}); hid(M.a2+1600,380); GL(M.a2,M.a2+1200,8,40);
     spring(M.sp2); zone('ice',M.a3,M.a3+1500); chute(M.a3+40,2.2,10,70); for(let i=0;i<4;i++) wick(M.a3+1600+i*170,-1,{range:14}); GL(M.a3,M.a3+1400,9,40);
     spring(M.sp3); zone('ice',M.a4,M.a4+1300); chute(M.a4+40,2.2,10,70); wick(M.a4+1450,-1); wick(M.a4+1650,1); cluster(M.a4+2300,true); GL(M.a4,M.a4+2600,12,44); hid(M.a4+2900,0); thick(M.a4+2900,90,110,2,{friend:0});
-    spring(M.sp4); PIECES.avalanche.fill({x0:M.av,x1:M.av1},3); hid(M.av+2950,330);
+    spring(M.sp4); hid(M.av+2950,330);
     spring(M.sp5); dashPad(M.sp5+180,180); GA(M.sp5+300,M.fin,8,50,30); wick(M.fin+300,-1); foeW(3,M.fin+600,2); foeW(3,M.av+3150,0); foeW(3,M.av+3350,1); cluster(M.fin+1000,true); }
 });
 
@@ -380,7 +380,7 @@ defStage('s42',{en:'Squishy Launchers',ko:'스퀴시 발사대'},{
     spring(M.sp3); frost(M.f2+200); frost(M.f2+450,{ph:2}); soldier(M.f2+700,{range:20});
     launcher(M.l3+80,50,-45,1400); launcher(M.l3+620,200,-42,1400,M.l3); launcher(M.l3+1120,200,-45,1400,M.l3); GA(M.l3+200,M.l3+1500,8,300,90,gY(M.l3)); orb(M.l3+900,520,30,{friend:1,float:true,y:gY(M.l3)-520});
     spring(M.sp4); cluster(M.sp4+600,true); frost(M.sp4+1100); GL(M.sp4+200,M.sp4+1300,7); hid(M.sp4+1300,260);
-    spring(M.sp5); PIECES.megajump.fill({x0:M.mj,x1:M.mj1},4); spring(M.sp6); dashPad(M.sp6+180,180); GA(M.sp6+300,M.fin,8,50,30); frost(M.fin+300); foeW(4,M.fin+600,2); cluster(M.fin+1000,true); }
+    spring(M.sp5); spring(M.sp6); dashPad(M.sp6+180,180); GA(M.sp6+300,M.fin,8,50,30); frost(M.fin+300); foeW(4,M.fin+600,2); cluster(M.fin+1000,true); }
 });
 
 defStage('s43',{en:'Cold Ground',ko:'식은 땅'},{
@@ -460,7 +460,7 @@ defStage('s53',{en:'The Army\'s March',ko:'군단의 행렬'},{
     spring(M.sp1); line(M.a2+300,12,200,['s','f','o','s','w','b']); GL(M.a2,M.a2+2600,14,40); hid(M.a2+1300,330); orb(M.a2+1200,200,30);
     spring(M.sp2); line(M.a3+300,13,190,['s','w','s','f','o','s']); dripper(M.a3+800,320,2,0); dripper(M.a3+1600,320,2,0.5); GL(M.a3,M.a3+2600,14,40); hid(M.a3+2700,0); thick(M.a3+2700,90,110,2,{friend:0});
     spring(M.sp3); cluster(M.sp3+600,true); GL(M.sp3+200,M.sp3+1300,7); hid(M.sp3+1300,320);
-    spring(M.sp4); PIECES.parade.fill({x0:M.pd,x1:M.pd1},5); spring(M.sp5); dashPad(M.sp5+180,180); GA(M.sp5+300,M.fin,8,50,30); line(M.fin+200,5,200,['s','s','o','s','b']); cluster(M.fin+1300,true); }
+    spring(M.sp4); spring(M.sp5); dashPad(M.sp5+180,180); GA(M.sp5+300,M.fin,8,50,30); line(M.fin+200,5,200,['s','s','o','s','b']); cluster(M.fin+1300,true); }
 });
 
 defStage('s54',{en:'Wax Falls',ko:'촛농 폭포'},{

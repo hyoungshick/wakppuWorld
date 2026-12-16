@@ -202,6 +202,22 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     if(over()<=n0) bad.push('no help plate over a narrow pit after three falls');
     return bad; });
   R.fail.push(...mercy);
+  // 17. No spot where you can neither break through nor pass: no stacked twins, nothing auto-placed inside rock,
+  //     nothing parked in the climbing lane of a sticky wall, and bare jelly opens item drops instead of being blocked by them.
+  const lanes=await pg.evaluate(()=>{ const bad=[];
+    for(const id of Object.keys(LEVELS)){ if(!/^s\d\d$/.test(id)) continue; __g.startLevel(id);
+      const seen={}; for(const w of waxes){ if(!w.alive||w.boss) continue; const k=w.type+'|'+(w.kind||'')+'|'+Math.round(w.x/2)+'|'+Math.round(w.y/2); if(seen[k]) bad.push(id+' twin '+w.type+' at '+(w.x|0)); seen[k]=1; }
+      for(const o of waxes){ if(!o.alive||!(o.type==='ibox'||o.dz)) continue; if(rocks.some(k=>!k.plat&&!k.plank&&o.x>k.x+4&&o.x<k.x+k.w-4&&o.y>k.y+4&&o.y<k.y+k.h-4)) bad.push(id+' '+o.type+' inside rock at '+(o.x|0)); }
+      for(const k of MECH.sticky){ for(const s of [-1,1]){ const face=s<0?k.x:k.x+k.w;
+          if(rocks.some(q=>q!==k&&!q.plat&&!q.plank&&!q.sticky&&q.h>100&&q.y<k.y+40&&(s<0?(q.x+q.w>face-200&&q.x<face):(q.x<face+200&&q.x+q.w>face)))) continue;
+          for(const o of waxes){ if(!o.alive||o.boss||o.type==='plate') continue; const hw=o.round?o.r:(o.w||0)/2, hh=o.round?o.r:(o.h||0)/2, d=s<0?face-(o.x+hw):(o.x-hw)-face;
+            if(d<-10||d>=150||o.y+hh<k.y-170||o.y-hh>k.y+k.h) continue; if(rocks.some(q=>!q.plat&&!q.plank&&o.x>q.x+4&&o.x<q.x+q.w-4&&o.y>q.y+4&&o.y<q.y+q.h-4)) continue;
+            bad.push(id+' '+o.type+' in the lane of the sticky wall at '+(k.x|0)); } } } }
+    __g.startLevel('s23'); for(let i=0;i<60;i++) step(STEP); if(state==='trapped') breakOut();
+    { const sc=MECH.scales[MECH.scales.length-1]; if(sc){ toShell(sc.x,1); for(let i=0;i<120*9;i++){ ball.x=sc.x; ball.vx=0; step(STEP); } if(!sc.open) bad.push('a light body waiting on a scale never opens it (dead end after losing size)'); } }
+    const box=waxes.find(o=>o.alive&&o.type==='ibox'); if(box){ toShell(box.x-200,2); state='flesh'; drops=[mkDrop(box.x,box.y,0,0,3)]; for(let i=0;i<10;i++) step(STEP); if(box.alive) bad.push('bare jelly did not open the item drop'); }
+    return bad; });
+  R.fail.push(...lanes);
   // 16. Call lift: wait below, carry the rider up, then stay put when boarded from above.
   const lift=await pg.evaluate(()=>{
     const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };

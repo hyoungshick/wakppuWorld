@@ -6,7 +6,7 @@ const DANGER_SET={1:['flyer','thrower','cannon'],2:['flyer','thrower','cannon'],
   4:['cannon','stomper','flyer','thrower'],5:['stomper','cannon','bomber','flyer','thrower']};
 const DANGER_GAP={1:800,2:980,3:900,4:860,5:820};
 function placeDanger(id){ let kind=''; const m=/^s(\d)(\d)$/.exec(id||''); if(!m||!LV||!LEN) return 0; const w=+m[1], first=id==='s11', set=first?['flyer','thrower']:DANGER_SET[w], gap=first?1100:DANGER_GAP[w];   // 1-1은 처음 배우는 판이라 순하게 if(!set) return 0;
-  const ch=MECH.chase, busy=x=>{ if(ch&&x>ch.x0-200&&x<ch.x1+200) return true;
+  const ch=MECH.chase, busy=x=>{ if(ch&&x>ch.x0-200&&x<ch.x1+200) return true; if(rockNear(x,120,50)) return true;
     for(const p of PITS) if(x>p.a-260&&x<p.b+260) return true;
     for(const s of springs){ const d=x-s.x; if(d>-260&&d<(kind==='cannon'?1050:720)) return true; }   // 되살아난 자리 바로 앞은 비운다
     if(typeof DASH!=='undefined') for(const d of DASH) if(x>d.x-260&&x<d.x+d.w+260) return true;

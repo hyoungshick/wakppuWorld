@@ -50,3 +50,11 @@ drawMechBack=(function(_d){ return function(x0,x1){ _d(x0,x1); const x=RETRY.cp;
   ctx.strokeStyle='#5b4a44'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-58); ctx.stroke();
   ctx.fillStyle='#9fe3cf'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(1,-58); ctx.quadraticCurveTo(18,-56+w*0.4,34,-47+w); ctx.quadraticCurveTo(18,-42+w*0.4,1,-36); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle='#fffaf2'; ctx.beginPath(); ctx.arc(0,-60,4.5,0,TAU); ctx.fill(); ctx.stroke(); ctx.restore(); }; })(drawMechBack);
+// ───────── 속살로 막혔을 때: 껍질이 없으면 왁스를 못 깨므로, 앞으로 못 나아간 채 14초가 지나면 "샘에서 다시 시작" 버튼을 띄운다.
+// (원래 버튼은 거의 제자리에 8초 머물 때만 떴다. 벽 앞에서 뛰고 구르며 애쓰는 동안에는 뜨지 않았다.)
+const STUCK={maxX:-1e9,t:0,run:-1};
+drawHUD=(function(_h){ return function(dt){ const r=_h.apply(this,arguments);
+  if(!LV||!LV.exit||LV.boss||titleOn||paused||stage.cleared||state!=='flesh'||(MECH.chase&&MECH.chase.active&&!MECH.chase.done)){ STUCK.t=T; STUCK.maxX=state==='flesh'?Math.max(STUCK.maxX,focus().x):-1e9; return r; }
+  const x=focus().x; if(STUCK.run!==RUN){ STUCK.run=RUN; STUCK.maxX=-1e9; } if(x>STUCK.maxX+150){ STUCK.maxX=x; STUCK.t=T; }
+  if(T-STUCK.t>14&&rescueEl.hidden) rescueEl.hidden=false;
+  return r; }; })(drawHUD);

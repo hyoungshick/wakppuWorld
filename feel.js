@@ -44,7 +44,9 @@ const ITEMDEF={
   boom:{w:2,col:'#ff9a5a',t:0,name:{en:'Pop Firework',ko:'팡 폭죽'},desc:{en:'Cracks all wax around you',ko:'둘레 왁스를 한꺼번에 깨'}} };
 const ITEM={act:{},fx:[]};
 // 꿀 왁스 방울: 아이템이 투명한 왁스 속에 굳어 있다. 무엇이 들었는지 보이고, 깨면 풀려난다
-function itemBox(x,up){ const o=addWax({type:'ibox',float:true,x,y:gY(x)-up,w:58,h:58,thr:160,nodraw:true,col:'#ffd98a'}); o.ik=pickItem(); o.onHit=(b,h,pw)=>{ if(pw<160) return 'default'; o.alive=false; shardsRect(o,o.x,o.y,b.vx*0.2,-300); solid(b,h,0.4); b.vy=Math.min(b.vy,-420); if(AC){ const t=AC.currentTime; noise(t,0.05,'bandpass',2200,1,0.16); bell(9,t,0.1); } puff(o.x,o.y,10,'rgba(255,214,120,.9)',260,0.5,7,300); giveItem(o.x,o.y,o.ik); return 'done'; }; return o; }
+function itemBox(x,up){ const o=addWax({type:'ibox',float:true,x,y:gY(x)-up,w:58,h:58,thr:160,nodraw:true,col:'#ffd98a'}); o.ik=pickItem(); o.onHit=(b,h,pw)=>{ if(pw<160) return 'default'; solid(b,h,0.4); b.vy=Math.min(b.vy,-420); openItemBox(o,b.vx); return 'done'; }; return o; }
+// 꿀 왁스 방울을 연다. 껍질로 세게 치거나, 껍질이 없는 속살로 닿기만 해도 열린다(속살은 왁스를 못 깨므로 길을 막지 않게)
+function openItemBox(o,vx){ if(!o.alive) return; o.alive=false; shardsRect(o,o.x,o.y,(vx||0)*0.2,-300); if(AC){ const t=AC.currentTime; noise(t,0.05,'bandpass',2200,1,0.16); bell(9,t,0.1); } puff(o.x,o.y,10,'rgba(255,214,120,.9)',260,0.5,7,300); giveItem(o.x,o.y,o.ik); }
 function pickItem(){ const ks=Object.keys(ITEMDEF), tot=ks.reduce((a,k)=>a+ITEMDEF[k].w,0); let r=Math.random()*tot, k=ks[0]; for(const q of ks){ r-=ITEMDEF[q].w; if(r<=0){ k=q; break; } } return k; }
 function giveItem(x,y,fixed){ const k=fixed||pickItem();
   const D=ITEMDEF[k]; ITEM.fx.push({k,x,y,t:0}); sparkle(x,y,20); bursts.push({x,y,t:0,r:120,ring:true,gold:true}); vib([12,20,30]);
@@ -75,7 +77,7 @@ function placeExtras(){ const M=LV.M; if(!M||!M.pieces) return; const R=rngOf('e
     else if(r>0.55){ // 내리막이나 평지 끝에 고리 세 개를 활처럼
       const x0=p.x0+(p.x1-p.x0)*0.55; for(let i=0;i<3;i++){ const x=x0+i*150; RINGS.push({x,y:gY(x)-90-Math.sin(i/2*Math.PI)*70,t:0,hit:0}); } } }
   // 판마다 상자가 적어도 둘
-  for(const p of M.pieces){ if(waxes.filter(o=>o.type==='ibox').length>=2) break; const mid=(p.x0+p.x1)/2; if(/tunnel|mine|pit/.test(p.k)||waxes.some(o=>o.alive&&Math.abs(o.x-mid)<200)) continue; if(p.x0>3000) itemBox(mid,170); } }
+  for(const p of M.pieces){ if(waxes.filter(o=>o.type==='ibox').length>=2) break; const mid=(p.x0+p.x1)/2; if(/tunnel|mine|pit/.test(p.k)||rockNear(mid,170,240)||waxes.some(o=>o.alive&&Math.abs(o.x-mid)<200)) continue; if(p.x0>3000) itemBox(mid,170); } }
 function stepRings(dt){ if(state!=='shell') return; const b=ball;
   for(const g of RINGS){ if(g.hit){ g.t+=dt; continue; } if(Math.abs(g.x-b.x)<46+b.r*0.3&&Math.abs(g.y-b.y)<70){ g.hit=1; g.t=0; const dir=Math.sign(b.vx)||1; b.vx=dir*Math.min(1500,Math.abs(b.vx)+260); b.launchT=Math.max(b.launchT,0.4);
       const n=RINGS.filter(q=>q.hit&&Math.abs(q.x-g.x)<400).length; if(AC){ const q=AC.currentTime; bell(6+n*3,q,0.13); bell(9+n*3,q+0.05,0.1); } sparkle(g.x,g.y,10); shake=Math.max(shake,3); combo=(comboT>0?combo+1:1); comboT=2; } } }
