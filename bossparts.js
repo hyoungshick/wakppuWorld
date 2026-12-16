@@ -116,16 +116,19 @@ bpRedef('b2',M=>{ spring(300); spring(3300); const gl=gY(560); stickyWall(560,gl
   const B={o,nodes,arms,ph:'arms',t:0,vx:0,vy:0,open:0,next:1.6,turn:0,squash:1,shellCol:'#d8c6f0',
     left(){ return [arms.reduce((n,a)=>n+(a.alive?a.hp:0),0)+Math.max(0,o.hp),4]; },
     // 양쪽 녹색 벽 안쪽에서만 움직인다. 팔이 남아 있으면 팔 길이만큼 더 띄운다
-    lim(){ const L=620, Rw=3040, m=o.r*1.25+(arms.some(a=>a.alive)?150:20); return [L+m,Rw-m]; },
+    // 벽 바로 옆에 붙지 않게 몸 옆으로 껍질이 내려앉을 자리를 남긴다
+    lim(){ const L=620, Rw=3040, m=o.r*1.25+(arms.some(a=>a.alive)?150:230); return [L+m,Rw-m]; },
+    // 쫓아갈 자리: 벽 밖(입구 쪽)에 있으면 따라가 벽을 막지 않고 가운데로 돌아간다
+    tx(f){ return f.x>620&&f.x<3040?f.x:1830; },
     hint(){ if(B.ph==='arms') return arms.some(a=>a.alive&&a.st==='stuck')?'b2Hit':'b2Arms'; if(B.ph==='open') return 'b2Core'; return 'b2Dodge'; },
     step(dt){ if(B.dead) return; B.t+=dt; const f=focus(); const gy=gY(o.x), R=o.r;
       // 몸: 가운데 점은 움직임을 따르고, 둘레 점들은 스프링으로 늦게 따라와 출렁인다
-      if(B.ph==='arms'){ o.x+=clamp(f.x-o.x,-60*dt,60*dt); { const [l,r]=B.lim(); o.x=clamp(o.x,l,r); } o.y=gy-R*0.92; B.squash+=(1-B.squash)*dt*4;
+      if(B.ph==='arms'){ o.x+=clamp(B.tx(f)-o.x,-60*dt,60*dt); { const [l,r]=B.lim(); o.x=clamp(o.x,l,r); } o.y=gy-R*0.92; B.squash+=(1-B.squash)*dt*4;
         B.next-=dt; const live=arms.filter(a=>a.alive);
         if(B.next<=0&&live.length&&live.every(a=>a.st==='idle')){ const a=live[B.turn++%live.length]; a.st='wind'; a.t=0; a.tx=clamp(clamp(f.x,o.x-560,o.x+560),690,2970); bpTele(0.75); B.next=live.length>1?2.3:1.7; }
         if(!live.length){ B.ph='creep'; B.t=0; story('core'); } }
-      else if(B.ph==='creep'){ const sp=[0,240,190][o.hp]||190;   /* 핵이 깨질수록 빨라진다 */ o.x+=clamp(f.x-o.x,-sp*dt,sp*dt); { const [l,r]=B.lim(); o.x=clamp(o.x,l,r); } o.y=gy-R*0.92; B.open=Math.max(0,B.open-dt*3); B.squash+=((B.t>1.5?0.8:1)-B.squash)*dt*6;
-        if(B.t>2.0){ B.ph='hop'; B.t=0; B.vx=clamp((f.x-o.x)*0.9,-700,700); B.vy=-1080; sndBoing(1); } if(B.t>1.5&&!B.tl){ B.tl=1; bpTele(0.5); } }
+      else if(B.ph==='creep'){ const sp=[0,240,190][o.hp]||190;   /* 핵이 깨질수록 빨라진다 */ o.x+=clamp(B.tx(f)-o.x,-sp*dt,sp*dt); { const [l,r]=B.lim(); o.x=clamp(o.x,l,r); } o.y=gy-R*0.92; B.open=Math.max(0,B.open-dt*3); B.squash+=((B.t>1.5?0.8:1)-B.squash)*dt*6;
+        if(B.t>2.0){ B.ph='hop'; B.t=0; B.vx=clamp((B.tx(f)-o.x)*0.9,-700,700); B.vy=-1080; sndBoing(1); } if(B.t>1.5&&!B.tl){ B.tl=1; bpTele(0.5); } }
       else if(B.ph==='hop'){ B.tl=0; B.vy+=G*dt; o.x+=B.vx*dt; o.y+=B.vy*dt; { const [l,r]=B.lim(); o.x=clamp(o.x,l,r); } B.squash=0.9; if(B.vy>0&&o.y>=gY(o.x)-R*0.92){ o.y=gY(o.x)-R*0.92; shockwave(o.x,300); B.ph='open'; B.t=0; B.squash=1.3; sndGoo(1); bpWin(3.2); } }
       else if(B.ph==='open'){ B.open=Math.min(1,B.open+dt*4); B.squash+=(1-B.squash)*dt*5; if(B.t>3.2){ B.ph='creep'; B.t=0; } }
       if(state==='shell'&&B.ph==='hop'&&B.vy>0&&Math.hypot(ball.x-o.x,ball.y-o.y)<R+ball.r-10){ hurtShell(Math.sign(ball.x-o.x)||1,ball.x,ball.y-ball.r); ball.vy=-900; ball.vx=(Math.sign(ball.x-o.x)||1)*500; }
