@@ -62,7 +62,7 @@ stepMech=(function(_s){ return function(dt){ if(LV) stepPlats(dt); _s(dt); }; })
 function loseLife(x,y){ if(!livesOn()||LIFE.go) return false; LIFE.n--; LIFE.lost++; LIFE.flash=-1;
   if(AC){ const t=AC.currentTime; tone(t,0.55,'square',880,140,0.06); tone(t,0.55,'triangle',660,110,0.12); bell(0,t+0.5,0.1); }
   shake=Math.max(shake,10); vib([30,40,60]);
-  if(LIFE.n<=0){ LIFE.go=1; showNote(tr('lifeOver'),1600); const id=LV.id; setTimeout(()=>{ if(LV&&LV.id===id&&LIFE.go) startLevel(id); },1300); return true; }
+  if(LIFE.n<=0){ LIFE.go=1; showNote(tr('lifeOver'),1600); const id=LV.id, run=RUN; setTimeout(()=>{ if(RUN===run&&!titleOn&&LV&&LV.id===id&&LIFE.go) startLevel(id); },1300); /* 그 사이 지도로 나갔으면 끌어오지 않는다 */ return true; }
   showNote(tr('lifeLost')+'  ♥'+LIFE.n,900); return false; }
 fallPit=(function(_f){ return function(){ const f=focus(); _f(); loseLife(f.x,f.y); }; })(fallPit);
 loseFlesh=(function(_f){ return function(q){ _f(q); loseLife(q.x,q.y); }; })(loseFlesh);

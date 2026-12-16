@@ -45,7 +45,7 @@ gpGame=function(s,E,dt){ if(GP.foc) gpFocus(null); if(GP.pad&&(s.a||s.b||s.x2||s
   if(E.y2&&typeof useSkill==='function') useSkill(); };
 // 날개 목표: 스틱이 있으면 스틱, 아니면 손가락
 { const _wt=wingTarget; wingTarget=function(){ if(GPFLY) return GPFLY; return _wt(); }; }
-{ const _st=stepPowerups; stepPowerups=function(dt){ if(GPFLY&&!press&&ITEM.act.wing&&state==='shell'){ const b=ball, T2=GPFLY, dx=T2.x-b.x, dy=T2.y-b.y, d=Math.hypot(dx,dy)||1, sp=Math.min(760,d*3.2), k=Math.min(1,dt*5);
+{ const _st=stepPowerups; stepPowerups=function(dt){ if(GPFLY&&!press&&ITEM.act.wing&&state==='shell'){ const b=ball, T2={x:GPFLY.x,y:Math.max(GPFLY.y,gY(clamp(GPFLY.x,0,LEN))-700)}, dx=T2.x-b.x, dy=T2.y-b.y, d=Math.hypot(dx,dy)||1, sp=Math.min(760,d*3.2), k=Math.min(1,dt*5);
       let tvy=dy/d*sp; if(gY(b.x)-b.y>700&&tvy<0) tvy=0; b.vx+=(dx/d*sp-b.vx)*k; b.vy+=(tvy-b.vy)*k-G*dt; } _st(dt); }; }
 
 // 장치에 맞는 조작 안내

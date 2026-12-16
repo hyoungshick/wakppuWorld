@@ -11,7 +11,7 @@ Object.assign(ITEMDEF,{
 const SHOTS=[]; const PU={wasOn:false,lastBeat:-1,shotN:0};
 
 // 손가락이 가리키는 세계 좌표. 봇이나 시험 입력(fixed)은 누른 x만 있으므로 공 위쪽을 목표로 삼는다
-function wingTarget(){ if(!press) return null; if(press.fixed) return {x:press.wx,y:ball.y-160}; const sx=press.sx, sy=press.sy; return {x:cam.x+(sx-W/2)/(S*cam.z), y:cam.y+(sy-H*0.62)/(S*cam.z)}; }
+function wingTarget(){ if(!press) return null; if(press.fixed) return {x:press.wx,y:Math.max(ball.y-160,gY(clamp(press.wx,0,LEN))-260)}; /* 키보드나 패드로 누르고만 있으면 땅 위 260 높이로 날아간다(예전에는 끝없이 위로 솟아 화면 밖으로 나갔다) */ const sx=press.sx, sy=press.sy; return {x:cam.x+(sx-W/2)/(S*cam.z), y:cam.y+(sy-H*0.62)/(S*cam.z)}; }
 function shellScale(){ return ITEM.act.giant?1.75:ITEM.act.tiny?0.55:1; }
 function puActive(k){ return !!ITEM.act[k]&&state==='shell'; }
 function stepPowerups(dt){ const b=ball; const sh=state==='shell';
@@ -24,7 +24,7 @@ function stepPowerups(dt){ const b=ball; const sh=state==='shell';
   if(sh){ if(PU.wasOn&&!b.on&&b.vy<-260&&ITEM.act.hop){ b.vy*=1.45; sndBoing(); sparkle(b.x,b.y+b.r,8); } PU.wasOn=b.on; }
   // 구름 날개: 누르고 있으면 위로 뜬다
   // 구름 날개: 손가락을 댄 곳으로 날아간다. 손을 떼면 천천히 내려온다
-  if(puActive('wing')&&press){ const T2=wingTarget(); if(T2){ const dx=T2.x-b.x, dy=T2.y-b.y, d=Math.hypot(dx,dy)||1, sp=Math.min(760,d*3.2);
+  if(puActive('wing')&&press){ const T2=wingTarget(); if(T2){ T2.y=Math.max(T2.y,gY(clamp(T2.x,0,LEN))-700); /* 날개로도 땅에서 700 넘게는 못 올라간다: 화면 밖으로 사라지지 않게 */ const dx=T2.x-b.x, dy=T2.y-b.y, d=Math.hypot(dx,dy)||1, sp=Math.min(760,d*3.2);
       let tvx=dx/d*sp, tvy=dy/d*sp; if(gY(b.x)-b.y>700&&tvy<0) tvy=0; const k=Math.min(1,dt*5);
       b.vx+=(tvx-b.vx)*k; b.vy+=(tvy-b.vy)*k-G*dt; if(Math.random()<dt*20) puff(b.x+rnd(-b.r,b.r),b.y+b.r,1,'rgba(255,255,255,.9)',60,0.5,8,-40); } }
   else if(puActive('wing')&&!b.on&&b.vy>260) b.vy=260;

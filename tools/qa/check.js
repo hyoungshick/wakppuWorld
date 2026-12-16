@@ -218,6 +218,15 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     const box=waxes.find(o=>o.alive&&o.type==='ibox'); if(box){ toShell(box.x-200,2); state='flesh'; drops=[mkDrop(box.x,box.y,0,0,3)]; for(let i=0;i<10;i++) step(STEP); if(box.alive) bad.push('bare jelly did not open the item drop'); }
     return bad; });
   R.fail.push(...lanes);
+  // 18. The wax monster cannot walk on air across a pit, and Cloud Wings held on keys or a pad do not carry the shell off the top of the screen.
+  const air=await pg.evaluate(()=>{ const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };
+    __g.startLevel('s14'); ticks(60); if(state==='trapped') breakOut(); const c=MECH.chase, P=PITS[PITS.length-1];
+    toShell(P.b+300,3); Object.assign(c,{active:true,t:5,intro:9,emerge:1,front:P.a-300,cp:P.a-800,spd:300});
+    for(let i=0;i<120*6&&state!=='respawn';i++){ ball.x=P.b+300; ball.vx=0; step(STEP); } if(state==='respawn'||!c.fall) bad.push('wax monster crossed a pit on air');
+    __g.startLevel('s23'); ticks(60); if(state==='trapped') breakOut(); toShell(3500,3); ticks(60); ITEM.act.wing=8; __g.hold(ball.x+150); let up=0;
+    for(let i=0;i<120*8;i++){ press.wx=ball.x+150; step(STEP); up=Math.max(up,gY(ball.x)-ball.y); } __g.up(); if(up>720) bad.push('held Cloud Wings flew '+(up|0)+' above ground');
+    return bad; });
+  R.fail.push(...air);
   // 18. Call lift: wait below, carry the rider up, then stay put when boarded from above.
   const lift=await pg.evaluate(()=>{
     const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };

@@ -15,8 +15,8 @@ stepChase=(function(_s){ return function(dt){ const c=MECH.chase; if(!c||!CH_SID
   // 무너지는 다리 구간에서는 바위가 쫓아오므로 촛농 괴물은 다리 앞 벼랑에서 멈춰 기다린다. 다리를 다 건너면 뒤에서 다시 솟아오른다
   // 무너지는 다리: 촛농 괴물은 계속 쫓아오다가 다리에 올라서는 순간 다리와 함께 떨어진다. 다리를 다 건너면 뒤에서 다시 솟아오른다
   if(c.fall){ c.fall.t+=dt; if(c.fall.t>1.7) c.gone=true;
-    if(c.gone&&!COLL.some(C=>f.x>C.a-500&&f.x<C.b+350)){ c.fall=null; c.gone=false; c.front=f.x-1000; c.intro=0; c.emerge=0; c.spd=0; c.t=0; } return; }
-  if(typeof COLL!=='undefined'){ const C=COLL.find(C=>c.front>C.a+40&&c.front<C.b&&f.x>C.a-200); if(C){ c.fall={t:0,x:c.front};
+    if(c.gone&&!chaseGaps().some(C=>f.x>C.a-500&&f.x<C.b+350)){ c.fall=null; c.gone=false; c.front=f.x-1000; c.intro=0; c.emerge=0; c.spd=0; c.t=0; } return; }
+  { const C=chaseGaps().find(C=>c.front>C.a+40&&c.front<C.b&&f.x>C.a-200); if(C){ c.fall={t:0,x:c.front};
       if(AC){ const q=AC.currentTime; tone(q,0.9,'triangle',520,90,0.12); noise(q+0.05,0.5,'lowpass',700,0.8,0.18); } shake=Math.max(shake,8); vib([20,30,40]); return; } }
   c.t+=dt; const gap=f.x-c.front; let v=Math.min(c.vmax,c.v+c.t*c.acc)*0.85;               // 예전보다 15% 천천히
   if(gap>c.lag) v+=Math.min(c.vmax*0.9,(gap-c.lag)*0.7);                 // 멀어지면 서서히 조금 더 빨리
@@ -98,6 +98,8 @@ startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); c
 // 이 동안 버튼과 게이지는 숨겨 장면에 집중하게 한다.
 const FCAM={k:0};
 function finaleCamOn(){ const B=MECH.boss; return !!(LV&&LV.id==='b5'&&B&&(B.phase==='wait'||B.phase==='shard'||B.phase==='name')&&state!=='respawn'); }
+// 촛농 괴물이 빠지는 틈: 무너지는 바위 다리와, 모든 구덩이(무너지는 판자 다리 포함). 예전에는 바위 다리에서만 떨어지고 다른 구덩이는 허공을 걸어 건넜다
+function chaseGaps(){ const a=[], c=MECH.chase; if(typeof COLL!=='undefined') for(const C of COLL) a.push({a:C.a,b:C.b}); if(c&&c.kind==='wave'&&typeof PITS!=='undefined') for(const p of PITS) a.push({a:p.a,b:p.b}); return a; }
 chaseCam=(function(_c){ return function(dt,f){ _c(dt,f); const on=finaleCamOn(); FCAM.k+=((on?1:0)-FCAM.k)*Math.min(1,dt*(on?2.2:1.2));
   if(uiEl){ const hide=on; if(hide!==!!FCAM.hid){ FCAM.hid=hide; uiEl.style.visibility=hide?'hidden':''; } }
   if(FCAM.k<0.002) return; const B=MECH.boss; if(!B) return;
