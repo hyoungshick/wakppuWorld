@@ -1,6 +1,6 @@
 # Task gemini-voice-06: fewer lines, a real human voice
 
-Status: open
+Status: delivered
 Assigned to: Gemini
 Branch: `gemini/voice-06` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-06-report.md`
