@@ -47,3 +47,46 @@ eyes=function(x,y,r,mode,lookx,looky,blink){ if(!ART_STICKER) return _eyesOld.ap
 drawBall=(function(_d){ return function(dt){ _d.apply(this,arguments); if(!ART_STICKER) return; const b=ball; if(state!=='shell'&&state!=='reshell'&&state!=='trapped') return;
   ctx.save(); ctx.translate(b.x,b.y); ctx.scale(1+b.sq*0.06,1-b.sq*0.06); sketchRing(b.r+1.5,Math.max(1.8,b.r*0.05)); ctx.restore(); }; })(drawBall);
 waxBody=(function(_w){ return function(o){ const r=_w.apply(this,arguments); if(ART_STICKER) sketchRing(o.r*1.0); return r; }; })(waxBody);
+
+// ───── 캐릭터를 그리는 동안에만: 광택 그라데이션을 납작한 파스텔 한 색으로, 선은 크레용처럼 두 번
+let STK=0;
+(function(){ const P=CanvasRenderingContext2D.prototype, fsD=Object.getOwnPropertyDescriptor(P,'fillStyle'), ssD=Object.getOwnPropertyDescriptor(P,'strokeStyle');
+  const flatOf=g=>{ const S=g.__stops; if(!S||!S.length) return null; if(S.some(x=>/,\s*0?\.?0+\s*\)$|transparent/.test(String(x[1])))) return null;  /* 빛 번짐(끝이 투명)은 그대로 둔다 */ let best=S[0], bd=9; for(const s of S){ const d=Math.abs(s[0]-0.5); if(d<bd){ bd=d; best=s; } } return best[1]; };
+  const wrapG=orig=>function(){ const g=orig.apply(this,arguments); if(STK>0&&ART_STICKER){ g.__stops=[]; const add=g.addColorStop.bind(g); g.addColorStop=function(o,c){ g.__stops.push([o,c]); add(o,c); }; } return g; };
+  P.createRadialGradient=wrapG(P.createRadialGradient); P.createLinearGradient=wrapG(P.createLinearGradient);
+  Object.defineProperty(P,'fillStyle',{ configurable:true, get(){ return fsD.get.call(this); }, set(v){ if(STK>0&&ART_STICKER&&v&&v.__stops){ const f=flatOf(v); if(f){ fsD.set.call(this,f); return; } } fsD.set.call(this,v); } });
+  Object.defineProperty(P,'strokeStyle',{ configurable:true, get(){ return ssD.get.call(this); }, set(v){ if(STK>0&&ART_STICKER&&v&&v.__stops){ const f=flatOf(v); if(f){ ssD.set.call(this,f); return; } } ssD.set.call(this,v); } });
+  const st=P.stroke; P.stroke=function(){ st.apply(this,arguments); if(STK>0&&ART_STICKER&&this.lineWidth<=6&&!this.__in){ this.__in=true; const a=this.globalAlpha; this.save(); this.globalAlpha=a*0.45; const j=0.7; this.translate(j,-j*0.6); st.apply(this,arguments); this.restore(); this.__in=false; } };
+})();
+const stk=f=>function(){ STK++; try{ return f.apply(this,arguments); } finally { STK--; } };
+drawBall=stk(drawBall); drawDrop=stk(drawDrop); drawFoe=stk(drawFoe); cuteFace=stk(cuteFace); drawWaxWave=stk(drawWaxWave); drawBoulder=stk(drawBoulder);
+if(typeof bkMallang==='function') bkMallang=stk(bkMallang);
+if(typeof drawAcc==='function') drawAcc=stk(drawAcc);
+// 보스: 판을 불러올 때 그리기 함수를 감싼다
+startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); const B=MECH.boss; if(B&&B.draw&&!B.draw.__stk){ B.draw=stk(B.draw); B.draw.__stk=true; } return r; }; })(startLevel);
+
+// ───── 적의 얼굴과 몸: 콩알 눈, 기운 눈썹, 꼬불한 입, 볼터치. 광택은 빼고 선은 따뜻한 갈색으로
+const _mFace=mFace;
+mFace=function(o,x,y,s,opt){ if(!ART_STICKER) return _mFace.apply(this,arguments); opt=opt||{}; const f=focus(), lx=clamp((f.x-o.x)/260,-1,1)*s*0.03, hurt=o.pop>1.07, sep=s*(opt.sep||0.36), er=Math.max(1.8,s*0.07);
+  ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.fillStyle='rgba(255,150,165,.35)';
+  if(!opt.one) for(const sg of [-1,1]){ ctx.beginPath(); ctx.ellipse(x+sg*sep*1.25,y+s*0.2,s*0.13,s*0.075,0,0,TAU); ctx.fill(); }
+  ctx.fillStyle=INK; ctx.strokeStyle=INK; ctx.lineWidth=Math.max(1.3,s*0.05);
+  for(const sg of (opt.one?[0]:[-1,1])){ const cx=x+sg*sep+lx, cy=y; const e=er*(opt.one?1.6:1);
+    if(hurt){ ctx.beginPath(); ctx.moveTo(cx-(sg||1)*e*1.3,cy-e*1.2); ctx.lineTo(cx+(sg||1)*e*0.8,cy); ctx.lineTo(cx-(sg||1)*e*1.3,cy+e*1.2); ctx.stroke(); continue; }
+    ctx.beginPath(); ctx.ellipse(cx,cy,e,e*1.2,0,0,TAU); ctx.fill();
+    ctx.beginPath(); if(opt.one){ ctx.moveTo(cx-e*2.2,cy-e*2.6); ctx.lineTo(cx,cy-e*1.8); ctx.lineTo(cx+e*2.2,cy-e*2.6); } else { ctx.moveTo(cx+sg*e*2.2,cy-e*3); ctx.lineTo(cx-sg*e*0.9,cy-e*2); } ctx.stroke(); }
+  const my=y+s*(opt.my||0.36), m=s*0.06; ctx.beginPath();
+  if(opt.mouth==='grin'||opt.mouth==='open'){ ctx.fillStyle='#8a4a50'; ctx.ellipse(x,my,m*1.8,m*1.3,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(x-m*0.9,my-m*1.1); ctx.lineTo(x-m*0.3,my-m*1.1); ctx.lineTo(x-m*0.6,my-m*0.2); ctx.fill(); }
+  else { ctx.moveTo(x-m*1.8,my+m*0.6); ctx.quadraticCurveTo(x-m*0.9,my-m*0.5,x,my+m*0.3); ctx.quadraticCurveTo(x+m*0.9,my-m*0.5,x+m*1.8,my+m*0.6); ctx.stroke(); }
+  ctx.restore(); };
+const _waxShine=waxShine; waxShine=function(){ if(!ART_STICKER) return _waxShine.apply(this,arguments); };
+const _body=body; body=function(path,c1,c2,x,y,r){ if(!ART_STICKER) return _body.apply(this,arguments); path(); ctx.fillStyle=c1; ctx.fill(); ctx.fillStyle='rgba(120,90,80,.08)'; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2.1; ctx.stroke(); };
+// 캐릭터를 그리는 동안 아주 진한 선은 따뜻한 갈색으로
+(function(){ const P=CanvasRenderingContext2D.prototype, fs=Object.getOwnPropertyDescriptor(P,'fillStyle'), ss=Object.getOwnPropertyDescriptor(P,'strokeStyle');
+  const map=v=>(STK>0&&ART_STICKER&&(v==='#3a2430'||v==='#3a2d36'||v===M_INK))?INK:v;
+  Object.defineProperty(P,'fillStyle',{configurable:true,get(){ return fs.get.call(this); },set(v){ fs.set.call(this,map(v)); }});
+  Object.defineProperty(P,'strokeStyle',{configurable:true,get(){ return ss.get.call(this); },set(v){ ss.set.call(this,map(v)); }}); })();
+drawMonster=stk(drawMonster);
+// 추격 괴물 등에서 쓰는 얼굴도 같은 그림체로
+const _cuteFace=cuteFace;
+cuteFace=function(x,y,s,mood,look){ if(!ART_STICKER) return _cuteFace.apply(this,arguments); eyes(x,y,26*s,mood==='angry'?'angry':mood==='happy'?'happy':mood==='sleep'?'sleep':mood==='shock'?'shock':'',look||0,0,false); };
