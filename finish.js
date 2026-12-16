@@ -1,6 +1,6 @@
 // ════════ 판의 끝과 통과의 쾌감, 판마다 다른 음악 ════════
-// 1) 종점: 원래의 파스텔 등불 아치에 결승 테이프와 돌아가는 표지판을 더했다. 가까워지면 음이 차오르고 남은 거리가 오른쪽 끝에 뜬다.
-// 2) 통과: 잠깐 멈칫, 링 소리, 테이프가 끊어지고, 화면이 살짝 당겨졌다 풀리고, 표지판이 휙휙 돌아 초롱이 얼굴로 멈추고, 짧은 마무리 가락과 파스텔 불꽃.
+// 1) 종점: 원래의 파스텔 등불 아치 아래에 친구가 잠든 왁스 방울이 있다. 가까워지면 음이 차오르고 남은 거리가 오른쪽 끝에 뜬다.
+// 2) 통과: 방울이 꾹 눌리고, 박자에 맞춰 금이 세 번 가고, 팡 깨지며 친구가 튀어나온다. 짧은 마무리 가락과 파스텔 불꽃.
 // 3) 음악: 월드마다 자기 편곡을 쓰되, 판에 따라 신나는 팝, 스윙 재즈, 8비트 편곡이 섞여 나온다(모두 같은 가락, 같은 박자).
 'use strict';
 const STAGE_MUSIC={ s11:'bgm_w1', s12:'bgm_pop',  s13:'bgm_jazz', s14:'bgm_w1',
@@ -12,39 +12,59 @@ for(const id in STAGE_MUSIC) if(LEVELS[id]) LEVELS[id].music=STAGE_MUSIC[id];
 // 재즈에서는 박자 층의 하이햇과 박수가 스윙과 부딪히므로 넣지 않는다
 if(typeof mlHat==='function'){ const _h=mlHat, _c=mlClap; mlHat=function(){ if(LV&&LV.music==='bgm_jazz') return; return _h.apply(this,arguments); }; mlClap=function(){ if(LV&&LV.music==='bgm_jazz') return; return _c.apply(this,arguments); }; }
 
-const GOALFX={tape:null, fw:[], flash:0, punch:0, near:0};
-startLevel=(function(_s){ return function(){ GOALFX.tape=null; GOALFX.fw=[]; GOALFX.flash=0; GOALFX.punch=0; SIGN.spin=0; SIGN.done=false; return _s.apply(this,arguments); }; })(startLevel);
+const GOALFX={fw:[], flash:0, punch:0, near:0};
+startLevel=(function(_s){ return function(){ GOALFX.fw=[]; GOALFX.flash=0; GOALFX.punch=0; SEAL.t=-1; SEAL.out=null; return _s.apply(this,arguments); }; })(startLevel);
 
-// ───── 결승 테이프와 돌아가는 표지판 (원래의 파스텔 등불 아치는 그대로 둔다)
-// 표지판: 굳어 버린 친구의 화난 얼굴이 있다가, 통과하면 휙휙 돌아 초롱이의 웃는 얼굴로 멈춘다
-const SIGN={spin:0,done:false};
-function signX(){ return LV.exit+150; }
-function drawSign(){ const sx=signX(), gy=gY(sx), top=gy-150, R=40;
-  ctx.strokeStyle='#c9b8a4'; ctx.lineWidth=8; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(sx,gy+2); ctx.lineTo(sx,top+R); ctx.stroke();
-  ctx.fillStyle='#e9dccb'; ctx.beginPath(); ctx.ellipse(sx,gy+3,16,5,0,0,TAU); ctx.fill();
-  const sp=SIGN.spin, ang=sp>0?(1-Math.pow(1-Math.min(1,sp/1.4),3))*Math.PI*9:0, c=Math.cos(ang), back=(Math.floor((ang+Math.PI/2)/Math.PI)%2)===1;
-  const showHappy=SIGN.done?true:(sp>0?back:false);
-  ctx.save(); ctx.translate(sx,top); ctx.scale(Math.max(0.06,Math.abs(c)),1);
-  ctx.fillStyle=showHappy?'#bfeede':'#f4c2c9'; ctx.strokeStyle='#fff'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle=showHappy?'#8fd3bf':'#e6a3ad'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,R-7,0,TAU); ctx.stroke();
-  if(Math.abs(c)>0.25) cuteFace(0,2,0.62,showHappy?'happy':'angry',0);
-  ctx.restore();
-  if(sp>0&&sp<1.6) for(let i=0;i<3;i++){ const a=T*14+i*2.1; ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(sx+Math.cos(a)*(R+14),top+Math.sin(a)*(R+14)*0.4,3,0,TAU); ctx.fill(); } }
-drawMechFront=(function(_d){ return function(x0,x1){ _d.apply(this,arguments); if(!LV||!LV.exit||LV.boss) return; const ex=LV.exit; if(ex<x0-400||ex>x1+400) return; const y=gY(ex)-62;
-  drawSign();
-  if(!GOALFX.tape){ ctx.lineCap='round'; ctx.strokeStyle='#f7b6c8'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(ex-70,y); for(let i=1;i<=8;i++) ctx.lineTo(ex-70+17.5*i,y+Math.sin(T*4+i)*2+5*Math.sin(i/8*Math.PI)); ctx.stroke();
-    ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2; ctx.setLineDash([6,8]); ctx.stroke(); ctx.setLineDash([]); }
-  else if(GOALFX.tape.t<1){ const t=GOALFX.tape.t; ctx.globalAlpha=Math.min(1,(1-t)*3); ctx.strokeStyle='#f7b6c8'; ctx.lineWidth=6; ctx.lineCap='round';
-    for(const s of [-1,1]){ ctx.beginPath(); ctx.moveTo(ex+s*70,y); for(let i=1;i<=4;i++){ const k=i/4; ctx.lineTo(ex+s*70-s*17.5*i+s*k*k*50*Math.min(1,t*4),y+k*k*46*Math.min(1,t*3)+Math.sin(T*10+i)*3*k); } ctx.stroke(); } ctx.globalAlpha=1; }
+// ───── 종점의 왁스 봉인: 아치 아래에 굳어 버린 친구 하나가 말랑한 왁스 방울 속에 잠들어 있다.
+// 초롱이가 닿으면 방울이 꾹 눌리고, 박자에 맞춰 금이 세 번 가고, 팡 깨지면서 친구가 튀어나온다.
+// 초롱이 껍질이 눌리고 깨지는 것과 같은 소리와 조각을 써서, 이 게임의 손맛 그대로 판을 끝낸다.
+const SEAL={t:-1,x:0,cr:[],out:null};
+const SEAL_R=58;
+function sealCracks(){ const L=[]; for(let i=0;i<3;i++){ const a=-0.6+i*1.1+rnd(-0.25,0.25), pts=[[Math.cos(a)*SEAL_R*0.15,Math.sin(a)*SEAL_R*0.15]]; let r=SEAL_R*0.15, aa=a;
+    while(r<SEAL_R*0.98){ r+=rnd(10,16); aa+=rnd(-0.45,0.45); pts.push([Math.cos(aa)*Math.min(r,SEAL_R*0.98),Math.sin(aa)*Math.min(r,SEAL_R*0.98)]); } L.push(pts); } return L; }
+function drawSeal(){ const ex=LV.exit, gy=gY(ex), t=SEAL.t;
+  if(t>=0.62){ drawFreed(); return; }
+  let sx=1+Math.sin(T*2.2)*0.025, sy=1-Math.sin(T*2.2)*0.025;
+  if(t>=0){ const k=Math.min(1,t/0.14); sx=1+0.26*Math.sin(k*Math.PI/2)-(t>0.14?0.1*Math.min(1,(t-0.14)/0.3):0); sy=1-0.24*Math.sin(k*Math.PI/2)+(t>0.14?0.08*Math.min(1,(t-0.14)/0.3):0);
+    sx+=Math.sin(t*60)*0.015*(t>0.14?1:0); }
+  const R=SEAL_R, cy=gy-R*sy;
+  ctx.save(); ctx.translate(ex,cy); ctx.scale(sx,sy);
+  ctx.fillStyle='rgba(120,90,80,.14)'; ctx.beginPath(); ctx.ellipse(0,R*0.98,R*0.95,9,0,0,TAU); ctx.fill();
+  const g=ctx.createRadialGradient(-R*0.35,-R*0.4,6,0,0,R); g.addColorStop(0,'rgba(255,250,242,.96)'); g.addColorStop(0.6,'rgba(250,222,232,.9)'); g.addColorStop(1,'rgba(232,190,210,.92)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=4; ctx.stroke();
+  // 속에 잠든 친구
+  ctx.globalAlpha=0.75; ctx.fillStyle='#bfe6f7'; ctx.beginPath(); ctx.ellipse(0,R*0.18,R*0.48,R*0.42,0,0,TAU); ctx.fill(); ctx.globalAlpha=1;
+  cuteFace(0,R*0.16,0.62,'sleep',0);
+  // 윤기
+  ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(-R*0.42,-R*0.48,R*0.22,R*0.1,-0.6,0,TAU); ctx.fill(); ctx.beginPath(); ctx.arc(-R*0.12,-R*0.66,3.5,0,TAU); ctx.fill();
+  // 금
+  const n=t<0?0:t<0.22?0:t<0.36?1:t<0.5?2:3;
+  ctx.strokeStyle='rgba(150,110,120,.85)'; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.lineCap='round';
+  for(let i=0;i<n;i++){ const P=SEAL.cr[i]; ctx.beginPath(); ctx.moveTo(P[0][0],P[0][1]); for(const q of P) ctx.lineTo(q[0],q[1]); ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(P[0][0]+1.5,P[0][1]+1.5); for(const q of P) ctx.lineTo(q[0]+1.5,q[1]+1.5); ctx.stroke(); ctx.strokeStyle='rgba(150,110,120,.85)'; ctx.lineWidth=3; }
+  ctx.restore(); }
+// 풀려난 친구가 통통 튀며 기뻐한다
+function drawFreed(){ const o=SEAL.out; if(!o) return; const sq=1+Math.max(0,o.sq);
+  ctx.save(); ctx.translate(o.x,o.y); ctx.scale(sq,2-sq); ctx.fillStyle='#bfe6f7'; ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(0,0,28,25,0,0,TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(-10,-11,7,4,-0.5,0,TAU); ctx.fill(); cuteFace(0,2,0.62,'happy',-0.4); ctx.restore(); }
+drawMechFront=(function(_d){ return function(x0,x1){ _d.apply(this,arguments); if(!LV||!LV.exit||LV.boss) return; const ex=LV.exit; if(ex<x0-400||ex>x1+400) return;
+  drawSeal();
   for(const p of GOALFX.fw){ if(p.kind==='rocket'){ ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(p.x,p.y,4,0,TAU); ctx.fill(); }
     else { ctx.globalAlpha=Math.max(0,p.life)*0.3; ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*2,0,TAU); ctx.fill(); ctx.globalAlpha=Math.max(0,p.life); ctx.beginPath(); ctx.arc(p.x,p.y,p.r*(0.5+0.5*p.life),0,TAU); ctx.fill(); ctx.globalAlpha=1; } } }; })(drawMechFront);
 
-// ───── 움직임: 불꽃, 표지판 회전과 그 째깍 소리, 다가갈 때 차오르는 음
-stepMech=(function(_s){ return function(dt){ _s(dt); if(GOALFX.tape) GOALFX.tape.t+=dt; if(GOALFX.flash>0) GOALFX.flash-=dt; if(GOALFX.punch>0) GOALFX.punch-=dt;
-  if(SIGN.spin>0&&!SIGN.done){ const prev=SIGN.spin; SIGN.spin+=dt; const tick=k=>Math.floor(Math.pow(Math.min(1,k/1.4),0.45)*26);
-    if(AC&&tick(SIGN.spin)!==tick(prev)){ const q=AC.currentTime, i=tick(SIGN.spin); tone(q,0.04,'square',1400+(i%2)*500,1400+(i%2)*500,0.035); }
-    if(SIGN.spin>=1.45){ SIGN.done=true; const sx=signX(); sparkle(sx,gY(sx)-150,16); bursts.push({x:sx,y:gY(sx)-150,t:0,r:80,ring:true,gold:true}); confettiAt(sx,gY(sx)-150,'#bfeede');
-      if(AC){ const q=AC.currentTime; tone(q,0.25,'square',1568,1568,0.05); tone(q+0.06,0.4,'square',2093,2093,0.05); bell(9,q,0.14); } } }
+// ───── 움직임: 눌림 → 금 세 번(박자) → 팡, 풀려난 친구, 불꽃, 다가갈 때 차오르는 음
+stepMech=(function(_s){ return function(dt){ _s(dt); if(GOALFX.flash>0) GOALFX.flash-=dt; if(GOALFX.punch>0) GOALFX.punch-=dt;
+  if(SEAL.t>=0&&LV&&LV.exit){ const ex=LV.exit, gy=gY(ex), p=SEAL.t; SEAL.t+=dt; const q=SEAL.t, at=x=>p<x&&q>=x;
+    if(at(0.22)||at(0.36)||at(0.5)){ const i=at(0.22)?0:at(0.36)?1:2; sndCrack(i===2?1:0,0.9+i*0.1); sndSnap(); if(i===2) sndCreak(); vib(14+i*6); shake=Math.max(shake,3+i*2);
+      const P=SEAL.cr[i], e=P[P.length-1]; shellChips(2+i,ex+e[0],gy-SEAL_R+e[1],Math.sign(e[0])||1,0.9); }
+    if(at(0.62)){ const cy=gy-SEAL_R; stop(0.1); GOALFX.punch=0.45; GOALFX.flash=0.08; shake=Math.max(shake,10); vib([30,20,60]);
+      shellChips(14,ex,cy,1,1.4); shellChips(14,ex,cy,-1,1.4); puff(ex,cy,18,'rgba(255,240,246,.95)',320,0.6,7,200);
+      for(let i=0;i<3;i++) bursts.push({x:ex,y:cy,t:0,r:90+i*55,ring:true,gold:i===0}); sparkle(ex,cy,22); confetti(110);
+      sndCrack(1,1.2); sndSnap(); if(AC){ const t=AC.currentTime; noise(t,0.18,'lowpass',1400,0.8,0.25); [0,4,7,12].forEach((n,k)=>bell(n+2,t+0.04+k*0.05,0.13)); }
+      SEAL.out={x:ex,y:cy,vx:120,vy:-620,sq:0,n:0};
+      for(let i=0;i<6;i++) fwRocket(ex+rnd(-60,60),cy-20,0.35+i*0.16,FW_COLS[i%FW_COLS.length]); }
+    const o=SEAL.out; if(o){ o.vy+=1500*dt; o.x+=o.vx*dt; o.y+=o.vy*dt; o.sq*=Math.exp(-10*dt); const g=gY(o.x)-25;
+      if(o.y>g){ o.y=g; if(o.n<4){ o.vy=-[560,460,380,300][o.n]; o.n++; o.sq=-0.25; if(AC) tone(AC.currentTime,0.1,'sine',300+o.n*90,700+o.n*120,0.09); } else { o.vy=0; o.vx=0; } } o.vx*=1-dt*0.8; } }
   for(const p of GOALFX.fw){ p.vy+=(p.kind==='rocket'?300:220)*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=1-dt*(p.kind==='rocket'?0:1.2);
     if(p.kind==='rocket'){ p.t-=dt; if(p.t<=0){ p.dead=true; fwBurst(p.x,p.y,p.col); } } else { p.life-=dt*0.6; if(p.life<=0) p.dead=true; } }
   GOALFX.fw=GOALFX.fw.filter(p=>!p.dead);
@@ -55,12 +75,10 @@ function fwRocket(x,y,delay,col){ GOALFX.fw.push({kind:'rocket',x,y,vx:rnd(-60,6
 function fwBurst(x,y,col){ for(let i=0;i<28;i++){ const a=i/28*TAU, v=rnd(200,300); GOALFX.fw.push({kind:'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,r:rnd(5,8),col:i%3?col[0]:col[1]}); }
   if(AC){ const t=AC.currentTime; noise(t,0.08,'highpass',3000,0.7,0.12); tone(t,0.12,'sine',220,80,0.12); } }
 
-// ───── 통과 순간: 멈칫 → 링 소리 → 테이프 → 화면이 살짝 당겨졌다 풀림 → 표지판 회전 → 짧고 시원한 마무리 가락
+// ───── 통과 순간: 방울을 꾹 누르는 소리부터 시작한다
 clearStage=(function(_c){ return function(){ const was=stage.cleared; const r=_c.apply(this,arguments); if(was||!stage.cleared||!LV||!LV.exit||LV.boss) return r;
-  const ex=LV.exit, gy=gY(ex); GOALFX.tape={t:0}; GOALFX.flash=0.1; GOALFX.punch=0.45; SIGN.spin=0.001; SIGN.done=false; stop(0.12); shake=Math.max(shake,6); vib([25,20,50]);
-  for(let i=0;i<3;i++) bursts.push({x:ex,y:gy-60-i*24,t:0,r:110+i*60,ring:true,gold:true});
-  for(let i=0;i<6;i++) fwRocket(ex+(i%2?110:-110)+rnd(-20,20),gy-230,0.5+i*0.18,FW_COLS[i%FW_COLS.length]);
-  if(AC){ const t=AC.currentTime; tone(t,0.5,'sine',1568,1568,0.1); tone(t+0.05,0.6,'sine',2093,2093,0.09); tone(t+0.1,0.7,'sine',2637,2637,0.06); noise(t,0.25,'bandpass',5000,1,0.05); }
+  SEAL.t=0; SEAL.cr=sealCracks(); SEAL.out=null; vib(20); if(state==='shell'){ ball.vx=Math.min(ball.vx,60); ball.vy=Math.min(ball.vy,-260); }   // 방울에 막혀 살짝 튕긴다
+  if(AC){ const t=AC.currentTime; tone(t,0.16,'sine',140,70,0.22); noise(t,0.12,'lowpass',500,0.8,0.12); tone(t+0.02,0.18,'triangle',420,260,0.05); }
   return r; }; })(clearStage);
 // 마무리 가락은 짧고 시원한 것으로
 playSting=(function(_p){ return function(k,soft){ if((!k||k==='sting_clear')&&MANI&&MANI.sounds&&MANI.sounds.sting_clear3&&LV&&!LV.boss) k='sting_clear3'; return _p.call(this,k,soft); }; })(playSting);
@@ -74,3 +92,6 @@ drawMechScreen=(function(_d){ return function(){ _d.apply(this,arguments);
   if(LV&&LV.exit&&!stage.cleared&&!titleOn){ const f=focus(), d=LV.exit-f.x, sx=W/2+(LV.exit-200-cam.x)*S*cam.z; if(d>0&&d<2600&&sx>W){ const u=Math.min(W,H)/420, y=H*0.5;
     ctx.save(); ctx.globalAlpha=0.85+0.15*Math.sin(T*6); ctx.fillStyle='#ff7a59'; ctx.beginPath(); ctx.moveTo(W-8*u,y); ctx.lineTo(W-34*u,y-18*u); ctx.lineTo(W-34*u,y+18*u); ctx.closePath(); ctx.fill();
     ctx.font='bold '+(13*u|0)+'px system-ui,sans-serif'; ctx.textAlign='right'; ctx.fillStyle='#5a3d33'; ctx.fillText((LANG==='ko'?'도착 ':'GOAL ')+Math.ceil(d/100)+'m',W-40*u,y+5*u); ctx.restore(); } } }; })(drawMechScreen);
+
+// 방울에 닿는 순간이 곧 통과다 (공 가운데가 출구를 지나기 전에)
+stepMech=(function(_s){ return function(dt){ _s(dt); if(LV&&LV.exit&&!LV.boss&&!stage.cleared&&!MECH.captured&&(state==='shell'||state==='flesh')){ const f=focus(); if(f.x+(f.r||ball.r||26)>LV.exit-SEAL_R+6) clearStage(); } }; })(stepMech);
