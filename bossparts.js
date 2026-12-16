@@ -166,11 +166,17 @@ bpRedef('b2',M=>{ spring(300); spring(3300); const gl=gY(560); stickyWall(560,gl
     if(a.st==='stuck'&&J>280&&a.hp>1){ a.hp--; bpCrack(B,a,b,h); solid(b,h,0.6); b.vy=Math.min(b.vy,-520); a.st='back'; a.t=0; return 'done'; }
     if(a.st==='stuck'&&J>280){ bpBreak(B,a,false); solid(b,h,0.6); b.vy=Math.min(b.vy,-520); hopper(a.x); sndGoo(1); return 'done'; }
     return a.st==='slam'?bpOuch(b,h):bpNope(a,b,h); };
-  o.can=J=>B.ph!=='open'?'guard':J>240?'ok':'weak';
-  o.onHit=(b,h)=>{ if(B.dead) return 'done'; const J=bpJ(b,h), cy=o.y+o.r*0.22, dc=Math.hypot(b.x-o.x,b.y-cy);
-    if(B.ph==='open'&&J>240&&dc<44+b.r+130){ o.hp--; BPLOG.hits++; solid(b,h,0.9); b.vy=-700; bossHit(B,b.x,b.y,o.hp<=0); o.r*=0.9;
+  // 표식은 입이 열렸는지만 본다. 궤적, 실제 충돌, 실패 안내는 같은 접촉 위치와 충격량을 쓴다.
+  o.markState=()=>B.ph==='open'?'ok':'guard';
+  o.can=(J,h,b)=>{
+    if(B.ph!=='open') return 'guard';
+    if(Math.hypot(b.x-o.x,b.y-(o.y+o.r*0.22))>=44+b.r+130) return 'high';
+    return J>240?'ok':'weak';
+  };
+  o.onHit=(b,h)=>{ if(B.dead) return 'done'; const verdict=o.can(bpJ(b,h),h,b);
+    if(verdict==='ok'){ o.hp--; BPLOG.hits++; solid(b,h,0.9); b.vy=-700; bossHit(B,b.x,b.y,o.hp<=0); o.r*=0.9;
       if(o.hp<=0) bossDefeat(B,'torr'); else { hopper(clamp(o.x+(Math.sign(o.x-b.x)||1)*260,900,2700)); B.ph='hop'; B.t=0; B.vx=(Math.sign(o.x-b.x)||1)*500; B.vy=-900; } return 'done'; }
-    solid(b,h,0.95); b.vy=Math.min(b.vy,-380); sndSquish(0.8); if(typeof bossWhy==='function') bossWhy(o,b,h); for(const n of nodes){ const d=Math.hypot(n.x-b.x,n.y-b.y); if(d<120){ n.vx-=h.nx*300; n.vy-=h.ny*300; } } return 'done'; };
+    solid(b,h,0.95); b.vy=Math.min(b.vy,-380); sndSquish(0.8); if(typeof bossWhy==='function') bossWhy(o,b,h,verdict); for(const n of nodes){ const d=Math.hypot(n.x-b.x,n.y-b.y); if(d<120){ n.vx-=h.nx*300; n.vy-=h.ny*300; } } return 'done'; };
   MECH.boss=B; at(600,()=>story('tip')); });
 
 // ───────── 3. 구슬 뱀: 구슬 마디가 저마다 따로 따라오고, 매듭을 깨면 그 자리에서 두 마리로 갈라진다 ─────────
@@ -209,7 +215,8 @@ bpRedef('b3',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
         if(S.leap===1) bpGlow(Hd.x,Hd.y,Hd.r+16,S.rear/0.55);
         const tg=Math.max(0,Math.sin(T*5)); if(tg>0.2&&!S.spitT){ ctx.strokeStyle='#e0505a'; ctx.lineWidth=4; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(Hd.x+d*30,Hd.y+10); ctx.lineTo(Hd.x+d*(30+24*tg),Hd.y+12); ctx.lineTo(Hd.x+d*(38+28*tg),Hd.y+4); ctx.moveTo(Hd.x+d*(30+24*tg),Hd.y+12); ctx.lineTo(Hd.x+d*(38+28*tg),Hd.y+20); ctx.stroke(); } }
       ctx.restore(); }};
-  for(const p of segs) p.can=J=>{ const S=B.snakes.find(s=>s.segs.includes(p)); if(!S||S.wait>0) return 'move'; return !p.knot?'hurt':J>220?'ok':'weak'; };
+  const stomp=(b,h)=>h.ny<-0.4&&b.vy>-100;
+  for(const p of segs) p.can=(J,h,b)=>{ const S=B.snakes.find(s=>s.segs.includes(p)); if(!S||S.wait>0) return 'move'; if(!p.knot) return stomp(b,h)?'bounce':'hurt'; return J>220?'ok':'weak'; };
   for(const p of segs) p.onHit=(b,h)=>{ if(B.dead) return 'done'; const S=B.snakes.find(s=>s.segs.includes(p)); if(!S||S.wait>0) return 'done'; const J=bpJ(b,h);
     if(p.knot){ if(J>220&&p.hp>1){ p.hp--; bpCrack(B,p,b,h); solid(b,h,0.6); b.vy=Math.min(b.vy,-560); S.speed+=25; return 'done'; } if(J>220){ B.knots--; bpBreak(B,p,B.knots<=0); solid(b,h,0.6); b.vy=Math.min(b.vy,-560);
         if(B.knots<=0){ for(const q of B.segs) if(q.alive) shardsCircle(q.x,q.y,q.r,q.col,q.x,q.y,0,-300); bossDefeat(B,'chewy'); return 'done'; }
@@ -217,7 +224,7 @@ bpRedef('b3',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
         if(rest.length){ const H=rest[0]; H.r=34; H.harm=true; const tr=[]; for(let k=0;k<rest.length-1;k++){ const a=rest[k], c=rest[k+1]; const n=Math.max(1,Math.round(Math.hypot(c.x-a.x,c.y-a.y)/6)); for(let m=0;m<n;m++) tr.push([lerp(a.x,c.x,m/n),lerp(a.y,c.y,m/n)]); }
           B.snakes.push({segs:rest,trail:tr,dir:S.dir,x:H.x,speed:S.speed-90,wait:0,t:2.6,leap:1,rear:0,ly:0,lvy:0,spit:1.5,spitT:0}); bpTele(0.55); story('split'); }
         return 'done'; } return bpNope(p,b,h); }
-    if(h.ny<-0.4&&b.vy>-100){ solid(b,h,0.2); b.vy=-760; sndPong(1); p.flash=0.6; return 'done'; }
+    if(stomp(b,h)){ solid(b,h,0.2); b.vy=-760; sndPong(1); p.flash=0.6; return 'done'; }
     return bpOuch(b,h); };
   MECH.boss=B; at(600,()=>story('tip')); });
 

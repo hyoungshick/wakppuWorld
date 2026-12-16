@@ -671,6 +671,89 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...grabRestart);
+  // Boss aim previews must agree with the actual hit at the same point and speed.
+  const bossContacts=await pg.evaluate(()=>{
+    const bad=[];
+    for(const [side,speed,expected,hint] of [[false,700,'guard','whyLow'],[true,80,'weak','whyHard'],[true,700,'ok',null]]){
+      startLevel('b2');
+      const B=MECH.boss, o=B.o, hp=o.hp, d=ball.r+o.r-1;
+      B.ph='open'; for(const arm of B.arms) arm.alive=false;
+      Object.assign(ball,{x:o.x-(side?d:0),y:o.y-(side?0:d),vx:side?speed:0,vy:side?0:speed,launchT:0});
+      const h=hitTest(ball,o);
+      if(partState(o)!=='ok') bad.push('b2 open core lost its target marker');
+      const v=hitVerdict(o,ball,h,ball.size,false);
+      o.onHit(ball,h);
+      if(v!==expected||hp-o.hp!==(expected==='ok'?1:0)) bad.push('b2 preview vs damage '+side+' '+speed);
+      if((WHY.list[0]?.k||null)!==hint) bad.push('b2 wrong impact advice '+side+' '+speed);
+    }
+    startLevel('b3');
+    const B=MECH.boss, p=B.segs[0]; B.snakes[0].wait=0;
+    Object.assign(ball,{x:p.x,y:p.y-p.r-ball.r+1,vx:0,vy:500});
+    const h=hitTest(ball,p);
+    if(hitVerdict(p,ball,h,ball.size,false)!=='move') bad.push('b3 safe stomp shown as damage');
+    p.onHit(ball,h);
+    if(ball.vy>=0) bad.push('b3 stomp did not rebound');
+    Object.assign(ball,{x:p.x-ball.r-p.r+1,y:p.y,vx:500,vy:0});
+    if(hitVerdict(p,ball,hitTest(ball,p),ball.size,false)!=='hurt') bad.push('b3 dangerous side marked safe');
+    return bad;
+  });
+  R.fail.push(...bossContacts);
+  // A victory hides all parts immediately. None may touch the player before results.
+  const bossCleanup=await pg.evaluate(()=>{
+    const bad=[];
+    for(const id of ['b1','b3','b4']){
+      startLevel(id); const B=MECH.boss;
+      if(id==='b1'){ for(const p of B.balloons) p.alive=false; B.gon.alive=false; B.gen.hp=0; }
+      if(id==='b4'){ for(const p of B.hands) p.alive=false; B.crown.hp=0; }
+      if(id==='b3'){
+        for(const p of B.segs) if(p.knot) p.alive=false;
+        const p=B.segs[0]; p.x=1240; p.y=gY(p.x)-80;
+        toShell(p.x,5); ball.y=p.y-2;
+      }
+      bossDefeat(B,null);
+      if(waxes.some(o=>o.boss&&o.alive)||bossLeft()[0]!==0) bad.push(id+' live parts after victory');
+      if(id==='b3'){
+        burstShell(false); const q=drops[0], m=q.m; q.inv=0;
+        stepDrops(STEP);
+        if(state!=='flesh'||q.m!==m) bad.push('b3 invisible body damaged player after win');
+      }
+    }
+    startLevel('s12');
+    return bad;
+  });
+  R.fail.push(...bossCleanup);
+  // A cancel on the first frame and a lost pad during mixed input must never shoot.
+  const padCancel=await pg.evaluate(()=>{
+    const bad=[], old=Object.getOwnPropertyDescriptor(navigator,'getGamepads'), last=DEV.last;
+    let pad;
+    try{
+      Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>pad?[pad]:[]});
+      for(const mode of ['cancel','event','poll','keyboard']){
+        startLevel('s12'); GP.kb={}; GP.taps=null; GP.pad=null;
+        ball.gT=0; ball.on=true; ball.vx=ball.vy=0;
+        pad={index:42,connected:true,axes:[],buttons:[{pressed:mode!=='keyboard'},{pressed:mode==='cancel'}]};
+        if(mode==='keyboard'){ GP.kb.a=true; DEV.last='key'; }
+        const s=gpRead(); gpGame(s,{a:s.a,b:s.b},STEP);
+        if(mode==='cancel'?(press||GP.held):!press) bad.push(mode+' unexpected aim state');
+        if(press) press.depth=DMAX;
+        if(mode==='cancel') pad.buttons=[];
+        else {
+          DEV.last='key'; GP.kb.r=true; pad=null;
+          if(mode==='event') onPadLost(42);
+        }
+        gpGame(gpRead(),{},STEP);
+        if(mode==='keyboard'){
+          if(paused||!press||!GP.held) bad.push('idle pad loss interrupted keyboard aim');
+        } else if(press||GP.held||ball.vx||ball.vy||paused!==(mode!=='cancel')) bad.push(mode+' unsafe release');
+        cancelPress(); GP.held=false; setPause(false);
+      }
+    } finally {
+      if(old) Object.defineProperty(navigator,'getGamepads',old); else delete navigator.getGamepads;
+      DEV.last=last; GP.kb={}; GP.pad=null; gpRead();
+    }
+    return bad;
+  });
+  R.fail.push(...padCancel);
   // 35. Aim assist must not pull other friends into a box that only Torr can break.
   const vaultApproach=await pg.evaluate(()=>{
     const bad=[];

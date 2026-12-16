@@ -3,7 +3,7 @@
 // 막혀 있는 부위에는 아무것도 그리지 않는다. 일반 적의 색 규칙(초록 깨짐, 빨강 다침)과 같다.
 'use strict';
 const BUI={seen:new WeakMap()};
-function partState(o){ if(!o.can) return null; try{ /* 세게, 정면으로, 돌진해서 칠 때를 가정한다(충분히 세게 치면 열리는 부위를 보여 준다). 실제 조준 예측은 play.js hitVerdict가 같은 can을 실제 속도로 부른다 */ const r=o.can(99999,{nx:0,ny:1},Object.assign({},ball,{vx:0,vy:-2000,dash:true}),99999); return r; }catch(_){ return null; } }
+function partState(o){ if(o.markState) return o.markState(); if(!o.can) return null; try{ /* 세게, 정면으로, 돌진해서 칠 때를 가정한다(충분히 세게 치면 열리는 부위를 보여 준다). 실제 조준 예측은 play.js hitVerdict가 같은 can을 실제 속도로 부른다 */ const r=o.can(99999,{nx:0,ny:1},Object.assign({},ball,{vx:0,vy:-2000,dash:true}),99999); return r; }catch(_){ return null; } }
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); if(!LV||!LV.boss||state!=='shell'&&state!=='flesh') return;
   for(const o of waxes){ if(!o.alive||!o.can||o.x<x0-200||o.x>x1+200) continue; const st=partState(o); if(st!=='ok'&&st!=='hurt') continue;
     const r=(o.round?o.r:Math.max(o.w||0,o.h||0)/2)+14, p=0.5+0.5*Math.sin(T*6);
@@ -26,13 +26,13 @@ drawBossHUD=(function(_h){ return function(u,Tp){ _h(u,Tp); const B=MECH.boss; i
   ctx.fillStyle=go?'#6a3a08':'#7a5a3a'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,W/2,y+h/2+1); ctx.restore(); }; })(drawBossHUD);
 
 // 맞혔는데 안 들어갔을 때: 왜 안 들어갔는지 그 자리에 잠깐 띄운다(세기가 모자람 / 지금은 막혀 있음)
-Object.assign(I18N.ko,{whyHard:'더 세게!',whyWait:'지금은 막혀 있어! 화살표를 쳐'});
-Object.assign(I18N.en,{whyHard:'Harder!',whyWait:'Blocked now! Hit the arrow'});
+Object.assign(I18N.ko,{whyHard:'더 세게!',whyLow:'더 아래, 배를 쳐!',whyWait:'지금은 막혀 있어! 화살표를 쳐'});
+Object.assign(I18N.en,{whyHard:'Harder!',whyLow:'Aim lower at the belly!',whyWait:'Blocked now! Hit the arrow'});
 const WHY={list:[],t:-9};
-function bossWhy(p,b,h){ if(!LV||!LV.boss||T-WHY.t<0.7) return; let st='guard'; try{ if(p.can) st=p.can(bpJ(b,h),h,b,Math.hypot(b.vx,b.vy)); }catch(_){ }
-  if(st==='ok'||st==='hurt') return; WHY.t=T; WHY.list.push({x:b.x-h.nx*b.r,y:b.y-h.ny*b.r-30,t:0,k:st==='weak'?'whyHard':'whyWait'}); if(WHY.list.length>3) WHY.list.shift(); }
+function bossWhy(p,b,h,verdict){ if(!LV||!LV.boss||T-WHY.t<0.7) return; let st=verdict||'guard'; try{ if(!verdict&&p.can) st=p.can(bpJ(b,h),h,b,Math.hypot(b.vx,b.vy)); }catch(_){ }
+  if(st==='ok'||st==='hurt') return; WHY.t=T; WHY.list.push({x:b.x-h.nx*b.r,y:b.y-h.ny*b.r-30,t:0,k:st==='high'?'whyLow':st==='weak'?'whyHard':'whyWait'}); if(WHY.list.length>3) WHY.list.shift(); }
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); for(let i=WHY.list.length-1;i>=0;i--){ const w=WHY.list[i]; w.t+=1/60; if(w.t>1.3){ WHY.list.splice(i,1); continue; }
     const a=Math.min(1,(1.3-w.t)*3), y=w.y-w.t*40; ctx.save(); ctx.globalAlpha=a; ctx.font='800 26px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
     const txt=tr(w.k), tw=ctx.measureText(txt).width+26; ctx.fillStyle=w.k==='whyHard'?'rgba(255,236,170,.95)':'rgba(255,255,255,.95)'; ctx.strokeStyle='rgba(120,90,60,.5)'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(w.x-tw/2,y-20,tw,40,20); ctx.fill(); ctx.stroke();
     ctx.fillStyle='#6a4a2a'; ctx.fillText(txt,w.x,y+1); ctx.restore(); } }; })(drawMechFront);
-startLevel=(function(_s){ return function(){ WHY.list.length=0; return _s.apply(this,arguments); }; })(startLevel);
+startLevel=(function(_s){ return function(){ WHY.list.length=0; WHY.t=-9; return _s.apply(this,arguments); }; })(startLevel);

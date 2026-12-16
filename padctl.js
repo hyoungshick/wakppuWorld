@@ -19,8 +19,10 @@ function interruptInput(){
 addEventListener('blur',interruptInput);
 function onPadLost(index){
   if(!GP.pad||GP.pad.index!==index) return;
-  GP.pad=null;
-  if(DEV.last==='pad') interruptInput();
+  // 키보드로 방향을 바꿔도 패드 A를 놓은 것으로 처리하지 않는다.
+  const aiming=GP.padA&&GP.held&&!GP.kb.a;
+  GP.pad=null; GP.padA=false;
+  if(aiming||DEV.last==='pad') interruptInput();
 }
 addEventListener('gamepaddisconnected',e=>onPadLost(e.gamepad.index));
 addEventListener('pointerdown',e=>{ if(e.pointerId===77) return; DEV.last=e.pointerType==='mouse'?'mouse':'touch'; },true);
@@ -38,7 +40,11 @@ gpGame=function(s,E,dt){ if(GP.foc) gpFocus(null); if(GP.pad&&(s.a||s.b||s.x2||s
   GP.off=aimOff();
   // 구름 날개: 스틱 방향으로 날아간다
   if(typeof ITEM!=='undefined'&&ITEM.act&&ITEM.act.wing&&state==='shell'){ const mx=s.x||0, my=s.y||0; GPFLY=(mx||my)?{x:ball.x+mx*320,y:ball.y+my*320}:null; } else GPFLY=null;
-  if(E.b&&GP.held&&press&&press.fixed){ press=null; pressStop(); GP.held=false; return; }          // 조준 취소
+  // 같은 프레임에 조준과 취소가 함께 들어와도 새 누름을 만들지 않는다.
+  if(E.b&&(E.a||GP.held)){
+    if(press&&press.fixed) cancelPress();
+    GP.held=false; return;
+  }
   if(E.a){ audioInit(); gpTip(); if(state==='trapped'){ startTrapBreak(); return; } if(!press){ __g.hold(f.x+GP.off); pressStart(); GP.held=!!press; } }
   if(GP.held&&press&&press.fixed){ press.wx=f.x+GP.off; if(!s.a){ const p=press; press=null; pressStop(); GP.held=false; const dn=doRelease(p); if(dn>0.12){ sndPong(dn); vib(Math.round(6+dn*14)); if(dn>0.45) stats.launched=true; } } } else if(!s.a) GP.held=false;
   if(E.x2){ if(state==='shell'){ if(LV.burst) startSelfBurst(); else { ball.sq=0.9; sndSquish(0.7); setFace('happy',0.7); } } else if(state==='trapped') startTrapBreak(); }
