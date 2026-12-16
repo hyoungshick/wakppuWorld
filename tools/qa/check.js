@@ -247,6 +247,46 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...lift);
+  // A spring on a raised block must restore, heal and respawn on the same surface.
+  const raisedSprings=await pg.evaluate(()=>{
+    const bad=[], tick=n=>{ for(let i=0;i<n;i++) step(STEP); };
+    for(const id of ['s21','s23']){
+      startLevel(id);
+      const blocks=rocks.filter(k=>!k.sticky&&k.w>=250&&k.h>=300&&k.y+k.h>gY(k.x)-10);
+      const sites=springs.filter(s=>blocks.some(k=>s.x>k.x&&s.x<k.x+k.w)).map(s=>s.x);
+      if(sites.length!==2) bad.push(id+' missing raised springs');
+      for(const x of sites){
+        const tag=id+' spring '+x;
+        const top=blocks.find(k=>x>k.x&&x<k.x+k.w).y;
+        const safe=()=>state==='shell'&&Math.abs(ball.x-x)<10&&ball.y+ball.r<=top+2;
+        startLevel(id);
+        const sp=springs.find(s=>s.x===x);
+        state='flesh'; drops=[mkDrop(x,top-dropR(20),0,0,20)];
+        tick(1);
+        if(state!=='reshell'||!sp.used||Math.abs(focus().y-(top-30))>1) bad.push(tag+' missed recoat or camera');
+        tick(60);
+        if(!safe()||lastSp!==sp||ball.size!==20) bad.push(tag+' did not recoat on top');
+        startLevel(id);
+        toShell(x,20); ball.y=top-ball.r; ball.vy=0; ball.cracks=1;
+        tick(1);
+        if(ball.cracks||lastSp?.x!==x||!lastSp.used) bad.push(tag+' missed repair');
+        fallPit();
+        for(let i=0;i<220&&state==='respawn';i++) tick(1);
+        if(!safe()) bad.push(tag+' automatic return inside rock');
+        setPause(true); document.getElementById('bSpring').onclick();
+        if(!safe()) bad.push(tag+' manual return inside rock');
+        tick(90);
+        if(!safe()||ball.cracks) bad.push(tag+' unsafe landing after return');
+      }
+      for(const s of springs){
+        const y=s.y??gY(s.x), r=shellR(20);
+        if(rocks.some(k=>k.h>200&&Math.hypot(clamp(s.x,k.x,k.x+k.w)-s.x,clamp(y-r-6,k.y,k.y+k.h)-(y-r-6))<r))
+          bad.push(id+' obstructed spring '+s.x);
+      }
+    }
+    return bad;
+  });
+  R.fail.push(...raisedSprings);
   // 19. Overlays own the input even when result or settings buttons still have focus.
   const dialogs=await pg.evaluate(()=>{
     const bad=[], el=id=>document.getElementById(id);

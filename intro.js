@@ -4,8 +4,8 @@
 const IL2=(en,ko)=>({en,ko});
 const ITEMS=[
   // 장치와 땅
-  {k:'spring',n:IL2('Wax spring','샘'),d:IL2('Mends cracks. You restart here.','금이 낫고, 쓰러지면 여기서 다시.'),f:()=>springs.filter(s=>!s.rescue&&!s.comp).map(s=>({x:s.x,y:gY(s.x)-40,r:60}))},
-  {k:'rescue',n:IL2('Rescue spring','구조 샘'),d:IL2('Puts your shell back on.','말랑이에게 껍질을 다시 씌워 줘.'),f:()=>springs.filter(s=>s.rescue).map(s=>({x:s.x,y:gY(s.x)-40,r:60}))},
+  {k:'spring',n:IL2('Wax spring','샘'),d:IL2('Mends cracks. You restart here.','금이 낫고, 쓰러지면 여기서 다시.'),f:()=>springs.filter(s=>!s.rescue&&!s.comp).map(s=>({x:s.x,y:springY(s)-40,r:60}))},
+  {k:'rescue',n:IL2('Rescue spring','구조 샘'),d:IL2('Puts your shell back on.','말랑이에게 껍질을 다시 씌워 줘.'),f:()=>springs.filter(s=>s.rescue).map(s=>({x:s.x,y:springY(s)-40,r:60}))},
   {k:'cage',n:IL2('Hidden friend','숨은 친구'),d:IL2('Break it to free a friend.','깨서 친구를 구해.'),f:()=>waxes.filter(o=>o.alive&&o.type==='cage'&&!o.nodraw).map(o=>({x:o.x,y:o.y,r:o.r+16}))},
   {k:'low',n:IL2('Low gap','낮은 틈'),d:IL2('Roll in and squish through.','굴러 들어가면 납작하게 빠져나가.'),f:()=>rocks.filter(k=>k.low).map(k=>({x:k.x+k.w/2,y:gY(k.x+k.w/2)-40,r:70}))},
   {k:'sticky',n:IL2('Sticky wall','끈적이 벽'),d:IL2('Jump on, then tap to kick up.','뛰어들어 붙고, 누르면 차고 올라.'),f:()=>MECH.sticky.map(k=>({x:k.x+k.w/2,y:k.y+Math.min(k.h,300)/2,r:80}))},

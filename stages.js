@@ -41,10 +41,10 @@ const SCENES={
   // 촛농 빗길: 느린 땅 위로 물방울이 엇박으로 떨어진다. 멈췄다 가기를 맞춰야 한다
   driplane:{tb:t=>{ t.flat(2400); }, fill:(x,w)=>{ spring(x+100); zone('slow',x+400,x+2200);
     for(let i=0;i<7;i++) dripper(x+420+i*260,300,2,(i%2)*0.5); soldier(x+1300,{range:40}); GL(x+300,x+2300,11,40); orb(x+1900,230,30,{loot:2}); }},
-  // 끈적 쌍벽: 두 벽을 연달아. 두 번째 벽 위에는 물방울
+  // 끈적 쌍벽: 두 벽을 연달아. 두 번째 벽의 샘을 지난 뒤 물방울
   stickyduo:{tb:t=>{ t.flat(2300); }, fill:(x,w)=>{ spring(x+100);
-    const W=(xx,h)=>{ const gy=gY(xx); stickyWall(xx,gy-h,h+60,60); rocks.push({x:xx+60,y:gy-h,w:260,h:h+60}); spring(xx+190,{y:0}); };
-    W(x+500,270); W(x+1350,350); dripper(x+1540,520,2,0.3); soldier(x+1000,{range:30}); orb(x+1100,330,30,{friend:1}); GL(x+1750,x+2250,4); spring(x+2200); }},
+    const W=(xx,h)=>{ const gy=gY(xx); stickyWall(xx,gy-h,h+60,60); rocks.push({x:xx+60,y:gy-h,w:260,h:h+60}); spring(xx+190,{y:gy-h}); };
+    W(x+500,270); W(x+1350,350); dripper(x+1820,520,2,0.3); soldier(x+1000,{range:30}); orb(x+1100,330,30,{friend:1}); GL(x+1750,x+2250,4); spring(x+2200); }},
   // 얼음 골짜기: 미끄러운 내리막 끝에 골짜기 셋. 골짜기 사이 좁은 땅에는 가시
   icepits:{tb:t=>{ t.flat(200).down(800,130).flat(260); t.pit(220); t.flat(420); t.pit(280); t.flat(420); t.pit(340); t.flat(440); }, fill:(x,w)=>{ spring(x+100); zone('ice',x+200,x+700); waxField(x+760,x+1180,8,14);
     // 골짜기마다 떠 있는 왁스 디딤돌: 딛고 튀면 건넌다
@@ -221,7 +221,7 @@ defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
     .down(1300,160).mark('fin').flat(1300); return t; },
   build(M){ spring(300); GL(500,900,3);
     // 첫 벽: 껍질로는 못 넘는 높은 벽. 톡 쳐서 속살이 되어 붙어 오른다. 벽 위에 샘
-    const wall1=(x,h,top)=>{ const gy=gY(x); stickyWall(x,gy-h,h+60,60); rocks.push({x:x+60,y:gy-h,w:260,h:h+60}); if(top) spring(x+190,{y:0}); return gy-h; };
+    const wall1=(x,h,top)=>{ const gy=gY(x); stickyWall(x,gy-h,h+60,60); rocks.push({x:x+60,y:gy-h,w:260,h:h+60}); if(top) spring(x+190,{y:gy-h}); return gy-h; };
     at(M.w1-500,()=>story('wall')); wall1(M.w1,240); GL(M.w1-200,M.w1-40,2); orb(M.w1+190,gY(M.w1)-gY(M.w1)+300,28);
     spring(M.sp1); soldier(M.sp1+400,{range:40});
     wall1(M.w2,280); hid(M.w2+190,340); GL(M.w2+400,M.w2+900,4); spring(M.sp2);
@@ -229,10 +229,10 @@ defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
     wall1(M.w4,330); spring(M.w4+520); orb(M.w4-160,380,30,{friend:1}); hid(M.w4+190,430);
     GL(M.w4+700,M.w4+1200,4); spring(M.sp4); soldier(M.sp4+250,{range:30}); soldier(M.sp4+420,{range:30,ph:0});
     wall1(M.w5,320); spring(M.w5+520); GL(M.w5+500,M.w5+1200,5); spring(M.sp5); tower(M.sp5+400,4,56,42); GL(M.sp5+200,M.sp5+1100,6);
-    { const gy=gY(M.tw), H=440; plateau(M.tw,H,1300,true); spring(M.tw+200,{y:0}); GA(M.tw+260,M.tw+1300,10,0,50,gy-H-50); cage(M.tw+700,H+210,{y:gy-H-210}); spring(M.tw+1100,{y:0});
+    { const gy=gY(M.tw), H=440; const ledge=plateau(M.tw,H,1300,true); spring(M.tw+200,{y:ledge.y}); GA(M.tw+260,M.tw+1300,10,0,50,gy-H-50); cage(M.tw+700,H+210,{y:gy-H-210}); spring(M.tw+1100,{y:ledge.y});
       orb(M.tw-150,420,30,{loot:2});
       // 내리꽂는 자리: 높이에서 떨어진 충격으로 한꺼번에 깨진다
-      spring(M.dropx-20); thick(M.dropx+240,100,130,3,{friend:2,loot:2}); orb(M.dropx+120,200,30,{friend:1}); orb(M.dropx+380,230,30,{loot:1}); spring(M.dropx+560); }
+      spring(M.dropx+60); thick(M.dropx+240,100,130,3,{friend:2,loot:2}); orb(M.dropx+120,200,30,{friend:1}); orb(M.dropx+380,230,30,{loot:1}); spring(M.dropx+560); }
     spring(M.sp6); dashPad(M.sp6+200,180); GA(M.sp6+400,M.fin,9,50,30); ringArc(M.fin+200,3,90,50); spring(M.fin+550); cluster(M.fin+900); }
 });
 

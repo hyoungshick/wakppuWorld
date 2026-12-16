@@ -88,7 +88,7 @@ drawBall=(function(_db){ return function(dt){ const r0=_db.apply(this,arguments)
   const k=ballSq?ballSq():0; drawEmblem(COMPID,0,-r*(1.02-k*0.5),r*0.34,COMPID==='wakppu'&&MEND.used);
   ctx.restore(); return r0; }; })(drawBall);
 // 교체 샘은 받게 될 친구, 일반 샘은 지금 친구의 표식을 보여 준다.
-drawSpring=(function(_d){ return function(s){ _d(s); if(titleOn) return; const y=gY(s.x); ctx.save(); ctx.globalAlpha*=s.used?0.35:0.85; drawEmblem(s.comp||COMPID,s.x,y-72+Math.sin(T*2+s.x)*5,11); ctx.restore(); }; })(drawSpring);
+drawSpring=(function(_d){ return function(s){ _d(s); if(titleOn) return; const y=springY(s); ctx.save(); ctx.globalAlpha*=s.used?0.35:0.85; drawEmblem(s.comp||COMPID,s.x,y-72+Math.sin(T*2+s.x)*5,11); ctx.restore(); }; })(drawSpring);
 
 // ───────── 5. 친구마다 다른 길: 보물 쉼터
 // 높은 선반 위 보물: 쫀득이는 매달린 기둥을 타고, 반짝이는 이중 점프로, 무지개는 올라가는 바람을 타고 오른다.
