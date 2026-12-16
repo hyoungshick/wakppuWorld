@@ -195,8 +195,11 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad; });
   R.fail.push(...sight);
   // 16. Help after repeated falls also reaches narrow pits (a centred honey plate after the third fall).
-  const mercy=await pg.evaluate(()=>{ const bad=[]; __g.startLevel('s33'); for(let i=0;i<60;i++) step(STEP); if(state==='trapped') breakOut();
-    const p=PITS.find(q=>q.b-q.a<220); if(!p) return ['no narrow pit to test in s33'];
+  const mercy=await pg.evaluate(()=>{ const bad=[]; let p=null;
+    // 좁은 골짜기(얼음 골짜기 장면)가 있는 판을 찾는다
+    for(const id of ['s33','s32','s31','s34']){ __g.startLevel(id); p=PITS.find(q=>q.b-q.a<220); if(p) break; }
+    if(!p) return ['no narrow pit to test in world 3'];
+    for(let i=0;i<60;i++) step(STEP); if(state==='trapped') breakOut();
     const over=()=>PLATS.filter(k=>k.x+k.w>p.a&&k.x<p.b).length, n0=over();
     for(let n=0;n<3;n++){ toShell(p.a-200,2); ball.x=(p.a+p.b)/2; ball.y=p.top+200; fallPit(); let g=0; while(state==='respawn'&&g++<600) step(STEP); }
     if(over()<=n0) bad.push('no help plate over a narrow pit after three falls');

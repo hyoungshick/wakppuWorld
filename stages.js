@@ -326,34 +326,41 @@ defStage('s32',{en:'Marble Avalanche',ko:'구슬 사태'},{
 
 defStage('s33',{en:'Valley Crossing',ko:'골짜기 건너기'},{
   terrain(){ const t=TB(560); t.flat(900).mark('sp0').flat(300).down(500,60).up(120,30).mark('p1');
-    t.pit(340); t.flat(400).mark('sp1').flat(300).down(400,60).up(120,30).mark('p2'); t.pit(480); t.flat(400).mark('sp2').flat(300).down(500,70).up(120,30).mark('p3'); t.pit(620);
-    t.flat(450).mark('sp3').flat(300).down(500,70).up(120,30).mark('p4'); t.pit(760); t.flat(500).mark('sp4').flat(1400).sc(['rollerhill','icepits'])
+    // 골짜기는 조금씩 넓어지되 한 번에 건널 수 있는 폭으로 둔다
+    t.pit(320); t.flat(400).mark('sp1').flat(300).down(400,60).up(120,30).mark('p2'); t.pit(420); t.flat(400).mark('sp2').flat(300).down(500,70).up(120,30).mark('p3'); t.pit(500);
+    t.flat(450).mark('sp3').flat(300).down(500,70).up(120,30).mark('p4'); t.pit(580); t.flat(500).mark('sp4').flat(1400).sc(['rollerhill'])
     // 대협곡: 발사대가 쏘아 주면 하늘을 날아 넓은 골짜기를 건넌다
     .mark('cn').flat(500).mark('cnp'); t.pit(1300); t.mark('cnl').flat(500).mark('sp5').flat(300)
     // 마지막 징검다리: 작은 골짜기 셋을 연달아
-    .mark('q1'); t.pit(300); t.flat(260).mark('q2'); t.pit(380); t.flat(260).mark('q3'); t.pit(460); t.flat(400).mark('sp6').flat(300).down(1000,120).mark('fin').flat(1300); return t; },
+    .mark('q1'); t.pit(280); t.flat(320).mark('q2'); t.pit(330); t.flat(320).mark('q3'); t.pit(380); t.flat(400).mark('sp6').flat(300).down(1000,120).mark('fin').flat(1300); return t; },
   build(M){ spring(300); spring(M.sp0); GL(500,1100,5); at(M.p1-300,()=>story('air'));
     const span=(x,w,n,ups)=>{ const by=gY(x); for(let i=0;i<n;i++){ const xx=x+w*(i+1)/(n+1), up=ups[i%ups.length]; orb(xx,up,30,{float:true,y:by-up-12,friend:i===((n/2)|0)?1:0}); } GA(x,x+w,Math.max(3,n+1),220,60,by); };
-    span(M.p1,340,2,[120,150]); spring(M.sp1); soldier(M.sp1+300,{range:20});
-    span(M.p2,480,3,[130,170,140]); cage(M.p2+240,360,{y:gY(M.p2)-360}); spring(M.sp2);
-    span(M.p3,620,4,[130,180,150,190]); rocks.push({x:M.p3+300,y:gY(M.p3)+10,w:90,h:30}); spring(M.sp3); soldier(M.sp3+300,{range:20});
-    span(M.p4,760,5,[140,190,160,200,150]); rocks.push({x:M.p4+360,y:gY(M.p4)+20,w:70,h:30}); cage(M.p4+380,330,{y:gY(M.p4)-330}); spring(M.sp4);
+    span(M.p1,320,2,[120,150]); spring(M.sp1); soldier(M.sp1+300,{range:20});
+    span(M.p2,420,3,[130,170,140]); cage(M.p2+210,300,{y:gY(M.p2)-300}); spring(M.sp2);
+    span(M.p3,500,3,[130,170,150]); rocks.push({x:M.p3+205,y:gY(M.p3)+10,w:90,h:30}); spring(M.sp3); soldier(M.sp3+300,{range:20});
+    span(M.p4,580,4,[140,180,160,190]); rocks.push({x:M.p4+260,y:gY(M.p4)+20,w:70,h:30}); cage(M.p4+290,290,{y:gY(M.p4)-290}); spring(M.sp4);
     cluster(M.sp4+500,true); GL(M.sp4+200,M.sp4+1200,6);
     // 대협곡
     launcher(M.cn+300,64,-48,1900); GA(M.cnp+80,M.cnl-80,10,330,200,gY(M.cnp)); ringArc(M.cnp+300,5,300,90,170); cage(M.cnp+650,520,{y:gY(M.cnp)-520}); orb(M.cnp+950,300,30,{float:true,y:gY(M.cnp)-312,friend:1});
-    spring(M.sp5); foeW(3,M.sp5+200,0); foeW(3,M.q2+420,1); foeW(3,M.q3+520,2);
+    spring(M.sp5); foeW(3,M.sp5+200,0);   // 징검다리의 좁은 발판 위에는 적을 두지 않는다
     // 징검다리
-    span(M.q1,300,2,[120,150]); spring(M.q2-140); span(M.q2,380,2,[130,160]); spring(M.q3-140); span(M.q3,460,3,[130,170,150]); spring(M.sp6); dashPad(M.sp6+160,180); GA(M.sp6+200,M.fin,8,50,30); foeW(3,M.fin+300,3); cluster(M.fin+800,true); }
+    span(M.q1,280,2,[120,150]); spring(M.q2-160); span(M.q2,330,2,[130,160]); spring(M.q3-160); span(M.q3,380,2,[130,160]); spring(M.sp6); dashPad(M.sp6+160,180); GA(M.sp6+200,M.fin,8,50,30); foeW(3,M.fin+300,3); cluster(M.fin+800,true); }
 });
 
 defStage('s34',{en:'Falling Bridge',ko:'무너지는 다리'},{
-  terrain(){ const t=TB(560); t.flat(900).mark('sp0').flat(300).mark('ch').down(1400,150).flat(300).down(1400,150).mark('sp1').flat(300).down(1500,160).flat(400).sc(['collapse','smashdown','crumble2','ledges3']).mark('end').flat(300).mark('trap').flat(900).mark('sp2').flat(400).up(500,60).flat(600)
+  // 1-4와 다른 전개: 얼음 구슬 비탈을 미끄러져 내려가다 발판이 무너지는 다리를 건넌다. 굴러오는 바위는 없다
+  terrain(){ const t=TB(560); t.flat(900).mark('sp0').flat(300).mark('ch').down(1200,150).mark('m1').flat(200).down(900,170).flat(300).mark('sp1').flat(500)
+    .mark('br').flat(300); t.pit(1300); t.flat(420).mark('sp1b').flat(200).mark('m2').down(1100,180).flat(300).sc(['ledges3']).mark('end').flat(300).mark('trap').flat(900).mark('sp2').flat(400).up(500,60).flat(600)
     // 다리 너머: 구슬 언덕을 넘어 마을로
     .mark('h1').waves(2,1100,90).mark('sp3').flat(300).down(1300,170).mark('fin').flat(1300); return t; },
   build(M){ spring(300); spring(M.sp0); GL(500,1100,5);
-    chase('wave',M.ch,M.end,{v:560,acc:10,vmax:820,lag:950});
-    let x=M.ch+500; for(let i=0;i<10;i++,x+=380){ if(i%3===0) wick(x,-1,{range:10}); else if(i%3===1) block(x,52,66); else orb(x,120,30); }
-    GL(M.ch+200,M.end,14); spring(M.sp1); hid(M.sp1+900,360); orb(M.sp1+800,200,30);
+    chase('wave',M.ch,M.end,{v:480,acc:8,vmax:700,lag:1100});
+    // 얼음 비탈: 미끄러지며 박자에 맞춰 왁스를 깬다
+    zone('ice',M.m1,M.m1+900); let x=M.ch+500; for(let i=0;i<7;i++,x+=360){ if(i%3===2) orb(x,120,30); else block(x,52,64); }
+    GL(M.ch+200,M.sp1,12); spring(M.sp1);
+    // 무너지는 다리: 판자를 밟으면 뒤에서부터 떨어진다. 가운데 흔들 발판에서 한 번 숨을 고른다
+    { const a=M.br+300, ey=gY(a-12); plankBridge(a+2,a+560,ey); plat(a+680,ey,190,{ax:50,per:3}); plankBridge(a+930,a+1298,ey); GA(a+60,a+1240,11,60,20,ey); orb(a+775,170,28,{float:true,y:ey-170,friend:1}); }
+    spring(M.sp1b); zone('ice',M.m2,M.m2+1100); hid(M.m2+520,330); GL(M.m2+100,M.m2+1000,8); roller(M.m2+1250);
     at(M.trap,()=>captureHero(M.trap)); spring(M.sp2); cluster(M.sp2+600); GL(M.sp2+200,M.sp2+1100,6);
     chute(M.h1+60,1.8,6,120); for(let i=0;i<4;i++) foeW(3,M.h1+350+i*480,i); GA(M.h1,M.h1+2200,12,60,40); spring(M.sp3); dashPad(M.sp3+180,180); GA(M.sp3+300,M.fin,8,50,30); hid(M.fin+300,0); thick(M.fin+300,90,110,2,{friend:0}); cluster(M.fin+900,true); }
 });
