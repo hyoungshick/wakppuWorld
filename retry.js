@@ -50,11 +50,32 @@ drawMechBack=(function(_d){ return function(x0,x1){ _d(x0,x1); const x=RETRY.cp;
   ctx.strokeStyle='#5b4a44'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-58); ctx.stroke();
   ctx.fillStyle='#9fe3cf'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(1,-58); ctx.quadraticCurveTo(18,-56+w*0.4,34,-47+w); ctx.quadraticCurveTo(18,-42+w*0.4,1,-36); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle='#fffaf2'; ctx.beginPath(); ctx.arc(0,-60,4.5,0,TAU); ctx.fill(); ctx.stroke(); ctx.restore(); }; })(drawMechBack);
-// ───────── 속살로 막혔을 때: 껍질이 없으면 왁스를 못 깨므로, 앞으로 못 나아간 채 14초가 지나면 "샘에서 다시 시작" 버튼을 띄운다.
-// (원래 버튼은 거의 제자리에 8초 머물 때만 떴다. 벽 앞에서 뛰고 구르며 애쓰는 동안에는 뜨지 않았다.)
-const STUCK={maxX:-1e9,t:0,run:-1};
+// ───────── "샘에서 다시 시작"을 써야 할 때 알려 준다
+// 막힌 이유를 짚어 말풍선으로 알려 주고, 버튼을 띄워 반짝이게 한다. 같은 막힘에는 한 번만 말한다.
+//  1) 속살인데 바로 앞을 왁스가 막고 있다: 속살은 왁스를 깰 수 없다 → 4초 만에 알린다
+//  2) 속살로 14초 동안 앞으로 못 나아갔다
+//  3) 껍질로 10초 동안 앞으로 못 나아갔다(구덩이 아래, 틈에 끼임 등)
+Object.assign(I18N.ko,{stuckWax:'껍질이 없으면 왁스를 깰 수 없어. 오른쪽 위 "샘에서 다시 시작"을 눌러 껍질을 입고 와!',stuckFlesh:'길이 막혔다면 오른쪽 위 "샘에서 다시 시작"을 눌러 봐.',stuckShell:'움직일 수 없다면 오른쪽 위 "샘에서 다시 시작"을 눌러 봐.'});
+Object.assign(I18N.en,{stuckWax:'Bare jelly can\'t break wax. Tap "Back to Spring" at the top right to get a shell!',stuckFlesh:'Stuck? Tap "Back to Spring" at the top right.',stuckShell:'Can\'t move on? Tap "Back to Spring" at the top right.'});
+{ const st=document.createElement('style'); st.textContent='#bRescue.call{animation:rescueCall .9s ease-in-out infinite;box-shadow:0 0 0 4px rgba(255,190,70,.55)}@keyframes rescueCall{50%{transform:scale(1.12)}}'; document.head.appendChild(st); }
+const STUCK={maxX:-1e9,t:0,run:-1,said:false};
+function stuckWaxAhead(){ const q=drops.length?drops.reduce((a,b)=>b.m>a.m?b:a):null; if(!q) return false;
+  const W=waxes.filter(o=>o.alive&&o.type!=='plate'&&o.type!=='soldier'&&o.type!=='ibox'&&!o.boss), hw=o=>o.round?o.r:(o.w||0)/2, hh=o=>o.round?o.r:(o.h||0)/2;
+  for(const dir of [1,-1]){ for(const o of W){ const d=dir>0?(o.x-hw(o))-(q.x+q.r):(q.x-q.r)-(o.x+hw(o)); if(d<-20||d>140) continue; if(!(o.y+hh(o)>q.y-q.r-10&&o.y-hh(o)<q.y+q.r+10)) continue;
+      // 이 왁스와 같은 기둥(위로 쌓인 것 포함)이 속살이 뛰어넘을 수 없을 만큼 높은가
+      const top=Math.max(...W.filter(v=>Math.abs(v.x-o.x)<hw(o)+10).map(v=>gY(v.x)-(v.y-hh(v)))); if(top>200) return true; } }
+  return false; }
+function stuckCall(key){ if(STUCK.said) return; STUCK.said=true; rescueEl.hidden=false; rescueEl.classList.add('call'); showNote(tr(key),5500); if(AC){ const t=AC.currentTime; bell(7,t,0.08); bell(4,t+0.12,0.07); } }
+rescueEl.addEventListener('click',()=>rescueEl.classList.remove('call'));
 drawHUD=(function(_h){ return function(dt){ const r=_h.apply(this,arguments);
-  if(!LV||!LV.exit||LV.boss||titleOn||paused||stage.cleared||state!=='flesh'||(MECH.chase&&MECH.chase.active&&!MECH.chase.done)){ STUCK.t=T; STUCK.maxX=state==='flesh'?Math.max(STUCK.maxX,focus().x):-1e9; return r; }
-  const x=focus().x; if(STUCK.run!==RUN){ STUCK.run=RUN; STUCK.maxX=-1e9; } if(x>STUCK.maxX+150){ STUCK.maxX=x; STUCK.t=T; }
-  if(T-STUCK.t>14&&rescueEl.hidden) rescueEl.hidden=false;
+  const off=!LV||!LV.exit||LV.boss||titleOn||paused||stage.cleared||(state!=='flesh'&&state!=='shell')||(MECH.chase&&MECH.chase.active&&!MECH.chase.done);
+  if(STUCK.run!==RUN){ STUCK.run=RUN; STUCK.maxX=-1e9; STUCK.t=T; STUCK.said=false; rescueEl.classList.remove('call'); }
+  if(off){ STUCK.t=T; return r; }
+  const x=focus().x; if(x>STUCK.maxX+150){ STUCK.maxX=x; STUCK.t=T; STUCK.said=false; rescueEl.classList.remove('call'); }
+  const idle=T-STUCK.t;
+  const wax=state==='flesh'&&stuckWaxAhead();
+  if(state==='flesh'){ if(idle>4&&wax) stuckCall('stuckWax'); else if(idle>14) stuckCall('stuckFlesh'); }
+  else if(idle>10) stuckCall('stuckShell');
+  // 원래 규칙(거의 제자리에 8초)으로 버튼이 먼저 떴어도 이유를 함께 알려 준다
+  if(!rescueEl.hidden&&!STUCK.said&&idle>6) stuckCall(wax?'stuckWax':state==='flesh'?'stuckFlesh':'stuckShell');
   return r; }; })(drawHUD);
