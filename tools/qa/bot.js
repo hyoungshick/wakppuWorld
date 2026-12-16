@@ -2,10 +2,22 @@
 const { chromium } = (()=>{ try{ return require('playwright'); }catch(_){ return require('/opt/npm-tools/node_modules/playwright'); } })();
 (async()=>{ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
   const pg=await b.newPage({viewport:{width:844,height:390}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
-  await pg.goto('file://'+require('path').resolve(__dirname,'../../index.html')+'?unlock=1'); await pg.waitForTimeout(500);
+  const url='file://'+require('path').resolve(__dirname,'../../index.html')+'?unlock=1';
+  const seed=Number(process.env.QA_SEED||81435)>>>0;
+  // 매 조합을 같은 초기 상태에서 시작한다. 실제 프레임 대신 아래의 120Hz step만 진행한다.
+  await pg.addInitScript(initial=>{
+    localStorage.clear();
+    window.requestAnimationFrame=()=>0;
+    let v=initial;
+    Math.random=()=>{ v=(Math.imul(v,1664525)+1013904223)>>>0; return v/4294967296; };
+  },seed);
+  await pg.goto(url);
+  let first=true;
   const ids=process.argv[2]?process.argv[2].split(','):await pg.evaluate(()=>__g.ORDER.flat().filter(i=>i[0]==='s'));
   const skills=(process.argv[3]||'1,2').split(',').map(Number);
   for(const id of ids) for(const skill of skills){
+    if(!first) await pg.reload();
+    first=false;
     const r=await pg.evaluate(([id,skill])=>{ const g=window.__g; beatNow=()=>T/BEAT; g.startLevel(id); if(id==='s11') g.breakOut(); const L=g.LV;
       const body=()=>g.state==='shell'?g.ball:(g.drops[0]||g.ball);
       let t=0,cd=0,mode='roll',mt=0,lastX=0,lastT=0,resp=0,prev='',stuck=[],maxX=0,bursts=0,wj=0;
@@ -19,8 +31,8 @@ const { chromium } = (()=>{ try{ return require('playwright'); }catch(_){ return
             // 앞의 낮은 틈이나 높은 벽: 껍질이면 터뜨린다
             if(g.state==='shell'&&L.burst&&cd<=0){ for(const k of g.rocks){ const dx=k.x-f.x; if(dx<-10||dx>230) continue; const top=k.y, bot=k.y+k.h, gy=g.gY(k.x);
                 const low=!!k.low; if(k.pan||k.gate) continue; const tall=!k.key&&!k.bgate&&!k.gate&&!k.pan&&!k.candle&&top<gy-200&&bot>gy-20&&k.h<1400; const stick=g.MECH.sticky.includes(k);
-                if((tall&&(stick||g.MECH.sticky.some(s=>Math.abs(s.x-k.x)<80)))){ if(g.press) g.up(); g.burstShell(false); bursts++; cd=60; break; } } }
-            if(!g.press) g.hold(f.x+150); g.press.wx=f.x+150;
+                if((tall&&(stick||g.MECH.sticky.some(s=>Math.abs(s.x-k.x)<80)))){ if(g.press) g.up(); startSelfBurst(); bursts++; cd=60; break; } } }
+            if(!g.press) g.hold(f.x+150); if(g.press) g.press.wx=f.x+150;
             let ob=null; for(const o of g.waxes){ if(!o.alive||o.type==='plate'||o.boss)continue; const dx=o.x-f.x; if(dx>60&&dx<(skill===2?420:300)&&(!ob||dx<ob.x-f.x))ob=o; }
             let wallAhead=false; for(const k of g.rocks){ const dx=k.x-f.x; if(dx>20&&dx<200&&k.y<f.y&&k.y>f.y-420&&!k.low&&k.h<1400) wallAhead=true; }
             if(cd<=0&&f.gT<0.05&&((ob)||wallAhead||(t-lastT>120*2.5&&Math.abs(f.x-lastX)<60))){ mode='charge'; mt=0; g.up(); g.hold(f.x+(ob&&ob.float?70:(wallAhead?150:110))); }
@@ -32,5 +44,10 @@ const { chromium } = (()=>{ try{ return require('playwright'); }catch(_){ return
         if(g.state==='respawn'&&prev!=='respawn') resp++; prev=g.state; }
       return {st:g.state+(g.drops[0]&&g.drops[0].stick?'+stick':'')+' sz'+curSize()+' mode:'+mode+' y'+Math.round(focus().y)+' gy'+Math.round(gY(focus().x))+' wg'+WG.meter,id,skill,cleared:g.stage.cleared,sec:Math.round(t/120),x:Math.round(body().x),maxX:Math.round(maxX),exit:L.exit,resp,bursts,wj,hidden:g.stage.hidden,size:g.stage.maxSize,broken:g.stats.broken,stuck:[...new Set(stuck)].slice(0,10)};
     },[id,skill]);
-    console.log(JSON.stringify(r)); }
-  console.log('ERR',errs.slice(0,5)); await b.close(); })();
+    console.log(JSON.stringify({...r,seed}));
+    if(!r.cleared||errs.length){
+      process.exitCode=1;
+      console.error('확인 필요',id,'skill',skill,'seed',seed,errs.splice(0,errs.length).slice(0,5));
+    }
+  }
+  await b.close(); })();

@@ -542,5 +542,73 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...keys);
+  // 29. A complete key press between frames must survive exactly one poll.
+  const shortKeys=await pg.evaluate(()=>{
+    const bad=[], send=(type,key,code)=>window.dispatchEvent(new KeyboardEvent(type,{key,code,cancelable:true}));
+    __g.startLevel('s12'); gpRead();
+    for(const [key,code,field] of [['x','KeyX','x2'],[' ','Space','a'],['Backspace','Backspace','b'],['ArrowRight','ArrowRight','x']]){
+      send('keydown',key,code); send('keyup',key,code);
+      if(!gpRead()[field]||gpRead()[field]) bad.push('short key lost or repeated '+code);
+    }
+    send('keydown','x','KeyX'); send('keyup','x','KeyX');
+    window.dispatchEvent(new Event('blur'));
+    if(gpRead().x2) bad.push('queued pop survived focus loss');
+    setPause(false);
+    const el=id=>document.getElementById(id);
+    openMap(1);
+    const card=el('mCard');
+    card.hidden=false;
+    send('keydown','Escape','Escape');
+    if(!card.hidden||el('map').hidden||paused) bad.push('Escape did not close only the stage card');
+    card.hidden=false;
+    send('keydown','Backspace','Backspace'); send('keyup','Backspace','Backspace');
+    const s=gpRead(); gpMenu(card,s,{b:s.b},1/60);
+    if(!card.hidden||el('map').hidden) bad.push('short back did not return to map');
+    card.hidden=true;
+    return bad;
+  });
+  R.fail.push(...shortKeys);
+  // 30. The lower skyline route must still work after either foe strips the shell.
+  const skyline=await pg.evaluate(()=>{
+    const bad=[]; let count=0;
+    for(const id of ORDER.flat().filter(i=>i[0]==='s')){
+      __g.startLevel(id);
+      for(const scene of LV.M?.scenes||[]){
+        if(scene.k!=='skyline') continue;
+        count++;
+        const inside=o=>o.x>scene.x0&&o.x<scene.x1;
+        const walls=waxes.filter(o=>inside(o)&&o.type==='thick').sort((a,b)=>a.x-b.x);
+        const wall=walls.at(-1), platforms=PLATS.filter(inside);
+        for(const o of walls) for(const p of platforms){
+          if(p.x>=o.x+o.w/2||p.x+p.w<=o.x-o.w/2) continue;
+          if(o.y-o.h/2-(p.y+p.h)<dropR(20)*2) bad.push(id+' skyline gap too small at '+o.x);
+        }
+        const end=Math.max(...platforms.map(k=>k.x+k.w));
+        if(!wall||!Number.isFinite(end)||wall.x-wall.w/2<end+dropR(20)*2) bad.push(id+' skyline exit blocked');
+        for(const [from,to] of [[1930,2280],[2680,3080]]){
+          const spring=springs.find(s=>s.rescue&&s.x>scene.x0+from&&s.x<scene.x0+to);
+          if(!spring){ bad.push(id+' skyline missing recovery after '+from); continue; }
+          const cp=lastSp;
+          toShell(spring.x,19); burstShell(true,ball.x,ball.y);
+          for(let i=0;i<70;i++) step(STEP);
+          if(state!=='shell'||!spring.used||lastSp!==cp) bad.push(id+' wrong skyline recovery after '+from);
+        }
+      }
+    }
+    if(count<8) bad.push('expected eight skyline routes');
+    return bad;
+  });
+  R.fail.push(...skyline);
+  // 31. The bot must advance the entire game, including time-limited items.
+  const simulation=await pg.evaluate(()=>{
+    const bad=[];
+    __g.startLevel('s34');
+    if(__g.step!==step) bad.push('QA step differs from gameplay');
+    ITEM.act.wing=1;
+    for(let i=0;i<180;i++) __g.step(STEP);
+    if(ITEM.act.wing) bad.push('wing timer frozen during QA');
+    return bad;
+  });
+  R.fail.push(...simulation);
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();
