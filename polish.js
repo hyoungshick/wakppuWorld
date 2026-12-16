@@ -40,7 +40,7 @@ function goalsHTML(id,live){ const L=LEVELS[id], b=stBits(id), here=live&&LV&&LV
 #map .ln2{transform:rotate(0deg)}
 #map .nd2 .nm{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font:800 11px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#5d4f58;background:rgba(255,252,246,.85);border-radius:9px;padding:2px 7px}
 #map .nd2{position:relative}
-#stog button span{white-space:nowrap}
+#stog button span{white-space:normal;word-break:keep-all;line-height:1.15;text-align:center;padding:0 3px;max-width:100%}
 `; document.head.appendChild(st); }
 const goalEl=document.createElement('div'); goalEl.id='goalcard'; document.body.appendChild(goalEl);
 let goalTok=0;

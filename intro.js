@@ -39,8 +39,8 @@ function introSeen(k){ return !!(PROG.seen&&PROG.seen['i_'+k]); }
 function introScan(){ const f=focus(); for(const it of ITEMS){ if(introSeen(it.k)) continue; let best=null;
     for(const p of it.f()){ const dx=p.x-f.x; if(dx<-80||dx>620||Math.abs(p.y-f.y)>360) continue; if(!best||Math.abs(dx)<Math.abs(best.x-f.x)) best=p; }
     if(best) return {it,p:best}; } return null; }
-Object.assign(I18N.en,{inNew:'NEW',inNewMon:'NEW MONSTER',inReset:'Show tips again',inResetDone:'Tips will show again'});
-Object.assign(I18N.ko,{inNew:'처음 보는 것',inNewMon:'새 몬스터',inReset:'도움말 다시 보기',inResetDone:'도움말을 처음부터 다시 보여 줄게'});
+Object.assign(I18N.en,{inNew:'NEW',inNewMon:'NEW MONSTER',inReset:'Tips again',inResetDone:'Tips will show again'});
+Object.assign(I18N.ko,{inNew:'처음 보는 것',inNewMon:'새 몬스터',inReset:'도움말 다시',inResetDone:'도움말을 처음부터 다시 보여 줄게'});
 // 상용 게임처럼 흐름을 끊지 않는다: 게임은 멈추지 않고, 나타나는 순간만 잠깐 느려진다.
 // 오른쪽 위에 그 물건을 잘라 낸 그림과 이름, 다루는 법을 띄우고, 읽을 시간(글자 수로 계산)이 지나면 저절로 사라진다. 눌러서 먼저 닫을 수도 있다.
 { const ov=document.createElement('div'); ov.id='intro'; ov.hidden=true; ov.innerHTML='<div class="thumb"></div><div class="txt"><span class="tag"></span><b></b><span class="tx"></span></div><i class="bar"></i>'; document.body.appendChild(ov);

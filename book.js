@@ -92,13 +92,14 @@ const BOOKS={
 for(const p of BOOKS.end){ p.en=ENDING.en[p.line]; p.ko=ENDING.ko[p.line]; }
 // 짧은 판: 게임을 시작할 때와 끝낼 때는 세 컷만 큰 글씨로 빠르게 보여 준다. 긴 그림책은 설정의 '이야기'에서 볼 수 있다
 const QK=(src,en,ko)=>({en,ko,draw:src.draw,quick:1});
-BOOKS.intro=[QK(BOOKS.open[0],'Mallang Village, where everyone had a song.','누구나 자기만의 노래를 부르던 말랑이 마을.'),
-  {en:'Then the Great Candle poured wax over everyone. They hardened, and their faces turned scary.',ko:'어느 날 큰 초가 쏟아부은 왁스에 모두 굳어 버렸고, 얼굴도 무섭게 변했어.',quick:1,draw:t=>{ const u=U(); bkSky('#d9c6e0','#e9d6dc','#f4e6dc'); bkHills(H*0.66,'#dccbd8',16*u,0.006,0);
+BOOKS.intro=[QK(BOOKS.open[0],'Long ago in the Mallang land, every name had its own little song.','옛날 말랑이 나라에서는 이름마다 저만의 짧은 노래가 있었어.'),
+  QK(BOOKS.open[2],'But the Great Candle grew afraid of burning down, and began to gather all the wax in the land.','그런데 타서 작아지는 게 무서워진 큰 초가 온 나라의 왁스를 긁어모으기 시작했어.'),
+  {en:'Every Mallang the wax covered hardened, forgot its name, and wore a scary face.',ko:'왁스에 덮인 말랑이들은 딱딱하게 굳어 이름을 잊었고, 얼굴도 무섭게 변했어.',quick:1,draw:t=>{ const u=U(); bkSky('#d9c6e0','#e9d6dc','#f4e6dc'); bkHills(H*0.66,'#dccbd8',16*u,0.006,0);
      ctx.save(); ctx.translate(W/2,H*0.34); ctx.scale(0.38*u,0.38*u); bkCandle(0,0,1,{layers:3}); ctx.restore();
      for(let i=0;i<9;i++){ const x=W*(0.1+i*0.1), k=Math.max(0,Math.min(1,(t-0.25-i*0.08)*1.6)), y=H*0.56+(i%2)*10*u;
        ctx.fillStyle='rgba(243,228,206,.9)'; ctx.beginPath(); ctx.ellipse(x,H*0.3+k*(y-H*0.3),9*u,13*u,0,0,TAU); ctx.fill();
        if(k>=1) bkMallang(x,y,24*u,'#e4d8c6',{shell:true,face:'angry'}); else bkMallang(x,y,24*u,FRIENDC[i%7],{face:'happy'}); } }},
-  {en:'Chorong was sealed in wax too. Only Chorong\'s shell still had a small crack. Wake up and save your friends.',ko:'초롱이도 왁스 속에 갇혀 버렸어. 그런데 초롱이 껍질에만 작은 금이 하나 남아 있었지. 어서 깨어나 친구들을 구하자.',quick:1,draw:t=>{ const u=U(); bkSky('#e9dcef','#f3e6ea','#fbf1e6'); bkHills(H*0.66,'#e6d6e2',16*u,0.006,0);
+  {en:'One little Mallang was sealed too. Its name slipped out through a crack, but it stayed awake. Let\'s go save our friends.',ko:'작은 말랑이 하나도 왁스 속에 갇혔어. 이름은 금 사이로 새어 나갔지만 아직 깨어 있었지. 이제 친구들을 구하러 가자.',quick:1,draw:t=>{ const u=U(); bkSky('#e9dcef','#f3e6ea','#fbf1e6'); bkHills(H*0.66,'#e6d6e2',16*u,0.006,0);
      for(let i=0;i<10;i++){ if(i===4||i===5) continue; const x=W*(0.06+i*0.098), y=H*0.6+(i%2)*10*u; bkMallang(x,y,22*u,'#e4d8c6',{shell:true,face:'angry'}); }
      // 왁스가 떨어져 초롱이를 덮고, 게임 첫 장면과 같은 네모난 왁스 덩어리가 된다
      const x=W/2, y=H*0.42, k=Math.max(0,Math.min(1,(t-0.2)/0.9));
@@ -156,6 +157,17 @@ startEnding=function(B){ B.phase='ending'; B.t=0; PROG.ended=true; saveProg(); i
   playSting('bgm_ending',true); if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.5); say('wow',true); MECH.ending={t:0,step:()=>{},draw:()=>{},screen:()=>{}};
   setTimeout(()=>playBook('outro',()=>showEndCard()),1600); };
 // 설정에서 이야기 다시 보기
-{ const st=document.getElementById('stog'); const b=document.createElement('button'); b.id='s_bStory'; b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z" fill="none" stroke="#5d554b" stroke-width="2" stroke-linejoin="round"/></svg><span></span>'; st.appendChild(b);
-  const sync=()=>{ b.querySelector('span').textContent=tr('story'); }; sync(); const _al=applyLang; applyLang=function(){ _al(); sync(); };
-  b.onclick=()=>{ audioInit(); document.getElementById('settings').hidden=true; titleEl.hidden=true; playBook('open',()=>{ if(PROG.ended) playBook('end',()=>{ titleEl.hidden=false; }); else titleEl.hidden=false; }); }; }   // 엔딩을 본 뒤에는 엔딩 그림책까지 이어서 보여 준다
+// 설정의 그림책 버튼은 없앴다. 이야기는 처음 시작할 때의 데모 하나로 합쳤다. 그 자리에는 완전 초기화를 둔다
+Object.assign(I18N.en,{resetAll:'Reset all',resetQ:'Erase all progress and start over?',resetYes:'Erase',resetNo:'Cancel'});
+Object.assign(I18N.ko,{resetAll:'처음부터',resetQ:'모든 기록을 지우고 처음부터 할까요?',resetYes:'지우기',resetNo:'취소'});
+{ const st=document.getElementById('stog'); const b=document.createElement('button'); b.id='s_bReset'; b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="#5d554b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>'; st.appendChild(b);
+  const sync=()=>{ b.querySelector('span').textContent=tr('resetAll'); }; sync(); const _al=applyLang; applyLang=function(){ _al(); sync(); };
+  b.onclick=()=>{ const ov=document.createElement('div'); ov.id='resetq';
+    ov.innerHTML='<div class="box"><p></p><div class="rqb"><button class="rqno"></button><button class="rqyes"></button></div></div>';
+    ov.querySelector('p').textContent=tr('resetQ'); ov.querySelector('.rqno').textContent=tr('resetNo'); ov.querySelector('.rqyes').textContent=tr('resetYes');
+    document.body.appendChild(ov); ov.querySelector('.rqno').onclick=()=>ov.remove();
+    ov.querySelector('.rqyes').onclick=()=>{ try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.indexOf('wakppu')===0&&k!=='wakppu.lang') ks.push(k); } ks.forEach(k=>localStorage.removeItem(k)); }catch(_){ } location.reload(); }; }; }
+{ const st=document.createElement('style'); st.textContent=`#resetq{position:fixed;inset:0;z-index:60;background:rgba(60,40,30,.35);display:flex;align-items:center;justify-content:center}
+#resetq .box{background:#fffaf2;border-radius:22px;padding:22px 24px 18px;max-width:300px;box-shadow:0 6px 0 rgba(120,100,80,.25);text-align:center;font:600 16px system-ui,sans-serif;color:#5d554b}
+#resetq .rqb{display:flex;gap:10px;justify-content:center;margin-top:14px}#resetq button{border:0;border-radius:14px;padding:10px 18px;font:700 15px system-ui,sans-serif;background:#f1e8db;color:#5d554b}
+#resetq button.rqyes{background:#f08ca0;color:#fff}`; document.head.appendChild(st); }
