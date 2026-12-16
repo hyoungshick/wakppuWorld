@@ -5,7 +5,7 @@ Object.assign(I18N.ko,{perfectJ:'완벽!',greatJ:'좋아!',feverT:'피버!',chal
 
 // ───────── 스테이지 기록
 const GSX={maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0};
-{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0}); FV.on=false; FV.armed=true; FV.t=0; _ll(id); placeHidden(LEVELS[id]); }; }
+{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0}); FV.on=false; FV.armed=true; FV.t=0; JUDGE.length=0; _ll(id); placeHidden(LEVELS[id]); }; }
 // ───────── 스테이지별 특별 도전(세 번째 도장 자리였던 크기 20을 대신한다)
 const L2c=(en,ko)=>({en,ko});
 const CHAL={
