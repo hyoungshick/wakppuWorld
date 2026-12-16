@@ -90,7 +90,7 @@ bpRedef('b1',M=>{ spring(300); spring(3300); GL(600,1000,4); GL(2600,3000,4);
       bpFlash(g); if(B.ph==='eye'&&B.t>0.6) bpGlow(g.x,g.y,g.r+16,(B.t-0.6)/0.5);
       ctx.restore(); }};
   for(const p of balloons) p.onHit=(b,h)=>{ if(B.dead||B.ph!=='air') return 'done'; const J=bpJ(b,h);
-    if(J>240&&(h.ny>0.15||J>420)){ bpBreak(B,p,false); solid(b,h,0.5); b.vy=Math.min(b.vy,-380); sndBoing(1); return 'done'; } return bpNope(p,b,h); };
+    if(J>160){ bpBreak(B,p,false); solid(b,h,0.5); b.vy=Math.min(b.vy,-380); sndBoing(1); return 'done'; } return bpNope(p,b,h); };
   gon.onHit=(b,h)=>{ solid(b,h,0.5); sndTock(1); return 'done'; };
   shield.onHit=(b,h)=>{ if(B.dead) return 'done'; const J=bpJ(b,h); if(B.ph!=='air'&&J>600){ bpBreak(B,shield,false); solid(b,h,0.6); b.vy=Math.min(b.vy,-500); return 'done'; } return B.ph==='charge'?bpOuch(b,h):bpNope(shield,b,h); };
   gen.onHit=(b,h)=>{ if(B.dead) return 'done'; const J=bpJ(b,h); if(B.ph==='air'||B.ph==='fall') return bpNope(gen,b,h);
@@ -98,7 +98,7 @@ bpRedef('b1',M=>{ spring(300); spring(3300); GL(600,1000,4); GL(2600,3000,4);
     if(open&&J>(B.ph==='dizzy'?180:260)){ gen.hp--; bpCrack(B,gen,b,h); solid(b,h,0.75); b.vy=Math.min(b.vy,-520); if(gen.hp<=0){ bossHit(B,gen.x,gen.y,true); bossDefeat(B,'sparkle'); } else if(B.ph!=='dizzy'){ B.ph='eye'; B.t=-0.4; gen.x+=(Math.sign(gen.x-b.x)||1)*60; } else { B.ph='eye'; B.t=0; bpTele(1.1); } return 'done'; }
     return B.ph==='charge'?bpOuch(b,h):bpNope(gen,b,h); };
   // 조준 예측이 실제 판정과 같은 규칙을 쓰도록: ok 깨짐 / weak 힘이 모자람 / guard 막힘 / hurt 내가 다침
-  for(const p of balloons) p.can=(J,h)=>B.ph!=='air'?'guard':(J>240&&(h.ny>0.15||J>420))?'ok':'weak';
+  for(const p of balloons) p.can=(J,h)=>B.ph!=='air'?'guard':J>160?'ok':'weak';
   gon.can=()=>'guard';
   shield.can=J=>B.ph==='air'?'guard':J>600?'ok':B.ph==='charge'?'hurt':'weak';
   gen.can=(J,h,b)=>{ if(B.ph==='air'||B.ph==='fall') return 'guard'; const back=Math.sign(b.x-gen.x)!==B.side, open=B.ph==='dizzy'||!shield.alive||back; if(!open) return B.ph==='charge'?'hurt':'guard'; return J>(B.ph==='dizzy'?180:260)?'ok':'weak'; };

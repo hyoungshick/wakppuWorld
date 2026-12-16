@@ -12,7 +12,7 @@ for(let i=ITEMS.length-1;i>=0;i--) if(ITEMS[i].k==='heart') ITEMS.splice(i,1);
 let DMG=1;
 const FOE_DMG={spiky:2,stomper:2,ghost:2,bomber:2,guard:1,grunt:1,hopper:1,snail:1,roller:1,flyer:1,cannon:1,thrower:1};
 // 피해 처리 순서: 1 무적이면 끝 → 2 비눗방울 코팅이면 통째로 막고 끝 → 3 세기만큼 금 → 4 금 모양 → 5 소리와 진동(원래 처리)
-hurtShell=(function(_h){ return function(nx,ix,iy){ const d=DMG; DMG=1; const b=ball;
+hurtShell=(function(_h){ return function(nx,ix,iy){ const d=(LV&&LV.boss&&DMG<2)?2:DMG; DMG=1;   /* 보스의 공격은 모두 두 칸 */ const b=ball;
   if(b.inv>0||b.shield) return _h(nx,ix,iy);
   if(d>1){ const extra=Math.min(2-b.cracks,d-1); const a=ix!==undefined?Math.atan2(iy-b.y,ix-b.x)-b.ang:rnd(TAU);
     for(let i=0;i<extra;i++){ b.crk.push(mkCrack(a+(i+1)*0.9,true)); } b.cracks+=Math.max(0,extra); }
@@ -49,3 +49,5 @@ sparkleDash=function(){ const b=ball; if(COMPID!=='sparkle'||state!=='shell'||b.
   if(AC){ const q=AC.currentTime; tone(q,0.16,'square',520,1040,0.05); bell(7,q,0.12); bell(11,q+0.05,0.1); } vib(12); return true; };
 TRAIT.sparkle.name={en:'Double jump',ko:'이중 점프'};
 TRAIT.sparkle.desc={en:'Light and quick. Tap once in the air to jump again.',ko:'가볍고 날쌔다. 공중에서 한 번 더 누르면 한 번 더 뛴다.'};
+// 쓴 샘은 흐려져서 다시 쓸 수 없음을 보여 준다(되살아나는 자리로는 그대로 쓰인다)
+drawSpring=(function(_d){ return function(s){ if(!s.used) return _d(s); ctx.save(); ctx.globalAlpha*=0.45; _d(s); ctx.restore(); }; })(drawSpring);

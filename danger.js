@@ -14,6 +14,7 @@ function placeDanger(id){ let kind=''; const m=/^s(\d)(\d)$/.exec(id||''); if(!m
       if(k.h<1400&&!k.plat&&!k.plank&&!k.house&&k.x>x-200&&k.x<x+1800&&gY(k.x+k.w/2)-k.y>150) return true; }   // 높은 벽 앞: 껍질이 깨지면 넘지 못한다
     if(MECH.sticky) for(const q of MECH.sticky) if(q.x!=null&&q.x>x-200&&q.x<x+1800) return true;
     for(const o of FOES) if(o.alive&&Math.abs(o.fx-x)<420) return true;
+    for(const o of waxes) if(o.alive&&o.type==='soldier'&&o.kind&&Math.abs(o.x-x)<420) return true;   // 졸병 줄에 섞인 몬스터와도 겹치지 않게
     const g0=gY(x), g1=gY(x-70), g2=gY(x+70); return g0>1300||Math.abs(g1-g0)>40||Math.abs(g2-g0)>40; };
   let n=0, i=(w*7)%set.length;
   for(let x=(LV.start||0)+2400;x<LEN-900;x+=gap){ kind=set[i%set.length]; let at=-1; for(const d of [0,120,-120,240,-240]){ if(!busy(x+d)){ at=x+d; break; } } if(at<0) continue;
@@ -34,6 +35,8 @@ fallPit=(function(_f){ return function(){ const f=focus(), x=f.x; _f.apply(this,
   const i=PITS.findIndex(p=>x>p.a-80&&x<p.b+80); if(i<0) return; const n=MERCY.pit[i]=(MERCY.pit[i]||0)+1, p=PITS[i];
   if(n===3) mercyBridge(p,520); else if(n===6) mercyBridge(p,260); }; })(fallPit);
 function mercySpot(x,w){ const k=Math.round(x/500), n=MERCY.spot[k]=(MERCY.spot[k]||0)+(w||1); if(n<3) return;
-  for(const o of FOES) if(o.dz&&o.alive&&Math.abs(o.fx-x)<800){ o.alive=false; o.gone=true; o.nodraw=true; puff(o.x,o.y,10,'rgba(255,255,255,.8)',200,0.5,6,100); } }
+  for(const o of FOES) if(o.dz&&o.alive&&Math.abs(o.fx-x)<800){ o.alive=false; o.gone=true; o.nodraw=true; puff(o.x,o.y,10,'rgba(255,255,255,.8)',200,0.5,6,100); }
+  // 그래도 같은 자리에서 다섯 번 넘게 지면, 그 근처 졸병 줄에 섞인 몬스터도 물러난다
+  if(n>=5) for(const o of waxes) if(o.alive&&o.type==='soldier'&&o.kind&&Math.abs(o.x-x)<600){ o.alive=false; puff(o.x,o.y,10,'rgba(255,255,255,.8)',200,0.5,6,100); } }
 loseFlesh=(function(_f){ return function(q){ const x=q&&q.x; const r=_f.apply(this,arguments); if(x!=null) mercySpot(x); return r; }; })(loseFlesh);
 hurtShell=(function(_h){ return function(){ const r=_h.apply(this,arguments); if(state==='shell') mercySpot(ball.x,0.75); return r; }; })(hurtShell);
