@@ -85,7 +85,12 @@ function mechDrop(q,dt){
     q.x=s<0?k.x-q.r*0.82:k.x+k.w+q.r*0.82; q.vx=0; q.vy=Math.min(Math.max(q.vy,-400),26); q.gT=0; q.on=false;
     if(q.y-q.r*0.3>k.y+k.h||q.y<k.y-q.r*0.4){ q.stick=null; q.stickCd=0.2; }
     return; }
+  // 벽 위로 올라서기: 벽을 타고 뛰어 몸이 꼭대기를 넘으면, 바깥으로 떨어지지 않고 벽 위로 넘겨 준다
+  if(q.wj&&q.wj.t>0){ const k=q.wj.k, s=q.wj.s, side=s<0?k.x-q.x:q.x-(k.x+k.w);
+    if(side>-q.r&&side<q.r+60&&q.y+q.r*0.3<k.y&&q.vy<200){ q.vx=-s*Math.max(260,Math.abs(q.vx)); q.vy=Math.min(q.vy,-260); q.wj=null; q.stickCd=0.3; sndBoing(0.5); } }
   if(q.stickCd>0) return;
+  // 벽에서 뛴 직후 솟는 동안에는 다시 붙지 않는다(붙으면 그 자리에서 멈춰 조금씩밖에 못 오른다). 꼭짓점을 지나 내려올 때 다시 붙는다
+  if(q.wj&&q.wj.t>0&&q.vy<-60) return;
   for(const k of MECH.sticky){ if(q.y+q.r*0.2<k.y||q.y-q.r*0.6>k.y+k.h) continue;
     const reach=q.r+(q.wj&&q.wj.t>0&&q.wj.k===k?46:3);
     if(q.x<k.x&&k.x-q.x<reach&&(q.vx>-30||q.wj)){ stickTo(q,k,-1); break; }
@@ -96,7 +101,7 @@ function stickTo(q,k,s){ q.stick={k,s}; q.wj=null; q.vx=0; q.vy=0; q.sq=0.6; q.w
 // 벽에서 뛰기: 꼭대기 가까이면 벽 위로 넘어가고, 아니면 위로 솟았다가 다시 붙는다
 function wallJump(q,dn){ const k=q.stick.k, s=q.stick.s, nearTop=q.y-k.y<110;
   q.stick=null; q.stickCd=0.14;
-  if(nearTop){ q.vx=-s*(260+120*dn); q.vy=-(560+320*dn); if(q.y<k.y+q.r*0.5) q.y=k.y-q.r-4; }   // 모서리에 걸친 채 뛰면 벽에 막혀 제자리에서만 튀므로, 꼭대기 위로 올려서 넘긴다
+  if(nearTop){ q.vx=-s*(260+120*dn); q.vy=-(560+320*dn); if(q.y<k.y+q.r*0.5) q.y=k.y-q.r-4; q.wj={k,s,t:0.8}; }   // 모서리에 걸친 채 뛰면 벽에 막혀 제자리에서만 튀므로, 꼭대기 위로 올려서 넘긴다
   else { q.vx=s*(40+40*dn); q.vy=-(520+720*dn)*SKIN.kick; q.wj={k,s,t:1.2}; }
   q.sv+=5; q.wob=1; sndBoing(dn); }
 function freeze(q){ if(q.frz>0.5) return; q.frz=2.4; puff(q.x,q.y,10,'rgba(210,235,255,.95)',160,0.6,6,120); sndSnap(); sndCrack(0,0.6); vib([8,30,8]); setFace('shock',1); }
