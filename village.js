@@ -1,7 +1,7 @@
 // ════════ 말랑이 마을: 구한 친구들이 모여 살고, 구할수록 마을이 살아난다 ════════
 'use strict';
-Object.assign(I18N.en,{village:'Village',vCount:n=>n+' / 60 friends home',vNext:n=>'Next: '+n+' friends',v0:'The village is quiet. Rescue hidden friends to bring them home.',v5:'The first lamp is lit',v10:'Friends play in the square',v20:'A band starts to play',v30:'A playground opens',v45:'The village festival begins',v60:'Everyone is home, and Chorong gets a crown',vAll:'Everyone is home!',vTap:'Tap a friend to say hello'});
-Object.assign(I18N.ko,{village:'마을',vCount:n=>'돌아온 친구 '+n+' / 60',vNext:n=>'다음: '+n+'명',v0:'마을이 조용해. 숨은 친구를 구해서 집으로 데려오자!',v5:'첫 집에 등불이 켜진다',v10:'친구들이 광장에서 뛰어논다',v20:'음악대가 연주를 시작한다',v30:'놀이터가 열린다',v45:'마을 축제가 시작된다',v60:'모두 돌아오고, 초롱이가 왕관을 쓴다',vAll:'모두 집에 돌아왔어!',vTap:'친구를 누르면 인사해'});
+Object.assign(I18N.en,{village:'Village',vCount:n=>n+' / 60 friends home',vNext:n=>'Next: '+n+' friends',v0:'The village is quiet. Rescue hidden friends to bring them home.',v5:'The first lamp is lit',v10:'Friends play in the square',v20:'A band starts to play',v30:'A playground opens',v45:'The village festival begins',v60:'Everyone is home, and the little Mallang gets a crown',vAll:'Everyone is home!',vTap:'Tap a friend to say hello'});
+Object.assign(I18N.ko,{village:'마을',vCount:n=>'돌아온 친구 '+n+' / 60',vNext:n=>'다음: '+n+'명',v0:'마을이 조용해. 숨은 친구를 구해서 집으로 데려오자!',v5:'첫 집에 등불이 켜진다',v10:'친구들이 광장에서 뛰어논다',v20:'음악대가 연주를 시작한다',v30:'놀이터가 열린다',v45:'마을 축제가 시작된다',v60:'모두 돌아오고, 작은 말랑이가 왕관을 쓴다',vAll:'모두 집에 돌아왔어!',vTap:'친구를 누르면 인사해'});
 const VMILE=[5,10,20,30,45,60];
 const VIL={on:false,t:0,hop:{},n:0,beat:-1};
 function villageCount(){ let q=null; try{ q=new URLSearchParams(location.search).get('vil'); }catch(_){ } if(q!==null&&q!=='') return clamp(+q||0,0,60);
