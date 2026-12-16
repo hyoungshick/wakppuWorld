@@ -631,7 +631,7 @@ defBoss('b5',{music:'bgm_final',
     launcher(1250,60,-62,1450); launcher(3450,60,-118,1450); GL(700,1000,3); GL(3300,3600,3);
     const body={x:cx-110,y:gy-980,w:220,h:1040,candle:true}; rocks.push(body);
     const ring=(y,need,hp,col)=>{ const o=addWax(bossBase({type:'boss',x:cx,w:340,h:84,thr:1e9,col,hp})); o.y=gy-y; o.need=need; o.cr=[]; o.ring=true; return o; };
-    const rings=[ring(60,'torr',2,'#e7dcc9'),ring(240,'sparkle',2,'#efe3cf'),ring(470,'chewy',2,'#f3e8d6'),ring(700,'rainbow',2,'#f6ecdc'),ring(900,'wakppu',2,'#f9f1e4')];
+    const rings=[ring(60,'torr',1,'#e7dcc9'),ring(240,'sparkle',1,'#efe3cf'),ring(470,'chewy',1,'#f3e8d6'),ring(700,'rainbow',1,'#f6ecdc'),ring(900,'wakppu',1,'#f9f1e4')];   /* 겹마다 한 번 */
     const B={o:rings[0],rings,body,cx,phase:'rings',t:0,drop:2,lump:null,shard:null,shellCol:'#efe3cf',
       step(dt){ B.t+=dt; const f=focus();
         if(B.phase==='rings'){ B.drop-=dt; if(B.drop<=0){ B.drop=1.3; const x=f.x+rnd(-260,260); MECH.hot.push({x,y:gy-1100,vy:200,r:12,life:4}); }
@@ -841,7 +841,7 @@ Object.defineProperties(window.__g,Object.getOwnPropertyDescriptors({get step(){
 // ════════ 보스 체력 표시: 가운데 위, 이름과 남은 겹 ════════
 function bossLeft(){ const B=MECH.boss; if(!B) return [0,1];
   if(LV.id==='b1') return [Math.max(0,6-(B.layer*2+B.hits)),6]; if(LV.id==='b2') return [B.core,3]; if(LV.id==='b3') return [B.knots,3]; if(LV.id==='b4') return [B.hp,3];
-  if(LV.id==='b5'){ const n=B.rings.reduce((a,o)=>a+(o.alive?Math.max(0,o.hp):0),0); return [n+(B.lump?1:0),11]; } return [0,1]; }
+  if(LV.id==='b5'){ const n=B.rings.reduce((a,o)=>a+(o.alive?Math.max(0,o.hp):0),0); return [n+(B.lump?1:0),6]; } return [0,1]; }
 function drawBossHUD(u,Tp){ const [l,mx]=bossLeft(); const tw=clamp(W*0.32,180,340*u), tx=W/2-tw/2, ty=Tp+12*u, th=14*u;
   otext(nm(BOSSNAME[LV.id]),W/2,ty-1*u,13*u,'#7a5a3a','center');
   panel(tx,ty+8*u,tw,th); const k=l/mx; ctx.fillStyle=k>0.34?'#f08a5c':'#e8605a'; rr(tx+2,ty+8*u+2,Math.max(0,(tw-4)*k),th-4,(th-4)/2); ctx.fill();

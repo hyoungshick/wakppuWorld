@@ -10,11 +10,13 @@ function bpWin(s){ BPLOG.win.push(+s.toFixed(2)); }
 { const _hf=hurtFlesh; hurtFlesh=function(){ BPLOG.hurtsAll++; if(LV&&LV.boss) BPLOG.hurts++; return _hf.apply(this,arguments); }; }
 
 // 부딪는 방향의 속도 × 무게: 본편과 같은 충격량
-function bpJ(b,h){ const vn=b.vx*h.nx+b.vy*h.ny; return Math.max(0,-vn)*(1+b.size*0.02)*(b.launchT>0&&!b.on?1.45:1)*SKIN.pw; }
+// 보스 부위는 덜 세게 쳐도 들어간다(필요한 세기를 약 25% 낮춤). 조준 예측(play.js)도 같은 배율을 쓴다
+const BOSS_JK=1.35;
+function bpJ(b,h){ const vn=b.vx*h.nx+b.vy*h.ny; return Math.max(0,-vn)*(1+b.size*0.02)*(b.launchT>0&&!b.on?1.45:1)*SKIN.pw*BOSS_JK; }
 function bpPart(o){ const p=addWax(bossBase(Object.assign({type:'boss',round:true,float:true,thr:1e9,hp:1},o))); p.cr=[]; p.vx=0; p.vy=0; p.flash=0; return p; }
 function bpSpring(p,tx,ty,k,d,dt){ p.vx+=((tx-p.x)*k-p.vx*d)*dt; p.vy+=((ty-p.y)*k-p.vy*d)*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; }
 function bpOuch(b,h){ solid(b,h,0.6); if(b.inv<=0) hurtShell(h.nx>=0?1:-1,b.x-h.nx*b.r,b.y-h.ny*b.r); return 'done'; }
-function bpNope(p,b,h){ nope(b,h); p.flash=1; return 'done'; }
+function bpNope(p,b,h){ nope(b,h); p.flash=1; if(typeof bossWhy==='function') bossWhy(p,b,h); return 'done'; }
 function bpBreak(B,p,big){ p.alive=false; BPLOG.hits++; if(p.round) shardsCircle(p.x,p.y,p.r,p.col,p.x,p.y,0,-200); else shardsRect(p,p.x,p.y,0,-200); bossHit(B,p.x,p.y,big); }
 function bpCrack(B,p,b,h){ BPLOG.hits++; addCrack(p,b.x-h.nx*b.r,b.y-h.ny*b.r); bossHit(B,b.x-h.nx*b.r,b.y-h.ny*b.r,false); p.flash=1; }
 function bpStars(x,y,r){ ctx.fillStyle='#ffe07a'; ctx.strokeStyle=M_INK; ctx.lineWidth=2; for(let i=0;i<4;i++){ const a=T*4+i*TAU/4; star5(ctx,x+Math.cos(a)*r,y+Math.sin(a)*r*0.35,9,4); ctx.fill(); ctx.stroke(); } }
@@ -30,12 +32,12 @@ function bpRedef(id,build){ const L=LEVELS[id]; L.build=()=>{ build(L.M); fillEx
 bpRedef('b1',M=>{ spring(300); spring(3300); GL(600,1000,4); GL(2600,3000,4);
   const cx=1800, gy0=gY(cx);
   const gon=bpPart({round:false,w:230,h:64,x:cx,y:gy0-185,col:'#e8b47c'});
-  const gen=bpPart({r:66,x:cx,y:gy0-247,col:'#f3e6d4',hp:3});
+  const gen=bpPart({r:66,x:cx,y:gy0-247,col:'#f3e6d4',hp:1});   /* 보스 체력은 짧고 굵게: 풍선 셋, 방패, 본체 한 번 */
   const shield=bpPart({r:54,x:cx+90,y:gy0-230,col:'#c0574c'});
   const offs=[[-200,-140],[0,-205],[200,-140]];
   const balloons=offs.map(([dx,dy],i)=>bpPart({r:54,x:cx+dx,y:gon.y+dy,col:['#f6c6cf','#ffd96e','#c4dbf5'][i],dx,dy}));
   const B={o:gen,gon,gen,shield,balloons,ph:'air',t:0,sx:cx,sy:gon.y,svx:0,svy:0,tilt:0,bomb:2.2,bombT:0,side:1,swing:0,swingT:0,shellCol:'#f6e7d2',
-    left(){ return [balloons.filter(p=>p.alive).length+(shield.alive?1:0)+Math.max(0,gen.hp),7]; },
+    left(){ return [balloons.filter(p=>p.alive).length+(shield.alive?1:0)+Math.max(0,gen.hp),5]; },
     step(dt){ if(B.dead) return; B.t+=dt; const f=focus(); const popped=balloons.filter(p=>!p.alive).length;
       if(B.ph==='air'){
         const tx=clamp(f.x,900,2700), ty=gY(B.sx)-185+Math.sin(T*1.7)*16;
@@ -54,9 +56,9 @@ bpRedef('b1',M=>{ spring(300); spring(3300); GL(600,1000,4); GL(2600,3000,4);
         if(B.ph==='eye'){ gen.y=gy-gen.r-Math.abs(Math.sin(B.t*9))*6; B.side=Math.sign(f.x-gen.x)||B.side;
           if(Math.abs(f.x-gen.x)<190&&!B.swing&&B.t>0.3){ B.swing=0.55; B.swingT=0; bpTele(0.55); }
           if(B.t>1.1&&!B.swing){ B.ph='charge'; B.t=0; B.dir=B.side; sndBoing(1); } }
-        else if(B.ph==='charge'){ gen.x+=B.dir*(560+(3-gen.hp)*60)*dt; gen.y=gy-gen.r-Math.abs(Math.sin(B.t*14))*14; if(Math.random()<dt*20) puff(gen.x-B.dir*50,gy,2,'rgba(240,220,200,.9)',90,0.4,6,100);
-          if(gen.x<860||gen.x>2740||B.t>1.9){ gen.x=clamp(gen.x,860,2740); B.ph='dizzy'; B.t=0; shockwave(gen.x+B.dir*70,180); bpWin(1.8); } }
-        else if(B.ph==='dizzy'){ gen.y=gy-gen.r; if(B.t>1.8){ B.ph='eye'; B.t=0; bpTele(1.1); } }
+        else if(B.ph==='charge'){ gen.x+=B.dir*(560+(1-gen.hp)*60)*dt; gen.y=gy-gen.r-Math.abs(Math.sin(B.t*14))*14; if(Math.random()<dt*20) puff(gen.x-B.dir*50,gy,2,'rgba(240,220,200,.9)',90,0.4,6,100);
+          if(gen.x<860||gen.x>2740||B.t>1.9){ gen.x=clamp(gen.x,860,2740); B.ph='dizzy'; B.t=0; shockwave(gen.x+B.dir*70,180); bpWin(2.4); } }
+        else if(B.ph==='dizzy'){ gen.y=gy-gen.r; if(B.t>2.4){ B.ph='eye'; B.t=0; bpTele(1.1); } }
         if(B.swing){ B.swingT+=dt; if(B.swingT>B.swing&&B.swingT<B.swing+0.25){ const sx=gen.x+B.side*140, sy=gen.y-10; const fp=focus(); if(Math.hypot(fp.x-sx,fp.y-sy)<70+28){ if(state==='shell'&&ball.inv<=0) hurtShell(B.side,sx,sy); else if(state==='flesh') for(const d of drops) if(d.inv<=0&&Math.hypot(d.x-sx,d.y-sy)<80){ hurtFlesh(d,B.side); break; } } }
           if(B.swingT>B.swing+0.4){ B.swing=0; } }
         bpSpring(shield,gen.x+B.side*84,gen.y+10,220,16,dt); gen.harm=B.ph==='charge'; shield.harm=B.ph==='charge'; } },
@@ -108,31 +110,34 @@ bpRedef('b1',M=>{ spring(300); spring(3300); GL(600,1000,4); GL(2600,3000,4);
 // 두 팔이 번갈아 내리찍고, 땅에 박힌 동안 세게 치면 팔이 끊어져 작은 슬랑이가 된다.
 // 팔이 다 끊기면 뛰어올라 덮치고, 입을 벌릴 때 핵을 친다. 핵이 맞을 때마다 몸이 떨어져 나와 작은 슬랑이가 된다.
 bpRedef('b2',M=>{ spring(300); spring(3300); const gl=gY(560); stickyWall(560,gl-520,600,60); const gr=gY(3040); stickyWall(3040,gr-520,600,60); GL(700,1000,3); GL(2600,2900,3);
-  const cx=2200, o=bpPart({r:160,x:cx,y:gY(cx)-150,col:'#c9b2e6',hp:3}); o.harm=true;
+  const cx=2200, o=bpPart({r:160,x:cx,y:gY(cx)-150,col:'#c9b2e6',hp:2}); o.harm=true;
   const N=18, nodes=[]; for(let i=0;i<N;i++){ const a=i/N*TAU; nodes.push({a,x:cx+Math.cos(a)*160,y:o.y+Math.sin(a)*150,vx:0,vy:0}); }
-  const arms=[-1,1].map(s=>{ const f=bpPart({r:44,x:cx+s*260,y:o.y,col:'#b9a0ea',hp:2}); f.harm=true; f.s=s; f.st='idle'; f.t=0; return f; });
+  const arms=[-1,1].map(s=>{ const f=bpPart({r:44,x:cx+s*260,y:o.y,col:'#b9a0ea',hp:1}); f.harm=true; f.s=s; f.st='idle'; f.t=0; return f; });
   const B={o,nodes,arms,ph:'arms',t:0,vx:0,vy:0,open:0,next:1.6,turn:0,squash:1,shellCol:'#d8c6f0',
-    left(){ return [arms.reduce((n,a)=>n+(a.alive?a.hp:0),0)+Math.max(0,o.hp),7]; },
+    left(){ return [arms.reduce((n,a)=>n+(a.alive?a.hp:0),0)+Math.max(0,o.hp),4]; },
+    // 양쪽 녹색 벽 안쪽에서만 움직인다. 팔이 남아 있으면 팔 길이만큼 더 띄운다
+    lim(){ const L=620, Rw=3040, m=o.r*1.25+(arms.some(a=>a.alive)?150:20); return [L+m,Rw-m]; },
+    hint(){ if(B.ph==='arms') return arms.some(a=>a.alive&&a.st==='stuck')?'b2Hit':'b2Arms'; if(B.ph==='open') return 'b2Core'; return 'b2Dodge'; },
     step(dt){ if(B.dead) return; B.t+=dt; const f=focus(); const gy=gY(o.x), R=o.r;
       // 몸: 가운데 점은 움직임을 따르고, 둘레 점들은 스프링으로 늦게 따라와 출렁인다
-      if(B.ph==='arms'){ o.x+=clamp(f.x-o.x,-60*dt,60*dt); o.x=clamp(o.x,1000,2600); o.y=gy-R*0.92; B.squash+=(1-B.squash)*dt*4;
+      if(B.ph==='arms'){ o.x+=clamp(f.x-o.x,-60*dt,60*dt); { const [l,r]=B.lim(); o.x=clamp(o.x,l,r); } o.y=gy-R*0.92; B.squash+=(1-B.squash)*dt*4;
         B.next-=dt; const live=arms.filter(a=>a.alive);
-        if(B.next<=0&&live.length&&live.every(a=>a.st==='idle')){ const a=live[B.turn++%live.length]; a.st='wind'; a.t=0; a.tx=clamp(f.x,o.x-560,o.x+560); bpTele(0.75); B.next=live.length>1?2.3:1.7; }
+        if(B.next<=0&&live.length&&live.every(a=>a.st==='idle')){ const a=live[B.turn++%live.length]; a.st='wind'; a.t=0; a.tx=clamp(clamp(f.x,o.x-560,o.x+560),690,2970); bpTele(0.75); B.next=live.length>1?2.3:1.7; }
         if(!live.length){ B.ph='creep'; B.t=0; story('core'); } }
-      else if(B.ph==='creep'){ const sp=[0,150,190,240][o.hp]||240; o.x+=clamp(f.x-o.x,-sp*dt,sp*dt); o.y=gy-R*0.92; B.open=Math.max(0,B.open-dt*3); B.squash+=((B.t>1.5?0.8:1)-B.squash)*dt*6;
+      else if(B.ph==='creep'){ const sp=[0,240,190][o.hp]||190;   /* 핵이 깨질수록 빨라진다 */ o.x+=clamp(f.x-o.x,-sp*dt,sp*dt); { const [l,r]=B.lim(); o.x=clamp(o.x,l,r); } o.y=gy-R*0.92; B.open=Math.max(0,B.open-dt*3); B.squash+=((B.t>1.5?0.8:1)-B.squash)*dt*6;
         if(B.t>2.0){ B.ph='hop'; B.t=0; B.vx=clamp((f.x-o.x)*0.9,-700,700); B.vy=-1080; sndBoing(1); } if(B.t>1.5&&!B.tl){ B.tl=1; bpTele(0.5); } }
-      else if(B.ph==='hop'){ B.tl=0; B.vy+=G*dt; o.x+=B.vx*dt; o.y+=B.vy*dt; o.x=clamp(o.x,800,2800); B.squash=0.9; if(B.vy>0&&o.y>=gY(o.x)-R*0.92){ o.y=gY(o.x)-R*0.92; shockwave(o.x,300); B.ph='open'; B.t=0; B.squash=1.3; sndGoo(1); bpWin(2.3); } }
-      else if(B.ph==='open'){ B.open=Math.min(1,B.open+dt*4); B.squash+=(1-B.squash)*dt*5; if(B.t>2.3){ B.ph='creep'; B.t=0; } }
+      else if(B.ph==='hop'){ B.tl=0; B.vy+=G*dt; o.x+=B.vx*dt; o.y+=B.vy*dt; { const [l,r]=B.lim(); o.x=clamp(o.x,l,r); } B.squash=0.9; if(B.vy>0&&o.y>=gY(o.x)-R*0.92){ o.y=gY(o.x)-R*0.92; shockwave(o.x,300); B.ph='open'; B.t=0; B.squash=1.3; sndGoo(1); bpWin(3.2); } }
+      else if(B.ph==='open'){ B.open=Math.min(1,B.open+dt*4); B.squash+=(1-B.squash)*dt*5; if(B.t>3.2){ B.ph='creep'; B.t=0; } }
       if(state==='shell'&&B.ph==='hop'&&B.vy>0&&Math.hypot(ball.x-o.x,ball.y-o.y)<R+ball.r-10){ hurtShell(Math.sign(ball.x-o.x)||1,ball.x,ball.y-ball.r); ball.vy=-900; ball.vx=(Math.sign(ball.x-o.x)||1)*500; }
       for(const n of nodes){ const tx=o.x+Math.cos(n.a)*R*(2-B.squash)*1.0, ty=o.y+Math.sin(n.a)*R*0.92*B.squash+(Math.sin(n.a)>0?0:Math.sin(T*5+n.a*3)*5); n.vx+=((tx-n.x)*160-n.vx*9)*dt; n.vy+=((ty-n.y)*160-n.vy*9)*dt; n.x+=n.vx*dt; n.y+=n.vy*dt; const gyn=gY(n.x); if(n.y>gyn){ n.y=gyn; n.vy=0; } }
       // 팔: 쉬다가, 손을 높이 들어 겨누고(예고), 내리찍고, 땅에 박혀 버둥대다가, 돌아온다
       for(const a of arms){ if(!a.alive) continue; a.t+=dt; const hx=o.x+a.s*(R+70), hy=o.y-R*0.1;
         if(a.st==='idle') bpSpring(a,hx+Math.sin(T*2+a.s)*20,hy+Math.cos(T*2.4+a.s)*24,60,8,dt);
-        else if(a.st==='wind'){ a.tx+=clamp(f.x-a.tx,-120*dt,120*dt); bpSpring(a,a.tx,gY(a.tx)-430,80,10,dt); if(a.t>0.75){ a.st='slam'; a.t=0; a.vy=900; a.vx=0; } }
-        else if(a.st==='slam'){ a.vy+=G*2*dt; a.y+=a.vy*dt; a.x+=(a.tx-a.x)*Math.min(1,dt*10); if(a.y+a.r>=gY(a.x)){ a.y=gY(a.x)-a.r*0.6; a.st='stuck'; a.t=0; shockwave(a.x,190); sndThud(1); bpWin(1.4); } }
-        else if(a.st==='stuck'){ a.x+=Math.sin(B.t*40)*1.2; if(a.t>1.4){ a.st='back'; a.t=0; } }
+        else if(a.st==='wind'){ a.tx=clamp(a.tx+clamp(f.x-a.tx,-120*dt,120*dt),690,2970); bpSpring(a,a.tx,gY(a.tx)-430,80,10,dt); if(a.t>0.75){ a.st='slam'; a.t=0; a.vy=900; a.vx=0; } }
+        else if(a.st==='slam'){ a.vy+=G*2*dt; a.y+=a.vy*dt; a.x+=(a.tx-a.x)*Math.min(1,dt*10); if(a.y+a.r>=gY(a.x)){ a.y=gY(a.x)-a.r*0.6; a.st='stuck'; a.t=0; shockwave(a.x,190); sndThud(1); bpWin(2.2); } }
+        else if(a.st==='stuck'){ a.x+=Math.sin(B.t*40)*1.2; if(a.t>2.2){ a.st='back'; a.t=0; } }
         else if(a.st==='back'){ bpSpring(a,hx,hy,50,8,dt); if(a.t>0.8) a.st='idle'; }
-        a.harm=a.st==='slam'||a.st==='wind'; } },
+        a.harm=a.st==='slam'||a.st==='wind'; a.x=clamp(a.x,620+a.r+8,3040-a.r-8); } },   /* 주먹도 녹색 벽을 넘지 않는다 */
     draw(){ if(B.dead) return; const R=o.r; ctx.save();
       // 팔은 몸 뒤에서 뻗어 나온 굵은 젤리 줄기
       for(const a of arms){ if(!a.alive) continue; const bx=o.x+a.s*R*0.7, by=o.y-R*0.05, mx=(bx+a.x)/2+a.s*30, my=Math.min(by,a.y)-60;
@@ -142,8 +147,9 @@ bpRedef('b2',M=>{ spring(300); spring(3300); const gl=gY(560); stickyWall(560,gl
       const gg=ctx.createLinearGradient(0,o.y-R,0,o.y+R); gg.addColorStop(0,'rgba(205,185,245,.95)'); gg.addColorStop(1,'rgba(140,105,215,.95)'); ctx.fillStyle=gg; ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=3; ctx.stroke();
       ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(o.x-R*0.42,o.y-R*0.5,R*0.24,R*0.1,-0.5,0,TAU); ctx.fill();
       // 몸속의 핵(굳은 왁스)과 그 안에서 잠든 친구
-      const cy=o.y+R*0.22; ctx.fillStyle='#e9dccc'; ctx.beginPath(); ctx.arc(o.x,cy,44,0,TAU); ctx.fill(); ctx.strokeStyle='#b9a58c'; ctx.lineWidth=3; ctx.stroke(); for(let i=0;i<3-o.hp;i++){ ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(o.x-30+i*20,cy-28); ctx.lineTo(o.x-20+i*20,cy); ctx.lineTo(o.x-30+i*20,cy+24); ctx.stroke(); }
-      ctx.globalAlpha=0.5; eyes(o.x,cy-6,34,'sleep',0,0,false); ctx.globalAlpha=1;
+      const cy=o.y+R*0.22, armsOn=arms.some(a=>a.alive), coreA=armsOn?0.35:B.ph==='open'?1:0.7; ctx.save(); ctx.globalAlpha*=coreA; if(B.ph==='open'){ const cg=ctx.createRadialGradient(o.x,cy,10,o.x,cy,110); cg.addColorStop(0,'rgba(255,236,150,'+(0.55*B.open)+')'); cg.addColorStop(1,'rgba(255,236,150,0)'); ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(o.x,cy,110,0,TAU); ctx.fill(); } ctx.fillStyle='#e9dccc'; ctx.beginPath(); ctx.arc(o.x,cy,44,0,TAU); ctx.fill(); ctx.strokeStyle='#b9a58c'; ctx.lineWidth=3; ctx.stroke(); for(let i=0;i<3-o.hp;i++){ ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(o.x-30+i*20,cy-28); ctx.lineTo(o.x-20+i*20,cy); ctx.lineTo(o.x-30+i*20,cy+24); ctx.stroke(); }
+      ctx.globalAlpha*=0.5; eyes(o.x,cy-6,34,'sleep',0,0,false); ctx.restore();
+      if(armsOn){ ctx.fillStyle='rgba(150,115,220,.45)'; ctx.beginPath(); ctx.arc(o.x,cy,50,0,TAU); ctx.fill(); }   // 팔이 남아 있는 동안 핵은 젤리 속에 잠겨 있다
       // 슬라임 뿔과 성난 얼굴
       for(const s of [-1,1]){ ctx.save(); ctx.translate(o.x+s*R*0.5,o.y-R*0.78*B.squash); ctx.rotate(s*(0.45+Math.sin(T*2+s)*0.15)); body(()=>{ ctx.beginPath(); ctx.moveTo(-R*0.12,0); ctx.quadraticCurveTo(-R*0.05,-R*0.5,R*0.02,-R*0.56); ctx.quadraticCurveTo(R*0.1,-R*0.45,R*0.12,0); ctx.closePath(); },'#d3c1f5','#8a6ed6',0,-R*0.3,R*0.3); ctx.restore(); }
       o.pop=bossHurtFace()?1.2:1; mFace(o,o.x,o.y-R*0.45,R*0.8,{mouth:B.open>0.3?'open':'grin',skin:'#cdb8f0',my:0.5}); o.pop=1;
@@ -162,16 +168,16 @@ bpRedef('b2',M=>{ spring(300); spring(3300); const gl=gY(560); stickyWall(560,gl
     return a.st==='slam'?bpOuch(b,h):bpNope(a,b,h); };
   o.can=J=>B.ph!=='open'?'guard':J>240?'ok':'weak';
   o.onHit=(b,h)=>{ if(B.dead) return 'done'; const J=bpJ(b,h), cy=o.y+o.r*0.22, dc=Math.hypot(b.x-o.x,b.y-cy);
-    if(B.ph==='open'&&J>240&&dc<44+b.r+80){ o.hp--; BPLOG.hits++; solid(b,h,0.9); b.vy=-700; bossHit(B,b.x,b.y,o.hp<=0); o.r*=0.9;
+    if(B.ph==='open'&&J>240&&dc<44+b.r+130){ o.hp--; BPLOG.hits++; solid(b,h,0.9); b.vy=-700; bossHit(B,b.x,b.y,o.hp<=0); o.r*=0.9;
       if(o.hp<=0) bossDefeat(B,'torr'); else { hopper(clamp(o.x+(Math.sign(o.x-b.x)||1)*260,900,2700)); B.ph='hop'; B.t=0; B.vx=(Math.sign(o.x-b.x)||1)*500; B.vy=-900; } return 'done'; }
-    solid(b,h,0.95); b.vy=Math.min(b.vy,-380); sndSquish(0.8); for(const n of nodes){ const d=Math.hypot(n.x-b.x,n.y-b.y); if(d<120){ n.vx-=h.nx*300; n.vy-=h.ny*300; } } return 'done'; };
+    solid(b,h,0.95); b.vy=Math.min(b.vy,-380); sndSquish(0.8); if(typeof bossWhy==='function') bossWhy(o,b,h); for(const n of nodes){ const d=Math.hypot(n.x-b.x,n.y-b.y); if(d<120){ n.vx-=h.nx*300; n.vy-=h.ny*300; } } return 'done'; };
   MECH.boss=B; at(600,()=>story('tip')); });
 
 // ───────── 3. 구슬 뱀: 구슬 마디가 저마다 따로 따라오고, 매듭을 깨면 그 자리에서 두 마리로 갈라진다 ─────────
 bpRedef('b3',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
-  const KN=[5,10,15], segs=[]; for(let i=0;i<16;i++){ const knot=KN.includes(i); const p=bpPart({hp:knot?2:1,r:i===0?34:knot?32:26,x:3800+i*44,y:gY(3600)-40,col:knot?'#efe2cf':['#9ec4f2','#c4dbf5','#b7a6f0','#e7f1ff'][i%4]}); p.knot=knot; p.harm=!knot; segs.push(p); }
+  const KN=[5,10,15], segs=[]; for(let i=0;i<16;i++){ const knot=KN.includes(i); const p=bpPart({hp:1,r:i===0?34:knot?32:26,x:3800+i*44,y:gY(3600)-40,col:knot?'#efe2cf':['#9ec4f2','#c4dbf5','#b7a6f0','#e7f1ff'][i%4]}); p.knot=knot; p.harm=!knot; segs.push(p); }
   const B={o:segs[15],segs,knots:3,snakes:[{segs:segs.slice(),trail:[],dir:-1,x:3800,speed:300,wait:1.2,t:0,leap:0,ly:0,lvy:0,spit:2.5,spitT:0}],shellCol:'#efe2cf',
-    left(){ return [B.segs.reduce((a,p)=>a+(p.knot&&p.alive?p.hp:0),0),6]; },
+    left(){ return [B.segs.reduce((a,p)=>a+(p.knot&&p.alive?p.hp:0),0),3]; },
     step(dt){ if(B.dead) return; const f=focus();
       for(const S of B.snakes){ const H=S.segs[0];
         if(S.wait>0){ S.wait-=dt; for(const p of S.segs) p.x=S.dir>0?-400:4000; continue; } S.t+=dt;
@@ -220,12 +226,12 @@ bpRedef('b3',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
 // 두 손이 다 부서지면 왕관을 감싼 빛이 꺼지고, 배를 밟고 뛰어올라 왕관을 부순다.
 bpRedef('b4',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
   const cx=1900, body0=bpPart({r:190,x:cx,y:gY(cx)-190,col:'#f6a9c5'}); body0.bounceFlesh=true;
-  const crown=bpPart({round:false,x:cx,y:body0.y-body0.r-30,w:170,h:80,col:'#fbe9b8',hp:3});
-  const hands=[-1,1].map(s=>{ const p=bpPart({r:60,x:cx+s*330,y:body0.y-40,col:'#fff2f6',hp:2}); p.s=s; p.st='idle'; p.t=0; return p; });
+  const crown=bpPart({round:false,x:cx,y:body0.y-body0.r-30,w:170,h:80,col:'#fbe9b8',hp:2});
+  const hands=[-1,1].map(s=>{ const p=bpPart({r:60,x:cx+s*330,y:body0.y-40,col:'#fff2f6',hp:1}); p.s=s; p.st='idle'; p.t=0; return p; });
   const B={o:crown,body:body0,crown,hands,t:0,vy:0,hop:3,next:2,turn:0,shellCol:'#fbe9b8',
-    left(){ return [hands.reduce((a,p)=>a+(p.alive?p.hp:0),0)+Math.max(0,crown.hp),7]; },
+    left(){ return [hands.reduce((a,p)=>a+(p.alive?p.hp:0),0)+Math.max(0,crown.hp),4]; },
     step(dt){ if(B.dead) return; B.t+=dt; const f=focus(), body=body0, gy=gY(body.x), live=hands.filter(p=>p.alive);
-      B.hop-=dt; if(B.hop<=0&&body.y>=gy-body.r-1){ B.vy=-760; B.hop=live.length?4.5:2.6-(3-crown.hp)*0.3; sndBoing(1); }
+      B.hop-=dt; if(B.hop<=0&&body.y>=gy-body.r-1){ B.vy=-760; B.hop=live.length?4.5:2.6-(2-crown.hp)*0.3; sndBoing(1); }
       B.vy+=G*dt; body.y+=B.vy*dt; if(body.y>gy-body.r){ if(B.vy>400) shockwave(body.x,320); body.y=gy-body.r; B.vy=0; }
       body.x+=clamp(f.x-body.x,-80*dt,80*dt); body.x=clamp(body.x,1000,2600); crown.x=body.x; crown.y=body.y-body.r-30+Math.sin(T*4)*3;
       // 다음 공격 고르기: 둘 다 있으면 셋에 한 번 손뼉
@@ -236,15 +242,15 @@ bpRedef('b4',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
       for(const p of hands){ if(!p.alive) continue; p.t+=dt; const hx=body.x+p.s*330, hy=body.y-40;
         if(p.st==='idle') bpSpring(p,hx+Math.sin(T*1.8+p.s)*24,hy+Math.cos(T*2.2+p.s)*30,45,7,dt);
         else if(p.st==='wind'){ p.tx+=clamp(f.x-p.tx,-160*dt,160*dt); bpSpring(p,p.tx,gY(p.tx)-440,70,10,dt); if(p.t>0.8){ p.st='slam'; p.t=0; p.vy=1000; } }
-        else if(p.st==='slam'){ p.vy+=G*2.2*dt; p.y+=p.vy*dt; p.x+=(p.tx-p.x)*Math.min(1,dt*10); if(p.y+p.r>=gY(p.x)){ p.y=gY(p.x)-p.r*0.7; p.st='stuck'; p.t=0; shockwave(p.x,220); sndThud(1); bpWin(1.5); } }
-        else if(p.st==='stuck'){ if(p.t>1.5){ p.st='back'; p.t=0; } }
+        else if(p.st==='slam'){ p.vy+=G*2.2*dt; p.y+=p.vy*dt; p.x+=(p.tx-p.x)*Math.min(1,dt*10); if(p.y+p.r>=gY(p.x)){ p.y=gY(p.x)-p.r*0.7; p.st='stuck'; p.t=0; shockwave(p.x,220); sndThud(1); bpWin(2.2); } }
+        else if(p.st==='stuck'){ if(p.t>2.2){ p.st='back'; p.t=0; } }
         else if(p.st==='sweepw'){ bpSpring(p,p.from,gY(p.from)-55,60,10,dt); if(p.t>0.7){ p.st='sweep'; p.t=0; p.vx=(p.from<1800?1:-1)*880; } }
-        else if(p.st==='sweep'){ p.x+=p.vx*dt; p.y=gY(p.x)-55+Math.sin(p.t*20)*4; if(p.x<700||p.x>2900){ p.st='tired'; p.t=0; bpWin(1.0); } }
-        else if(p.st==='tired'){ p.y+=(gY(p.x)-p.r*0.8-p.y)*Math.min(1,dt*6); if(p.t>1.0){ p.st='back'; p.t=0; } }
+        else if(p.st==='sweep'){ p.x+=p.vx*dt; p.y=gY(p.x)-55+Math.sin(p.t*20)*4; if(p.x<700||p.x>2900){ p.st='tired'; p.t=0; bpWin(1.6); } }
+        else if(p.st==='tired'){ p.y+=(gY(p.x)-p.r*0.8-p.y)*Math.min(1,dt*6); if(p.t>1.6){ p.st='back'; p.t=0; } }
         else if(p.st==='clapw'){ bpSpring(p,B.cx+p.s*400,B.cy-10,70,10,dt); if(p.t>0.65){ p.st='clap'; p.t=0; } }
         else if(p.st==='clap'){ p.x+=(B.cx+p.s*52-p.x)*Math.min(1,dt*14); p.y+=(B.cy-10-p.y)*Math.min(1,dt*14);
-          if(p.t>0.28&&p.s>0){ shockwave(B.cx,120); bursts.push({x:B.cx,y:B.cy,t:0,r:120,ring:true}); sndThud(1); for(const q of hands) if(q.alive&&q.st==='clap'){ q.st='dizzy'; q.t=0; } bpWin(1.2); } }
-        else if(p.st==='dizzy'){ p.y+=Math.sin(p.t*8)*0.6; if(p.t>1.2){ p.st='back'; p.t=0; } }
+          if(p.t>0.28&&p.s>0){ shockwave(B.cx,120); bursts.push({x:B.cx,y:B.cy,t:0,r:120,ring:true}); sndThud(1); for(const q of hands) if(q.alive&&q.st==='clap'){ q.st='dizzy'; q.t=0; } bpWin(1.8); } }
+        else if(p.st==='dizzy'){ p.y+=Math.sin(p.t*8)*0.6; if(p.t>1.8){ p.st='back'; p.t=0; } }
         else if(p.st==='back'){ bpSpring(p,hx,hy,45,8,dt); if(p.t>0.9) p.st='idle'; }
         p.harm=p.st==='slam'||p.st==='sweep'||p.st==='clap'; }
       if(!live.length&&!B.bare){ B.bare=true; story('crown'); }
