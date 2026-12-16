@@ -589,6 +589,7 @@ let AC=null, master=null, sfx=null, mus=null, noiseBuf=null, sndOn=true, vibOn=t
 const BPM=126, S16=60/BPM/4, BEAT=S16*4; let beat0=0, nextT=0, stepIdx=0, pressOsc=null;
 const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51,1567.98,1760];
 function audioInit(){
+  if(paused||document.hidden===true) return;
   if(AC){ if(AC.state==='suspended') AC.resume().catch(()=>{}); return; }
   try{
     const A=window.AudioContext||window.webkitAudioContext; if(!A) return; AC=new A();
@@ -1163,7 +1164,7 @@ function cancelPress(e){
 cv.addEventListener('pointerup',release);
 cv.addEventListener('pointercancel',cancelPress);
 cv.addEventListener('lostpointercapture',cancelPress);
-for(const ev of ['pointerup','touchend','click']) window.addEventListener(ev,()=>{ if(AC&&AC.state==='suspended')AC.resume().catch(()=>{}); },{passive:true});
+for(const ev of ['pointerup','touchend','click']) window.addEventListener(ev,()=>{ if(AC&&AC.state==='suspended') audioInit(); },{passive:true});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(!titleOn&&!stage.cleared) setPause(true); if(AC)AC.suspend().catch(()=>{}); } else if(AC&&!paused) AC.resume().catch(()=>{}); });
 const bSnd=document.getElementById('bSnd'), bVib=document.getElementById('bVib');
@@ -1555,7 +1556,9 @@ function frame(now){
 window.addEventListener('resize',resize); resize();
 const titleEl=document.getElementById('title'), resultEl=document.getElementById('result'), pauseEl=document.getElementById('pause'), uiEl=document.getElementById('ui');
 function fitCard(id){ const c=document.getElementById(id); if(!c)return; c.style.transform='none'; const sc=Math.min(1,(window.innerHeight-16)/(c.offsetHeight+30)); c.style.transform='scale('+sc.toFixed(3)+')'; }
-function setPause(v){ if(titleOn||stage.cleared) v=false; paused=v; pauseEl.hidden=!v; if(v) fitCard('pcard'); if(v){ if(press){press=null;pressStop();} if(AC&&AC.state==='running')AC.suspend().catch(()=>{}); } else audioInit(); }
+function setPause(v){ if(titleOn||stage.cleared) v=false;
+  if(v!==paused&&typeof clearControlInput==='function') clearControlInput();
+  paused=v; pauseEl.hidden=!v; if(v) fitCard('pcard'); if(v){ if(press){press=null;pressStop();} if(AC&&AC.state==='running')AC.suspend().catch(()=>{}); } else audioInit(); }
 document.getElementById('bPause').onclick=()=>setPause(true); document.getElementById('bResume').onclick=()=>setPause(false);
 document.getElementById('bRestart').onclick=()=>{ setPause(false); startLevel(LV.id); };
 { const sp=document.getElementById('bSpring'), f0=sp.onclick; sp.onclick=()=>{ setPause(false); rescueEl.hidden=true; f0(); }; rescueEl.onclick=sp.onclick;
@@ -1565,7 +1568,7 @@ window.addEventListener('keydown',e=>{
   if(typeof gpDismissOverlay==='function'&&gpDismissOverlay(gpLayer())) return;
   if(!titleOn&&!stage.cleared) setPause(!paused);
 });
-function startLevel(id){ audioInit(); titleOn=false; paused=false; pauseEl.hidden=true; titleEl.hidden=true; hideResult(); uiEl.hidden=false; for(const k of ['map','village']){ const e=document.getElementById(k); if(e) e.hidden=true; } loadLevel(id); }
+function startLevel(id){ titleOn=false; paused=false; audioInit(); pauseEl.hidden=true; titleEl.hidden=true; hideResult(); uiEl.hidden=false; for(const k of ['map','village']){ const e=document.getElementById(k); if(e) e.hidden=true; } loadLevel(id); }
 function toTitle(){ titleOn=true; stopSting(); setTimeout(mixBgm,0); paused=false; pauseEl.hidden=true; uiEl.hidden=true; rescueEl.hidden=true; hideResult(); titleEl.hidden=false; if(press){press=null;pressStop();} showBest(); }
 document.getElementById('bS11').onclick=()=>startLevel('s11'); document.getElementById('bPlay').onclick=()=>startLevel('play');
 document.getElementById('bAgain').onclick=()=>startLevel('s11'); document.getElementById('bToTitle').onclick=toTitle;

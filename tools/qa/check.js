@@ -988,6 +988,44 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...lateStamps);
+  // 키 입력과 메뉴 클릭이 같은 프레임에 발생해도 이전 화면의 동작을 실행하지 않는다.
+  const pauseTransitions=await pg.evaluate(()=>{
+    const bad=[];
+    const key=type=>window.dispatchEvent(new KeyboardEvent(type,{key:'x',code:'KeyX',cancelable:true}));
+    startLevel('s12');
+    for(const action of ['pause','resume','restart','level']){
+      if(action==='resume'||action==='restart') setPause(true);
+      key('keydown');
+      if(action!=='resume') key('keyup');
+      if(action==='pause') setPause(true);
+      else if(action==='resume') setPause(false);
+      else if(action==='restart') document.getElementById('bRestart').onclick();
+      else startLevel('s13');
+      if(gpRead().x2) bad.push('stale X across '+action);
+      key('keyup');
+      if(paused) setPause(false);
+    }
+    key('keydown'); key('keyup');
+    if(!gpRead().x2||gpRead().x2) bad.push('fresh X lost or repeated');
+    ball.gT=0; ball.on=true; ball.vx=ball.vy=0; // 공중 특수 동작 대신 지상 조준을 검사한다.
+    gpGame({a:true,x:0,y:0},{a:true},STEP);
+    if(!press||!GP.held) bad.push('aim setup failed');
+    setPause(true);
+    if(press||GP.held) bad.push('aim survived pause');
+    const real=AC;
+    let resumes=0;
+    try{
+      AC={state:'suspended',resume(){ resumes++; return Promise.resolve(); }};
+      audioInit();
+      for(const ev of ['pointerup','touchend','click']) window.dispatchEvent(new Event(ev));
+      if(resumes) bad.push('audio resumed during pause');
+      resumes=0;
+      setPause(false);
+      if(resumes!==1) bad.push('audio did not resume once');
+    } finally { AC=real; setPause(false); }
+    return bad;
+  });
+  R.fail.push(...pauseTransitions);
   // 39. Start fresh documents in actual script order. Changing just the hash would reuse the page.
   const boot=await b.newPage({viewport:{width:844,height:390}});
   boot.on('pageerror',e=>errs.push(e.message));
