@@ -156,40 +156,52 @@
   "text": "잔치에서 다시 입은 초롱의 껍질에는 이번에도 금이 하나 가 있었고, 그 틈으로 속의 빛이 등불처럼 새어 나왔습니다."
  },
  {
-  "key": "nar_en_e34f3c0c",
+  "key": "nar_en_f2d2b59a",
   "lang": "en",
   "where": "book.intro.0",
-  "text": "Mallang Village, where everyone had a song."
+  "text": "Long ago in the Mallang land, everyone sang their own name as a little song."
  },
  {
-  "key": "nar_ko_67aaba18",
+  "key": "nar_ko_2bfb69ba",
   "lang": "ko",
   "where": "book.intro.0",
-  "text": "누구나 자기만의 노래를 부르던 말랑이 마을."
+  "text": "옛날 말랑이 나라에서는 모두가 자기 이름을 짧은 노래로 불렀어."
  },
  {
-  "key": "nar_en_d9795f99",
+  "key": "nar_en_5e9517f2",
   "lang": "en",
   "where": "book.intro.1",
-  "text": "Then the Great Candle poured wax over everyone. They hardened, and their faces turned scary."
+  "text": "But the Great Candle grew afraid of burning down, and began to gather all the wax in the land."
  },
  {
-  "key": "nar_ko_6108a4cb",
+  "key": "nar_ko_d2b6455b",
   "lang": "ko",
   "where": "book.intro.1",
-  "text": "어느 날 큰 초가 쏟아부은 왁스에 모두 굳어 버렸고, 얼굴도 무섭게 변했어."
+  "text": "그런데 타서 작아지는 게 무서워진 큰 초가 온 나라의 왁스를 긁어모으기 시작했어."
  },
  {
-  "key": "nar_en_43eb89e5",
+  "key": "nar_en_fe01ad8a",
   "lang": "en",
   "where": "book.intro.2",
-  "text": "Only one shell kept a crack. Let's save our friends."
+  "text": "Every Mallang the wax covered hardened, forgot its name, and wore a scary face."
  },
  {
-  "key": "nar_ko_b84d3090",
+  "key": "nar_ko_d4f0dacb",
   "lang": "ko",
   "where": "book.intro.2",
-  "text": "금이 간 껍질 하나만 아직 말랑해. 친구들을 구하자."
+  "text": "왁스에 덮인 말랑이들은 딱딱하게 굳어 이름을 잊었고, 얼굴도 무섭게 변했어."
+ },
+ {
+  "key": "nar_en_cc1b66b2",
+  "lang": "en",
+  "where": "book.intro.3",
+  "text": "One little Mallang was sealed too. Its name slipped out through a crack, but it stayed awake. Let's go save our friends."
+ },
+ {
+  "key": "nar_ko_a82644db",
+  "lang": "ko",
+  "where": "book.intro.3",
+  "text": "작은 말랑이 하나도 왁스 속에 갇혔어. 이름은 금 사이로 새어 나갔지만 아직 깨어 있었지. 이제 친구들을 구하러 가자."
  },
  {
   "key": "nar_en_f8b81155",
@@ -444,6 +456,30 @@
   "text": "왕관이 깨지자 무지개가 흘러나왔어. 이제 다섯이야."
  },
  {
+  "key": "nar_en_d0898c74",
+  "lang": "en",
+  "where": "b5.tip.0",
+  "text": "Each layer breaks for a different friend. Switch at the colored springs."
+ },
+ {
+  "key": "nar_ko_fe5b1fdf",
+  "lang": "ko",
+  "where": "b5.tip.0",
+  "text": "겹마다 깨는 친구가 달라. 색깔 샘에서 친구를 바꿔."
+ },
+ {
+  "key": "nar_en_cf2f68e0",
+  "lang": "en",
+  "where": "b5.wick.0",
+  "text": "Under the wax, a tiny flame is about to go out."
+ },
+ {
+  "key": "nar_ko_11216ca0",
+  "lang": "ko",
+  "where": "b5.wick.0",
+  "text": "왁스 아래에서 작은 불꽃이 꺼져 가고 있어."
+ },
+ {
   "key": "nar_en_8531c14c",
   "lang": "en",
   "where": "b5.why.0",
@@ -454,5 +490,17 @@
   "lang": "ko",
   "where": "b5.why.0",
   "text": "작아지기 싫어서 모은 왁스가 오히려 제 불꽃을 덮어 버린 거야."
+ },
+ {
+  "key": "nar_en_3bfe7c86",
+  "lang": "en",
+  "where": "b5.tap.0",
+  "text": "This time, break your own shell."
+ },
+ {
+  "key": "nar_ko_2a6f73fa",
+  "lang": "ko",
+  "where": "b5.tap.0",
+  "text": "이번엔 네 껍질을 직접 깨."
  }
 ]

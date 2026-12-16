@@ -125,7 +125,7 @@ BOOKS.outro=[QK(BOOKS.end[0],'Chorong! The lost name is back.','초롱! 잃어�
 #book .dots i.on{background:#f0a050}
 #book .next{position:absolute;right:calc(22px + env(safe-area-inset-right));bottom:calc(90px + env(safe-area-inset-bottom));font:800 12px system-ui;color:rgba(90,70,100,.55);animation:bkPulse 1.4s ease-in-out infinite}
 @keyframes bkPulse{50%{opacity:.3}}
-#book.quick .txt{background:none;box-shadow:none;padding:0 10px;bottom:calc(30px + env(safe-area-inset-bottom));font:900 clamp(21px,4.8vw,38px)/1.25 "Nunito",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#fffdf6;-webkit-text-stroke:7px #5b3f70;paint-order:stroke fill;letter-spacing:.01em;transition:opacity .12s}
+#book.quick .txt{background:none;box-shadow:none;padding:0 10px;bottom:calc(24px + env(safe-area-inset-bottom));font:800 clamp(16px,3vw,24px)/1.35 "Nunito",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#fffdf6;-webkit-text-stroke:5px #5b3f70;paint-order:stroke fill;letter-spacing:.01em;transition:opacity .12s}
 #book.quick .txt.pop{animation:bkPop .38s cubic-bezier(.2,1.5,.4,1)}
 @keyframes bkPop{0%{transform:translateX(-50%) scale(.6)}100%{transform:translateX(-50%) scale(1)}}`; document.head.appendChild(st); }
 const bookEl=document.createElement('div'); bookEl.id='book'; bookEl.hidden=true; bookEl.innerHTML='<div class="dots"></div><button class="skip"></button><div class="next"></div><div class="txt"></div>'; document.body.appendChild(bookEl);
@@ -158,15 +158,15 @@ startEnding=function(B){ B.phase='ending'; B.t=0; PROG.ended=true; saveProg(); i
   setTimeout(()=>playBook('outro',()=>showEndCard()),1600); };
 // 설정에서 이야기 다시 보기
 // 설정의 그림책 버튼은 없앴다. 이야기는 처음 시작할 때의 데모 하나로 합쳤다. 그 자리에는 완전 초기화를 둔다
-Object.assign(I18N.en,{resetAll:'Reset all',resetQ:'Erase all progress and start over?',resetYes:'Erase',resetNo:'Cancel'});
-Object.assign(I18N.ko,{resetAll:'처음부터',resetQ:'모든 기록을 지우고 처음부터 할까요?',resetYes:'지우기',resetNo:'취소'});
+Object.assign(I18N.en,{resetAll:'Reset all',resetQ:'Erase all progress and settings and start over?',resetYes:'Erase',resetNo:'Cancel'});
+Object.assign(I18N.ko,{resetAll:'처음부터',resetQ:'모든 기록과 설정을 지우고 처음부터 할까요?',resetYes:'지우기',resetNo:'취소'});
 { const st=document.getElementById('stog'); const b=document.createElement('button'); b.id='s_bReset'; b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="#5d554b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>'; st.appendChild(b);
   const sync=()=>{ b.querySelector('span').textContent=tr('resetAll'); }; sync(); const _al=applyLang; applyLang=function(){ _al(); sync(); };
   b.onclick=()=>{ const ov=document.createElement('div'); ov.id='resetq';
     ov.innerHTML='<div class="box"><p></p><div class="rqb"><button class="rqno"></button><button class="rqyes"></button></div></div>';
     ov.querySelector('p').textContent=tr('resetQ'); ov.querySelector('.rqno').textContent=tr('resetNo'); ov.querySelector('.rqyes').textContent=tr('resetYes');
     document.body.appendChild(ov); ov.querySelector('.rqno').onclick=()=>ov.remove();
-    ov.querySelector('.rqyes').onclick=()=>{ try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.indexOf('wakppu')===0&&k!=='wakppu.lang') ks.push(k); } ks.forEach(k=>localStorage.removeItem(k)); }catch(_){ } location.reload(); }; }; }
+    ov.querySelector('.rqyes').onclick=()=>{ try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); /* 언어도 지워서 처음처럼 언어를 다시 고른다 */ if(k&&k.indexOf('wakppu')===0) ks.push(k); } ks.forEach(k=>localStorage.removeItem(k)); }catch(_){ } location.reload(); }; }; }
 { const st=document.createElement('style'); st.textContent=`#resetq{position:fixed;inset:0;z-index:60;background:rgba(60,40,30,.35);display:flex;align-items:center;justify-content:center}
 #resetq .box{background:#fffaf2;border-radius:22px;padding:22px 24px 18px;max-width:300px;box-shadow:0 6px 0 rgba(120,100,80,.25);text-align:center;font:600 16px system-ui,sans-serif;color:#5d554b}
 #resetq .rqb{display:flex;gap:10px;justify-content:center;margin-top:14px}#resetq button{border:0;border-radius:14px;padding:10px 18px;font:700 15px system-ui,sans-serif;background:#f1e8db;color:#5d554b}
