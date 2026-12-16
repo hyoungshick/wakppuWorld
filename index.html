@@ -803,7 +803,9 @@ function singName(f){ if(!AC)return; let t=qt()+S16*2; for(const n of f.notes){ 
 
 // ───────── 주인공 상태 전환
 function curSize(){ if(state==='shell'||state==='trapped')return ball.size; let m=0; for(const q of drops)m+=q.m; return Math.round(m)||1; }
-function focus(){ if(state==='shell'||state==='trapped') return ball; if(state==='reshell') return {x:reshell.sp.x,y:gY(reshell.sp.x)-30,vx:0,vy:0}; if(state==='respawn') return {x:respawn.x,y:respawn.y,vx:0,vy:0}; let m=0,x=0,y=0,vx=0,vy=0; for(const q of drops){m+=q.m;x+=q.x*q.m;y+=q.y*q.m;vx+=q.vx*q.m;vy+=q.vy*q.m;} if(!m) return ball; return {x:x/m,y:y/m,vx:vx/m,vy:vy/m}; }
+// 땅의 샘은 지형 변형을 따라가고, 벽 위의 샘은 발판 표면을 기준으로 한다.
+function springY(s){ return s.y??gY(s.x); }
+function focus(){ if(state==='shell'||state==='trapped') return ball; if(state==='reshell') return {x:reshell.sp.x,y:springY(reshell.sp)-30,vx:0,vy:0}; if(state==='respawn') return {x:respawn.x,y:respawn.y,vx:0,vy:0}; let m=0,x=0,y=0,vx=0,vy=0; for(const q of drops){m+=q.m;x+=q.x*q.m;y+=q.y*q.m;vx+=q.vx*q.m;vy+=q.vy*q.m;} if(!m) return ball; return {x:x/m,y:y/m,vx:vx/m,vy:vy/m}; }
 function mkDrop(x,y,vx,vy,m){ return {x,y,vx,vy,m,r:dropR(m),on:false,gT:9,dent:2+m*0.4,sq:0,flat:1,inv:0,s:0,sv:0,phi:-Math.PI/2,wob:0.6,pull:0,ph:rnd(TAU),blink:rnd(2,5)}; }
 function breakOut(){
   const o={x:ball.x,y:ball.y,w:130,h:140,col:'#efe4d4',type:'thick',friend:0,loot:0,round:false,h2:0};
@@ -840,7 +842,7 @@ function burstShell(byHit,ix,iy){
   else { state='flesh'; sndBurst(); say('pop',true); sndPop(4); shellChips(10,b.x,b.y,0,1.2); bursts.push({x:b.x,y:b.y,t:0,r:b.r*3,ring:true,gold:true}); vib([20,20,44]); stop(0.08); shake=Math.max(shake,11); setFace('happy',1.2); drops[0].sv=6; drops[0].wob=1; }
   b.breakT=-1; b.crumb=null;
 }
-function toShell(x,total){
+function toShell(x,total,floorY=gY(x)){
   // 이전 벽이나 공중 동작이 새 껍질을 끌어당기지 않게 한다.
   Object.assign(ball,{on:false,air:0,cling:null,wk:null,wj:null,clingCd:0,kicks:0,dashed:false,dashCd:0,slam:false,glide:false,rockT:-9});
   if(press) press.shellTap=false;
@@ -848,7 +850,7 @@ function toShell(x,total){
   if(typeof MECH!=='undefined') for(const L of MECH.launchers) if(L.body){ L.body=null; L.hold=0; }
   relT=landT=-9;
   if(typeof resetBounce==='function') resetBounce();
-  ball.size=clamp(Math.round(total),1,20); ball.r=shellR(ball.size); ball.x=x; ball.y=gY(x)-ball.r-6; ball.vx=0; ball.vy=-390; ball.cracks=0; ball.crk=[]; ball.inv=0.5; ball.va=0; ball.gT=9; ball.launchT=0; ball.coat=0; ball.pvx=0; ball.pvy=ball.vy; ball.ix=ball.iy=ball.ivx=ball.ivy=0;
+  ball.size=clamp(Math.round(total),1,20); ball.r=shellR(ball.size); ball.x=x; ball.y=floorY-ball.r-6; ball.vx=0; ball.vy=-390; ball.cracks=0; ball.crk=[]; ball.inv=0.5; ball.va=0; ball.gT=9; ball.launchT=0; ball.coat=0; ball.pvx=0; ball.pvy=ball.vy; ball.ix=ball.iy=ball.ivx=ball.ivy=0;
   drops=[]; state='shell'; reshell=null; sparkle(ball.x,ball.y,16); sndCoat(); vib([12,40,22]); setFace('proud',1.5); story('shell'); stage.wore=true; say('hehe');
 }
 function setFace(f,t){ ball.face=f; ball.faceT=t; }
@@ -889,8 +891,8 @@ function loseFlesh(q){
 }
 function stepRespawn(dt){
   const rs=respawn; rs.t+=dt;
-  if(!rs.moved&&rs.t>=0.3){ rs.moved=true; rs.x=rs.to!=null?rs.to:(lastSp?lastSp.x:LV.start); rs.y=gY(rs.x)-30; cam.x=rs.x; cam.y=gY(rs.x)-110; shards.length=0; parts.length=0; }
-  if(rs.t>=0.55){ respawn=null; stage.noFall=false; if(rs.to!=null) toShell(rs.to,rs.keep||1); else if(lastSp) toShell(lastSp.x,rs.keep||1); else if(rs.keep&&LV.id!=='s11') toShell(LV.start,rs.keep); else { drops=[mkDrop(LV.start,gY(LV.start)-70,60,-330,1)]; drops[0].inv=1; state='flesh'; setFace('happy',1.2); sndSquish(0.6); } }
+  if(!rs.moved&&rs.t>=0.3){ rs.moved=true; rs.x=rs.to!=null?rs.to:(lastSp?lastSp.x:LV.start); const y=rs.to==null&&lastSp?springY(lastSp):gY(rs.x); rs.y=y-30; cam.x=rs.x; cam.y=y-110; shards.length=0; parts.length=0; }
+  if(rs.t>=0.55){ respawn=null; stage.noFall=false; if(rs.to!=null) toShell(rs.to,rs.keep||1); else if(lastSp) toShell(lastSp.x,rs.keep||1,springY(lastSp)); else if(rs.keep&&LV.id!=='s11') toShell(LV.start,rs.keep); else { drops=[mkDrop(LV.start,gY(LV.start)-70,60,-330,1)]; drops[0].inv=1; state='flesh'; setFace('happy',1.2); sndSquish(0.6); } }
 }
 
 // ───────── 물체와의 충돌
@@ -950,7 +952,7 @@ function stepBall(dt){
     }
     if(state!=='shell')return;
   }
-  if(b.cracks>0){ for(const s of springs) if(!s.rescue&&!s.used&&Math.abs(b.x-s.x)<50&&b.y>gY(s.x)-320&&T-healT>1.5){ s.used=true; healT=T; b.cracks=0; b.crk=[]; hudT=T; sparkle(b.x,b.y,10); sndCoat(); vib(14); setFace('proud',1.2); } }
+  if(b.cracks>0){ for(const s of springs) if(!s.rescue&&!s.used&&Math.abs(b.x-s.x)<50&&b.y>springY(s)-320&&T-healT>1.5){ s.used=true; healT=T; b.cracks=0; b.crk=[]; hudT=T; sparkle(b.x,b.y,10); sndCoat(); vib(14); setFace('proud',1.2); } }
   b.x=clamp(b.x,40,LEN-50);
   if(Math.abs(b.vx)>40||!b.on) b.idle=0; else b.idle+=dt;
   if(b.faceT>0){b.faceT-=dt; if(b.faceT<=0)b.face='';}
@@ -987,12 +989,12 @@ function stepDrops(dt){
     q.sq*=Math.exp(-7*dt); q.x=clamp(q.x,40,LEN-50);
   }
   // 왁스 샘
-  for(const s of springs){ if(s.used) continue; for(const q of drops){ if(Math.abs(q.x-s.x)<46&&(q.on||q.y>gY(s.x)-320)){ s.used=true; state='reshell'; reshell={sp:s,t:0}; return; } } }   // 샘은 한 번만: 쓴 샘으로 돌아가도 다시 입을 수 없다
+  for(const s of springs){ if(s.used) continue; for(const q of drops){ if(Math.abs(q.x-s.x)<46&&(q.on||q.y>springY(s)-320)){ s.used=true; state='reshell'; reshell={sp:s,t:0}; return; } } }   // 샘은 한 번만: 쓴 샘으로 돌아가도 다시 입을 수 없다
 }
 function stepReshell(dt){
-  reshell.t+=dt; const s=reshell.sp, ty=gY(s.x)-24; let m=0;
+  reshell.t+=dt; const s=reshell.sp, ty=springY(s)-24; let m=0;
   for(const q of drops){ q.x+=(s.x-q.x)*Math.min(1,dt*9); q.y+=(ty-q.y)*Math.min(1,dt*9); m+=q.m; }
-  if(reshell.t>0.45){ if(s.comp) setComp(s.comp,true); toShell(s.x,m); }
+  if(reshell.t>0.45){ if(s.comp) setComp(s.comp,true); toShell(s.x,m,springY(s)); }
 }
 function stepWax(dt){
   const f=focus();
@@ -1178,7 +1180,7 @@ document.getElementById('bSpring').onclick=()=>{
   const keep=wasShell&&cracks>0&&(!sp||sp.used);
   const healed=!wasShell||(cracks>0&&!keep);
   cancelPress();
-  toShell(sp?sp.x:LV.start,m);
+  if(sp) toShell(sp.x,m,springY(sp)); else toShell(LV.start,m);
   if(keep){ ball.cracks=cracks; ball.crk=lines; }
   if(healed){
     if(sp) sp.used=true;
@@ -1282,7 +1284,7 @@ function drawWax(o){
   ctx.restore();
 }
 function drawSpring(s){
-  const y=gY(s.x); ctx.save(); ctx.translate(s.x,y);
+  const y=springY(s); ctx.save(); ctx.translate(s.x,y);
   const g=ctx.createRadialGradient(0,0,4,0,0,74); g.addColorStop(0,'rgba(255,214,170,.75)'); g.addColorStop(1,'rgba(255,214,170,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(0,0,74,30,0,0,TAU); ctx.fill();
   ctx.fillStyle='#ffe9c9'; ctx.beginPath(); ctx.ellipse(0,3,44,9,0,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(-10,1,16,3,0,0,TAU); ctx.fill();
   // 김이 높이 피어오른다. 뛰어서 지나가도 이 김에 닿으면 껍질을 입는다

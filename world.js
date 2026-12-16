@@ -243,7 +243,7 @@ function stepMech(dt){
   if(MECH.boss&&MECH.boss.step) MECH.boss.step(dt);
   if(MECH.finale&&MECH.finale.step) MECH.finale.step(dt);
   // 동료 샘: 그 샘에서 껍질을 입거나 지나가면 함께 들어가는 동료가 바뀐다
-  if(state==='shell') for(const s of springs) if(s.comp&&s.comp!==COMPID&&Math.abs(ball.x-s.x)<60&&ball.y>gY(s.x)-320) setComp(s.comp,true);
+  if(state==='shell') for(const s of springs) if(s.comp&&s.comp!==COMPID&&Math.abs(ball.x-s.x)<60&&ball.y>springY(s)-320) setComp(s.comp,true);
   // 바닥 없는 골짜기
   if((state==='shell'||state==='flesh')){ const f=focus(); if(LV&&LV.pitY){ if(f.y>MECH.pitY) fallPit(); } else { let rim=1e9; for(let dx=-900;dx<=900;dx+=100) rim=Math.min(rim,gB(clamp(f.x+dx,0,LEN))); if(f.y>rim+560){ MECH.pitY=rim+560; fallPit(); } } }
   if(LV.dark) MECH.dark+=((MECH.chase&&MECH.chase.active&&!MECH.chase.done?1:0.35)-MECH.dark)*Math.min(1,dt*2);
