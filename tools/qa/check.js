@@ -458,5 +458,89 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...vault);
+  // 26. Touch targets are picked on pointerdown, even while the shell is moving.
+  const taps=await pg.evaluate(()=>{
+    const bad=[], g=__g;
+    const pointer=(type,x,y)=>cv.dispatchEvent(new PointerEvent(type,{pointerId:94,clientX:x,clientY:y,pointerType:'touch'}));
+    function airborne(id){
+      g.startLevel('s12'); setComp(id); toShell(2000,2);
+      Object.assign(ball,{y:gY(ball.x)-830,gT:0.4,vy:0});
+      cam.x=ball.x; cam.y=ball.y;
+      return w2s(ball.x,ball.y);
+    }
+    for(const id of COMP_ORDER){
+      const p=airborne(id);
+      pointer('pointerdown',...p); pointer('pointerup',...p);
+      if(!ball.crumb||ball.dashed||ball.slam) bad.push(id+' lost a direct shell tap');
+    }
+    for(const id of ['sparkle','torr']){
+      const [x,y]=airborne(id);
+      pointer('pointerdown',x+160,y);
+      if(press||!(id==='sparkle'?ball.dashed:ball.slam)) bad.push(id+' lost off-body ability');
+      pointer('pointerup',x+160,y);
+    }
+    for(const direct of [true,false]){
+      const [x,y]=airborne('wakppu'), px=direct?x:x+110;
+      pointer('pointerdown',px,y);
+      ball.x+=110/(S*cam.z);
+      pointer('pointerup',px,y);
+      if(!!ball.crumb!==direct) bad.push('moving shell reversed tap target '+direct);
+    }
+    const [x,y]=airborne('sparkle');
+    pointer('pointerdown',x,y); pointer('pointercancel',x,y);
+    if(press||ball.crumb||ball.dashed) bad.push('cancelled shell tap used an ability');
+    pointer('pointerdown',x,y); pointer('pointermove',x+120,y); pointer('pointerup',x+120,y);
+    if(ball.crumb||ball.dashed) bad.push('drag from shell was treated as a tap');
+    for(const id of ['sparkle','torr','rainbow']){
+      const [x,y]=airborne(id); ITEM.act.wing=5; ball.vy=380;
+      pointer('pointerdown',x+160,y-80); g.step(STEP);
+      if(!press||ball.dashed||ball.slam||ball.glide) bad.push('wing steering lost to '+id);
+      pointer('pointerup',x+160,y-80);
+      if(ball.vy>800||ball.crumb) bad.push('wing release used '+id+' power');
+    }
+    return bad;
+  });
+  R.fail.push(...taps);
+  // 27. Returning to a spring during a launcher wind-up must detach the old shell.
+  const launchers=await pg.evaluate(()=>{
+    const bad=[], g=__g;
+    for(const id of ['s12','s31','s33','b5']){
+      g.startLevel(id);
+      const l=MECH.launchers[0];
+      if(!l){ bad.push(id+' missing launcher'); continue; }
+      toShell(l.x,3); ball.y=l.y; g.step(STEP);
+      if(l.body!==ball) bad.push(id+' missed boarding');
+      setPause(true); document.getElementById('bSpring').onclick();
+      const x=ball.x;
+      g.step(STEP);
+      if(l.body||Math.abs(ball.x-x)>20||Math.abs(x-l.x)<100) bad.push(id+' pulled back after spring return');
+      toShell(l.x,3); ball.y=l.y;
+      for(let i=0;i<30;i++) g.step(STEP);
+      if(l.body||l.cool<=0||ball.vy>=0) bad.push(id+' ordinary launch failed');
+    }
+    return bad;
+  });
+  R.fail.push(...launchers);
+  // 28. IME changes and overlapping bindings must not lose or hold an action.
+  const keys=await pg.evaluate(()=>{
+    const bad=[], key=(type,code,key)=>window.dispatchEvent(new KeyboardEvent(type,{key,code,cancelable:true}));
+    __g.startLevel('s12');
+    key('keydown','KeyX','ㅌ');
+    if(!GP.kb.x) bad.push('Korean layout missed shell pop');
+    key('keyup','KeyX','x');
+    key('keydown','KeyZ','z'); key('keyup','KeyZ','Process');
+    if(GP.kb.a) bad.push('key stayed held after IME change');
+    key('keydown','Space',' '); key('keydown','KeyZ','z'); key('keyup','KeyZ','z');
+    if(!GP.kb.a) bad.push('releasing Z released held Space');
+    key('keyup','Space',' ');
+    if(GP.kb.a) bad.push('last launch key did not release');
+    key('keydown','KeyZ','Process'); key('keydown','Space',' ');
+    window.dispatchEvent(new Event('blur'));
+    setPause(false);
+    key('keydown','Space',' '); key('keyup','Space',' ');
+    if(GP.kb.a) bad.push('old input survived blur');
+    return bad;
+  });
+  R.fail.push(...keys);
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();

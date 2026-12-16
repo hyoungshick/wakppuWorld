@@ -12,7 +12,7 @@ function resetAim(){
 resetMech=(function(reset){ return function(){ reset(); resetAim(); }; })(resetMech);
 // 포커스나 패드를 잃으면 누르기를 취소한다. 다음 프레임의 키 떼기로 발사하지 않는다.
 function interruptInput(){
-  GP.kb={}; GP.prev={}; GP.held=false; GPFLY=null;
+  GP.keys.clear(); GP.kb={}; GP.prev={}; GP.held=false; GPFLY=null;
   cancelPress();
   if(!titleOn&&!stage.cleared&&!paused&&!MECH.ending) setPause(true);
 }
