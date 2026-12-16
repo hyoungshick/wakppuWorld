@@ -46,7 +46,7 @@ stepMech=(function(_s){ return function(dt){ FALLFX.t+=dt; const was=state; _s(d
 
 // 4. 반짝이: 이중 점프. 공중에서 한 번 누르면 그 자리에서 한 번 더 뛴다(앞으로 조금 밀어 준다)
 sparkleDash=function(){ const b=ball; if(COMPID!=='sparkle'||state!=='shell'||b.on||b.gT<0.1||b.dashed||b.dashCd>0) return false;
-  // 누른 쪽으로 방향을 잡는다(공을 바로 누르면 지금 가던 쪽)
+  // 누른 쪽으로 방향을 잡는다(좌우 차이가 작으면 지금 가던 쪽)
   const aim=press&&press.wx!=null&&Math.abs(press.wx-b.x)>50?Math.sign(press.wx-b.x):0, dir=aim||Math.sign(b.vx)||SK.dir||1; b.dashed=true; b.dashCd=0.3; b.vy=-960; b.vx=dir*clamp(Math.abs(press&&aim?press.wx-b.x:b.vx)*1.6,380,560); b.launchT=0.5;
   for(let i=0;i<14;i++){ const a=i/14*TAU; parts.push({x:b.x+Math.cos(a)*b.r,y:b.y+b.r*0.8+Math.sin(a)*8,vx:Math.cos(a)*240,vy:Math.abs(Math.sin(a))*120+60,life:0.45,max:0.45,col:i%2?'#ffe07a':'#fff',size:rnd(4,7),g:0,star:true}); }
   bursts.push({x:b.x,y:b.y+b.r,t:0,r:70,ring:true,gold:true});

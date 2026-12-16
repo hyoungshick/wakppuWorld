@@ -197,12 +197,14 @@ function frost(x,extra){ const o=soldier(x,Object.assign({range:40,col:'#e3eef8'
 
 // ───────── 스퀴시 발사대: 들어가면 잠깐 움찔했다가 정해진 쪽으로 쏘아 보낸다
 function launcher(x,up,ang,power,baseX){ const L={x,y:gY(baseX==null?x:baseX)-up,ang:ang*Math.PI/180,pw:power||1250,cool:0,hold:0,body:null,sq:0}; MECH.launchers.push(L); return L; }
-function stepLaunchers(dt){ for(const L of MECH.launchers){ L.cool=Math.max(0,L.cool-dt); L.sq*=Math.exp(-8*dt);
+function stepLaunchers(dt){
+  const bs=state==='shell'?[ball]:state==='flesh'?drops:[];
+  for(const L of MECH.launchers){ L.cool=Math.max(0,L.cool-dt); L.sq*=Math.exp(-8*dt);
+    if(L.body&&!bs.includes(L.body)){ L.body=null; L.hold=0; }
     if(L.body){ L.hold+=dt; const b=L.body; b.x=L.x; b.y=L.y; b.vx=0; b.vy=0;
       if(L.hold>0.2){ b.vx=Math.cos(L.ang)*L.pw; b.vy=Math.sin(L.ang)*L.pw; if(b===ball){ b.launchT=1.3; } L.body=null; L.cool=0.6; L.sq=1; sndBoing(1); sndPong(1); vib([14,10,24]); bursts.push({x:L.x,y:L.y,t:0,r:70,ring:true}); puff(L.x,L.y,8,'rgba(255,230,240,.9)',240,0.4,6,100); }
       continue; }
     if(L.cool>0) continue;
-    const bs=state==='shell'?[ball]:state==='flesh'?drops:[];
     for(const b of bs){ if(Math.hypot(b.x-L.x,b.y-L.y)<b.r+56){ L.body=b; L.hold=0; L.sq=0.6; sndSquish(0.9); if(b.stick) b.stick=null; break; } } } }
 
 // ───────── 몽당초와 식은 땅: 닿으면 불이 붙고, 둘레의 굳은 땅이 다시 말랑해진다

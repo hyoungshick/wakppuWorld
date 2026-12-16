@@ -843,6 +843,9 @@ function burstShell(byHit,ix,iy){
 function toShell(x,total){
   // 이전 벽이나 공중 동작이 새 껍질을 끌어당기지 않게 한다.
   Object.assign(ball,{on:false,air:0,cling:null,wk:null,wj:null,clingCd:0,kicks:0,dashed:false,dashCd:0,slam:false,glide:false,rockT:-9});
+  if(press) press.shellTap=false;
+  // 같은 ball 객체를 새 껍질에도 쓴다. 샘으로 돌아갈 때 이전 발사대가 다시 끌어가지 않게 한다.
+  if(typeof MECH!=='undefined') for(const L of MECH.launchers) if(L.body){ L.body=null; L.hold=0; }
   relT=landT=-9;
   if(typeof resetBounce==='function') resetBounce();
   ball.size=clamp(Math.round(total),1,20); ball.r=shellR(ball.size); ball.x=x; ball.y=gY(x)-ball.r-6; ball.vx=0; ball.vy=-390; ball.cracks=0; ball.crk=[]; ball.inv=0.5; ball.va=0; ball.gT=9; ball.launchT=0; ball.coat=0; ball.pvx=0; ball.pvy=ball.vy; ball.ix=ball.iy=ball.ivx=ball.ivy=0;
@@ -1123,13 +1126,22 @@ cv.addEventListener('pointerdown',e=>{
   if(state==='trapped'){ startTrapBreak(); return; }
   if(state==='respawn')return;
   press={id:e.pointerId,sx:e.clientX,sy:e.clientY,sx0:e.clientX,sy0:e.clientY,t0:performance.now(),hold:0,moved:false,wx:s2wx(e.clientX),pwx:s2wx(e.clientX),pv:0,depth:0,mergeT:0,ticked:false,vibT:0,aim:null};
+  // 빠르게 지나가는 껍질은 손을 뗄 때 이미 다른 위치에 있다.
+  if(state==='shell'){
+    const [x,y]=w2s(ball.x,ball.y);
+    press.shellTap=Math.hypot(press.sx-x,press.sy-y)<Math.max(46,ball.r*S*cam.z*1.8);
+  }
   pressStart();
 });
 cv.addEventListener('pointermove',e=>{ if(!press||e.pointerId!==press.id)return; press.sx=e.clientX; press.sy=e.clientY; if(Math.hypot(e.clientX-press.sx0,e.clientY-press.sy0)>16)press.moved=true; });
 function release(e){
   if(!press||e.pointerId!==press.id)return; const p=press; press=null; pressStop();
   const dur=performance.now()-p.t0;
-  if(dur<230&&!p.moved&&state==='shell'){ const s=w2s(ball.x,ball.y); if(Math.hypot(p.sx-s[0],p.sy-s[1])<Math.max(46,ball.r*S*cam.z*1.8)){ if(LV.burst) startSelfBurst(); else { ball.sq=0.9; ball.ivy-=ball.r*3; sndSquish(0.7); vib(8); setFace('happy',0.7); } return; } }
+  if(p.shellTap&&dur<230&&!p.moved&&state==='shell'&&Math.hypot(e.clientX-p.sx0,e.clientY-p.sy0)<=16){
+    if(LV.burst) startSelfBurst();
+    else { ball.sq=0.9; ball.ivy-=ball.r*3; sndSquish(0.7); vib(8); setFace('happy',0.7); }
+    return;
+  }
   if(dur<230&&!p.moved&&state==='flesh'&&!drops.some(q=>q.stick)){ for(const q of drops){ const s=w2s(q.x,q.y); if(Math.hypot(p.sx-s[0],p.sy-s[1])<Math.max(40,q.r*S*cam.z*1.7)){ q.sq=0.9; sndSquish(0.6); vib(8); return; } } }
   const dn=doRelease(p); if(dn>0.12){ sndPong(dn); vib(Math.round(6+dn*14)); if(dn>0.45)stats.launched=true; }
 }

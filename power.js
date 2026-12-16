@@ -25,7 +25,7 @@ function torrSlam(){ const b=ball; if(COMPID!=='torr'||state!=='shell'||b.on||b.
   b.slam=true; b.vx*=0.15; b.vy=1750; b.launchT=0.4; b.va=0; b.sq=-0.6;
   for(let i=0;i<10;i++) parts.push({x:b.x+rnd(-b.r,b.r),y:b.y-b.r,vx:rnd(-40,40),vy:-rnd(60,160),life:0.35,max:0.35,col:i%2?'#cfe1fb':'#fff',size:rnd(5,9)});
   if(AC){ const q=AC.currentTime; tone(q,0.18,'sine',420,120,0.12); } vib(14); return true; }
-pressStart=(function(_ps){ return function(){ if(press&&!titleOn&&!stage.cleared&&!paused&&torrSlam()){ press=null; if(typeof GP!=='undefined') GP.held=false; return; } return _ps.apply(this,arguments); }; })(pressStart);
+pressStart=(function(_ps){ return function(){ if(canPressAirAction()&&torrSlam()){ press=null; if(typeof GP!=='undefined') GP.held=false; return; } return _ps.apply(this,arguments); }; })(pressStart);
 
 function hardHit(o,n,x,y){ o.hp-=n; if(o.hp<=0) shatter(o,x,y,0,-300,{quiet:false}); else { crackStage(o,x,y); o.pop=1.15; } }
 stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on; _sb(dt); if(state!=='shell') return;
@@ -36,13 +36,14 @@ stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on; _sb(dt);
   if(b.slam&&Math.random()<dt*40) parts.push({x:b.x+rnd(-b.r,b.r)*0.6,y:b.y-b.r,vx:0,vy:-rnd(80,200),life:0.3,max:0.3,col:'rgba(207,225,251,.9)',size:rnd(5,9)});
   if(COMPID==='torr'&&!b.on&&b.gT>0.45&&gY(b.x)-b.y>260) hintOnce('slam',tr('slamHint'));
   if(COMPID==='rainbow'){
+    if(puActive('wing')){ b.glide=false; return; }
     const up=updraftAt(b.x,b.y);
     if(press&&!b.on&&b.gT>0.1){ if(b.vy>150||up){ b.glide=true; } if(up){ b.vy=Math.max(b.vy-3600*dt,-560); if(b.y>up.top+40) b.vx+=((up.x-b.x)*4-b.vx)*Math.min(1,dt*3); else b.vx+=(320-b.vx)*Math.min(1,dt*4); if(Math.random()<dt*30) parts.push({x:b.x+rnd(-b.r,b.r),y:b.y+b.r,vx:rnd(-20,20),vy:rnd(60,140),life:0.5,max:0.5,col:'rgba(255,255,255,.8)',size:rnd(4,7)}); } }
     if(b.on||!press) b.glide=false; } }; })(stepBall);
 
 // 취소, 포커스 상실, 일시정지는 손을 뗀 입력이 아니다. 실제 활공 종료에서만 급강하한다.
 doRelease=(function(release){ return function(p){
-  const b=ball, dive=COMPID==='rainbow'&&state==='shell'&&b.glide&&!b.on&&!p.buffered;
+  const b=ball, dive=COMPID==='rainbow'&&state==='shell'&&b.glide&&!b.on&&!p.buffered&&!puActive('wing');
   const dn=release(p);
   if(dive){
     b.glide=false;

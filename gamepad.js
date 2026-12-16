@@ -4,12 +4,29 @@
 'use strict';
 Object.assign(I18N.en,{padTip:'A: press and launch · Stick: aim · X: pop shell'});
 Object.assign(I18N.ko,{padTip:'A: 누르고 쏘기 · 스틱: 누를 자리 · X: 껍질 깨기'});
-const GP={off:140,prev:{},foc:null,kb:{},last:0,used:false,rep:0,tipped:false,held:false};
+const GP={off:140,prev:{},foc:null,kb:{},keys:new Map(),last:0,used:false,rep:0,tipped:false,held:false};
 { const st=document.createElement('style'); st.textContent=`.gpf{outline:4px solid #ffb84d!important;outline-offset:3px;border-radius:14px}
 #gptip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:rgba(60,48,66,.86);color:#fff;border-radius:14px;padding:8px 14px;font:700 13px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;pointer-events:none;transition:opacity .5s;white-space:nowrap}`; document.head.appendChild(st); }
 const KMAP={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',' ':'a',Enter:'a',z:'a',Z:'a',x:'x',X:'x',c:'y',C:'y',p:'st',P:'st',Backspace:'b'};
-addEventListener('keydown',e=>{ const k=KMAP[e.key]; if(!k||e.metaKey||e.ctrlKey||e.altKey) return; if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; e.preventDefault(); if(e.repeat) return; GP.kb[k]=true; GP.used=true; });
-addEventListener('keyup',e=>{ const k=KMAP[e.key]; if(k) GP.kb[k]=false; });
+// 한글 입력 중에는 key가 자모나 Process일 수 있다. 뗄 때는 처음 누른 물리 키를 따라간다.
+const KCODE={KeyZ:'a',KeyX:'x',KeyP:'st',Space:'a',Enter:'a',NumpadEnter:'a'};
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if(e.target&&(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)) return;
+  const k=KMAP[e.key]||KCODE[e.code];
+  if(!k) return;
+  e.preventDefault();
+  if(e.repeat) return;
+  GP.keys.set(e.code||e.key.toLowerCase(),k);
+  GP.kb[k]=true; GP.used=true;
+});
+addEventListener('keyup',e=>{
+  const id=e.code||e.key.toLowerCase(), k=GP.keys.get(id);
+  if(!k) return;
+  GP.keys.delete(id);
+  // 스페이스, Z, Enter 중 하나만 떼도 나머지 키로 계속 누르고 있을 수 있다.
+  GP.kb[k]=Array.from(GP.keys.values()).includes(k);
+});
 function gpRead(){ const s={x:0,y:0,a:false,b:false,x2:false,y2:false,st:false}; let pad=null; try{ for(const p of (navigator.getGamepads?navigator.getGamepads():[])) if(p&&p.connected){ pad=p; break; } }catch(_){ }
   // 연결 해제 이벤트보다 폴링이 빠른 프레임에도 버튼을 뗀 것으로 처리하지 않는다.
   if(GP.pad&&(!pad||GP.pad.index!==pad.index)&&typeof onPadLost==='function') onPadLost(GP.pad.index);

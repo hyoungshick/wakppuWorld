@@ -42,7 +42,7 @@ stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on, pvy=b.vy
     if(COMPID==='torr'&&b.on&&!wasOn&&pvy>820){ const R=150; shake=Math.max(shake,12); bursts.push({x:b.x,y:b.y+b.r,t:0,r:R,ring:true}); puff(b.x,b.y+b.r,12,'rgba(210,225,250,.9)',260,0.5,8,300); sndThud(1); vib([20,20,30]);
       for(const o of waxes){ if(!o.alive||o.boss||o.vault||o.float||o.type==='plate') continue; const d=Math.hypot(o.x-b.x,o.y-b.y); if(d>R+(o.round?o.r:Math.max(o.w,o.h)/2)) continue; if(o.type==='soldier'){ if(o.onHit) continue; } o.hp-=1; if(o.hp<=0) shatter(o,o.x,o.y+((o.h||o.r*2)/2),0,-300,{quiet:true}); else crackStage(o,o.x,o.y); } }
     // 무지개 활공: 공중에서 누르고 있으면 천천히 내려온다
-    if(COMPID==='rainbow'&&press&&!b.on&&b.gT>0.12&&b.vy>210){ b.vy=210; if(Math.random()<dt*30){ const c=['#ff9fb8','#ffd27a','#9fe0b5','#8fc6ff','#c7a2ff'][(Math.random()*5)|0]; parts.push({x:b.x+rnd(-b.r,b.r),y:b.y+b.r*0.6,vx:rnd(-40,40),vy:rnd(30,80),life:0.7,max:0.7,col:c,size:rnd(5,8)}); } if(b.gT>0.4) hintOnce('glide',tr('glideHint')); }
+    if(COMPID==='rainbow'&&!puActive('wing')&&press&&!b.on&&b.gT>0.12&&b.vy>210){ b.vy=210; if(Math.random()<dt*30){ const c=['#ff9fb8','#ffd27a','#9fe0b5','#8fc6ff','#c7a2ff'][(Math.random()*5)|0]; parts.push({x:b.x+rnd(-b.r,b.r),y:b.y+b.r*0.6,vx:rnd(-40,40),vy:rnd(30,80),life:0.7,max:0.7,col:c,size:rnd(5,8)}); } if(b.gT>0.4) hintOnce('glide',tr('glideHint')); }
     // 벽에 붙기: 끈적이 벽(쫀득이는 모든 벽)에 공중에서 닿으면 찰싹 붙어 천천히 미끄러진다
     if(b.cling){ const {k,s}=b.cling; b.cling.t+=dt; b.x=s<0?k.x-b.r*0.97:k.x+k.w+b.r*0.97; b.vx=0; b.vy=Math.min(Math.max(b.vy,-200),60); b.va*=0.8;
       if(Math.random()<dt*8) parts.push({x:b.x-s*b.r*0.9,y:b.y+rnd(-b.r*0.6,b.r*0.6),vx:-s*rnd(10,40),vy:rnd(20,80),life:0.7,max:0.7,col:'rgba(150,215,120,.85)',size:rnd(3,6),g:300,goo:true});
@@ -65,7 +65,12 @@ function sparkleDash(){ const b=ball; if(COMPID!=='sparkle'||state!=='shell'||b.
   for(let i=0;i<16;i++) parts.push({x:b.x-dir*b.r,y:b.y+rnd(-b.r,b.r)*0.7,vx:-dir*rnd(120,300),vy:rnd(-60,60),life:0.5,max:0.5,col:i%2?'#ffe07a':'#fff',size:rnd(4,8),star:true});
   if(AC){ const q=AC.currentTime; bell(9,q,0.12); bell(12,q+0.06,0.12); } vib(12); return true; }
 // 누르는 순간 가로채기: 벽차기나 대시를 했으면 이번 누르기는 땅을 누르지 않는다(마우스, 터치, 게임패드 모두 여기로 온다)
-pressStart=(function(_ps){ return function(){ if(press&&!titleOn&&!stage.cleared&&!paused&&(wallKick()||sparkleDash())){ press=null; if(typeof GP!=='undefined') GP.held=false; return; } return _ps.apply(this,arguments); }; })(pressStart);
+// 몸을 톡 치면 껍질 깨기, 몸 밖을 누르면 공중 동작. 벽에 붙었을 때는 벽차기를 우선한다.
+function canPressAirAction(){
+  return press&&!titleOn&&!stage.cleared&&!paused&&!puActive('wing')&&
+    !(press.shellTap&&LV.burst&&!ball.cling&&!ball.wk);
+}
+pressStart=(function(_ps){ return function(){ if(canPressAirAction()&&(wallKick()||sparkleDash())){ press=null; if(typeof GP!=='undefined') GP.held=false; return; } return _ps.apply(this,arguments); }; })(pressStart);
 // 반짝이 대시 안내: 처음 몇 번 공중에 높이 떴을 때
 { const _sb=stepBall; stepBall=function(dt){ _sb(dt); if(COMPID==='sparkle'&&state==='shell'&&!ball.on&&ball.gT>0.35&&!ball.dashed) hintOnce('dash',tr('dashHint')); }; }
 
