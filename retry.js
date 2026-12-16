@@ -42,9 +42,9 @@ stepRespawn=(function(_s){ return function(dt){ const rs=respawn;
   const chase=MECH.chase;
   if(rs&&!respawn&&rs.to==null&&chase&&chase.active&&!chase.done){
     const x=focus().x;
-    chase.t=0; chase.hold=0.6;
-    if(chase.kind==='rise') chase.front=gY(x)+900;
-    else Object.assign(chase,{front:x-950,spd:0,intro:0,emerge:0,fall:null,gone:false});
+    // 이미 충분히 뒤에 있는 추격자는 그대로 둔다(떨어질 때마다 추격자가 당겨지지 않게)
+    if(chase.kind==='rise'){ const y=gY(x)+900; if(chase.front<y){ chase.t=0; chase.hold=0.6; chase.front=y; } }
+    else if(chase.front>x-950){ chase.t=0; chase.hold=0.6; Object.assign(chase,{front:x-950,spd:0,intro:0,emerge:0,fall:null,gone:false}); }
   }
   // 깃발은 위치만 저장한다. 일반 샘이나 추격전 복귀에는 기존 회복 규칙을 쓴다.
   if(rs&&rs.flagged&&rs.damage&&state==='shell'&&!respawn) Object.assign(ball,rs.damage);
