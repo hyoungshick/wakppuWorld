@@ -17,7 +17,7 @@
   s53:{exit:['The whole land sings. One bar is still missing.','온 나라가 노래해. 그런데 한 마디가 비어 있어.']},
   s54:{exit:['The Great Candle is behind that door.','저 문 너머에 큰 초가 있어.']},
   b1:{defeat:['A Mallang full of sparkles. Sparkle.','반짝이 가루를 잔뜩 품은 말랑이, 반짝이야.']},
-  b2:{defeat:['Torr rolls out. Wakppu Ball tries to sing along... only a breath.','또르가 굴러 나왔어. 왁뿌볼도 따라 불러 보지만 숨소리만 나.']},
+  b2:{start:['That slurp was the Great Slurp. It swallows everything!','후루룩 소리의 주인, 큰 슬랑이야. 뭐든 다 삼켜 버려!'],defeat:['Torr rolls out. Wakppu Ball tries to sing along... only a breath.','또르가 굴러 나왔어. 왁뿌볼도 따라 불러 보지만 숨소리만 나.']},
   b3:{defeat:['The string was a stretched-out Mallang. Chewy.','구슬을 꿰던 줄은 길게 늘어난 말랑이, 쫀득이였어.']},
   b4:{defeat:['The crown breaks, and a rainbow spills out. Five of us now.','왕관이 깨지자 무지개가 흘러나왔어. 이제 다섯이야.']},
   b5:{tip:['Each layer breaks for a different friend. Switch at the colored springs.','겹마다 깨는 친구가 달라. 색깔 샘에서 친구를 바꿔.'],

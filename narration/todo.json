@@ -10,5 +10,17 @@
   "lang": "ko",
   "where": "book.intro.2",
   "text": "넘치도록 쌓인 왁스가 마을로 흘러내렸어. 왁스에 갇힌 말랑이들은 딱딱하게 굳어 이름을 잊었고, 얼굴도 무섭게 변했어."
+ },
+ {
+  "key": "nar_en_d6d4c6ce",
+  "lang": "en",
+  "where": "b2.start.0",
+  "text": "That slurp was the Great Slurp. It swallows everything!"
+ },
+ {
+  "key": "nar_ko_b807288a",
+  "lang": "ko",
+  "where": "b2.start.0",
+  "text": "후루룩 소리의 주인, 큰 슬랑이야. 뭐든 다 삼켜 버려!"
  }
 ]

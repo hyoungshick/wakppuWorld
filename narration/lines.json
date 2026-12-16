@@ -420,6 +420,18 @@
   "text": "반짝이 가루를 잔뜩 품은 말랑이, 반짝이야."
  },
  {
+  "key": "nar_en_d6d4c6ce",
+  "lang": "en",
+  "where": "b2.start.0",
+  "text": "That slurp was the Great Slurp. It swallows everything!"
+ },
+ {
+  "key": "nar_ko_b807288a",
+  "lang": "ko",
+  "where": "b2.start.0",
+  "text": "후루룩 소리의 주인, 큰 슬랑이야. 뭐든 다 삼켜 버려!"
+ },
+ {
   "key": "nar_en_15b9f42e",
   "lang": "en",
   "where": "b2.defeat.0",
