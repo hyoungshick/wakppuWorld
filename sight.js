@@ -59,7 +59,7 @@ drawPredict=function(){ if(!press||hitstop>0){ return; } const pts=predict(); if
   if(pts.pit){ const x=pts.pit[0], y=pts.pit[1]+26, p=0.5+0.5*Math.sin(T*9), s=15+p*3;
     ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=9; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x-s,y-s); ctx.lineTo(x+s,y+s); ctx.moveTo(x+s,y-s); ctx.lineTo(x-s,y+s); ctx.stroke();
     ctx.strokeStyle='rgba(232,72,72,.98)'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(x-s,y-s); ctx.lineTo(x+s,y+s); ctx.moveTo(x+s,y-s); ctx.lineTo(x-s,y+s); ctx.stroke(); }
-  if(pts.hit){ const o=pts.hit.o, rad=(o.round?o.r:Math.max(o.w,o.h)/2)+10; ctx.strokeStyle=VERDICT_COL[pts.hit.v]||VERDICT_COL.move; ctx.lineWidth=4; ctx.setLineDash([8,6]); ctx.lineDashOffset=-T*40; ctx.beginPath(); ctx.arc(o.x,o.y,rad,0,TAU); ctx.stroke(); ctx.setLineDash([]); } };
+  if(pts.hit){ const o=pts.hit.o, rad=(o.round?o.r:Math.max(o.w,o.h)/2)+10; ctx.strokeStyle=VERDICT_COL[pts.hit.v]||VERDICT_COL.move; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(o.x,o.y,rad+Math.sin(T*8)*2,0,TAU); ctx.stroke(); } };
 
 // ───────── 앞을 내다보는 카메라
 const LA={ax:0,ay:0,az:0,px:0,py:0,pz:0,cx:null,q:null};

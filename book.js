@@ -24,6 +24,10 @@ function bkMallang(x,y,r,col,o){ o=o||{}; ctx.save(); ctx.translate(x,y); if(o.s
   if(o.crack){ ctx.strokeStyle=o.glow?'rgba(255,214,120,'+(0.5+0.4*Math.sin(T*4))+')':'rgba(160,130,100,.6)'; ctx.lineWidth=o.glow?r*0.09:2; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(r*0.2,-r*0.98); ctx.lineTo(r*0.05,-r*0.7); ctx.lineTo(r*0.28,-r*0.5); ctx.lineTo(r*0.12,-r*0.22); ctx.stroke(); if(o.glow){ ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke(); } }
   if(o.helm){ ctx.fillStyle=o.helm; ctx.beginPath(); ctx.ellipse(0,-r*0.72,r*0.7,r*0.36,0,Math.PI,TAU); ctx.fill(); }
   ctx.restore(); }
+// 네모난 왁스 덩어리에 갇힌 말랑이(게임 첫 장면의 주인공과 같은 모양)
+function bkBlock(x,y,s,face,a){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.globalAlpha=a==null?1:a;
+  ctx.fillStyle='rgba(60,40,70,.13)'; ctx.beginPath(); ctx.ellipse(0,74,62,10,0,0,TAU); ctx.fill();
+  drawWax({x:0,y:0,w:130,h:140,col:'#efe4d4',type:'block',cr:[],pop:1,round:false}); eyes(0,-4,62,face||'angry',0,0,false); ctx.restore(); }
 function shade(hex){ const n=parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255, k=0.78; return 'rgb('+(r*k|0)+','+(g*k|0)+','+(b*k|0)+')'; }
 function bkNote(x,y,s,a,c){ ctx.save(); ctx.globalAlpha=a; ctx.fillStyle=c||'#e0a33a'; ctx.font='700 '+s+'px system-ui'; ctx.textAlign='center'; ctx.fillText('♪',x,y); ctx.restore(); }
 function bkCandle(x,y,s,o){ o=o||{}; ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
@@ -94,13 +98,17 @@ for(const p of BOOKS.end){ p.en=ENDING.en[p.line]; p.ko=ENDING.ko[p.line]; }
 const QK=(src,en,ko)=>({en,ko,draw:src.draw,quick:1});
 BOOKS.intro=[QK(BOOKS.open[0],'Long ago in the Mallang land, everyone sang their own name as a little song.','옛날 말랑이 나라에서는 모두가 자기 이름을 짧은 노래로 불렀어.'),
   QK(BOOKS.open[2],'But the Great Candle grew afraid of burning down, and began to gather all the wax in the land.','그런데 타서 작아지는 게 무서워진 큰 초가 온 나라의 왁스를 긁어모으기 시작했어.'),
-  {en:'Every Mallang the wax covered hardened, forgot its name, and wore a scary face.',ko:'왁스에 덮인 말랑이들은 딱딱하게 굳어 이름을 잊었고, 얼굴도 무섭게 변했어.',quick:1,draw:t=>{ const u=U(); bkSky('#d9c6e0','#e9d6dc','#f4e6dc'); bkHills(H*0.66,'#dccbd8',16*u,0.006,0);
+  {en:'The wax piled so high it spilled down into the villages. Every Mallang it sealed hardened, forgot its name, and wore a scary face.',ko:'넘치도록 쌓인 왁스가 마을로 흘러내렸어. 왁스에 갇힌 말랑이들은 딱딱하게 굳어 이름을 잊었고, 얼굴도 무섭게 변했어.',quick:1,draw:t=>{ const u=U(); bkSky('#d9c6e0','#e9d6dc','#f4e6dc'); bkHills(H*0.66,'#dccbd8',16*u,0.006,0);
      ctx.save(); ctx.translate(W/2,H*0.34); ctx.scale(0.38*u,0.38*u); bkCandle(0,0,1,{layers:3}); ctx.restore();
-     for(let i=0;i<9;i++){ const x=W*(0.1+i*0.1), k=Math.max(0,Math.min(1,(t-0.25-i*0.08)*1.6)), y=H*0.56+(i%2)*10*u;
-       ctx.fillStyle='rgba(243,228,206,.9)'; ctx.beginPath(); ctx.ellipse(x,H*0.3+k*(y-H*0.3),9*u,13*u,0,0,TAU); ctx.fill();
-       if(k>=1) bkMallang(x,y,24*u,'#e4d8c6',{shell:true,face:'angry'}); else bkMallang(x,y,24*u,FRIENDC[i%7],{face:'happy'}); } }},
+     // 긁어모은 왁스가 산에서 넘쳐 마을로 쏟아진다. 왁스가 덮친 말랑이는 게임 첫 장면의 주인공처럼 네모난 왁스 덩어리에 갇힌다
+     const k=Math.max(0,Math.min(1,(t-0.15)/1.1)), y0=H*0.4, y1=H*0.7, yf=y0+(y1-y0)*k, hw=30*u+(W*0.5-30*u)*k, fade=1-Math.max(0,Math.min(0.75,(t-1.5)*1.2));
+     ctx.fillStyle='rgba(240,220,190,'+(0.96*fade)+')'; ctx.strokeStyle='rgba(176,142,104,'+(0.7*fade)+')'; ctx.lineWidth=3*u; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(W/2-26*u,y0-10*u); ctx.lineTo(W/2+26*u,y0-10*u); ctx.lineTo(W/2+hw,yf);
+     for(let n=16;n>=0;n--){ const x=W/2-hw+2*hw*n/16; ctx.lineTo(x,yf+(n%2?16:4)*u*k+Math.sin(t*3+n)*3*u); } ctx.closePath(); ctx.fill(); ctx.stroke();
+     for(let i=0;i<9;i++){ const x=W*(0.1+i*0.1), y=H*0.58+(i%2)*10*u, d=Math.abs(i-4)/4, c=Math.max(0,Math.min(1,(t-0.55-d*0.5)*2.2));
+       if(c<1) bkMallang(x,y,24*u,FRIENDC[i%7],{face:c>0?'shock':'happy'});
+       if(c>0) bkBlock(x,y-4*u,0.5*u,'angry',c); } }},
   {en:'One little Mallang was sealed too. Its name slipped out through a crack, but it stayed awake. Let\'s go save our friends.',ko:'작은 말랑이 하나도 왁스 속에 갇혔어. 이름은 금 사이로 새어 나갔지만 아직 깨어 있었지. 이제 친구들을 구하러 가자.',quick:1,draw:t=>{ const u=U(); bkSky('#e9dcef','#f3e6ea','#fbf1e6'); bkHills(H*0.66,'#e6d6e2',16*u,0.006,0);
-     for(let i=0;i<10;i++){ if(i===4||i===5) continue; const x=W*(0.06+i*0.098), y=H*0.6+(i%2)*10*u; bkMallang(x,y,22*u,'#e4d8c6',{shell:true,face:'angry'}); }
+     for(let i=0;i<10;i++){ if(i===4||i===5) continue; const x=W*(0.06+i*0.098), y=H*0.6+(i%2)*10*u; bkBlock(x,y,0.42*u,'angry',1); }
      // 왁스가 떨어져 초롱이를 덮고, 게임 첫 장면과 같은 네모난 왁스 덩어리가 된다
      const x=W/2, y=H*0.42, k=Math.max(0,Math.min(1,(t-0.2)/0.9));
      for(let i=0;i<6;i++){ const d=Math.max(0,Math.min(1,(t-i*0.12)*1.6)); if(d>=1) continue; ctx.fillStyle='rgba(243,228,206,.95)'; ctx.beginPath(); ctx.ellipse(x+(i-2.5)*18*u,H*0.05+d*(y-H*0.05),9*u,14*u,0,0,TAU); ctx.fill(); }

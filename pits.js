@@ -9,7 +9,7 @@ Object.assign(I18N.ko,{lifeOver:'목숨을 다 썼어. 처음부터 다시!',one
 
 // ───── 만들기
 // 움직이는 발판: ax, ay 만큼 왕복한다. per 초에 한 번
-function plat(x,y,w,o){ o=o||{}; const k={x,y,w,h:26,plat:true,x0:x,y0:y,ax:o.ax||0,ay:o.ay||0,per:o.per||4,ph:o.ph||0,dx:0,dy:0,col:o.col||'#ffd9a8'}; rocks.push(k); PLATS.push(k); return k; }
+function plat(x,y,w,o){ o=o||{}; const k={x,y,w,h:26,plat:true,x0:x,y0:y,ax:o.ax||0,ay:o.ay||0,per:o.per||4,ph:o.ph||0,dx:0,dy:0,col:o.col||'#ffd9a8'}; if(o.call){ k.call=true; k.y=y+k.ay; k.onT=0; k.offT=9; } rocks.push(k); PLATS.push(k); return k; }
 // 무너지는 다리: x0..x1 을 판자로 덮는다. 밟으면 금이 가고 다음 박자에 떨어진다
 function plankBridge(x0,x1,y,o){ o=o||{}; const w=64, n=Math.max(1,Math.floor((x1-x0)/(w+4))); const list=[];
   for(let i=0;i<n;i++){ const k={x:x0+i*(w+4),y,y0:y,w,h:22,plank:true,i,t:-1,vy:0,gone:false,delay:o.delay||0.26,col:o.col||'#f5d7a6'}; rocks.push(k); PLANKS.push(k); list.push(k); } return list; }
@@ -26,8 +26,15 @@ function livesOn(){ return LV&&!LV.bonus&&LV.id!=='play'; }
 function riders(k){ const out=[]; const bs=state==='shell'?[ball]:(state==='flesh'?drops:[]);
   for(const b of bs){ if(b.x<k.x-b.r*0.4||b.x>k.x+k.w+b.r*0.4) continue; const gap=k.y-(b.y+b.r); if(gap>-14&&gap<10&&b.vy>-120) out.push(b); } return out; }
 function stepPlats(dt){
-  for(const k of PLATS){ const a=TAU*(T/k.per+k.ph), nx=k.x0+k.ax*Math.sin(a), ny=k.y0+k.ay*Math.sin(a), dx=nx-k.x, dy=ny-k.y;
-    for(const b of riders(k)){ b.x+=dx; b.y+=dy; if(dy>0) b.vy=Math.max(b.vy,0); } k.dx=dx; k.dy=dy; k.x=nx; k.y=ny; }
+  for(const k of PLATS){ const rd=riders(k); let nx, ny;
+    if(k.call){ // 부르면 오는 승강기: 아래에서 기다리다가 올라타면 잠깐 뒤 위로 올라가고, 내리면 잠깐 뒤 내려온다. 위쪽 땅에서 기다리면 올라와 맞이한다
+      const f=focus(), lo=k.y0+k.ay, hi=k.y0-k.ay, on=rd.length>0, above=(state==='shell'||state==='flesh')&&f.x>k.x+k.w-6&&f.x<k.x+k.w+420&&f.y<k.y0;
+      if(on){ k.onT+=dt; k.offT=0; } else { k.offT+=dt; k.onT=0; }
+      const want=(on&&k.onT>0.3)||above||(k.offT<1&&k.y<lo-4&&!on&&k.wasUp)?hi:lo; k.wasUp=want===hi; const v=250*dt;
+      nx=k.x0; ny=k.y+clamp(want-k.y,-v,v); }
+    else { const a=TAU*(T/k.per+k.ph); nx=k.x0+k.ax*Math.sin(a); ny=k.y0+k.ay*Math.sin(a); }
+    const dx=nx-k.x, dy=ny-k.y;
+    for(const b of rd){ b.x+=dx; b.y+=dy; if(dy>0) b.vy=Math.max(b.vy,0); } k.dx=dx; k.dy=dy; k.x=nx; k.y=ny; }
   for(const k of PLANKS){ if(k.gone) { if(k.y<(k.y0??0)+3000){ k.vy+=G*0.8*dt; k.y+=k.vy*dt; } continue; }
     if(k.t<0){ if(riders(k).length) { k.t=0; plankCrack(k); } continue; }
     k.t+=dt; if(k.t>=k.wait){ k.gone=true; k.vy=40; const i=rocks.indexOf(k); if(i>=0) rocks.splice(i,1); plankDrop(k); } }

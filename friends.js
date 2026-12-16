@@ -33,6 +33,11 @@ function wallNear(b){ for(const k of rocks){ if(k.low||k.pan||k.bridge||k.candle
 stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on, pvy=b.vy; _sb(dt); if(state!=='shell') return;
     b.clingCd=Math.max(0,(b.clingCd||0)-dt); if(b.wk){ b.wk.t-=dt; if(b.wk.t<=0) b.wk=null; } b.dashCd=Math.max(0,(b.dashCd||0)-dt);
     if(b.on){ b.kicks=0; b.cling=null; b.dashed=false; }
+    // 붙은 벽을 차고 솟는 동안: 꼭대기를 넘으면 벽 위로 넘겨 주고, 그 전에는 벽 곁에 붙어 곧게 오른다(다시 붙으면 솟다 말고 멈추므로 내려올 때 붙는다)
+    if(b.wj){ b.wj.t-=dt; const k=b.wj.k, s=b.wj.s, side=s<0?k.x-b.x:b.x-(k.x+k.w);
+      if(b.wj.t<=0||b.on||b.cling) b.wj=null;
+      else if(b.y+b.r*0.3<k.y&&side>-b.r&&side<b.r+80&&b.vy<260){ b.vx=-s*Math.max(300,Math.abs(b.vx)); b.vy=Math.min(b.vy,-240); b.wj=null; b.clingCd=0.4; }
+      else if(b.vy<-60){ b.vx=0; b.x=s<0?k.x-b.r*0.97:k.x+k.w+b.r*0.97; } }
     // 쿵 착지(또르): 높은 데서 떨어지면 둘레 왁스가 갈라진다
     if(COMPID==='torr'&&b.on&&!wasOn&&pvy>820){ const R=150; shake=Math.max(shake,12); bursts.push({x:b.x,y:b.y+b.r,t:0,r:R,ring:true}); puff(b.x,b.y+b.r,12,'rgba(210,225,250,.9)',260,0.5,8,300); sndThud(1); vib([20,20,30]);
       for(const o of waxes){ if(!o.alive||o.boss||o.float||o.type==='plate') continue; const d=Math.hypot(o.x-b.x,o.y-b.y); if(d>R+(o.round?o.r:Math.max(o.w,o.h)/2)) continue; if(o.type==='soldier'){ if(o.onHit) continue; } o.hp-=1; if(o.hp<=0) shatter(o,o.x,o.y+((o.h||o.r*2)/2),0,-300,{quiet:true}); else crackStage(o,o.x,o.y); } }
@@ -42,14 +47,14 @@ stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on, pvy=b.vy
     if(b.cling){ const {k,s}=b.cling; b.cling.t+=dt; b.x=s<0?k.x-b.r*0.97:k.x+k.w+b.r*0.97; b.vx=0; b.vy=Math.min(Math.max(b.vy,-200),60); b.va*=0.8;
       if(Math.random()<dt*8) parts.push({x:b.x-s*b.r*0.9,y:b.y+rnd(-b.r*0.6,b.r*0.6),vx:-s*rnd(10,40),vy:rnd(20,80),life:0.7,max:0.7,col:'rgba(150,215,120,.85)',size:rnd(3,6),g:300,goo:true});
       if(b.y-b.r*0.3>k.y+k.h||b.y+b.r*0.4<k.y||b.cling.t>3.5){ b.cling=null; b.clingCd=0.3; } }
-    else if(!b.on&&b.gT>0.06){ const w=wallNear(b); if(w){ const into=w.s<0?b.vx>-40:b.vx<40;
-        if((w.k.sticky||COMPID==='chewy')&&b.clingCd<=0&&into){ b.cling={k:w.k,s:w.s,t:0}; b.kicks=0; b.vx=0; b.vy=Math.min(b.vy,40); b.sq=0.5; sndSquish(0.8); sndGoo(0.8); vib(10); hintOnce('stick',tr('stickHint')); }
+    else if(!b.on&&b.gT>0.06){ const w=wallNear(b); if(w){ /* 끈적이 벽은 세게 부딪혀 튕겨 나오는 순간에도 붙는다 */ const lim=w.k.sticky?300:40, into=w.s<0?b.vx>-lim:b.vx<lim;
+        if(w.k.sticky||COMPID==='chewy'){ if(b.clingCd<=0&&into&&!(b.wj&&b.vy<-60)){ b.cling={k:w.k,s:w.s,t:0}; b.kicks=0; b.vx=0; b.vy=Math.min(b.vy,40); b.sq=0.5; sndSquish(0.8); sndGoo(0.8); vib(10); hintOnce('stick',tr('stickHint')); } }
         else if(!b.wk&&b.kicks<(SKIN.trait?SKIN.trait.kicks:2)){ b.wk={k:w.k,s:w.s,t:0.3}; hintOnce('wk',tr('wkHint')); } } } }; })(stepBall);
 
 // 벽차기: 끈적이 벽에 붙어 있으면 위로 차고 올라가 다시 붙고(꼭대기 가까이면 넘어간다), 보통 벽이면 반대로 튄다
 function wallKick(){ const b=ball; if(state!=='shell'||b.on) return false; const W=b.cling||b.wk; if(!W) return false;
   const {k,s}=W; const near=b.y-k.y<150;
-  if(b.cling){ if(near){ b.vx=-s*320; b.vy=-920*SKIN.kick; if(b.y<k.y+b.r*0.6) b.y=k.y-b.r-4; } else { b.vx=s*70; b.vy=-1080*SKIN.kick; } b.clingCd=0.16; }
+  if(b.cling){ b.vx=0; b.vy=-(near?920:1080)*SKIN.kick; b.wj={k,s,t:1.2}; b.clingCd=0.16; }
   else { if(b.kicks>=(SKIN.trait?SKIN.trait.kicks:2)) return false; b.kicks++; b.vx=s*600; b.vy=-1000*SKIN.kick; b.clingCd=0.25; }
   b.cling=null; b.wk=null; b.launchT=0.5; b.on=false; b.sq=-0.5;
   const wx=s<0?k.x:k.x+k.w; puff(wx,b.y,8,'rgba(255,252,244,.95)',220,0.4,6,100); bursts.push({x:wx,y:b.y,t:0,r:70,ring:true}); sndPong(1); sndSquish(0.6); vib([10,16]); setFace('happy',0.6);
@@ -88,8 +93,8 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const k of M
     ctx.restore(); }; }
 
 // ───────── 5. 새 친구 소개: 보스를 이겨 친구가 합류하면, 결과 화면 위에 그 친구의 생김새와 힘을 보여 준다
-Object.assign(I18N.en,{nfTitle:'New friend!',nfLook:'Looks',nfTrait:'Always',nfSkill:'Skill',nfGo:'Let\'s go together!',nfTip:'Pick friends on the map. Next stage starts with this friend.'});
-Object.assign(I18N.ko,{nfTitle:'새 친구!',nfLook:'생김새',nfTrait:'늘 가진 힘',nfSkill:'스킬',nfGo:'같이 가자!',nfTip:'지도에서 언제든 친구를 바꿀 수 있어. 다음 판은 이 친구와 함께 시작해.'});
+Object.assign(I18N.en,{nfTitle:'New friend!',nfLook:'Looks',nfTrait:'Always',nfSkill:'Skill',nfGo:'Go with this friend',nfKeep:'Stay with my friend',nfTip:'You can switch friends on the map any time.'});
+Object.assign(I18N.ko,{nfTitle:'새 친구!',nfLook:'생김새',nfTrait:'늘 가진 힘',nfSkill:'스킬',nfGo:'이 친구와 가기',nfKeep:'지금 친구와 가기',nfTip:'지도에서 언제든 친구를 바꿀 수 있어.'});
 const LOOK={sparkle:{en:'A small golden star with sequins and a star clip. Winks a lot.',ko:'스팽글을 두른 작은 금빛 별, 머리에 별 핀. 윙크를 잘한다.'},
   torr:{en:'A round blue marble with a headband. Says almost nothing.',ko:'머리띠를 맨 동그란 파란 구슬. 말이 거의 없다.'},
   chewy:{en:'A tall pink rice cake with long ears. Hides behind them when shy.',ko:'귀가 긴 키 큰 분홍 떡. 부끄러우면 귀로 얼굴을 가린다.'},
@@ -107,14 +112,17 @@ const LOOK={sparkle:{en:'A small golden star with sequins and a star clip. Winks
 #nfriend .q{margin:0 0 8px;color:#8a7a6a;font-style:italic}
 #nfriend dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}#nfriend dt{font-weight:900;color:#b08050;white-space:nowrap}#nfriend dd{margin:0}
 #nfriend .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}#nfriend small{color:#9a8a7a;font-size:11px}
-#nfriend button{border:0;border-radius:14px;padding:9px 16px;background:linear-gradient(#ffbf7a,#f6995a);color:#fff;font:900 14px/1 system-ui,sans-serif;white-space:nowrap}`; document.head.appendChild(css);
+#nfriend button{border:0;border-radius:14px;padding:9px 16px;background:linear-gradient(#ffbf7a,#f6995a);color:#fff;font:900 14px/1 system-ui,sans-serif;white-space:nowrap}
+#nfriend .bts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#nfriend button.keep{background:#efe6d8;color:#6d5d50}`; document.head.appendChild(css);
   const ov=document.createElement('div'); ov.id='nfriend'; ov.hidden=true; document.body.appendChild(ov);
   window.showNewFriend=function(id){ const c=COMPS[id]; if(!c) return; ov.style.setProperty('--c',c.in);
     ov.innerHTML='<div class="box" style="--c:'+c.in+'"><div class="pic">'+compSVG(c,false,104)+'</div><div><h3>'+tr('nfTitle')+'</h3><h2>'+compName(c)+' <small>'+nm(c.title)+'</small></h2><p class="q">'+nm(c.line)+'</p>'
       +'<dl><dt>'+tr('nfLook')+'</dt><dd>'+nm(LOOK[id])+'</dd><dt>'+tr('nfTrait')+'</dt><dd><b>'+nm(c.trait.name)+'</b>: '+nm(c.trait.desc)+'</dd><dt>'+tr('nfSkill')+'</dt><dd><b>'+nm(c.skill.name)+'</b>: '+nm(c.skill.desc)+'</dd></dl>'
-      +'<div class="row"><small>'+tr('nfTip')+'</small><button>'+tr('nfGo')+'</button></div></div></div>';
+      +'<div class="row"><small>'+tr('nfTip')+'</small><span class="bts"><button class="keep">'+tr('nfKeep')+'</button><button class="go">'+tr('nfGo')+'</button></span></div></div></div>';
     ov.hidden=false; const o=SKIN; SKIN=c; say('hey',true); SKIN=o; if(AC){ const q=AC.currentTime; [0,4,7,12].forEach((n,i)=>bell(n+3,q+i*0.12,0.14)); }
-    ov.querySelector('button').onclick=()=>{ ov.hidden=true; PROG.sel=id; saveProg(); sndPop&&sndPop(4); }; };
+    /* 새 친구로 바꿀지는 고르게 한다. 고르지 않으면 지금 친구 그대로다 */
+    ov.querySelector('.go').onclick=()=>{ ov.hidden=true; PROG.sel=id; saveProg(); if(typeof renderMap==='function') try{ renderMap(); }catch(_){ } sndPop&&sndPop(4); };
+    ov.querySelector('.keep').onclick=()=>{ ov.hidden=true; sndPop&&sndPop(2); }; };
   let NEWF=null;
   bossDefeat=(function(_bd){ return function(B,comp){ const isNew=comp&&!PROG.comps.includes(comp); _bd(B,comp); if(isNew) NEWF=comp; }; })(bossDefeat);
   showResult=(function(_sr){ return function(){ const r=_sr.apply(this,arguments); if(NEWF){ const id=NEWF; NEWF=null; setTimeout(()=>showNewFriend(id),1400); } return r; }; })(showResult);

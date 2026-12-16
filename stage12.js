@@ -1,5 +1,5 @@
 // ════════ 1-2 마을 뒷길: 광장 표시 ════════
-// 둥글게 선 왁스 한가운데 바닥에 빛나는 원을 그려, 여기서 터뜨리면 된다는 것을 보여 준다.
+// 둥글게 선 왁스 한가운데 바닥이 은은하게 빛나, 여기서 터뜨리면 된다는 것을 보여 준다(점선 테두리는 뺐다).
 'use strict';
 resetMech=(function(_r){ return function(){ _r(); window.PLAZAS=[]; }; })(resetMech);
 drawMechBack=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const P of (window.PLAZAS||[])){ if(P.x<x0-300||P.x>x1+300) continue;
@@ -7,7 +7,6 @@ drawMechBack=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const P of (w
   const y=gY(P.x)-6, k=0.5+0.5*Math.sin(T*5);
   ctx.save(); ctx.translate(P.x,y); ctx.scale(1,0.28);
   ctx.fillStyle='rgba(255,214,110,'+(0.18+0.14*k)+')'; ctx.beginPath(); ctx.arc(0,0,150,0,TAU); ctx.fill();
-  ctx.strokeStyle='rgba(255,190,70,'+(0.55+0.35*k)+')'; ctx.lineWidth=10; ctx.setLineDash([26,18]); ctx.lineDashOffset=-T*60; ctx.beginPath(); ctx.arc(0,0,150+k*10,0,TAU); ctx.stroke();
   ctx.restore(); } }; })(drawMechBack);
 // 굴뚝 굴: 길게 이어진 마을 집들. 아래쪽 아치로 속살만 지나간다
 drawRocks=(function(_d){ return function(x0,x1){ const hs=rocks.filter(r=>r.house); for(const r of hs){ r._h=r.h; r.h=99999; } _d(x0,x1); for(const r of hs) r.h=r._h;

@@ -17,7 +17,7 @@ function placeDanger(id){ let kind=''; const m=/^s(\d)(\d)$/.exec(id||''); if(!m
     for(const o of waxes) if(o.alive&&o.type==='soldier'&&o.kind&&Math.abs(o.x-x)<420) return true;   // 졸병 줄에 섞인 몬스터와도 겹치지 않게
     const g0=gY(x), g1=gY(x-70), g2=gY(x+70); return g0>1300||Math.abs(g1-g0)>40||Math.abs(g2-g0)>40; };
   let n=0, i=(w*7)%set.length;
-  for(let x=(LV.start||0)+2400;x<LEN-900;x+=gap){ kind=set[i%set.length]; let at=-1; for(const d of [0,120,-120,240,-240]){ if(!busy(x+d)){ at=x+d; break; } } if(at<0) continue;
+  for(let x=(LV.start||0)+2400;x<(LV.exit||LEN)-1900;x+=gap){ kind=set[i%set.length]; let at=-1; for(const d of [0,120,-120,240,-240]){ if(!busy(x+d)){ at=x+d; break; } } if(at<0) continue;
     const k=set[i++%set.length];
     const o=k==='flyer'?flyer(at,200+((at*0.37)%60)):k==='stomper'?stomper(at,250):window[k](at); if(o) o.dz=true;
     n++; }

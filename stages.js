@@ -75,7 +75,7 @@ const SCENES={
     for(let i=0;i<7;i++) plat(a+4+i*250,ey-40,160,{ay:50,per:2.2,ph:i*0.16}); heart(a+870,0,{y:ey-300}); GA(a+60,a+1700,13,130,60,ey); }},
   // 오르는 발판: 좁은 구멍 속 승강기를 타고 높은 땅으로
   lift:{tb:t=>{ t.flat(320); t.to(26,1500).flat(280); t.to(26,-1500-280); t.flat(520); }, fill:(x,w)=>{ spring(x+130); const a=x+320, ey=gY(a-12);
-    plat(a+30,ey-140,244,{ay:140,per:4.4,ph:0.25}); GA(a+40,a+280,3,120,30,ey-280); orb(x+700,90,30,{friend:1}); spring(x+900); }},
+    plat(a+12,ey-140,304,{ay:140,call:true}); GA(a+40,a+280,3,120,30,ey-280); orb(x+700,90,30,{friend:1}); spring(x+900); }},
   // 무너지는 다리: 밟는 대로 음계를 울리며 무너진다. 다리 위 공중 왁스를 깨며 달린다
   crumble:{tb:t=>{ t.flat(300); t.pit(1100); t.flat(420); }, fill:(x,w)=>{ spring(x+120); const a=x+300, ey=gY(a-12);
     plankBridge(a+2,a+1098,ey); GA(a+60,a+1040,10,60,20,ey); orb(a+420,140,28,{float:true,y:ey-150}); orb(a+760,150,28,{float:true,y:ey-160,loot:1}); }},
