@@ -159,5 +159,26 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...controls);
+  // 15. Sight and retry: predicted landing matches the real one, mid flags shorten the way back, repeat falls come back faster.
+  const sight=await pg.evaluate(()=>{
+    const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };
+    __g.startLevel('s12'); ticks(60); if(state==='trapped') breakOut();
+    let x=LV.start+200;
+    for(;x<LV.exit-300;x+=150){ if(sightPit(x)) continue; toShell(x,2); ball.y=gY(x)-ball.r-1; ball.vy=0; ticks(50); if(state!=='shell') state='shell'; if(RETRY.cp!=null&&x>RETRY.cp+900) break; }
+    const cp=RETRY.cp, base=lastSp?lastSp.x:LV.start;
+    if(cp==null||cp<base+1500) bad.push('no mid flag after a long stretch');
+    const fall=()=>{ const t0=T; fallPit(); let n=0; while(state==='respawn'&&n++<600) step(STEP); return T-t0; };
+    const first=fall(); if(Math.abs(ball.x-cp)>5) bad.push('did not come back at the flag');
+    toShell(x,2); ticks(20); const again=fall();
+    if(!(again<first-0.4)) bad.push('repeat fall not faster: '+first.toFixed(2)+' then '+again.toFixed(2));
+    // prediction against the real flight on open ground
+    FOES.length=0; let n=0, sum=0;
+    for(const off of [-180,80,160,250]){ toShell(cp,2); ticks(160); if(state!=='shell'||!ball.on) continue;
+      __g.hold(ball.x+off); ticks(120); const p=predict(); __g.up(); if(!p||!p.land) continue;
+      let left=false, land=null; for(let i=0;i<500;i++){ step(STEP); if(state!=='shell') break; if(!ball.on&&ball.gT>0.05) left=true; if(left&&ball.on){ land=ball.x; break; } }
+      if(land!=null){ n++; sum+=Math.abs(land-p.land[0]); } }
+    if(!n||sum/n>45) bad.push('predicted landing off by '+(n?(sum/n).toFixed(0):'n/a')+' px');
+    return bad; });
+  R.fail.push(...sight);
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();
