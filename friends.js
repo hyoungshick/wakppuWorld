@@ -58,7 +58,7 @@ function wallKick(){ const b=ball; if(state!=='shell'||b.on) return false; const
   else { if(b.kicks>=(SKIN.trait?SKIN.trait.kicks:2)) return false; b.kicks++; b.vx=s*600; b.vy=-1000*SKIN.kick; b.clingCd=0.25; }
   b.cling=null; b.wk=null; b.launchT=0.5; b.on=false; b.sq=-0.5;
   const wx=s<0?k.x:k.x+k.w; puff(wx,b.y,8,'rgba(255,252,244,.95)',220,0.4,6,100); bursts.push({x:wx,y:b.y,t:0,r:70,ring:true}); sndPong(1); sndSquish(0.6); vib([10,16]); setFace('happy',0.6);
-  if(typeof skGain==='function') skGain(0.03); return true; }
+  return true; }
 // 반짝 대시(반짝이): 공중에서 한 번, 보는 쪽으로 쏜살같이
 function sparkleDash(){ const b=ball; if(COMPID!=='sparkle'||state!=='shell'||b.on||b.gT<0.12||b.dashed||b.dashCd>0) return false;
   const dir=Math.sign(b.vx)||SK.dir||1; b.dashed=true; b.dashCd=0.4; b.vx=dir*Math.max(Math.abs(b.vx),980); b.vy=Math.min(b.vy,-160); b.launchT=0.6;
@@ -117,7 +117,7 @@ const LOOK={sparkle:{en:'A small golden star with sequins and a star clip. Winks
   const ov=document.createElement('div'); ov.id='nfriend'; ov.hidden=true; document.body.appendChild(ov);
   window.showNewFriend=function(id){ const c=COMPS[id]; if(!c) return; ov.style.setProperty('--c',c.in);
     ov.innerHTML='<div class="box" style="--c:'+c.in+'"><div class="pic">'+compSVG(c,false,104)+'</div><div><h3>'+tr('nfTitle')+'</h3><h2>'+compName(c)+' <small>'+nm(c.title)+'</small></h2><p class="q">'+nm(c.line)+'</p>'
-      +'<dl><dt>'+tr('nfLook')+'</dt><dd>'+nm(LOOK[id])+'</dd><dt>'+tr('nfTrait')+'</dt><dd><b>'+nm(c.trait.name)+'</b>: '+nm(c.trait.desc)+'</dd><dt>'+tr('nfSkill')+'</dt><dd><b>'+nm(c.skill.name)+'</b>: '+nm(c.skill.desc)+'</dd></dl>'
+      +'<dl><dt>'+tr('nfLook')+'</dt><dd>'+nm(LOOK[id])+'</dd><dt>'+tr('nfTrait')+'</dt><dd><b>'+nm(c.trait.name)+'</b>: '+nm(c.trait.desc)+'</dd></dl>'
       +'<div class="row"><small>'+tr('nfTip')+'</small><span class="bts"><button class="keep">'+tr('nfKeep')+'</button><button class="go">'+tr('nfGo')+'</button></span></div></div></div>';
     ov.hidden=false; const o=SKIN; SKIN=c; say('hey',true); SKIN=o; if(AC){ const q=AC.currentTime; [0,4,7,12].forEach((n,i)=>bell(n+3,q+i*0.12,0.14)); }
     /* 새 친구로 바꿀지는 고르게 한다. 고르지 않으면 지금 친구 그대로다 */

@@ -1,6 +1,6 @@
 // ════════ 게임패드와 키보드 조작 다시 짜기 ════════
 // 스틱 좌우: 바라보는 방향. 스틱 위아래: 발사 각도(위로 밀면 높이, 아래로 밀면 멀리 낮게). 손을 떼면 기본 각도로 돌아온다.
-// A 누르기: 땅 누르기, A 떼기: 발사, B: 조준 취소, X: 껍질 깨기, Y: 동료 스킬, START: 쉬기.
+// A 누르기: 땅 누르기, A 떼기: 발사, B: 조준 취소, X: 껍질 깨기, START: 쉬기.
 // 누르는 자리는 발사력이 약해지지 않는 범위(40~260)에서만 움직인다. 구름 날개 중에는 스틱으로 360도 비행.
 'use strict';
 const AIM={dir:1,tilt:0};          // tilt -1(높이) .. 0(기본) .. 1(멀리)
@@ -42,20 +42,20 @@ gpGame=function(s,E,dt){ if(GP.foc) gpFocus(null); if(GP.pad&&(s.a||s.b||s.x2||s
   if(E.a){ audioInit(); gpTip(); if(state==='trapped'){ startTrapBreak(); return; } if(!press){ __g.hold(f.x+GP.off); pressStart(); GP.held=!!press; } }
   if(GP.held&&press&&press.fixed){ press.wx=f.x+GP.off; if(!s.a){ const p=press; press=null; pressStop(); GP.held=false; const dn=doRelease(p); if(dn>0.12){ sndPong(dn); vib(Math.round(6+dn*14)); if(dn>0.45) stats.launched=true; } } } else if(!s.a) GP.held=false;
   if(E.x2){ if(state==='shell'){ if(LV.burst) startSelfBurst(); else { ball.sq=0.9; sndSquish(0.7); setFace('happy',0.7); } } else if(state==='trapped') startTrapBreak(); }
-  if(E.y2&&typeof useSkill==='function') useSkill(); };
+};
 // 날개 목표: 스틱이 있으면 스틱, 아니면 손가락
 { const _wt=wingTarget; wingTarget=function(){ if(GPFLY) return GPFLY; return _wt(); }; }
 { const _st=stepPowerups; stepPowerups=function(dt){ if(GPFLY&&!press&&ITEM.act.wing&&state==='shell'){ const b=ball, T2={x:GPFLY.x,y:Math.max(GPFLY.y,gY(clamp(GPFLY.x,0,LEN))-700)}, dx=T2.x-b.x, dy=T2.y-b.y, d=Math.hypot(dx,dy)||1, sp=Math.min(760,d*3.2), k=Math.min(1,dt*5);
       let tvy=dy/d*sp; if(gY(b.x)-b.y>700&&tvy<0) tvy=0; b.vx+=(dx/d*sp-b.vx)*k; b.vy+=(tvy-b.vy)*k-G*dt; } _st(dt); }; }
 
 // 장치에 맞는 조작 안내
-const TIPS={pad:{en:'A: hold and release to launch  /  Stick: direction and angle  /  B: cancel  /  X: pop shell  /  Y: skill',ko:'A: 누르고 떼서 쏘기  /  스틱: 방향과 각도  /  B: 취소  /  X: 껍질 깨기  /  Y: 스킬'},
-  key:{en:'Space: hold and release to launch  /  Arrows: direction and angle  /  Backspace: cancel  /  X: pop shell  /  C: skill',ko:'스페이스: 누르고 떼서 쏘기  /  방향키: 방향과 각도  /  백스페이스: 취소  /  X: 껍질 깨기  /  C: 스킬'}};
+const TIPS={pad:{en:'A: hold and release to launch  /  Stick: direction and angle  /  B: cancel  /  X: pop shell',ko:'A: 누르고 떼서 쏘기  /  스틱: 방향과 각도  /  B: 취소  /  X: 껍질 깨기'},
+  key:{en:'Space: hold and release to launch  /  Arrows: direction and angle  /  Backspace: cancel  /  X: pop shell',ko:'스페이스: 누르고 떼서 쏘기  /  방향키: 방향과 각도  /  백스페이스: 취소  /  X: 껍질 깨기'}};
 // 1-1에서는 아직 쓸 수 없는 조작을 보여 주지 않는다: 누르고 떼기만. 1-2부터 전체 안내를 한 번 더 보여 준다
 const TIPS1={pad:{en:'A: hold and release to launch',ko:'A: 누르고 떼서 쏘기'},key:{en:'Space: hold and release to launch',ko:'스페이스: 누르고 떼서 쏘기'}};
 gpTip=function(){ const basic=!LV||LV.id==='s11', lv=basic?'basic':'full'; GP.tips=GP.tips||{}; const tipKey=lv+'-'+DEV.last; if(GP.tips[tipKey]) return; if(DEV.last!=='pad'&&DEV.last!=='key') return; const T3=(basic?TIPS1:TIPS)[DEV.last==='pad'?'pad':'key']; GP.tips[tipKey]=true; GP.tipped=true; const old=document.getElementById('gptip'); if(old) old.remove(); const d=document.createElement('div'); d.id='gptip'; d.textContent=T3[LANG]||T3.en; document.body.appendChild(d); setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),600); },5200); };
 // 버튼 이름: 장치마다
-function btnName(k){ const pad={pop:'X',skill:'Y',launch:'A'}, key={pop:'X',skill:'C',launch:LANG==='ko'?'스페이스':'Space'}; return DEV.last==='pad'?pad[k]:key[k]; }
+function btnName(k){ const pad={pop:'X',launch:'A'}, key={pop:'X',launch:LANG==='ko'?'스페이스':'Space'}; return DEV.last==='pad'?pad[k]:key[k]; }
 function isPadOrKey(){ return DEV.last==='pad'||DEV.last==='key'; }
 
 // 조준 표시: 방향 화살표와 각도선(예측 궤적이 같이 그려진다)

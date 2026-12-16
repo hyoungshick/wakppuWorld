@@ -1,9 +1,9 @@
 // ════════ 게임패드와 키보드: 메뉴부터 엔딩까지 손가락 없이 ════════
-// 게임: 왼쪽 스틱(방향키)으로 누를 자리를 옮기고, A(스페이스)를 누르고 있으면 땅이 꺼지고 떼면 쏜다. X(X 키) 껍질 깨기, Y/RB(C 키) 스킬, START(Esc) 쉬기
+// 게임: 왼쪽 스틱(방향키)으로 누를 자리를 옮기고, A(스페이스)를 누르고 있으면 땅이 꺼지고 떼면 쏜다. X(X 키) 껍질 깨기, START(Esc) 쉬기
 // 메뉴: 방향으로 고르고 A(엔터)로 누르고 B(Esc)로 돌아간다
 'use strict';
-Object.assign(I18N.en,{padTip:'A: press and launch · Stick: aim · X: pop shell · Y: skill'});
-Object.assign(I18N.ko,{padTip:'A: 누르고 쏘기 · 스틱: 누를 자리 · X: 껍질 깨기 · Y: 스킬'});
+Object.assign(I18N.en,{padTip:'A: press and launch · Stick: aim · X: pop shell'});
+Object.assign(I18N.ko,{padTip:'A: 누르고 쏘기 · 스틱: 누를 자리 · X: 껍질 깨기'});
 const GP={off:140,prev:{},foc:null,kb:{},last:0,used:false,rep:0,tipped:false,held:false};
 { const st=document.createElement('style'); st.textContent=`.gpf{outline:4px solid #ffb84d!important;outline-offset:3px;border-radius:14px}
 #gptip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:rgba(60,48,66,.86);color:#fff;border-radius:14px;padding:8px 14px;font:700 13px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;pointer-events:none;transition:opacity .5s;white-space:nowrap}`; document.head.appendChild(st); }
@@ -32,7 +32,7 @@ function gpGame(s,E,dt){ if(GP.foc) gpFocus(null); if(E.st){ setPause(true); ret
   if(E.a){ audioInit(); gpTip(); if(state==='trapped'){ startTrapBreak(); return; } if(!press){ __g.hold(f.x+GP.off); pressStart(); GP.held=true; } }
   if(GP.held&&press&&press.fixed){ if(s.a) press.wx=f.x+GP.off; else { const p=press; press=null; pressStop(); GP.held=false; const dn=doRelease(p); if(dn>0.12){ sndPong(dn); vib(Math.round(6+dn*14)); if(dn>0.45) stats.launched=true; } } } else if(!s.a) GP.held=false;
   if(E.x2){ if(state==='shell'){ if(LV.burst) startSelfBurst(); else { ball.sq=0.9; sndSquish(0.7); setFace('happy',0.7); } } else if(state==='trapped') startTrapBreak(); }
-  if(E.y2&&typeof useSkill==='function') useSkill(); }
+}
 const GP_CANCEL={resetq:'.rqno',nfriend:'.keep',plog:'.x'};
 function gpDismissOverlay(L){
   if(!L) return false;

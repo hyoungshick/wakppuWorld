@@ -1,21 +1,16 @@
-// ════════ 동료 다섯: 성격, 목소리, 생김새, 고유 스킬 ════════
+// ════════ 동료 다섯: 성격, 목소리, 생김새, 늘 가진 힘 ════════
 'use strict';
 const COMPX={
   wakppu:{ nameEnd:{en:'Chorong',ko:'초롱'}, title:{en:'The Little Lantern',ko:'작은 등불'}, voice:1.0, acc:'lantern', ring:'#6fc6ab',
-    line:{en:'I can do it! Let\'s go!',ko:'할 수 있어! 가자!'}, quip:{en:'Hmm hmm ♪',ko:'흠흠 ♪'}, cheer:{en:'Shell on!',ko:'껍질 다시 입자!'},
-    skill:{id:'shell',name:{en:'Lantern Shell',ko:'등불 껍질'},desc:{en:'Puts the wax shell back on anywhere, or mends every crack.',ko:'어디서든 왁스 껍질을 다시 입거나, 금 간 껍질을 말끔히 고친다.'}} },
+    line:{en:'I can do it! Let\'s go!',ko:'할 수 있어! 가자!'}, quip:{en:'Hmm hmm ♪',ko:'흠흠 ♪'}, cheer:{en:'Shell on!',ko:'껍질 다시 입자!'} },
   sparkle:{ title:{en:'The Show-off Star',ko:'자랑쟁이 별'}, voice:1.2, acc:'star', ring:'#f0bd45',
-    line:{en:'Look at me! Shiny, right?',ko:'나 좀 봐! 반짝반짝하지?'}, quip:{en:'Nobody\'s watching? Boo.',ko:'아무도 안 봐? 칫.'}, cheer:{en:'Ta-daa!',ko:'짜잔!'},
-    skill:{id:'star',name:{en:'Starburst',ko:'별빛 팡'},desc:{en:'A ring of starlight cracks every wax nearby and pulls glitter to you.',ko:'별빛 고리를 터뜨려 둘레의 왁스에 금을 내고 반짝 조각을 끌어온다.'}} },
+    line:{en:'Look at me! Shiny, right?',ko:'나 좀 봐! 반짝반짝하지?'}, quip:{en:'Nobody\'s watching? Boo.',ko:'아무도 안 봐? 칫.'}, cheer:{en:'Ta-daa!',ko:'짜잔!'} },
   torr:{ title:{en:'The Quiet Rolling Stone',ko:'말 없는 구슬'}, voice:0.78, acc:'band', ring:'#7fa6dc',
-    line:{en:'...Leave it to me.',ko:'...맡겨.'}, quip:{en:'...',ko:'...'}, cheer:{en:'Rolling.',ko:'간다.'},
-    skill:{id:'rush',name:{en:'Marble Rush',ko:'구슬 돌진'},desc:{en:'Rolls ahead like a cannonball, smashing wax. Nothing can hurt it while rolling.',ko:'포탄처럼 앞으로 굴러 왁스를 부순다. 구르는 동안은 다치지 않는다.'}} },
+    line:{en:'...Leave it to me.',ko:'...맡겨.'}, quip:{en:'...',ko:'...'}, cheer:{en:'Rolling.',ko:'간다.'} },
   chewy:{ title:{en:'The Shy Bouncer',ko:'수줍은 통통이'}, voice:1.1, vol:0.8, acc:'ears', ring:'#ea8bb0',
-    line:{en:'U-um... I\'ll do my best!',ko:'저, 저기... 열심히 할게!'}, quip:{en:'Is... is someone looking?',ko:'누, 누가 보고 있어?'}, cheer:{en:'Hup!',ko:'영차!'},
-    skill:{id:'leap',name:{en:'Mochi Leap',ko:'쫀득 점프'},desc:{en:'Squishes down and springs sky-high.',ko:'꾹 눌렸다가 하늘 높이 튀어 오른다.'}} },
+    line:{en:'U-um... I\'ll do my best!',ko:'저, 저기... 열심히 할게!'}, quip:{en:'Is... is someone looking?',ko:'누, 누가 보고 있어?'}, cheer:{en:'Hup!',ko:'영차!'} },
   rainbow:{ title:{en:'The Dreamy Drifter',ko:'꿈꾸는 떠돌이'}, voice:0.92, acc:'halo', ring:'#a888e6',
-    line:{en:'Mm... the clouds are humming...',ko:'음... 구름이 노래해...'}, quip:{en:'Zzz... five more minutes...',ko:'쿨... 오 분만 더...'}, cheer:{en:'Wheee...',ko:'둥실...'},
-    skill:{id:'float',name:{en:'Rainbow Drift',ko:'무지개 둥실'},desc:{en:'Floats gently for a while, drifting over pits and gaps.',ko:'한동안 둥실 떠서 골짜기와 틈을 건넌다.'}} } };
+    line:{en:'Mm... the clouds are humming...',ko:'음... 구름이 노래해...'}, quip:{en:'Zzz... five more minutes...',ko:'쿨... 오 분만 더...'}, cheer:{en:'Wheee...',ko:'둥실...'} } };
 for(const id in COMPX) Object.assign(COMPS[id],COMPX[id]);
 function compName(c){ return nm(c.id==='wakppu'&&PROG.ended?c.nameEnd:c.name); }
 
@@ -45,40 +40,13 @@ function drawAcc(x,y,r,A){ const top=y-r*0.62;
     ctx.fillStyle='#fff'; ctx.beginPath(); blob(ctx,-r*0.36,r*0.1,r*0.09); blob(ctx,-r*0.27,r*0.08,r*0.07); blob(ctx,r*0.36,r*0.1,r*0.09); blob(ctx,r*0.28,r*0.08,r*0.07); ctx.fill(); }
   ctx.restore(); }
 
-// ───────── 스킬 게이지
-const SK={g:0.5,act:null,ready:false,bub:null,hint:false,idleSaid:false};
-function skOn(){ return !titleOn&&!stage.cleared&&LV&&LV.id!=='s11'&&LV.id!=='play'&&!MECH.ending&&!(LV.id==='b5'&&MECH.boss&&MECH.boss.phase!=='rings'); }
-function skGain(v){ if(!skOn()) return; const was=SK.g; SK.g=Math.min(1,SK.g+v); if(was<1&&SK.g>=1){ if(AC){ const q=qt(); bell(5,q,0.13); bell(9,q+S16,0.13); bell(12,q+S16*2,0.15); } vib([8,30,8]); } }
-{ const _sh=shatter; shatter=function(o,...a){ const r=_sh(o,...a); if(!o.boss) skGain(o.type==='thick'?0.16:0.09); return r; }; }
-{ const _pf=perfect; perfect=function(c){ _pf(c); skGain(0.07); }; }
-{ const _sp=stepPickups; stepPickups=function(dt){ let n0=0; for(const p of pickups) if(p.alive) n0++; _sp(dt); let n1=0; for(const p of pickups) if(p.alive) n1++; if(n1<n0) skGain(0.045*(n0-n1)); }; }
-
-function useSkill(){ if(!skOn()||SK.g<1||SK.act) return false; if(state==='trapped'||state==='respawn'||state==='reshell') return false;
-  const id=SKIN.skill.id, f=focus(); SK.g=0; say('yahoo',true); bubble(nm(typeof charPick==='function'?charPick('cheer'):SKIN.cheer),1.2); vib([14,24,40]);
-  bursts.push({x:f.x,y:f.y,t:0,r:150,ring:true,gold:true}); sparkle(f.x,f.y,18);
-  if(id==='shell'){ if(state==='flesh'){ const fx=f.x, fy=f.y, vx=f.vx||0; toShell(fx,curSize()); ball.y=Math.min(ball.y,fy); ball.vx=vx; ball.vy=-260; ball.inv=1.0; }
-      else { ball.cracks=0; ball.crk=[]; ball.coat=0.25; ball.inv=0.8; sndCoat(); } setFace('proud',1.2); confettiAt(f.x,f.y,'#9fe8cf'); }
-  else if(id==='star'){ const R=420; bursts.push({x:f.x,y:f.y,t:0,r:R,ring:true,gold:true}); bursts.push({x:f.x,y:f.y,t:-0.06,r:R*0.7,ring:true}); let n=0;
-      for(const o of waxes){ if(!o.alive) continue; const dx=o.x-f.x, dy=o.y-f.y, half=o.round?o.r:Math.max(o.w||0,o.h||0)/2; if(dx*dx+dy*dy>(R+half)*(R+half)) continue; const dist=Math.hypot(dx,dy)||1;
-        if(o.boss){ if(o.onBurst) o.onBurst(dist); continue; } if(o.type==='plate') continue; o.hp-=1; n++; const ix=o.x-dx/dist*Math.min(dist,half*0.8), iy=o.y-dy/dist*Math.min(dist,half*0.8); if(o.hp<=0) shatter(o,ix,iy,dx/dist*300,dy/dist*300,{quiet:n>2}); else crackStage(o,ix,iy); }
-      for(const p of pickups){ if(!p.alive||p.free) continue; if(Math.hypot(p.x-f.x,p.y-f.y)<760){ p.free=true; p.t=0.45; p.vx=(f.x-p.x)*1.5; p.vy=(f.y-p.y)*1.5-200; } }
-      for(let i=0;i<30;i++){ const a=i/30*TAU; parts.push({x:f.x,y:f.y,vx:Math.cos(a)*rnd(380,620),vy:Math.sin(a)*rnd(380,620),life:0.7,max:0.7,col:i%2?'#ffe07a':'#fff',size:rnd(6,10),star:true}); }
-      shake=Math.max(shake,10); sndTinkle(); if(AC){ const q=qt(); [7,9,11,14].forEach((n,i)=>bell(n,q+i*S16*0.5,0.14)); } }
-  else if(id==='rush'){ const dir=Math.sign(f.vx||0)||SK.dir||1; SK.act={kind:'rush',t:1.15,dir}; if(state==='shell'){ ball.vy=Math.min(ball.vy,-120); } setFace('angry',1.2); sndBurst(); shake=Math.max(shake,8); }
-  else if(id==='leap'){ if(state==='shell'){ ball.vy=-1560; ball.vx*=0.7; ball.sq=-0.9; ball.inv=0.4; } else for(const q of drops){ q.vy=-1420; q.sq=-0.8; } puffRing(f.x,f.y+30); sndPop(5); setFace('happy',1); SK.act={kind:'leap',t:0.9}; }
-  else if(id==='float'){ SK.act={kind:'float',t:5}; setFace('happy',2); if(AC){ const q=qt(); [0,4,7,11,14].forEach((n,i)=>bell(n,q+i*S16,0.11)); } }
-  return true; }
+// ───────── 말풍선 상태(전용 스킬과 게이지는 없앴다: 친구마다 늘 가진 힘 하나로 논다)
+const SK={bub:null,idleSaid:false,dir:1};
+function skOn(){ return !titleOn&&!stage.cleared&&LV&&LV.id!=='s11'&&LV.id!=='play'&&!MECH.ending; }
+function skGain(){}
 function confettiAt(x,y,c){ for(let i=0;i<18;i++){ const a=rnd(TAU); parts.push({x,y,vx:Math.cos(a)*rnd(150,360),vy:Math.sin(a)*rnd(150,360)-150,life:1,max:1,col:i%3?c:'#fff',size:rnd(5,9),g:700,conf:true,ph:rnd(TAU)}); } }
 function puffRing(x,y){ for(let i=0;i<14;i++){ const a=Math.PI+i/13*Math.PI; parts.push({x:x+Math.cos(a)*30,y,vx:Math.cos(a)*rnd(160,260),vy:-rnd(20,90),life:0.5,max:0.5,col:'rgba(255,240,248,.9)',size:rnd(7,12)}); } }
-function stepSkill(dt){ const A=SK.act; const f=focus(); if(Math.abs(f.vx||0)>40) SK.dir=Math.sign(f.vx);
-  if(skOn()&&state!=='trapped') skGain(dt*0.011);
-  if(!A) return; A.t-=dt;
-  if(A.kind==='rush'){ if(state==='shell'){ ball.vx=A.dir*1380; ball.inv=Math.max(ball.inv,0.15); if(Math.random()<dt*40) parts.push({x:ball.x-A.dir*ball.r,y:ball.y+rnd(-ball.r,ball.r)*0.6,vx:-A.dir*rnd(100,240),vy:rnd(-40,40),life:0.35,max:0.35,col:Math.random()<0.5?'#cfe1fb':'#fff',size:rnd(5,10)}); }
-      else for(const q of drops){ q.vx=A.dir*980; q.inv=Math.max(q.inv||0,0.15); } }
-  else if(A.kind==='float'){ const up=G*0.8*dt; if(state==='shell'){ ball.vy-=up; if(ball.vy>170) ball.vy=170; } else for(const q of drops){ q.vy-=up; if(q.vy>150) q.vy=150; }
-    if(Math.random()<dt*30){ const c=['#ff9fb8','#ffd27a','#9fe0b5','#8fc6ff','#c7a2ff'][(Math.random()*5)|0]; parts.push({x:f.x+rnd(-20,20),y:f.y+rnd(10,30),vx:rnd(-30,30),vy:rnd(20,60),life:0.9,max:0.9,col:c,size:rnd(5,9)}); } }
-  if(A.t<=0||state==='respawn'||state==='trapped') SK.act=null; }
-{ const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepSkill(dt); stepQuips(dt); stepSqueeze(dt); }; }
+{ const _sm=stepMech; stepMech=function(dt){ _sm(dt); const f=focus(); if(f&&Math.abs(f.vx||0)>40) SK.dir=Math.sign(f.vx); stepQuips(dt); stepSqueeze(dt); }; }
 
 // ───────── 성격: 말풍선과 혼잣말
 function bubble(text,t){ SK.bub={text,t:t||1.6,max:t||1.6}; }
@@ -92,33 +60,7 @@ function drawBubble(){ const B=SK.bub; if(!B||titleOn) return; const f=focus(), 
   ctx.fillStyle='#5d4f66'; ctx.textBaseline='middle'; ctx.fillText(B.text,x+11,y+h/2+1); ctx.restore(); }
 { const _ms=drawMechScreen; drawMechScreen=function(){ _ms(); drawBubble(); }; }
 
-// ───────── 스킬 버튼: 오른쪽 아래, 엄지 자리
-{ const st=document.createElement('style'); st.textContent=`
-#skill{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;border:0;padding:0;z-index:2;touch-action:none;background:none;cursor:pointer}
-#skill[hidden]{display:none}
-#skill .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--g)*1turn),rgba(255,255,255,.55) 0);box-shadow:0 4px 0 rgba(80,60,90,.18),0 6px 16px rgba(80,60,90,.18)}
-#skill .core{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--b) 70%);display:flex;align-items:center;justify-content:center;filter:saturate(.35) brightness(1.05);opacity:.8;transition:filter .2s,opacity .2s}
-#skill.ready .core{filter:none;opacity:1}
-#skill.ready{animation:skPulse 1s ease-in-out infinite}
-#skill.ready::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--c);opacity:.0;animation:skRing 1s ease-out infinite}
-@keyframes skPulse{50%{transform:scale(1.08)}}
-@keyframes skRing{0%{opacity:.8;transform:scale(.9)}100%{opacity:0;transform:scale(1.25)}}
-#skill .lab{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;font:900 11px/1 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#fff;background:var(--c);border-radius:10px;padding:4px 8px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
-`; document.head.appendChild(st); }
-const SKICON={
-  shell:'<svg width="38" height="38" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="#fff8ec" stroke="#d9b88f" stroke-width="1.6"/><circle cx="12" cy="13" r="4.4" fill="#8fdcc5"/><path d="M12 2.5v3M7.5 4l1.2 2.4M16.5 4l-1.2 2.4" stroke="#ffb74d" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  star:'<svg width="38" height="38" viewBox="0 0 24 24"><path d="M12 2.5l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.4l-5.8 3.4 1.5-6.4L2.8 9.1l6.5-.6z" fill="#ffd23f" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-  rush:'<svg width="38" height="38" viewBox="0 0 24 24"><circle cx="14" cy="12" r="6.5" fill="#9ec4f2" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="10" r="1.8" fill="#fff"/><path d="M2 9h5M1 12h5M2 15h5" stroke="#5b86c4" stroke-width="2" stroke-linecap="round"/></svg>',
-  leap:'<svg width="38" height="38" viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="7" ry="4.5" fill="#f8b5ce" stroke="#fff" stroke-width="1.5"/><path d="M12 11V3M8.5 6.5L12 3l3.5 3.5" stroke="#e06c97" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  float:'<svg width="38" height="38" viewBox="0 0 24 24"><path d="M3 15a9 9 0 0 1 18 0" stroke="#ff9fb8" stroke-width="2" fill="none"/><path d="M5.5 15a6.5 6.5 0 0 1 13 0" stroke="#ffd27a" stroke-width="2" fill="none"/><path d="M8 15a4 4 0 0 1 8 0" stroke="#8fc6ff" stroke-width="2" fill="none"/><ellipse cx="6" cy="17" rx="3.4" ry="2" fill="#fff"/><ellipse cx="18" cy="17" rx="3.4" ry="2" fill="#fff"/></svg>' };
-const skEl=document.createElement('button'); skEl.id='skill'; skEl.hidden=true; skEl.innerHTML='<div class="ring"></div><div class="core"></div><div class="lab"></div>'; document.body.appendChild(skEl);
-skEl.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); audioInit(); if(!useSkill()){ sndTock&&sndTock(1); skEl.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:220}); } });
-let skKey='';
-function skUI(){ const on=skOn()&&!uiEl.hidden&&!paused; if(skEl.hidden===on) skEl.hidden=!on; if(!on) return;
-  const k=SKIN.id+LANG; if(k!==skKey){ skKey=k; skEl.querySelector('.core').innerHTML=SKICON[SKIN.skill.id]; skEl.querySelector('.lab').textContent=nm(SKIN.skill.name); skEl.style.setProperty('--c',SKIN.ring); skEl.style.setProperty('--b',SKIN.g[1]); }
-  skEl.style.setProperty('--g',SK.g.toFixed(3)); const rd=SK.g>=1&&!SK.act; if(rd!==SK.ready){ SK.ready=rd; skEl.classList.toggle('ready',rd); } }
-(function skLoop(){ try{ skUI(); }catch(_){ } requestAnimationFrame(skLoop); })();
-{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); SK.g=0.5; SK.act=null; SK.bub=null; if(id!=='s11'&&id!=='play'&&LV&&!LV.boss) setTimeout(()=>{ if(LV&&LV.id===id&&!titleOn) bubble(nm(typeof charPick==='function'?charPick('line'):SKIN.line),2.2); },900); }; }
+{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); SK.bub=null; if(id!=='s11'&&id!=='play'&&LV&&!LV.boss) setTimeout(()=>{ if(LV&&LV.id===id&&!titleOn) bubble(nm(typeof charPick==='function'?charPick('line'):SKIN.line),2.2); },900); }; }
 
 // ───────── 지도: 동료 카드
 function compSVG(c,locked,size){ const s=size||64, id=c.id; const g=c.g; let acc='';
@@ -154,7 +96,7 @@ function compSVG(c,locked,size){ const s=size||64, id=c.id; const g=c.g; let acc
 `; document.head.appendChild(st); }
 renderMap=(function(_rm){ return function(){ _rm(); const cbox=document.getElementById('mComps'); let h='<div class="cps">';
   for(const id of COMP_ORDER){ const c=COMPS[id], has=PROG.comps.includes(id)||UNLOCK_ALL; h+='<button class="cp'+(PROG.sel===id?' on':'')+(has?'':' lk')+'" data-c="'+id+'" style="--c:'+c.ring+'">'+compSVG(c,!has,46)+'</button>'; }
-  const sc=COMPS[PROG.sel]||COMPS.wakppu; h+='</div><div class="cpc" style="--c:'+sc.ring+'">'+compSVG(sc,false,72)+'<div class="tx"><span class="ttl">'+nm(sc.title)+'</span><br><b>'+compName(sc)+'</b> <span class="ln">“'+nm(sc.line)+'”</span><br>'+(sc.trait?'<span class="sk">◆ '+nm(sc.trait.name)+'</span> '+nm(sc.trait.desc):nm(sc.desc))+'<br><span class="sk">★ '+nm(sc.skill.name)+'</span> '+nm(sc.skill.desc)+'</div></div>';
+  const sc=COMPS[PROG.sel]||COMPS.wakppu; h+='</div><div class="cpc" style="--c:'+sc.ring+'">'+compSVG(sc,false,72)+'<div class="tx"><span class="ttl">'+nm(sc.title)+'</span><br><b>'+compName(sc)+'</b> <span class="ln">“'+nm(sc.line)+'”</span><br>'+(sc.trait?'<span class="sk">◆ '+nm(sc.trait.name)+'</span> '+nm(sc.trait.desc):nm(sc.desc))+'</div></div>';
   cbox.innerHTML=h; cbox.style.display='';
   for(const b of cbox.querySelectorAll('.cp')) b.onclick=()=>{ if(b.classList.contains('lk')){ sndTock&&sndTock(1); return; } const was=PROG.sel; PROG.sel=b.dataset.c; saveProg(); renderMap(); if(AC&&was!==PROG.sel){ const q=qt(); bell(4,q,0.14); const c=COMPS[PROG.sel], o=SKIN; SKIN=c; say('hey',true); SKIN=o; } }; }; })(renderMap);
 

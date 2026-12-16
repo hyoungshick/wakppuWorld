@@ -359,5 +359,16 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...resetMenu);
+  // 23. No per-friend skill, gauge or button. Each friend's always-on power works, and a friend nook offers a route per friend.
+  const power=await pg.evaluate(()=>{ const bad=[], g=__g, tick=n=>{ for(let i=0;i<n;i++) g.step(1/120); };
+    if(document.getElementById('skill')||typeof useSkill!=='undefined'||Object.values(COMPS).some(c=>c.skill)) bad.push('skill system still present');
+    g.startLevel('s12'); setComp('torr'); toShell(2000,1); tick(60); ball.vy=-1300; tick(40); g.hold(ball.x); pressStart(); g.up(); if(!ball.slam||ball.vy<1500) bad.push('torr ground pound did not fire');
+    g.startLevel('s12'); setComp('rainbow'); toShell(2000,1); tick(60); ball.vy=-1300; tick(80); g.hold(ball.x+300); tick(40); const gv=ball.vy; g.up(); tick(1); if(gv>260||ball.vy<900) bad.push('rainbow glide or dive failed');
+    g.startLevel('s12'); setComp('wakppu'); toShell(2000,1); tick(30); for(let k=0;k<3;k++){ ball.inv=0; hurtShell(1); tick(10); } if(g.state!=='shell'||ball.cracks!==0||!MEND.used) bad.push('lantern mend did not save the shell once');
+    const have=g.ORDER.flat().filter(i=>/^s\d\d$/.test(i)&&i!=='s11').filter(id=>{ g.startLevel(id); return NOOK.list.length>0; });
+    if(have.length<10) bad.push('friend nooks placed in only '+have.length+' stages');
+    for(const id of have){ g.startLevel(id); const n=NOOK.list[0]; if(PITS.some(p=>n.shelf.x+n.shelf.w>p.a-100&&n.up.a<p.b+100)) bad.push(id+' nook over a pit'); if(n.gy>1300) bad.push(id+' nook in a pit'); }
+    return bad; });
+  R.fail.push(...power);
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();

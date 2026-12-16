@@ -55,9 +55,9 @@ drawMechBack=(function(_d){ return function(x0,x1){ _d(x0,x1); const x=RETRY.cp;
 //  1) 속살인데 바로 앞을 왁스가 막고 있다: 속살은 왁스를 깰 수 없다 → 4초 만에 알린다
 //  2) 속살로 14초 동안 앞으로 못 나아갔다
 //  3) 껍질로 10초 동안 앞으로 못 나아갔다(구덩이 아래, 틈에 끼임 등)
-Object.assign(I18N.ko,{stuckWaxLantern:'껍질이 없으면 왁스를 깰 수 없어. 오른쪽 아래 등불 껍질로 껍질을 다시 입자!',stuckWaxLanternWait:'껍질이 없으면 왁스를 깰 수 없어. 등불 껍질 게이지가 차면 껍질을 다시 입을 수 있어. 기다리기 싫으면 "샘에서 다시 시작"!',stuckWaxSpring:'껍질이 없으면 왁스를 깰 수 없어. 오른쪽 위 "샘에서 다시 시작"을 눌러 껍질을 입고 와!',stuckFlesh:'길이 막혔다면 오른쪽 위 "샘에서 다시 시작"을 눌러 봐.',stuckShell:'움직일 수 없다면 오른쪽 위 "샘에서 다시 시작"을 눌러 봐.'});
-Object.assign(I18N.en,{stuckWaxLantern:'Bare jelly can\'t break wax. Use Lantern Shell at the bottom right to put your shell back on!',stuckWaxLanternWait:'Bare jelly can\'t break wax. Lantern Shell puts it back once its gauge fills. In a hurry? Tap "Back to Spring".',stuckWaxSpring:'Bare jelly can\'t break wax. Tap "Back to Spring" at the top right to get a shell!',stuckFlesh:'Stuck? Tap "Back to Spring" at the top right.',stuckShell:'Can\'t move on? Tap "Back to Spring" at the top right.'});
-{ const st=document.createElement('style'); st.textContent='#bRescue.call,#skill.call{animation:rescueCall .9s ease-in-out infinite;box-shadow:0 0 0 4px rgba(255,190,70,.55)}@keyframes rescueCall{50%{transform:scale(1.12)}}'; document.head.appendChild(st); }
+Object.assign(I18N.ko,{stuckWaxSpring:'껍질이 없으면 왁스를 깰 수 없어. 오른쪽 위 "샘에서 다시 시작"을 눌러 껍질을 입고 와!',stuckFlesh:'길이 막혔다면 오른쪽 위 "샘에서 다시 시작"을 눌러 봐.',stuckShell:'움직일 수 없다면 오른쪽 위 "샘에서 다시 시작"을 눌러 봐.'});
+Object.assign(I18N.en,{stuckWaxSpring:'Bare jelly can\'t break wax. Tap "Back to Spring" at the top right to get a shell!',stuckFlesh:'Stuck? Tap "Back to Spring" at the top right.',stuckShell:'Can\'t move on? Tap "Back to Spring" at the top right.'});
+{ const st=document.createElement('style'); st.textContent='#bRescue.call{animation:rescueCall .9s ease-in-out infinite;box-shadow:0 0 0 4px rgba(255,190,70,.55)}@keyframes rescueCall{50%{transform:scale(1.12)}}'; document.head.appendChild(st); }
 const STUCK={maxX:-1e9,t:0,run:-1,said:false};
 function stuckWaxAhead(){ const q=drops.length?drops.reduce((a,b)=>b.m>a.m?b:a):null; if(!q) return false;
   const W=waxes.filter(o=>o.alive&&o.type!=='plate'&&o.type!=='soldier'&&o.type!=='ibox'&&!o.boss), hw=o=>o.round?o.r:(o.w||0)/2, hh=o=>o.round?o.r:(o.h||0)/2;
@@ -65,25 +65,21 @@ function stuckWaxAhead(){ const q=drops.length?drops.reduce((a,b)=>b.m>a.m?b:a):
       // 이 왁스와 같은 기둥(위로 쌓인 것 포함)이 속살이 뛰어넘을 수 없을 만큼 높은가
       const top=Math.max(...W.filter(v=>Math.abs(v.x-o.x)<hw(o)+10).map(v=>gY(v.x)-(v.y-hh(v)))); if(top>200) return true; } }
   return false; }
-// 막힌 이유와 함께, 지금 쓸 수 있는 해결책을 알려 준다. 등불 껍질(작은 말랑이의 스킬)이 있으면 그것을 먼저 권한다.
+// 막힌 이유와 함께, 지금 쓸 수 있는 해결책을 알려 준다. 작은 말랑이는 아직 안 쓴 등불 수선이 있으면 스스로 껍질을 다시 입는다.
 function stuckCall(key){ if(STUCK.said) return; STUCK.said=true;
-  const lantern=typeof skOn==='function'&&skOn()&&SKIN.skill&&SKIN.skill.id==='shell';
-  if(key==='stuckWax'){ key=lantern?(SK.g>=1?'stuckWaxLantern':'stuckWaxLanternWait'):'stuckWaxSpring'; }
-  STUCK.key=key; if(key==='stuckWaxLantern'){ skEl.classList.add('call'); } else { rescueEl.hidden=false; rescueEl.classList.add('call'); }
+  if(key==='stuckWax'){ if(typeof lanternMend==='function'&&lanternMend('stuck')) return; key='stuckWaxSpring'; }
+  STUCK.key=key; rescueEl.hidden=false; rescueEl.classList.add('call');
   showNote(tr(key),6000);if(AC){ const t=AC.currentTime; bell(7,t,0.08); bell(4,t+0.12,0.07); } }
 rescueEl.addEventListener('click',()=>rescueEl.classList.remove('call'));
-skEl.addEventListener('pointerdown',()=>skEl.classList.remove('call'));
 drawHUD=(function(_h){ return function(dt){ const r=_h.apply(this,arguments);
   const off=!LV||!LV.exit||LV.boss||titleOn||paused||stage.cleared||(state!=='flesh'&&state!=='shell')||(MECH.chase&&MECH.chase.active&&!MECH.chase.done);
-  if(STUCK.run!==RUN){ STUCK.run=RUN; STUCK.maxX=-1e9; STUCK.t=T; STUCK.said=false; rescueEl.classList.remove('call'); skEl.classList.remove('call'); }
+  if(STUCK.run!==RUN){ STUCK.run=RUN; STUCK.maxX=-1e9; STUCK.t=T; STUCK.said=false; rescueEl.classList.remove('call'); }
   if(off){ STUCK.t=T; return r; }
-  const x=focus().x; if(x>STUCK.maxX+150){ STUCK.maxX=x; STUCK.t=T; STUCK.said=false; rescueEl.classList.remove('call'); skEl.classList.remove('call'); }
+  const x=focus().x; if(x>STUCK.maxX+150){ STUCK.maxX=x; STUCK.t=T; STUCK.said=false; rescueEl.classList.remove('call'); }
   const idle=T-STUCK.t;
   const wax=state==='flesh'&&stuckWaxAhead();
   if(state==='flesh'){ if(idle>4&&wax) stuckCall('stuckWax'); else if(idle>14) stuckCall('stuckFlesh'); }
   else if(idle>10) stuckCall('stuckShell');
-  // 기다리는 사이 등불 껍질 게이지가 차면 그때 다시 알려 준다
-  if(STUCK.said&&STUCK.key==='stuckWaxLanternWait'&&SK.g>=1&&state==='flesh'){ STUCK.key='stuckWaxLantern'; skEl.classList.add('call'); showNote(tr('stuckWaxLantern'),6000); }
   // 원래 규칙(거의 제자리에 8초)으로 버튼이 먼저 떴어도 이유를 함께 알려 준다
   if(!rescueEl.hidden&&!STUCK.said&&idle>6) stuckCall(wax?'stuckWax':state==='flesh'?'stuckFlesh':'stuckShell');
   return r; }; })(drawHUD);

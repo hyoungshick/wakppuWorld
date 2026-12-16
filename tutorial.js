@@ -1,8 +1,6 @@
 // ════════ 1-1에서 해 보며 배우기 ════════
 // 굴러서는 못 넘는 벽 앞에서 '누르기, 떼기'를 반드시 한 번씩 해 보게 한다. 실패해도 그 자리에서 다시 하면 된다.
 'use strict';
-Object.assign(I18N.en,{tSkill:'Tap here to use your skill!'});
-Object.assign(I18N.ko,{tSkill:'여기를 눌러 스킬을 써 봐!'});
 LEVELS.s11.build=(function(_b){ return function(){ _b();
   // 첫 벽: 굴러서는 못 넘는다. 벽 앞을 꾹 눌렀다 떼면 뛰어넘는다
   // 턱은 낮게: 살짝만 눌렀다 떼어도 넘는다
@@ -18,12 +16,6 @@ drawHint=(function(_dh){ return function(){ if(LV&&LV.id==='s11'&&state==='shell
           ctx.save(); ctx.translate(s[0],s[1]-lift*26); const kk=down?0.9:1.08; ctx.fillStyle='rgba(255,255,255,'+(down?0.6:0.35)*(1-lift)+')'; ctx.strokeStyle='rgba(120,108,94,'+0.5*(1-lift)+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,20*kk,0,TAU); ctx.fill(); ctx.stroke();
           if(lift>0){ ctx.beginPath(); ctx.moveTo(0,-30); ctx.lineTo(0,-52); ctx.moveTo(-7,-45); ctx.lineTo(0,-52); ctx.lineTo(7,-45); ctx.stroke(); } ctx.restore(); return; } } }
     return _dh(); }; })(drawHint);
-// 스킬 버튼을 처음 쓸 수 있게 되면 한 번 짚어 준다
-{ let tip=null; function skillTip(){ /* 놀고 있을 때만 보여 주고, 결과나 멈춤 화면으로 넘어가면 바로 치운다 */ const away=titleOn||paused||stage.cleared||uiEl.hidden||(state!=='shell'&&state!=='flesh'); if(tip&&away){ tip.remove(); tip=null; } if(away||PROG.seen.skillTip||!SK.ready||SK.g<1||skEl.hidden) return; PROG.seen.skillTip=1; saveProg(); tip=document.createElement('div'); tip.textContent=tr('tSkill');
-    Object.assign(tip.style,{position:'fixed',right:'calc(100px + env(safe-area-inset-right))',bottom:'calc(34px + env(safe-area-inset-bottom))',background:'#fffdf8',border:'2px solid '+SKIN.ring,borderRadius:'14px',padding:'7px 12px',font:'800 13px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif',color:'#5d4f66',zIndex:3,boxShadow:'0 4px 0 rgba(80,60,90,.12)',pointerEvents:'none',transition:'opacity .4s'});
-    document.body.appendChild(tip); const mine=tip; setTimeout(()=>{ mine.style.opacity=0; setTimeout(()=>{ mine.remove(); if(tip===mine) tip=null; },500); },4200); }
-  (function loop(){ try{ skillTip(); }catch(_){ } requestAnimationFrame(loop); })(); }
-
 // 낮은 턱 도움: 앞에 넘을 만한 턱이 있으면, 누른 깊이가 조금 모자라도 턱 위까지는 올려 준다 (땅의 턱에 주던 도움을 돌 턱에도 준다)
 ledgeAssist=(function(_la){ return function(b,px,k,dn){ k=_la(b,px,k,dn); if(dn<0.25||k[1]===0) return k;
     // 파인 자리 한가운데에 앉아 있으면 방향이 애매하다: 그럴 때는 앞(오른쪽)의 턱을 넘는 쪽으로 본다

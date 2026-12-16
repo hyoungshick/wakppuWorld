@@ -11,13 +11,13 @@ Object.assign(I18N.ko,{
   toSpring:'가까운 샘으로 돌아왔어!',
   clear:'판 클리어',
   dashHint:'공중에서 한 번 더 누르면 이중 점프!',
-  padTip:'A: 누르고 쏘기  /  스틱: 누를 자리  /  X: 껍질 깨기  /  Y: 스킬',
+  padTip:'A: 누르고 쏘기  /  스틱: 누를 자리  /  X: 껍질 깨기',
   trueSub:'친구 60명을 모두 구했어. 이제 초롱이는 왕관을 쓰고 달려!',
   v5:'첫 집에 등불이 켜져',v10:'친구들이 광장에서 뛰어놀아',v20:'음악대가 연주를 시작해',v30:'놀이터가 열려',v45:'마을 축제가 시작돼',v60:'모두 돌아오고, 작은 말랑이가 왕관을 써'});
 Object.assign(I18N.en,{
   clear:'Stage clear',
   dashHint:'Tap again in the air: double jump!',
-  padTip:'A: press and launch  /  Stick: where to press  /  X: break shell  /  Y: skill'});
+  padTip:'A: press and launch  /  Stick: where to press  /  X: break shell'});
 // 친구의 힘: 반말로 맞춘다
 TRAIT.wakppu.desc={en:TRAIT.wakppu.desc.en,ko:'숨은 친구가 가까우면 등불이 빛나. 벽차기 두 번.'};
 TRAIT.sparkle.desc={en:'Light and quick. Tap again in the air to jump once more.',ko:'가볍고 날쌔. 공중에서 한 번 더 누르면 한 번 더 뛰어.'};
