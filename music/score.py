@@ -485,3 +485,18 @@ def clear2():   # stage clear fanfare: a short run up into a bright brass and be
     for x in voicing(chord_pcs(K, (0, 4)), 60, 5): S.n('str', 8, 6, x, 90)
     for (o, n, v) in [(1, 49, 110), (1, 36, 110), (5, 49, 100), (5, 36, 110), (4, 38, 90), (4.5, 38, 96), (8, 49, 120), (8, 36, 120), (8, 57, 100)]: S.drum(o, n, v)
     return S
+
+def clear3():   # stage clear, short and crisp like an 8-bit era course clear: quick triplet run up, punchy brass hits, bright last chord
+    random.seed(5); K = Key('F'); S = Song(4 * 4); S.kit = 16; S.drumvol = 96; S.drumrev = 25
+    S.inst('sq', 80, 0, vol=92, pan=56, rev=25); S.inst('brass', 61, 1, vol=112, pan=64, rev=35)
+    S.inst('bell', 14, 2, vol=84, pan=80, rev=60); S.inst('bs', 38, 3, vol=100, pan=64, rev=10)
+    run = [0, 2, 4, 7, 9, 11, 14, 16, 18]   # F A C F A C F A C (scale degrees)
+    S.notes('sq', [(i / 3 * 0.5, 0.16, K.deg(d, 4)) for i, d in enumerate(run)], 96)
+    hits = [(1.5, 0.3, (3, 'IV')), (2.0, 0.3, (4, 'V')), (2.5, 1.5, (0, 'I'))]
+    for (t, d, (deg, _)) in hits:
+        for x in voicing(chord_pcs(K, (deg, 4)), 67, 4): S.n('brass', t, d, x, 104 if d > 1 else 96)
+        S.n('bs', t, d * 0.9, 36 + ((chord_pcs(K, (deg, 4))[0] - 36) % 12), 96)
+    S.notes('sq', mel("C6:.5 | F6:1.5", 0)[:0] + [(1.5, 0.3, 79 + 5), (2.0, 0.3, 79 + 7), (2.5, 1.6, 89)], 100)
+    S.notes('bell', [(2.5, 2.5, 89), (2.5, 2.5, 84), (2.5, 2.5, 81)], 70)
+    for (o, n, v) in [(1.5, 38, 96), (2.0, 38, 100), (2.5, 49, 120), (2.5, 36, 120), (0, 36, 90), (0.5, 42, 50), (1.0, 42, 60)]: S.drum(o, n, v)
+    return S

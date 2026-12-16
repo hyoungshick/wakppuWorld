@@ -2472,6 +2472,13 @@
    ],
    "gain": 0.95,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement (clear fanfare)"
+  },
+  "sting_clear3": {
+   "files": [
+    "sting_clear3.mp3"
+   ],
+   "gain": 0.95,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement (short course clear)"
   }
  }
 }
