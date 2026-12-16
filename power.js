@@ -115,7 +115,14 @@ function buildNook(){ NOOK.list=[]; if(!LV||LV.boss||LV.bonus||LV.id==='s11'||LV
   for(let i=0;i<5;i++){ const t=i/4, xx=px+80+(pw-110)*t, yy=gy-H-50-Math.sin(t*Math.PI)*40; glit(xx,gY(xx)-yy); }                                                               // 선반 위 보물
   const up={a:px-230,b:px-95,top:gy-H-110,x:px-162};                                          // 무지개가 타는 올라가는 바람
   const lump=block(px+pw*0.55,64,44,{vault:true,thr:1e9,hp:2,col:'#d9c6a6',fill:'#a8916f',loot:6,nook:true});
-  lump.onHit=(b,h,pw2)=>{ const vn=b.vx*h.nx+b.vy*h.ny; if(COMPID==='torr'&&(b.slam||pw2>420)&&vn<-60){ hardHit(lump,b.slam?2:1,b.x-h.nx*b.r,b.y-h.ny*b.r); if(lump.alive) solid(b,h,0.5); return 'done'; } nope(b,h); lump.flash=1; if(COMPID!=='torr') hintOnce('hardWax',tr('hardWax')); return 'done'; };
+  lump.onHit=(b,h,pw2)=>{ const vn=b.vx*h.nx+b.vy*h.ny; if(COMPID==='torr'&&(b.slam||pw2>420)&&vn<-60){ hardHit(lump,b.slam?2:1,b.x-h.nx*b.r,b.y-h.ny*b.r); if(lump.alive) solid(b,h,0.5); return 'done'; }
+    nope(b,h); lump.flash=1;
+    if(COMPID!=='torr'){
+      // 옆면에 부딪쳤을 때 내리막 끝까지 되튕기지 않도록 수평 반동만 제한한다.
+      if(vn<0&&Math.abs(h.nx)>0.7&&b.vx*h.nx>0) b.vx=clamp(b.vx,-260,260);
+      hintOnce('hardWax',tr('hardWax'));
+    }
+    return 'done'; };
   lump.can=(J,h,b,pw2)=>COMPID==='torr'&&(b.slam||pw2==null||pw2>420)?'ok':'guard';
   NOOK.list.push({x,gy,H,shelf,pillar,up,lump,said:false}); }
 loadLevel=(function(_ll){ return function(id){ NOOK.list=[]; return _ll(id); }; })(loadLevel);

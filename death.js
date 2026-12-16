@@ -66,7 +66,7 @@ drawMechScreen=(function(_d){ return function(){ _d.apply(this,arguments); if(DE
   ctx.font='800 '+(19*u|0)+'px system-ui,sans-serif'; const w=ctx.measureText(txt).width+40*u, h=40*u;
   ctx.fillStyle='rgba(255,255,255,.94)'; ctx.strokeStyle='#f08ca0'; ctx.lineWidth=3*u; ctx.beginPath(); ctx.roundRect(-w/2,-h/2,w,h,h/2); ctx.fill(); ctx.stroke();
   ctx.fillStyle='#8a3a4e'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,0,1*u); ctx.restore(); }; })(drawMechScreen);
-startLevel=(function(_s){ return function(){ DEATH.t=9; DEATH.show=0; window.LASTHIT=null; window.DEATH_NEXT=null; return _s.apply(this,arguments); }; })(startLevel);
+startLevel=(function(_s){ return function(){ DEATH.t=9; DEATH.show=0; DEATH.grab=null; window.LASTHIT=null; window.DEATH_NEXT=null; return _s.apply(this,arguments); }; })(startLevel);
 
 // 촛농 괴물이 붙잡아 삼키는 장면
 function drawGrab(){ const ch=MECH.chase, G=DEATH.grab; if(!ch) return; const t=DEATH.t, fx=ch.front, gy=gY(fx), r=26;

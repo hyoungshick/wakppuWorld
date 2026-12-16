@@ -14,7 +14,16 @@ function tlLeft(){ const lim=LV&&TIME_LIMIT[LV.id]; if(!lim) return null; return
 stepMech=(function(_s){ return function(dt){ _s(dt); const left=tlLeft(); if(left==null||stage.cleared||titleOn) return;
   if(!TL.hurry&&left<=30&&left>0){ TL.hurry=true; if(AC){ const q=AC.currentTime; [0,4,7,12,7,12].forEach((n,i)=>bell(n+5,q+i*0.09,0.11)); } if(typeof showNote==='function') showNote(LANG==='ko'?'서둘러!':'Hurry up!',1600); }
   if(left<=10&&left>0){ const s=Math.ceil(left); if(s!==TL.lastTick){ TL.lastTick=s; if(AC) tone(AC.currentTime,0.05,'square',1200,1200,0.04); } }
-  if(left<=0&&(state==='shell'||state==='flesh')){ window.DEATH_NEXT='time'; fallPit(); TL.start=T+0.9; TL.hurry=false; TL.lastTick=-1; } }; })(stepMech);
+  if(left<=0&&(state==='shell'||state==='flesh')){ window.DEATH_NEXT='time'; fallPit(); } }; })(stepMech);
+// 시간 초과와 부활이 겹치면 같은 쓰러짐으로 처리한다. 연출을 건너뛰어도 조작이 돌아온 순간부터 다시 센다.
+stepRespawn=(function(_s){ return function(dt){
+  const r=_s(dt);
+  if(!respawn&&!titleOn&&!stage.cleared){
+    const left=tlLeft();
+    if(left!=null&&left<=0){ TL.start=T; TL.hurry=false; TL.lastTick=-1; }
+  }
+  return r;
+}; })(stepRespawn);
 // 시계: 남은 시간을 보여 준다
 window.parTick=(function(){ let last=''; return function(){ const c=document.getElementById('parclock'); if(!c) return; const lim=LV&&TIME_LIMIT[LV.id];
   const show=!titleOn&&!!lim&&!uiEl.hidden; c.style.display=show?'block':'none'; if(!show) return;
