@@ -469,7 +469,7 @@ function clearStage(){
   const got=[true,typeof chalOK==='function'?chalOK():stage.maxSize>=20,typeof hidOK==='function'?hidOK():stage.hidden>=3], sec=Math.round(T-stage.t0);
   // 클리어하는 순간에 도장, 기록, 친구를 한꺼번에 저장한 뒤 연출을 시작한다
   stage.saved=saveBest(got,sec); const run=RUN;
-  setTimeout(()=>{ if(stage.cleared&&RUN===run) showResult(got,sec); },1900);
+  setTimeout(()=>{ if(stage.cleared&&RUN===run&&!titleOn) showResult(got,sec); },1900);
 }
 function loadBest(){ let v=0,t=0; try{ v=+localStorage.getItem('wakppu.s11')||0; t=+localStorage.getItem('wakppu.s11.t')||0; }catch(_){ } return {v,t}; }
 function saveBest(got,sec){ const o=loadBest(); const now=o.v|(got[0]?1:0)|(got[1]?2:0)|(got[2]?4:0), best=!o.t||sec<o.t; try{ localStorage.setItem('wakppu.s11',now); if(best) localStorage.setItem('wakppu.s11.t',sec); }catch(_){ } showBest(); return {newBits:now&~o.v, best:best&&!!o.t, first:!o.v}; }
@@ -1532,7 +1532,11 @@ document.getElementById('bPause').onclick=()=>setPause(true); document.getElemen
 document.getElementById('bRestart').onclick=()=>{ setPause(false); startLevel(LV.id); };
 { const sp=document.getElementById('bSpring'), f0=sp.onclick; sp.onclick=()=>{ setPause(false); rescueEl.hidden=true; f0(); }; rescueEl.onclick=sp.onclick;
   const rf=document.getElementById('bRefill'), f1=rf.onclick; rf.onclick=()=>{ setPause(false); f1(); }; }
-window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!titleOn&&!stage.cleared) setPause(!paused); });
+window.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.repeat) return;
+  if(typeof gpDismissOverlay==='function'&&gpDismissOverlay(gpLayer())) return;
+  if(!titleOn&&!stage.cleared) setPause(!paused);
+});
 function startLevel(id){ audioInit(); titleOn=false; paused=false; pauseEl.hidden=true; titleEl.hidden=true; hideResult(); uiEl.hidden=false; for(const k of ['map','village']){ const e=document.getElementById(k); if(e) e.hidden=true; } loadLevel(id); }
 function toTitle(){ titleOn=true; stopSting(); setTimeout(mixBgm,0); paused=false; pauseEl.hidden=true; uiEl.hidden=true; rescueEl.hidden=true; hideResult(); titleEl.hidden=false; if(press){press=null;pressStop();} showBest(); }
 document.getElementById('bS11').onclick=()=>startLevel('s11'); document.getElementById('bPlay').onclick=()=>startLevel('play');

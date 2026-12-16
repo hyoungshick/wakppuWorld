@@ -69,6 +69,18 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   const br=await pg.evaluate(async()=>{ const bad=[]; for(let w=1;w<=5;w++){ const rid='b'+w+'r'; if(!LEVELS[rid]){ bad.push(rid+' missing'); continue; } __g.startLevel(rid); if(LEN<8000) bad.push(rid+' short '+LEN); if(waxes.some(o=>o.hidden&&o.type==='cage')) bad.push(rid+' has hidden friends'); }
     __g.startLevel('b2r'); clearStage(); await new Promise(r=>setTimeout(r,1600)); if(LV.id!=='b2') bad.push('run exit went to '+LV.id); window.__qaDirectBoss=0; openMap(2); startLevel('b2'); if(LV.id!=='b2r') bad.push('map start did not go to the run: '+LV.id); window.__qaDirectBoss=1; return bad; });
   R.fail.push(...br);
+  // A previous gate must not jump out of the map or skip a new run of the same stage.
+  const gate=await pg.evaluate(async()=>{
+    const bad=[];
+    __g.startLevel('b2r'); clearStage(); openMap(2);
+    await new Promise(r=>setTimeout(r,1500));
+    if(!titleOn||LV.id!=='b2r') bad.push('old gate left the map');
+    __g.startLevel('b2r'); clearStage(); __g.startLevel('b2r');
+    await new Promise(r=>setTimeout(r,1500));
+    if(LV.id!=='b2r'||stage.cleared) bad.push('old gate skipped restarted run');
+    return bad;
+  });
+  R.fail.push(...gate);
   // 12. impact: a fast hit breaks a hard block at once, a slow one does not
   const im=await pg.evaluate(()=>{ const bad=[]; const g=__g; g.startLevel('s12'); const o=thick(1500,80,100,2,{thr:950,hard:true}); o.y=gY(1500)-o.h/2;
     toShell(1380,6); ball.y=o.y; ball.vx=600; ball.vy=0; for(let i=0;i<40;i++) g.step(1/120); if(!o.alive) bad.push('hard block broke at 600'); const hp0=o.hp;
@@ -168,7 +180,9 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     const cp=RETRY.cp, base=lastSp?lastSp.x:LV.start;
     if(cp==null||cp<base+1500) bad.push('no mid flag after a long stretch');
     const fall=()=>{ const t0=T; fallPit(); let n=0; while(state==='respawn'&&n++<600) step(STEP); return T-t0; };
+    ball.cracks=2; ball.crk=[mkCrack(0,true),mkCrack(1,true)];
     const first=fall(); if(Math.abs(ball.x-cp)>5) bad.push('did not come back at the flag');
+    if(ball.cracks!==2||ball.crk.length!==2) bad.push('flag repaired shell damage');
     toShell(x,2); ticks(20); const again=fall();
     if(!(again<first-0.4)) bad.push('repeat fall not faster: '+first.toFixed(2)+' then '+again.toFixed(2));
     // prediction against the real flight on open ground
@@ -180,5 +194,60 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     if(!n||sum/n>45) bad.push('predicted landing off by '+(n?(sum/n).toFixed(0):'n/a')+' px');
     return bad; });
   R.fail.push(...sight);
+  // 16. Call lift: wait below, carry the rider up, then stay put when boarded from above.
+  const lift=await pg.evaluate(()=>{
+    const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };
+    __g.startLevel('s21');
+    const k=PLATS.find(p=>p.call);
+    if(!k) return ['2-1 missing call lift'];
+    const top=k.y0-k.ay, bottom=k.y0+k.ay;
+    const board=x=>{ toShell(x,2); ball.y=k.y-ball.r; ball.vy=0; };
+    board(k.x+k.w/2); ticks(20);
+    if(Math.abs(k.y-bottom)>1) bad.push('lift moved before boarding delay');
+    ticks(190);
+    if(Math.abs(k.y-top)>1||Math.abs(ball.y+ball.r-top)>5) bad.push('lift did not carry rider up');
+    board(k.x+k.w+40); ticks(30);
+    board(k.x+k.w-22); ticks(30);
+    if(Math.abs(k.y-top)>1) bad.push('lift dropped on reboarding upstairs');
+    toShell(LV.start,2); ticks(300);
+    if(Math.abs(k.y-bottom)>1) bad.push('empty lift did not return');
+    return bad;
+  });
+  R.fail.push(...lift);
+  // 17. Overlays own the input even when result or settings buttons still have focus.
+  const dialogs=await pg.evaluate(()=>{
+    const bad=[], el=id=>document.getElementById(id);
+    const nf=el('nfriend'), log=el('plog'), settings=el('settings');
+    const menu=(e,x=0)=>{ const l=gpLayer(); if(l) gpMenu(l,{x,y:0},e,1/60); };
+    __g.startLevel('b1');
+    PROG.comps=PROG.comps.filter(id=>id!=='sparkle');
+    const saved=PROG.sel;
+    bossDefeat(MECH.boss,'sparkle'); clearStage(); showResult([true,false,false],80);
+    __g.finishResult();
+    if(nf.hidden) bad.push('skipping results lost the new friend choice');
+    if(nf.hidden) showNewFriend('sparkle');
+    if(gpLayer()!==nf) bad.push('input went behind new friend prompt');
+    else {
+      gpFocus(el('bNext')); menu({b:true});
+      if(!nf.hidden||PROG.sel!==saved||!RES.on) bad.push('back changed friend or left result');
+      showNewFriend('sparkle'); menu({dir:true},1); menu({a:true});
+      if(!nf.hidden||PROG.sel!=='sparkle') bad.push('cannot choose new friend with controller');
+    }
+    showNewFriend('sparkle');
+    __g.startLevel('s12');
+    if(!nf.hidden) bad.push('friend overlay carried into next level');
+    settings.hidden=false; log.hidden=false;
+    if(gpLayer()!==log) bad.push('input went behind play log');
+    else {
+      menu({b:true});
+      if(!log.hidden||settings.hidden) bad.push('back did not close only the play log');
+      log.hidden=false;
+      window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+      if(!log.hidden||settings.hidden||paused) bad.push('Escape leaked through play log');
+    }
+    log.hidden=true; settings.hidden=true;
+    return bad;
+  });
+  R.fail.push(...dialogs);
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();

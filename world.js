@@ -123,7 +123,9 @@ function caught(){ const c=MECH.chase; const f=focus(); puff(f.x,f.y,18,c.kind==
   respawn={t:0,x:f.x,y:f.y,moved:false,keep:curSize(),to:c.cp}; drops=[]; state='respawn'; if(press){ press=null; pressStop(); }
   c.t=0; if(c.kind==='rise') c.front=gY(c.cp)+600; else c.front=c.cp-820; }
 function fallPit(){ const f=focus(); puff(f.x,Math.min(f.y,MECH.pitY),10,'rgba(255,255,255,.8)',200,0.6,6,100); sndGone(); vib([20,30,20]); hud.hurtT=T;
-  respawn={t:0,x:f.x,y:f.y,moved:false,keep:curSize()}; drops=[]; state='respawn'; if(press){ press=null; pressStop(); } }
+  respawn={t:0,x:f.x,y:f.y,moved:false,keep:curSize()};
+  if(state==='shell'&&ball.cracks>0) respawn.damage={cracks:ball.cracks,crk:ball.crk.slice()};
+  drops=[]; state='respawn'; if(press){ press=null; pressStop(); } }
 
 // ───────── 촛농이: 천장에 매달려 박자마다 뜨거운 촛농을 떨어뜨린다. 아래에서 쏘아 맞히면 부서진다
 function dripper(x,up,every,phase){ const o=addWax({type:'drip',round:true,float:true,x,y:gY(x)-up,r:34,thr:230,friend:1,col:'#f3e3cf',fill:'#ffb35c',top:''}); o.every=every||2; o.bph=phase||0; o.lastB=-1; o.warn=0; MECH.drips.push(o); return o; }

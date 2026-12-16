@@ -30,7 +30,10 @@ function stepPlats(dt){
     if(k.call){ // 부르면 오는 승강기: 아래에서 기다리다가 올라타면 잠깐 뒤 위로 올라가고, 내리면 잠깐 뒤 내려온다. 위쪽 땅에서 기다리면 올라와 맞이한다
       const f=focus(), lo=k.y0+k.ay, hi=k.y0-k.ay, on=rd.length>0, above=(state==='shell'||state==='flesh')&&f.x>k.x+k.w-6&&f.x<k.x+k.w+420&&f.y<k.y0;
       if(on){ k.onT+=dt; k.offT=0; } else { k.offT+=dt; k.onT=0; }
-      const want=(on&&k.onT>0.3)||above||(k.offT<1&&k.y<lo-4&&!on&&k.wasUp)?hi:lo; k.wasUp=want===hi; const v=250*dt;
+      // 대기 시간은 아래층에서 처음 탈 때만 적용한다. 위층에서 다시 타도 발판을 내리지 않는다.
+      const keepUp=k.wasUp&&(on||k.offT<1);
+      const want=above||keepUp||(on&&k.onT>0.3)?hi:lo;
+      k.wasUp=want===hi; const v=250*dt;
       nx=k.x0; ny=k.y+clamp(want-k.y,-v,v); }
     else { const a=TAU*(T/k.per+k.ph); nx=k.x0+k.ax*Math.sin(a); ny=k.y0+k.ay*Math.sin(a); }
     const dx=nx-k.x, dy=ny-k.y;

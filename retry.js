@@ -36,7 +36,10 @@ stepRespawn=(function(_s){ return function(dt){ const rs=respawn;
     if(RETRY.skip&&DEATH.t>(grab?0.8:0.25)) lim=Math.min(lim,DEATH.t);
     if(DEATH.hold>lim) DEATH.hold=lim;
     if((RETRY.fast||RETRY.skip)&&DEATH.t>=DEATH.hold&&rs.t<0.2) rs.t=0.2; }
-  return _s(dt); }; })(stepRespawn);
+  const result=_s(dt);
+  // 깃발은 위치만 저장한다. 일반 샘이나 추격전 복귀에는 기존 회복 규칙을 쓴다.
+  if(rs&&rs.flagged&&rs.damage&&state==='shell'&&!respawn) Object.assign(ball,rs.damage);
+  return result; }; })(stepRespawn);
 cv.addEventListener('pointerdown',()=>{ if(state==='respawn'&&respawn&&!respawn.moved) RETRY.skip=true; });
 gpGame=(function(_g){ return function(s,E,dt){ if(E&&E.a&&state==='respawn'&&respawn&&!respawn.moved) RETRY.skip=true; return _g.apply(this,arguments); }; })(gpGame);
 // 깃발: 마지막으로 꽂힌 하나만 보인다
