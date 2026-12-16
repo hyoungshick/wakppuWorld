@@ -37,6 +37,15 @@ stepRespawn=(function(_s){ return function(dt){ const rs=respawn;
     if(DEATH.hold>lim) DEATH.hold=lim;
     if((RETRY.fast||RETRY.skip)&&DEATH.t>=DEATH.hold&&rs.t<0.2) rs.t=0.2; }
   const result=_s(dt);
+  // 잡혔을 때는 caught가 추격자를 되돌린다. 낙사나 시간 초과로 샘에 돌아온 경우에도
+  // 추격자가 부활 지점을 이미 지나쳤다면 조작하기도 전에 다시 잡히게 된다.
+  const chase=MECH.chase;
+  if(rs&&!respawn&&rs.to==null&&chase&&chase.active&&!chase.done){
+    const x=focus().x;
+    chase.t=0; chase.hold=0.6;
+    if(chase.kind==='rise') chase.front=gY(x)+900;
+    else Object.assign(chase,{front:x-950,spd:0,intro:0,emerge:0,fall:null,gone:false});
+  }
   // 깃발은 위치만 저장한다. 일반 샘이나 추격전 복귀에는 기존 회복 규칙을 쓴다.
   if(rs&&rs.flagged&&rs.damage&&state==='shell'&&!respawn) Object.assign(ball,rs.damage);
   return result; }; })(stepRespawn);

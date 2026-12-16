@@ -610,5 +610,84 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...simulation);
+  // 32. Expiry during a fall must not send the player straight back into respawn.
+  const retryClock=await pg.evaluate(()=>{
+    const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };
+    for(const id of ['s12','s23','s31','s54']){
+      startLevel(id);
+      toShell(LV.start,5);
+      TL.start=T-TIME_LIMIT[id]+0.18;
+      fallPit(); ticks(190);
+      if(state==='respawn'||PLOG_CUR.falls!==1||DEATH.cause!=='pit') bad.push(id+' duplicate fall at timeout');
+      if(tlLeft()>TIME_LIMIT[id]||tlLeft()<TIME_LIMIT[id]-1) bad.push(id+' wrong clock after fall');
+    }
+    startLevel('s12');
+    TL.start=T-TIME_LIMIT.s12+12;
+    fallPit(); ticks(190);
+    if(tlLeft()<10||tlLeft()>12||PLOG_CUR.falls!==1) bad.push('ordinary fall changed time limit');
+    TL.start=T-TIME_LIMIT.s12;
+    ticks(1);
+    if(state!=='respawn'||DEATH.cause!=='time') bad.push('missed standalone timeout');
+    RETRY.skip=true; ticks(100);
+    if(state==='respawn'||PLOG_CUR.falls!==2||tlLeft()>TIME_LIMIT.s12||tlLeft()<TIME_LIMIT.s12-1) bad.push('skip changed timeout duration');
+    return bad;
+  });
+  R.fail.push(...retryClock);
+  // 33. A non-chase death must also give the player space at the spring.
+  const chaseReturn=await pg.evaluate(()=>{
+    const bad=[];
+    for(const id of ['s14','s24','s34','s44','s54']){
+      startLevel(id);
+      const c=MECH.chase;
+      const sp=springs.filter(s=>!s.rescue&&s.x>c.x0+200&&s.x<c.x1).sort((a,b)=>a.x-b.x)[0];
+      if(!sp){ bad.push(id+' missing chase spring'); continue; }
+      lastSp=sp;
+      toShell(sp.x+650,6);
+      Object.assign(c,{active:true,cp:sp.x,intro:4,t:4,spd:340,front:c.kind==='rise'?gY(ball.x)+100:ball.x-290});
+      TL.start=T-TIME_LIMIT[id];
+      for(let i=0;i<200;i++) step(STEP);
+      if(PLOG_CUR.falls!==1||state==='respawn'||DEATH.cause!=='time') bad.push(id+' caught again on respawn');
+      if(!c.active||c.done||c.cp!==sp.x) bad.push(id+' lost chase checkpoint');
+      const front=c.front;
+      for(let i=0;i<90;i++) step(STEP);
+      if(c.front===front) bad.push(id+' chase did not resume');
+    }
+    return bad;
+  });
+  R.fail.push(...chaseReturn);
+  // 34. Restart during the grab animation must detach the previous pursuer.
+  const grabRestart=await pg.evaluate(()=>{
+    const bad=[];
+    for(const id of ['s14','s34']){
+      startLevel(id);
+      MECH.chase.active=true;
+      caught();
+      if(!DEATH.grab) bad.push(id+' missing grab animation');
+      setPause(true);
+      document.getElementById('bRestart').onclick();
+      for(let i=0;i<60;i++) step(STEP);
+      if(DEATH.grab||MECH.chase.grabT!=null||DEATH.show>0) bad.push(id+' stale grab after restart');
+    }
+    return bad;
+  });
+  R.fail.push(...grabRestart);
+  // 35. Aim assist must not pull other friends into a box that only Torr can break.
+  const vaultApproach=await pg.evaluate(()=>{
+    const bad=[];
+    for(const id of ['s13','s23']) for(const comp of ['wakppu','torr']){
+      startLevel(id); setComp(comp);
+      const o=NOOK.list[0]?.lump;
+      if(!o){ bad.push(id+' missing vault'); continue; }
+      toShell(o.x-175,10);
+      Object.assign(ball,{y:o.y-20,vx:2000,vy:0,launchT:0.6,air:0.4});
+      step(STEP);
+      if((ball.aim===o)!==(comp==='torr')) bad.push(id+' wrong vault target for '+comp);
+      for(let i=0;i<10;i++) step(STEP);
+      if(comp==='wakppu'&&(ball.vx < -300||o.hp!==2)) bad.push(id+' vault threw player downhill or lost protection');
+      if(comp==='torr'&&o.hp!==1) bad.push(id+' Torr lost impact damage');
+    }
+    return bad;
+  });
+  R.fail.push(...vaultApproach);
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();

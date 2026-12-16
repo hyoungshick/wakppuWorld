@@ -20,14 +20,21 @@ const { chromium } = (()=>{ try{ return require('playwright'); }catch(_){ return
     first=false;
     const r=await pg.evaluate(([id,skill])=>{ const g=window.__g; beatNow=()=>T/BEAT; g.startLevel(id); if(id==='s11') g.breakOut(); const L=g.LV;
       const body=()=>g.state==='shell'?g.ball:(g.drops[0]||g.ball);
-      let t=0,cd=0,mode='roll',mt=0,lastX=0,lastT=0,resp=0,prev='',stuck=[],maxX=0,bursts=0,wj=0;
+      let t=0,cd=0,mode='roll',mt=0,lastX=0,lastT=0,resp=0,chainRespawns=[],stuck=[],maxX=0,bursts=0,wj=0;
       const lim=120*60*(+L.len>20000?7:5);
       for(;t<lim&&!g.stage.cleared;t++){ const f=body(); maxX=Math.max(maxX,f.x);
         if(g.state==='shell'||g.state==='flesh'){
           const q=g.drops[0];
-          if(g.state==='flesh'&&q&&q.stick){ if(mode!=='wall'){ if(g.press) g.up(); mode='wall'; mt=0; g.hold(f.x); } else { mt++; if(mt>40){ g.up(); mode='roll'; cd=10; wj++; } } }
+          // 저울을 뛰어넘고 닫힌 문에 닿으면 안내대로 뒤로 굴러 저울 위에 머문다.
+          const scale=g.MECH.scales.find(s=>!s.open&&f.x>s.x-80&&f.x<s.gate.x);
+          if(scale){
+            const aim=f.x+Math.max(-150,Math.min(150,scale.x-f.x));
+            if(!g.press) g.hold(aim);
+            if(g.press) g.press.wx=aim;
+            mode='roll'; cd=12;
+          } else if(g.state==='flesh'&&q&&q.stick){ if(mode!=='wall'){ if(g.press) g.up(); mode='wall'; mt=0; g.hold(f.x); } else { mt++; if(mt>40){ g.up(); mode='roll'; cd=10; wj++; } } }
           else if(mode==='wall'){ mode='roll'; }
-          if(mode==='roll'){
+          if(!scale&&mode==='roll'){
             // 앞의 낮은 틈이나 높은 벽: 껍질이면 터뜨린다
             if(g.state==='shell'&&L.burst&&cd<=0){ for(const k of g.rocks){ const dx=k.x-f.x; if(dx<-10||dx>230) continue; const top=k.y, bot=k.y+k.h, gy=g.gY(k.x);
                 const low=!!k.low; if(k.pan||k.gate) continue; const tall=!k.key&&!k.bgate&&!k.gate&&!k.pan&&!k.candle&&top<gy-200&&bot>gy-20&&k.h<1400; const stick=g.MECH.sticky.includes(k);
@@ -40,12 +47,18 @@ const { chromium } = (()=>{ try{ return require('playwright'); }catch(_){ return
           if(cd>0)cd--;
           if(t-lastT>120*3){ if(Math.abs(f.x-lastX)<60) stuck.push(Math.round(f.x)); lastX=f.x; lastT=t; }
         } else if(g.press) g.up();
+        // 부활이 끝나는 틱에 다시 쓰러지면 상태 문자열은 그대로다. 새 부활 객체로 구분한다.
+        const returning=g.state==='respawn'?respawn:null;
         g.step(1/120);
-        if(g.state==='respawn'&&prev!=='respawn') resp++; prev=g.state; }
-      return {st:g.state+(g.drops[0]&&g.drops[0].stick?'+stick':'')+' sz'+curSize()+' mode:'+mode+' y'+Math.round(focus().y)+' gy'+Math.round(gY(focus().x))+' wg'+WG.meter,id,skill,cleared:g.stage.cleared,sec:Math.round(t/120),x:Math.round(body().x),maxX:Math.round(maxX),exit:L.exit,resp,bursts,wj,hidden:g.stage.hidden,size:g.stage.maxSize,broken:g.stats.broken,stuck:[...new Set(stuck)].slice(0,10)};
+        if(g.state==='respawn'&&respawn!==returning){
+          resp++;
+          if(returning) chainRespawns.push({tick:t,x:Math.round(respawn.x),cause:DEATH.cause});
+        }
+      }
+      return {st:g.state+(g.drops[0]&&g.drops[0].stick?'+stick':'')+' sz'+curSize()+' mode:'+mode+' y'+Math.round(focus().y)+' gy'+Math.round(gY(focus().x))+' wg'+WG.meter,id,skill,cleared:g.stage.cleared,sec:Math.round(t/120),x:Math.round(body().x),maxX:Math.round(maxX),exit:L.exit,resp,chainRespawns,bursts,wj,hidden:g.stage.hidden,size:g.stage.maxSize,broken:g.stats.broken,stuck:[...new Set(stuck)].slice(0,10)};
     },[id,skill]);
     console.log(JSON.stringify({...r,seed}));
-    if(!r.cleared||errs.length){
+    if(!r.cleared||r.chainRespawns.length||errs.length){
       process.exitCode=1;
       console.error('확인 필요',id,'skill',skill,'seed',seed,errs.splice(0,errs.length).slice(0,5));
     }

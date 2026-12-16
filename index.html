@@ -922,7 +922,7 @@ function stepBall(dt){
   b.aim=null;
   if(!b.on&&b.launchT>0){ b.launchT-=dt; const sp0=Math.hypot(b.vx,b.vy);
     if(sp0>220){ const va=Math.atan2(b.vy,b.vx); let best=null,bs=1e9,bd=0;
-      for(const o of waxes){ if(!o.alive||o.type==='plate')continue; const dx=o.x-b.x, dy=o.y-b.y, dist=Math.hypot(dx,dy); if(dist>380||dist<1)continue;
+      for(const o of waxes){ if(!o.alive||o.type==='plate'||(o.vault&&COMPID!=='torr'))continue; const dx=o.x-b.x, dy=o.y-b.y, dist=Math.hypot(dx,dy); if(dist>380||dist<1)continue;
         let da=Math.atan2(dy,dx)-va; da=Math.atan2(Math.sin(da),Math.cos(da)); if(Math.abs(da)>0.62)continue; const sc=Math.abs(da)*300+dist; if(sc<bs){bs=sc;best=o;bd=da;} }
       if(best){ b.aim=best; const turn=clamp(bd,-2.6*dt,2.6*dt), c=Math.cos(turn), sn=Math.sin(turn), vx=b.vx*c-b.vy*sn, vy=b.vx*sn+b.vy*c; b.vx=vx; b.vy=vy; } } }
   else if(b.on) b.launchT=0;
