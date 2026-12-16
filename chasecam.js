@@ -92,3 +92,21 @@ showGoals=(function(_g){ return function(){ const c=MECH.chase; if(c&&c.active&&
 
 // 쫓기는 구간의 왁스 덩어리는 한 번에 부서지도록 무르게 둔다(쫓기면서 막히지 않게)
 startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); const c=MECH.chase; if(c&&CH_SIDE(c.kind)) for(const o of waxes){ if(o.alive&&o.x>c.x0-200&&o.x<c.x1&&(o.type==='block'||o.type==='thick')){ o.hp=1; o.maxHp=1; o.thr=Math.min(o.thr||230,110); } } return r; }; })(startLevel);
+
+// ───── 전용 카메라: 마지막 입력부터 이름이 불꽃에 닿을 때까지 작은 말랑이와 불꽃을 한 화면에 담는다
+// 둘의 가운데를 비추고, 둘 사이 거리에 맞춰 넉넉히 물러난다. 튄 조각이 날아가는 동안은 조각과 불꽃을 따라간다.
+// 이 동안 버튼과 게이지는 숨겨 장면에 집중하게 한다.
+const FCAM={k:0};
+function finaleCamOn(){ const B=MECH.boss; return !!(LV&&LV.id==='b5'&&B&&(B.phase==='wait'||B.phase==='shard'||B.phase==='name')&&state!=='respawn'); }
+chaseCam=(function(_c){ return function(dt,f){ _c(dt,f); const on=finaleCamOn(); FCAM.k+=((on?1:0)-FCAM.k)*Math.min(1,dt*(on?2.2:1.2));
+  if(uiEl){ const hide=on; if(hide!==!!FCAM.hid){ FCAM.hid=hide; uiEl.style.visibility=hide?'hidden':''; } }
+  if(FCAM.k<0.002) return; const B=MECH.boss; if(!B) return;
+  const fx=B.cx, fy=gY(B.cx)-1030, p=B.phase==='shard'&&B.shard?B.shard:ball, px=p.x, py=p.y;
+  const dx=Math.abs(px-fx)+520, dy=Math.abs(py-fy)+420, z=clamp(Math.min(W/(S*dx),H/(S*dy)),0.28,1);
+  FCAM.z=FCAM.z==null?cam.z:FCAM.z+(z-FCAM.z)*Math.min(1,dt*2.5);
+  const mx=(px+fx)/2, my=(py+fy)/2;
+  cam.z+=(FCAM.z-cam.z)*FCAM.k; const k=S*cam.z, cy=my+(0.62-0.5)*H/k;
+  cam.x+=(mx-cam.x)*FCAM.k; cam.y+=(cy-cam.y)*FCAM.k; }; })(chaseCam);
+startLevel=(function(_s){ return function(){ FCAM.k=0; FCAM.z=null; if(FCAM.hid&&uiEl){ uiEl.style.visibility=''; FCAM.hid=false; } return _s.apply(this,arguments); }; })(startLevel);
+// 마지막 장면 동안 화면 위 게이지와 숫자도 감춘다(부드럽게 사라졌다 돌아온다)
+drawHUD=(function(_h){ return function(dt){ if(FCAM.k>0.98) return; if(FCAM.k>0.02){ ctx.save(); ctx.globalAlpha*=1-FCAM.k; _h(dt); ctx.restore(); return; } _h(dt); }; })(drawHUD);

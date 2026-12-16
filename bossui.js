@@ -3,7 +3,7 @@
 // 막혀 있는 부위에는 아무것도 그리지 않는다. 일반 적의 색 규칙(초록 깨짐, 빨강 다침)과 같다.
 'use strict';
 const BUI={seen:new WeakMap()};
-function partState(o){ if(!o.can) return null; try{ const r=o.can(99999,{nx:0,ny:1},ball); return r; }catch(_){ return null; } }
+function partState(o){ if(!o.can) return null; try{ /* 세게, 정면으로, 돌진해서 칠 때를 가정한다(충분히 세게 치면 열리는 부위를 보여 준다). 실제 조준 예측은 play.js hitVerdict가 같은 can을 실제 속도로 부른다 */ const r=o.can(99999,{nx:0,ny:1},Object.assign({},ball,{vx:0,vy:-2000,dash:true}),99999); return r; }catch(_){ return null; } }
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); if(!LV||!LV.boss||state!=='shell'&&state!=='flesh') return;
   for(const o of waxes){ if(!o.alive||!o.can||o.x<x0-200||o.x>x1+200) continue; const st=partState(o); if(st!=='ok'&&st!=='hurt') continue;
     const r=(o.round?o.r:Math.max(o.w||0,o.h||0)/2)+14, p=0.5+0.5*Math.sin(T*6);

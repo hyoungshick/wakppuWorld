@@ -28,15 +28,16 @@ startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments);
 // 같은 구덩이에 세 번 떨어지면 구덩이 위에 꿀 발판이 떠오르고, 여섯 번이면 더 촘촘해진다.
 // 같은 자리에서 세 번 맞아 지면 그 근처에 새로 깐 공격수가 물러난다.
 const MERCY={pit:{},spot:{}};
-startLevel=(function(_s){ return function(){ MERCY.pit={}; MERCY.spot={}; return _s.apply(this,arguments); }; })(startLevel);
+startLevel=(function(_s){ return function(){ MERCY.pit={}; MERCY.spot={}; MERCY.used=false; return _s.apply(this,arguments); }; })(startLevel);
 function mercyBridge(p,step){ const top=p.top-6; for(let x=p.a+130;x<p.b-90;x+=step){ plat(x-85,top,170,{col:'#ffe08a'}); sparkle(x,top-10,3); }
   if(AC){ const q=AC.currentTime; [0,4,7,12].forEach((n,i)=>bell(n+12,q+i*0.07,0.12)); } }
 fallPit=(function(_f){ return function(){ const f=focus(), x=f.x; _f.apply(this,arguments);
   const i=PITS.findIndex(p=>x>p.a-80&&x<p.b+80); if(i<0) return; const n=MERCY.pit[i]=(MERCY.pit[i]||0)+1, p=PITS[i];
-  if(n===3) mercyBridge(p,520); else if(n===6) mercyBridge(p,260); }; })(fallPit);
-function mercySpot(x,w){ const k=Math.round(x/500), n=MERCY.spot[k]=(MERCY.spot[k]||0)+(w||1); if(n<3) return;
+  if(n===3){ mercyBridge(p,520); MERCY.used=true; } else if(n===6) mercyBridge(p,260); }; })(fallPit);
+function mercySpot(x,w){ const k=Math.round(x/500), n=MERCY.spot[k]=(MERCY.spot[k]||0)+(w||1); if(n<3) return; MERCY.used=true;
   for(const o of FOES) if(o.dz&&o.alive&&Math.abs(o.fx-x)<800){ o.alive=false; o.gone=true; o.nodraw=true; puff(o.x,o.y,10,'rgba(255,255,255,.8)',200,0.5,6,100); }
   // 그래도 같은 자리에서 다섯 번 넘게 지면, 그 근처 졸병 줄에 섞인 몬스터도 물러난다
   if(n>=5) for(const o of waxes) if(o.alive&&o.type==='soldier'&&o.kind&&Math.abs(o.x-x)<600){ o.alive=false; puff(o.x,o.y,10,'rgba(255,255,255,.8)',200,0.5,6,100); } }
 loseFlesh=(function(_f){ return function(q){ const x=q&&q.x; const r=_f.apply(this,arguments); if(x!=null) mercySpot(x); return r; }; })(loseFlesh);
-hurtShell=(function(_h){ return function(){ const r=_h.apply(this,arguments); if(state==='shell') mercySpot(ball.x,0.75); return r; }; })(hurtShell);
+// 실제로 금이 늘었거나 껍질이 깨졌을 때만 센다(무적 시간 중 닿은 것은 세지 않는다). 도움을 받은 판은 기록에 표시한다.
+hurtShell=(function(_h){ return function(){ const c0=ball.cracks, s0=state, x=ball.x; const r=_h.apply(this,arguments); if(s0==='shell'&&(ball.cracks>c0||state!==s0)) mercySpot(x,0.75); return r; }; })(hurtShell);

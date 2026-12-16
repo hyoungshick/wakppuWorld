@@ -209,11 +209,11 @@ const I18N={
  en:{title:'Wak & Roll',logo:'WAK&ROLL',settings:'Settings',desc:'Press the squishy ground to roll, let go to launch, and smash the wax!<br>Best played sideways with sound on.',s11:'1-1 Cracked Morning',play:'Playground',playSub:'Roll and smash freely',
   paused:'Paused',resume:'Resume',spring:'Back to Spring',restart:'Restart',refill:'Refill Wax',homeS:'World Map',sndOn:'Sound On',sndOff:'Sound Off',vibOn:'Haptics On',vibOff:'Haptics Off',full:'Fullscreen',lang:'English',
   rescue:'Back to Spring',clear:'Stage Clear!',goal:'Reach the exit',size:'Size',hidden:'Hidden Friends',newT:'NEW!',best:'BEST!',retry:'Retry',home:'Map',stamps:'Stamps',route:n=>'Stamps '+n+'/3 · 1-2 coming soon',
-  goalT:'GOAL!',combo:n=>n+' Combo!',rotate:'Turn your phone sideways for a wider view',novib:"This device or browser can't vibrate",refilled:'Wax refilled',toSpring:'Back at the nearest wax spring',nofull:'Fullscreen is not available here'},
+  goalT:'GOAL!',combo:n=>n+' Combo!',rotate:'Turn your phone sideways for a wider view',novib:"This device or browser can't vibrate",refilled:'Wax refilled',toSpring:'Back at the nearest wax spring',toSpringUsed:'This spring is used up, so the cracks stay',nofull:'Fullscreen is not available here'},
  ko:{title:'Wak & Roll',logo:'WAK&ROLL',settings:'설정',desc:'말랑한 땅을 꾹 눌러 굴리고, 떼면 쏘아 올려 왁스를 부순다!<br>가로 화면에 소리를 켜면 더 재미있다.',s11:'1-1 금 간 아침',play:'놀이터',playSub:'자유롭게 굴리고 부수기',
   paused:'잠깐 쉬는 중',resume:'계속하기',spring:'샘에서 다시',restart:'처음부터',refill:'왁스 채우기',homeS:'월드 지도',sndOn:'소리 켬',sndOff:'소리 끔',vibOn:'진동 켬',vibOff:'진동 끔',full:'전체 화면',lang:'한국어',
   rescue:'샘에서 다시 시작',clear:'스테이지 클리어',goal:'출구 도착',size:'크기',hidden:'숨은 친구',newT:'새 도장',best:'최고 기록',retry:'다시 하기',home:'지도로',stamps:'도장',route:n=>'도장 '+n+'/3 · 다음 1-2 마을 뒷길은 준비 중',
-  goalT:'도착!',combo:n=>n+'연속!',rotate:'휴대폰을 가로로 돌리면 더 넓게 보입니다',novib:'이 기기나 브라우저는 진동을 지원하지 않습니다',refilled:'왁스를 다시 채웠다!',toSpring:'가까운 왁스 샘으로 돌아왔다!',nofull:'이 화면에서는 전체 화면을 쓸 수 없습니다'}};
+  goalT:'도착!',combo:n=>n+'연속!',rotate:'휴대폰을 가로로 돌리면 더 넓게 보입니다',novib:'이 기기나 브라우저는 진동을 지원하지 않습니다',refilled:'왁스를 다시 채웠다!',toSpring:'가까운 왁스 샘으로 돌아왔다!',toSpringUsed:'이미 쓴 샘이라 금은 그대로야',nofull:'이 화면에서는 전체 화면을 쓸 수 없습니다'}};
 // 저장된 선택이 없으면 기기 언어를 따른다: 한국어 기기는 한국어, 그 밖은 영어
 let LANG='en', LANG_SAVED=false; try{ const l=localStorage.getItem('wakppu.lang'); if(l==='en'||l==='ko'){ LANG=l; LANG_SAVED=true; } }catch(_){ }
 if(!LANG_SAVED){ try{ const ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en']); if(String(ls[0]||'').toLowerCase().startsWith('ko')) LANG='ko'; }catch(_){ } }
@@ -1122,7 +1122,11 @@ const bSnd=document.getElementById('bSnd'), bVib=document.getElementById('bVib')
 bSnd.onclick=()=>{ sndOn=!sndOn; bSnd.setAttribute('aria-pressed',sndOn); bSnd.querySelector('span').textContent=tr(sndOn?'sndOn':'sndOff'); audioInit(); if(master)master.gain.value=sndOn?0.9:0; };
 bVib.onclick=()=>{ vibOn=!vibOn; bVib.setAttribute('aria-pressed',vibOn); bVib.querySelector('span').textContent=tr(vibOn?'vibOn':'vibOff'); if(vibOn){ if(navigator.vibrate)vib(20); else showNote(tr('novib')); } };
 document.getElementById('bRefill').onclick=()=>{ for(const o of waxes){ if(!o.alive){o.alive=true;o.hp=o.maxHp;o.cr=[];o.falling=false;o.vy=0;o.pop=0.2;o.x=o.x0;if(o.float)o.y=o.y0;if(o.type==='plate')setPlateLock(o,1);} } for(const p of pickups) if(!p.alive&&!p.free){p.alive=true;p.x=p.home[0];} showNote(tr('refilled'),1500); };
-document.getElementById('bSpring').onclick=()=>{ if(state==='trapped'||state==='reshell'||state==='respawn'||stage.cleared||titleOn)return; const f=focus(); let sp=springs[0]; for(const q of springs) if(q.x<=f.x+60) sp=q; const m=curSize(); press=null; pressStop(); toShell(sp.x,m); showNote(tr('toSpring'),1500); };
+document.getElementById('bSpring').onclick=()=>{ if(state==='trapped'||state==='reshell'||state==='respawn'||stage.cleared||titleOn)return; const f=focus(); let sp=springs[0]; for(const q of springs) if(q.x<=f.x+60) sp=q; const m=curSize(), wasShell=state==='shell', c0=ball.cracks, crk=ball.crk.slice(); press=null; pressStop(); toShell(sp.x,m);
+  /* 샘은 한 번만 고쳐 준다: 이미 쓴 샘으로 돌아가면 지금의 금이 그대로 남는다. 새로 고쳐지면 다시 하기로 센다 */
+  if(sp.used&&wasShell&&c0>0){ ball.cracks=c0; ball.crk=crk; } const healed=!wasShell||(c0>0&&!sp.used); if(healed&&!sp.rescue) sp.used=true;
+  if(typeof GSX!=='undefined'){ GSX.manual=(GSX.manual||0)+1; if(healed) GSX.resp++; }
+  showNote(tr(sp.used&&wasShell&&c0>0?'toSpringUsed':'toSpring'),1700); };
 document.getElementById('bFull').onclick=()=>{ try{ if(document.fullscreenElement)document.exitFullscreen(); else document.documentElement.requestFullscreen().then(()=>{ try{screen.orientation.lock('landscape').catch(()=>{});}catch(_){ } }).catch(()=>showNote(tr('nofull'))); }catch(_){ showNote(tr('nofull')); } };
 
 // ───────── 그리기

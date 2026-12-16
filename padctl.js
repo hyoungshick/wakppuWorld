@@ -30,7 +30,9 @@ gpGame=function(s,E,dt){ if(GP.foc) gpFocus(null); if(GP.pad&&(s.a||s.b||s.x2||s
 // 장치에 맞는 조작 안내
 const TIPS={pad:{en:'A: hold and release to launch  /  Stick: direction and angle  /  B: cancel  /  X: pop shell  /  Y: skill',ko:'A: 누르고 떼서 쏘기  /  스틱: 방향과 각도  /  B: 취소  /  X: 껍질 깨기  /  Y: 스킬'},
   key:{en:'Space: hold and release to launch  /  Arrows: direction and angle  /  Backspace: cancel  /  X: pop shell  /  C: skill',ko:'스페이스: 누르고 떼서 쏘기  /  방향키: 방향과 각도  /  백스페이스: 취소  /  X: 껍질 깨기  /  C: 스킬'}};
-gpTip=function(){ if(GP.tipped) return; const T3=TIPS[DEV.last==='pad'?'pad':'key']; if(DEV.last!=='pad'&&DEV.last!=='key') return; GP.tipped=true; const d=document.createElement('div'); d.id='gptip'; d.textContent=T3[LANG]||T3.en; document.body.appendChild(d); setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),600); },5200); };
+// 1-1에서는 아직 쓸 수 없는 조작을 보여 주지 않는다: 누르고 떼기만. 1-2부터 전체 안내를 한 번 더 보여 준다
+const TIPS1={pad:{en:'A: hold and release to launch',ko:'A: 누르고 떼서 쏘기'},key:{en:'Space: hold and release to launch',ko:'스페이스: 누르고 떼서 쏘기'}};
+gpTip=function(){ const basic=!LV||LV.id==='s11', lv=basic?'basic':'full'; GP.tips=GP.tips||{}; if(GP.tips[lv]) return; if(DEV.last!=='pad'&&DEV.last!=='key') return; const T3=(basic?TIPS1:TIPS)[DEV.last==='pad'?'pad':'key']; GP.tips[lv]=true; GP.tipped=true; const old=document.getElementById('gptip'); if(old) old.remove(); const d=document.createElement('div'); d.id='gptip'; d.textContent=T3[LANG]||T3.en; document.body.appendChild(d); setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),600); },5200); };
 // 버튼 이름: 장치마다
 function btnName(k){ const pad={pop:'X',skill:'Y',launch:'A'}, key={pop:'X',skill:'C',launch:LANG==='ko'?'스페이스':'Space'}; return DEV.last==='pad'?pad[k]:key[k]; }
 function isPadOrKey(){ return DEV.last==='pad'||DEV.last==='key'; }

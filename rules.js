@@ -51,3 +51,7 @@ TRAIT.sparkle.name={en:'Double jump',ko:'이중 점프'};
 TRAIT.sparkle.desc={en:'Light and quick. Tap once in the air to jump again.',ko:'가볍고 날쌔다. 공중에서 한 번 더 누르면 한 번 더 뛴다.'};
 // 쓴 샘은 흐려져서 다시 쓸 수 없음을 보여 준다(되살아나는 자리로는 그대로 쓰인다)
 drawSpring=(function(_d){ return function(s){ if(!s.used) return _d(s); ctx.save(); ctx.globalAlpha*=0.45; _d(s); ctx.restore(); }; })(drawSpring);
+// 샘을 처음 쓸 때 한 번만 알려 준다: 샘은 한 번만 고쳐 준다
+Object.assign(I18N.ko,{springOnce:'샘은 한 번만 고쳐 줘. 쓴 샘은 흐려져!'});
+Object.assign(I18N.en,{springOnce:'Each spring heals only once. Used springs fade!'});
+stepMech=(function(_s){ return function(dt){ _s(dt); if(!LV||!springs) return; for(const s of springs) if(s.used&&!s.tipped){ s.tipped=true; if(!s.rescue&&typeof hintOnce==='function') hintOnce('springOnce',tr('springOnce')); } }; })(stepMech);

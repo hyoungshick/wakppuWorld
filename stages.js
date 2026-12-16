@@ -637,8 +637,8 @@ defBoss('b5',{music:'bgm_final',
           ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; for(const l of o.cr){ ctx.beginPath(); ctx.moveTo(l[0][0],l[0][1]); for(let i=1;i<l.length;i++) ctx.lineTo(l[i][0],l[i][1]); ctx.stroke(); } ctx.restore(); }
         if(B.shard){ ctx.fillStyle='#fbefd9'; ctx.save(); ctx.translate(B.shard.x,B.shard.y); ctx.rotate(T*12); ctx.beginPath(); ctx.moveTo(-10,-6); ctx.lineTo(12,-4); ctx.lineTo(4,10); ctx.closePath(); ctx.fill(); ctx.restore(); }
         ctx.restore(); }};
-    // 조준 예측과 약점 표시가 쓰는 판정: 맞는 친구일 때만 열린다(반짝이와 무지개는 터뜨려서 깬다)
-    for(const o of rings) o.can=(J,h,b)=>{ if(COMPID!==o.need) return 'guard'; if(o.need==='sparkle'||o.need==='rainbow') return 'bounce'; return (o.need!=='torr'||b.dash||J>99998)&&J>230?'ok':'weak'; };
+    // 조준 예측과 약점 표시가 쓰는 판정(onHit와 같은 조건: 힘, 부딪는 방향, 토르는 돌진): 맞는 친구일 때만 열린다(반짝이와 무지개는 터뜨려서 깬다)
+    for(const o of rings) o.can=(J,h,b,pw)=>{ if(COMPID!==o.need) return 'guard'; if(o.need==='sparkle'||o.need==='rainbow') return 'bounce'; const vn=b.vx*h.nx+b.vy*h.ny; return (o.need!=='torr'||b.dash)&&(pw==null||pw>230)&&vn<-40?'ok':'weak'; };
     for(const o of rings){ o.onHit=(b,h,pw)=>{ const vn=b.vx*h.nx+b.vy*h.ny; const ok=COMPID===o.need&&o.need!=='sparkle'&&o.need!=='rainbow'&&pw>230&&vn<-40&&(o.need!=='torr'||b.dash);
         if(ok){ o.hp--; addCrack(o,b.x-h.nx*b.r,b.y-h.ny*b.r); solid(b,h,0.6); b.vy=Math.min(b.vy,-480); bossHit(B,b.x,b.y,o.hp<=0); if(o.hp<=0) ringBreak(B,o); }
         else { nope(b,h); o.flash=1; } return 'done'; };

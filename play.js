@@ -48,7 +48,8 @@ doRelease=(function(_dr){ return function(p){ const dn=_dr(p); if(REL.fired&&REL
 // ───────── 맞았을 때 어떻게 되는가: 실제 충돌 처리(index.html stepBall, 보스 부위의 can)와 같은 규칙
 // ok 깨짐(초록) / weak 금만 가거나 튕김(노랑) / guard 막힘, hurt 내가 다침(빨강) / move 결과를 알 수 없음(흰색)
 function hitVerdict(o,b,h,size,launched){ const k=(1+size*0.02)*(launched?1.45:1)*SKIN.pw, pw=Math.hypot(b.vx,b.vy)*k, vn=b.vx*h.nx+b.vy*h.ny, J=Math.max(0,-vn)*k;
-  if(o.can){ const r=o.can(J,h,b); return r==='ok'||r==='weak'||r==='hurt'?r:r==='bounce'?'move':'guard'; }
+  // 실제 충돌(index.html stepBall)과 똑같이 돌진 여부(dash)를 계산해 넘긴다
+  if(o.can){ const bb=Object.assign({},b,{dash:pw>SOLDIER_THR}); const r=o.can(J,h,bb,pw); return r==='ok'||r==='weak'||r==='hurt'?r:r==='bounce'||r==='move'?'move':'guard'; }
   if(o.type==='ibox') return pw>=160?'ok':'weak';
   if(o.onHit) return 'move';
   if(pw>o.thr&&(vn<-60||(o.type==='soldier'&&vn<0))){ const dmg=J>o.thr?1+Math.floor((J-o.thr)/IMPACT_STEP):1; return o.hp-dmg<=0?'ok':'weak'; }
