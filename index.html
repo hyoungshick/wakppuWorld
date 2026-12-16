@@ -1099,6 +1099,8 @@ function predict(){
 }
 
 function step(dt){
+  // 지도와 타이틀에서는 배경 애니메이션의 시계만 돌린다. 떠난 판의 물리와 기록은 멈춘다.
+  if(titleOn){ T+=dt; return; }
   if(stage.bossWin&&stage.bossWin.pending&&!paused&&!titleOn){
     stage.bossWin.pending=false; clearStage();
   }
@@ -1115,7 +1117,7 @@ function step(dt){
   if(state==='shell'||state==='flesh'){ stage.maxSize=Math.max(stage.maxSize,curSize()); const fx=state==='shell'?ball.x:(drops[0]?drops[0].x:0);
     if(LV.exit&&!stage.cleared){ if(Math.abs(fx-stage.sx)>90){ stage.sx=fx; stage.st=T; if(!rescueEl.hidden) rescueEl.hidden=true; } else if(T-stage.st>8&&rescueEl.hidden){ rescueEl.hidden=false; } }
     if(LV.marks) for(const m of LV.marks) if(fx>m[0]) story(m[1]);
-    if(LV.exit&&fx>LV.exit&&!MECH.captured) clearStage(); if(stage.cleared){ const b=state==='shell'?ball:drops[0]; if(b&&b.on){ b.vx*=1-2.2*dt; } } }
+    if(!stage.cleared&&LV.exit&&fx>LV.exit&&!MECH.captured) clearStage(); if(stage.cleared){ const b=state==='shell'?ball:drops[0]; if(b&&b.on){ b.vx*=1-2.2*dt; } } }
 }
 
 // ───────── 입력
@@ -1624,6 +1626,16 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="tidy.js"></script>
 <script src="langpick.js"></script>
 <script src="power.js"></script>
-<script>requestAnimationFrame(frame);</script>
+<script>
+// 스테이지의 지형, 적, 아이템과 시작 처리가 모두 등록된 뒤 바로가기 주소를 연다.
+{
+  const id=location.hash.slice(1);
+  if(id&&Object.prototype.hasOwnProperty.call(LEVELS,id)){
+    if(LEVELS[id].boss&&LEVELS[id+'r']) BOSSRUN[id]=true;
+    startLevel(id);
+  }
+}
+requestAnimationFrame(frame);
+</script>
 </body>
 </html>

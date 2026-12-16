@@ -32,9 +32,9 @@ function setComp(id,fx){ if(!COMPS[id]) id='wakppu'; const was=COMPID;
 const PROG=(()=>{ let p=null; try{ p=JSON.parse(localStorage.getItem('wakppu.prog')||'null'); }catch(_){ }
   const record=v=>v&&typeof v==='object'&&!Array.isArray(v);
   if(!record(p)) p={};
-  if(!record(p.st)) p.st={};
+  // 항목 하나가 손상돼도 정상 도장과 기록은 유지한다. 배열은 문자열 키가 저장되지 않는다.
+  for(const key of ['st','seen','hid','par','bonus']) if(!record(p[key])) p[key]={};
   if(!Array.isArray(p.comps)) p.comps=['wakppu'];
-  if(!record(p.seen)) p.seen={};
   p.sel=p.sel||'wakppu'; p.ended=!!p.ended; p.village=p.village||0;
   // 이전 버전의 엔딩 기록은 클리어만 복원한다. 시간과 추가 도장은 추정하지 않는다.
   if(p.ended){
