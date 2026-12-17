@@ -6,7 +6,7 @@
   const st=document.createElement('style'); st.textContent=`
 #langpick{position:fixed;inset:0;z-index:25;background:rgba(20,14,30,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .35s;opacity:0}
 #langpick.in{opacity:1}
-#langpick.out{opacity:0;pointer-events:none}
+#langpick.out{opacity:0}
 #langpick .globe{width:40px;height:40px;opacity:.9}
 #langpick .row{display:flex;gap:18px}
 #langpick button{min-width:150px;padding:16px 22px;border-radius:20px;border:2px solid #6b5a7e;background:#2a2138;color:#fff4e6;font:800 20px/1.1 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
@@ -20,12 +20,39 @@
   title.addEventListener('click',e=>{ if(e.target.closest('button')||title.hidden) return; audioInit&&audioInit(); document.getElementById('bS11').click(); });
   // 소리가 켜지면 타이틀 음악을 시작한다
   title.addEventListener('pointerdown',()=>{ if(audioInit){ audioInit(); setTimeout(()=>{ try{ mixBgm(); }catch(_){ } },0); } },true);
-  function langPick(then){ const el=document.createElement('div'); el.id='langpick';
+  // 사라지는 동안에도 아래 타이틀로 터치가 전달되지 않게 한다.
+  let picking=false;
+  function langPick(then){
+    if(picking) return;
+    picking=true;
+    let selected=false;
+    const el=document.createElement('div'); el.id='langpick';
     el.innerHTML='<svg class="globe" viewBox="0 0 24 24" fill="none" stroke="#fff4e6" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><div class="row"><button data-l="ko">한국어<small>Korean</small></button><button data-l="en">English<small>영어</small></button></div>';
     document.body.appendChild(el); requestAnimationFrame(()=>el.classList.add('in'));
-    for(const b of el.querySelectorAll('button')){ b.classList.toggle('on',b.dataset.l===LANG);
-      b.onclick=e=>{ e.stopPropagation(); LANG=b.dataset.l; LANG_SAVED=true; try{ localStorage.setItem('wakppu.lang',LANG); }catch(_){ } applyLang(); el.classList.add('out'); setTimeout(()=>{ el.remove(); then&&then(); },380); }; }
-    if(typeof gpFocus==='function') setTimeout(()=>{ if(GP.used) gpFocus(el.querySelector('button.on')); },0); }
+    const buttons=el.querySelectorAll('button');
+    for(const b of buttons){
+      b.classList.toggle('on',b.dataset.l===LANG);
+      b.onclick=e=>{
+        e.stopPropagation();
+        if(selected) return;
+        selected=true;
+        for(const button of buttons) button.disabled=true;
+        if(typeof gpFocus==='function'&&GP.foc&&el.contains(GP.foc)) gpFocus(null);
+        LANG=b.dataset.l; LANG_SAVED=true;
+        try{ localStorage.setItem('wakppu.lang',LANG); }catch(_){ }
+        applyLang();
+        el.classList.add('out');
+        setTimeout(()=>{ el.remove(); picking=false; if(then) then(); },380);
+      };
+    }
+    if(typeof gpFocus==='function') setTimeout(()=>{
+      if(!selected&&GP.used) gpFocus(el.querySelector('button.on'));
+    },0);
+  }
   window.langPick=langPick;
-  const b=document.getElementById('bS11'), go=b.onclick; b.onclick=function(e){ if(!LANG_SAVED&&!window.__qaSkipTitle){ audioInit&&audioInit(); langPick(()=>go.call(b,e)); return; } return go.call(b,e); };
+  const b=document.getElementById('bS11'), go=b.onclick; b.onclick=function(e){
+    if(picking) return;
+    if(!LANG_SAVED&&!window.__qaSkipTitle){ audioInit&&audioInit(); langPick(()=>go.call(b,e)); return; }
+    return go.call(b,e);
+  };
 })();
