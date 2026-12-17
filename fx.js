@@ -131,7 +131,7 @@ document.addEventListener('click',e=>{ const go=e.target.closest&&e.target.close
   const end=go=>{ MAPGO.busy=false; if(m){ m.style.transform=''; m.style.transformOrigin=''; } if(go) requestAnimationFrame(()=>requestAnimationFrame(()=>ov.remove())); else ov.remove(); };
   const tick=now=>{ const u=Math.min(1,(now-t0)/D), e=u*u*(3-2*u), r=Math.max(0,R0*(1-e));
     // 다른 화면으로 넘어갔으면 그만둔다
-    if(!m||m.hidden||(card&&!card.hidden)){ end(); return; }
+    if(!m||m.hidden||(n&&!n.isConnected)||(card&&!card.hidden)){ end(); return; }
     m.style.transform='scale('+(1+0.35*e)+')';
     ov.style.background='radial-gradient(circle at '+cx+'px '+cy+'px, rgba(250,245,236,0) '+Math.max(0,r-22)+'px, rgba(255,196,120,'+(0.5*(1-e)+0.1)+') '+r+'px, rgba(250,245,236,.97) '+(r+1)+'px)';
     if(u<1){ requestAnimationFrame(tick); return; }
