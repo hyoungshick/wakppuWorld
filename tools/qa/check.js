@@ -81,6 +81,27 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...gate);
+  // A touch started before the gate cannot burst the shell during the BOSS banner.
+  const gateTouch=await pg.evaluate(()=>{
+    const bad=[];
+    for(let w=1;w<=5;w++){
+      const id='b'+w+'r';
+      __g.startLevel(id);
+      toShell(LV.exit-1,2);
+      ball.vx=900; ball.y=gY(ball.x)-ball.r;
+      cam.x=ball.x; cam.y=ball.y;
+      const [clientX,clientY]=w2s(ball.x,ball.y);
+      const touch=type=>cv.dispatchEvent(new PointerEvent(type,{pointerId:11,pointerType:'touch',clientX,clientY}));
+      touch('pointerdown');
+      if(!press?.shellTap) bad.push(id+' missing shell tap');
+      step(STEP);
+      if(!stage.cleared||press) bad.push(id+' gate did not cancel touch');
+      touch('pointerup');
+      if(ball.crumb||state!=='shell') bad.push(id+' shell burst during banner');
+    }
+    return bad;
+  });
+  R.fail.push(...gateTouch);
   // Backgrounding during the BOSS banner must not start an unattended fight.
   const gatePause=await pg.evaluate(()=>{
     const bad=[], timer=window.setTimeout;
