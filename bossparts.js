@@ -131,7 +131,11 @@ bpRedef('b2',M=>{ spring(300); spring(3300); const gl=gY(560); stickyWall(560,gl
         if(B.t>2.0){ B.ph='hop'; B.t=0; B.vx=clamp((B.tx(f)-o.x)*0.9,-700,700); B.vy=-1080; sndBoing(1); } if(B.t>1.5&&!B.tl){ B.tl=1; bpTele(0.5); } }
       else if(B.ph==='hop'){ B.tl=0; B.vy+=G*dt; o.x+=B.vx*dt; o.y+=B.vy*dt; { const [l,r]=B.lim(); o.x=clamp(o.x,l,r); } B.squash=0.9; if(B.vy>0&&o.y>=gY(o.x)-R*0.92){ o.y=gY(o.x)-R*0.92; shockwave(o.x,300); B.ph='open'; B.t=0; B.squash=1.3; sndGoo(1); bpWin(3.2); } }
       else if(B.ph==='open'){ B.open=Math.min(1,B.open+dt*4); B.squash+=(1-B.squash)*dt*5; if(B.t>3.2){ B.ph='creep'; B.t=0; } }
-      if(state==='shell'&&B.ph==='hop'&&B.vy>0&&Math.hypot(ball.x-o.x,ball.y-o.y)<R+ball.r-10){ hurtShell(Math.sign(ball.x-o.x)||1,ball.x,ball.y-ball.r); ball.vy=-900; ball.vx=(Math.sign(ball.x-o.x)||1)*500; }
+      if(state==='shell'&&B.ph==='hop'&&B.vy>0&&!damageImmune(ball)&&Math.hypot(ball.x-o.x,ball.y-o.y)<R+ball.r-10){
+        const dir=Math.sign(ball.x-o.x)||1;
+        hurtShell(dir,ball.x,ball.y-ball.r);
+        ball.vy=-900; ball.vx=dir*500;
+      }
       for(const n of nodes){ const tx=o.x+Math.cos(n.a)*R*(2-B.squash)*1.0, ty=o.y+Math.sin(n.a)*R*0.92*B.squash+(Math.sin(n.a)>0?0:Math.sin(T*5+n.a*3)*5); n.vx+=((tx-n.x)*160-n.vx*9)*dt; n.vy+=((ty-n.y)*160-n.vy*9)*dt; n.x+=n.vx*dt; n.y+=n.vy*dt; const gyn=gY(n.x); if(n.y>gyn){ n.y=gyn; n.vy=0; } }
       // 팔: 쉬다가, 손을 높이 들어 겨누고(예고), 내리찍고, 땅에 박혀 버둥대다가, 돌아온다
       for(const a of arms){ if(!a.alive) continue; a.t+=dt; const hx=o.x+a.s*(R+70), hy=o.y-R*0.1;

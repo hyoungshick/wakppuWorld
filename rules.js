@@ -10,10 +10,14 @@ for(let i=ITEMS.length-1;i>=0;i--) if(ITEMS[i].k==='heart') ITEMS.splice(i,1);
 
 // 2. 공격 세기
 let DMG=1;
+// 별을 얻은 프레임에는 아직 stepItems가 inv를 갱신하지 않았을 수 있다.
+// 피격 기록과 방어막 처리보다 먼저 무적 여부를 확인한다.
+function damageImmune(body){ return body.inv>0||!!ITEM.act.star; }
 const FOE_DMG={spiky:2,stomper:2,ghost:2,bomber:2,guard:1,grunt:1,hopper:1,snail:1,roller:1,flyer:1,cannon:1,thrower:1};
 // 피해 처리 순서: 1 무적이면 끝 → 2 비눗방울 코팅이면 통째로 막고 끝 → 3 깨질 때 등불 수선 → 4 세기만큼 금 → 5 소리와 진동(원래 처리)
 hurtShell=(function(_h){ return function(nx,ix,iy){ const d=(LV&&LV.boss&&DMG<2)?2:DMG; DMG=1;   /* 보스의 공격은 모두 두 칸 */ const b=ball;
-  if(b.inv>0||b.shield) return _h(nx,ix,iy);
+  if(damageImmune(b)) return;
+  if(b.shield) return _h(nx,ix,iy);
   if(state==='shell'&&b.cracks+d>=3&&typeof lanternMend==='function'&&lanternMend('hit')){
     b.vx=nx*340; b.vy=-400; return;
   }
@@ -25,7 +29,7 @@ plainHurt=(function(_f){ return function(o,b,h){ DMG=FOE_DMG[o.kind]||1; const r
 boom=(function(_f){ return function(x,y,R){ DMG=2; const r=_f(x,y,R); DMG=1; return r; }; })(boom);
 { const _w=wick; wick=function(x,dir,extra){ const o=_w(x,dir,extra); const _o=o.onHit; o.onHit=(b,h,pw)=>{ DMG=2; const r=_o(b,h,pw); DMG=1; return r; }; return o; }; }
 // 속살은 한 번 맞으면 끝(별 껍질 중엔 괜찮다)
-hurtFlesh=(function(_h){ return function(q,dir){ if(q.inv<=0&&!(ITEM.act&&ITEM.act.star)) q.m=1; return _h(q,dir); }; })(hurtFlesh);
+hurtFlesh=(function(_h){ return function(q,dir){ if(damageImmune(q)) return; q.m=1; return _h(q,dir); }; })(hurtFlesh);
 
 // 3. 떨어질 때: 휘파람처럼 떨어지는 소리, 바닥 없는 어둠 속 '퐁', 그리고 박자에 맞춘 짧은 아쉬운 가락
 function sndFall(){ if(!AC) return; const t=AC.currentTime;
