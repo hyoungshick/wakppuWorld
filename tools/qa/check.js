@@ -1235,6 +1235,33 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...respawnControls);
+  // Returning to a spring must not restart a wave that is already falling into a gap.
+  const waveReturn=await pg.evaluate(()=>{
+    const bad=[];
+    for(const id of ['s14','s34']) for(const manual of [false,true]){
+      __g.startLevel(id);
+      const c=MECH.chase, gap=chaseGaps().filter(g=>g.a>c.x0&&g.a<c.x1).sort((a,b)=>a.a-b.a)[0];
+      const sp=springs.filter(s=>!s.rescue&&s.x<gap.a).sort((a,b)=>b.x-a.x)[0];
+      toShell(sp.x,5); step(STEP);
+      toShell(gap.a-100,5);
+      ball.x=gap.a+100; ball.y-=200;
+      Object.assign(c,{intro:3,emerge:1,front:gap.a-15,spd:500});
+      step(STEP);
+      const tag=id+(manual?' manual':' respawn');
+      if(!c.fall||lastSp!==sp){ bad.push(tag+' missing wave or checkpoint'); continue; }
+      if(manual){
+        setPause(true); document.getElementById('bSpring').click();
+      } else {
+        fallPit();
+        for(let i=0;i<400&&state==='respawn';i++) step(STEP);
+      }
+      if(paused||state!=='shell'||Math.abs(ball.x-sp.x)>5) bad.push(tag+' did not return to spring');
+      for(let i=0;i<300;i++) step(STEP);
+      if(!c.done||!c.gone||GSX.caught) bad.push(tag+' restarted falling wave');
+    }
+    return bad;
+  });
+  R.fail.push(...waveReturn);
   // A restart has the same level id but a different run. Replay pending callbacks deterministically.
   const runHints=await pg.evaluate(()=>{
     const bad=[], timers=[];
