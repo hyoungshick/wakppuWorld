@@ -35,6 +35,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .card button{display:flex;align-items:center;justify-content:center;gap:9px;font:800 15px/1 inherit;color:#5d554b;background:#fff;border:2px solid rgba(120,108,94,.28);border-radius:999px;padding:13px 20px;box-shadow:0 4px 0 rgba(120,108,94,.2);touch-action:manipulation}
 .card button.main{background:linear-gradient(#ffe39a,#f6c95a);border-color:#e2b34c;box-shadow:0 4px 0 #c9962c;font-size:17px}
 .card button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(120,108,94,.2)}
+#bSpring:disabled{opacity:.45;cursor:default;transform:none}
 .card button svg{flex:0 0 auto;width:20px;height:20px}
 .card .col{display:flex;flex-direction:column;gap:9px;margin:2px 0 12px}
 .card .col button{width:100%}
@@ -1171,8 +1172,11 @@ const bSnd=document.getElementById('bSnd'), bVib=document.getElementById('bVib')
 bSnd.onclick=()=>{ sndOn=!sndOn; bSnd.setAttribute('aria-pressed',sndOn); bSnd.querySelector('span').textContent=tr(sndOn?'sndOn':'sndOff'); audioInit(); if(master)master.gain.value=sndOn?0.9:0; };
 bVib.onclick=()=>{ vibOn=!vibOn; bVib.setAttribute('aria-pressed',vibOn); bVib.querySelector('span').textContent=tr(vibOn?'vibOn':'vibOff'); if(vibOn){ if(navigator.vibrate)vib(20); else showNote(tr('novib')); } };
 document.getElementById('bRefill').onclick=()=>{ for(const o of waxes){ if(!o.alive){o.alive=true;o.hp=o.maxHp;o.cr=[];o.falling=false;o.vy=0;o.pop=0.2;o.x=o.x0;if(o.float)o.y=o.y0;if(o.type==='plate')setPlateLock(o,1);} } for(const p of pickups) if(!p.alive&&!p.free){p.alive=true;p.x=p.home[0];} showNote(tr('refilled'),1500); };
+function canReturnToSpring(){
+  return !titleOn&&!stage.cleared&&(state==='shell'||state==='flesh');
+}
 document.getElementById('bSpring').onclick=()=>{
-  if(state==='trapped'||state==='reshell'||state==='respawn'||stage.cleared||titleOn)return;
+  if(!canReturnToSpring()) return;
   // 샘 배열은 지형 순서가 아니다. 자동 부활과 같은 체크포인트로 돌아간다.
   let sp=lastSp;
   if(!sp){
@@ -1558,10 +1562,11 @@ const titleEl=document.getElementById('title'), resultEl=document.getElementById
 function fitCard(id){ const c=document.getElementById(id); if(!c)return; c.style.transform='none'; const sc=Math.min(1,(window.innerHeight-16)/(c.offsetHeight+30)); c.style.transform='scale('+sc.toFixed(3)+')'; }
 function setPause(v){ if(titleOn||stage.cleared) v=false;
   if(v!==paused&&typeof clearControlInput==='function') clearControlInput();
+  if(v) document.getElementById('bSpring').disabled=!canReturnToSpring();
   paused=v; pauseEl.hidden=!v; if(v) fitCard('pcard'); if(v){ if(press){press=null;pressStop();} if(AC&&AC.state==='running')AC.suspend().catch(()=>{}); } else audioInit(); }
 document.getElementById('bPause').onclick=()=>setPause(true); document.getElementById('bResume').onclick=()=>setPause(false);
 document.getElementById('bRestart').onclick=()=>{ setPause(false); startLevel(LV.id); };
-{ const sp=document.getElementById('bSpring'), f0=sp.onclick; sp.onclick=()=>{ setPause(false); rescueEl.hidden=true; f0(); }; rescueEl.onclick=sp.onclick;
+{ const sp=document.getElementById('bSpring'), f0=sp.onclick; sp.onclick=()=>{ if(!canReturnToSpring()) return; setPause(false); rescueEl.hidden=true; f0(); }; rescueEl.onclick=sp.onclick;
   const rf=document.getElementById('bRefill'), f1=rf.onclick; rf.onclick=()=>{ setPause(false); f1(); }; }
 window.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||e.repeat) return;

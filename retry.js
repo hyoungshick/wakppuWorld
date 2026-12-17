@@ -26,6 +26,7 @@ stepMech=(function(_s){ return function(dt){ _s(dt);
   RETRY.cp=x; RETRY.flagT=T; if(AC){ const t=AC.currentTime; bell(9,t,0.05); bell(14,t+0.07,0.045); } }; })(stepMech);
 // 같은 자리에서 거듭 쓰러졌는지 센다
 deathStart=(function(_d){ return function(c){ const r=_d.apply(this,arguments);
+  rescueEl.hidden=true; rescueEl.classList.remove('call'); STUCK.said=false;
   RETRY.n=Math.abs(DEATH.x-RETRY.x)<1500?RETRY.n+1:1; RETRY.x=DEATH.x; RETRY.fast=RETRY.n>=2; RETRY.skip=false; return r; }; })(deathStart);
 // 샘으로 돌아온 직후 추격자와 겹치지 않게 한다. 멀리 있는 추격자는 당기지 않는다.
 function giveChaseSpace(x,manual=false){
@@ -49,12 +50,22 @@ stepRespawn=(function(_s){ return function(dt){ const rs=respawn;
     if(DEATH.hold>lim) DEATH.hold=lim;
     if((RETRY.fast||RETRY.skip)&&DEATH.t>=DEATH.hold&&rs.t<0.2) rs.t=0.2; }
   const result=_s(dt);
-  if(rs&&!respawn&&rs.to==null) giveChaseSpace(focus().x);
+  if(rs&&!respawn){
+    // 같은 위치로 돌아와도 이전에 멈춰 있던 시간은 이어받지 않는다.
+    stage.sx=focus().x; stage.st=STUCK.t=T;
+    if(rs.to==null) giveChaseSpace(stage.sx);
+  }
   // 깃발은 위치만 저장한다. 일반 샘이나 추격전 복귀에는 기존 회복 규칙을 쓴다.
   if(rs&&rs.flagged&&rs.damage&&state==='shell'&&!respawn) Object.assign(ball,rs.damage);
   return result; }; })(stepRespawn);
-cv.addEventListener('pointerdown',()=>{ if(state==='respawn'&&respawn&&!respawn.moved) RETRY.skip=true; });
-gpGame=(function(_g){ return function(s,E,dt){ if(E&&E.a&&state==='respawn'&&respawn&&!respawn.moved) RETRY.skip=true; return _g.apply(this,arguments); }; })(gpGame);
+function skipRespawn(){
+  if(!paused&&!titleOn&&!stage.cleared&&state==='respawn'&&respawn&&!respawn.moved) RETRY.skip=true;
+}
+cv.addEventListener('pointerdown',skipRespawn);
+gpGame=(function(_g){ return function(s,E,dt){
+  if(E&&E.a&&!E.st) skipRespawn();
+  return _g.apply(this,arguments);
+}; })(gpGame);
 // 깃발: 마지막으로 꽂힌 하나만 보인다
 drawMechBack=(function(_d){ return function(x0,x1){ _d(x0,x1); const x=RETRY.cp; if(x==null||x<x0-60||x>x1+60) return;
   if(x<=retryBase()+200) return;                                                                        // 더 앞의 샘을 지났으면 샘이 기준이다

@@ -1029,6 +1029,37 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...pauseTransitions);
+  // 부활 연출 중에도 Start로 쉬고, 샘 귀환과 연출 생략은 가능한 상태에서만 처리한다.
+  const respawnControls=await pg.evaluate(()=>{
+    const bad=[], spring=document.getElementById('bSpring');
+    for(const simultaneous of [false,true]){
+      startLevel('s12'); toShell(LV.start,2);
+      stage.st=T-10; stage.sx=ball.x; rescueEl.hidden=false;
+      fallPit();
+      if(!rescueEl.hidden) bad.push('rescue still visible during fall');
+      const s={st:true,a:simultaneous,x:0,y:0};
+      gpGame(s,s,STEP);
+      if(!paused) bad.push('Start ignored during fall');
+      if(RETRY.skip) bad.push('Start+A also skipped fall');
+      setPause(true);
+      if(spring.disabled!==true) bad.push('spring enabled during fall');
+      spring.onclick();
+      if(!paused) bad.push('unavailable spring resumed game');
+      gpGame({a:true},{a:true},STEP);
+      if(RETRY.skip) bad.push('paused input skipped fall');
+      setPause(false);
+      gpGame({a:true},{a:true},STEP);
+      if(!RETRY.skip) bad.push('active skip ignored');
+      for(let i=0;i<200&&state==='respawn';i++) step(STEP);
+      if(state!=='shell'||!rescueEl.hidden) bad.push('invalid rescue state on return');
+      setPause(true);
+      if(spring.disabled===true) bad.push('spring unavailable after return');
+      spring.onclick();
+      if(paused) bad.push('valid spring did not resume game');
+    }
+    return bad;
+  });
+  R.fail.push(...respawnControls);
   // 39. Start fresh documents in actual script order. Changing just the hash would reuse the page.
   const boot=await b.newPage({viewport:{width:844,height:390}});
   boot.on('pageerror',e=>errs.push(e.message));
