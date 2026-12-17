@@ -34,17 +34,36 @@ const PROG=(()=>{ let p=null; try{ p=JSON.parse(localStorage.getItem('wakppu.pro
   if(!record(p)) p={};
   // 항목 하나가 손상돼도 정상 도장과 기록은 유지한다. 배열은 문자열 키가 저장되지 않는다.
   for(const key of ['st','seen','hid','par','bonus']) if(!record(p[key])) p[key]={};
-  if(!Array.isArray(p.comps)) p.comps=['wakppu'];
-  p.sel=p.sel||'wakppu'; p.village=p.village||0;
+  // 손상된 최고 기록이 다음 클리어의 비교를 막지 않게 값별로 복구한다.
+  const number=v=>typeof v==='string'&&v.trim() ? Number(v) : v;
+  const bits=v=>Number.isInteger(v)&&v>=0&&v<=7?v:0;
+  const time=v=>Number.isFinite(v)&&v>0?v:0;
+  for(const [id,row] of Object.entries(p.st)){
+    if(!record(row)){ delete p.st[id]; continue; }
+    row.b=bits(number(row.b));
+    row.t=time(number(row.t));
+  }
+  for(const id of Object.keys(p.par)) p.par[id]=time(number(p.par[id]));
+  for(const id of Object.keys(p.bonus)){
+    const n=number(p.bonus[id]);
+    p.bonus[id]=Number.isSafeInteger(n)&&n>=0?n:0;
+  }
+  const owned=Array.isArray(p.comps)?p.comps:[];
+  p.comps=COMP_ORDER.filter(id=>id==='wakppu'||owned.includes(id));
+  if(!p.comps.includes(p.sel)) p.sel='wakppu';
+  p.village=p.village||0;
   // 이전 버전에서 마지막 입력 직후 종료하면 보스 도장만 저장될 수 있다.
   const finalBits=record(p.st.b5)?p.st.b5.b:0;
-  p.ended=!!p.ended||[1,3,5,7].includes(finalBits);
+  p.ended=p.ended===true||p.ended===1||[1,3,5,7].includes(finalBits);
   // 이전 버전의 엔딩 기록은 클리어만 복원한다. 시간과 추가 도장은 추정하지 않는다.
   if(p.ended){
     if(!record(p.st.b5)) p.st.b5={};
     p.st.b5.b=(p.st.b5.b||0)|1;
   }
-  try{ const v=+localStorage.getItem('wakppu.s11')||0, t=+localStorage.getItem('wakppu.s11.t')||0; if(v&&!p.st.s11) p.st.s11={b:v,t}; }catch(_){ }
+  try{
+    const v=bits(+localStorage.getItem('wakppu.s11')), t=time(+localStorage.getItem('wakppu.s11.t'));
+    if(v&&!p.st.s11?.b) p.st.s11={b:v,t:p.st.s11?.t||t};
+  }catch(_){ }
   return p; })();
 function saveProg(){ try{ localStorage.setItem('wakppu.prog',JSON.stringify(PROG)); }catch(_){ } }
 function stBits(id){ return (PROG.st[id]&&PROG.st[id].b)||0; }
