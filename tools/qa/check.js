@@ -320,6 +320,28 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...raisedSprings);
+  // Invisible result buttons must not steal the tap that skips the reveal.
+  const resultInput=await pg.evaluate(()=>{
+    const bad=[], result=document.getElementById('result');
+    __g.startLevel('s12');
+    clearStage();
+    showResult([true,false,false],38);
+    const card=document.getElementById('rcard');
+    card.classList.add('in');
+    card.getAnimations().forEach(a=>a.finish());
+    let target;
+    for(const id of ['bNext','bAgain','bToTitle']){
+      const button=document.getElementById(id), r=button.getBoundingClientRect();
+      target=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      if(target?.closest('button')||gpButtons(result).includes(button)) bad.push('invisible result action '+id);
+    }
+    target?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+    document.getElementById('rbtns').getAnimations().forEach(a=>a.finish());
+    if(!RES.on||RES.step!==9||LV.id!=='s12'||gpButtons(result).length!==3) bad.push('result tap did not reveal controls');
+    hideResult();
+    return bad;
+  });
+  R.fail.push(...resultInput);
   // 19. Overlays own the input even when result or settings buttons still have focus.
   const dialogs=await pg.evaluate(()=>{
     const bad=[], el=id=>document.getElementById(id);
