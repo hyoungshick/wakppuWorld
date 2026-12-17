@@ -135,7 +135,8 @@ document.addEventListener('click',e=>{ const go=e.target.closest&&e.target.close
     m.style.transform='scale('+(1+0.35*e)+')';
     ov.style.background='radial-gradient(circle at '+cx+'px '+cy+'px, rgba(250,245,236,0) '+Math.max(0,r-22)+'px, rgba(255,196,120,'+(0.5*(1-e)+0.1)+') '+r+'px, rgba(250,245,236,.97) '+(r+1)+'px)';
     if(u<1){ requestAnimationFrame(tick); return; }
-    end(true); fn.call(go,e); };
+    end(true); fn.call(go,e);
+    if(document.hidden||!document.hasFocus()) setPause(true); };
   requestAnimationFrame(tick); },true);
 // 지도에서 넘어온 판은 막이 다 닫힌 상태에서 열린다(곧바로 시작하던 것과 같은 아이리스)
 
