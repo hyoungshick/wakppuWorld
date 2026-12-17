@@ -27,14 +27,20 @@ foeHurt=(function(_f){ return function(o){ window.LASTHIT={k:o.kind,t:T}; return
 plainHurt=(function(_f){ return function(o){ window.LASTHIT={k:o.kind,t:T}; return _f.apply(this,arguments); }; })(plainHurt);
 boom=(function(_f){ return function(){ window.LASTHIT={k:'bomb',t:T}; return _f.apply(this,arguments); }; })(boom);
 // 죽는 세 갈래
-fallPit=(function(_f){ return function(){ const c=window.DEATH_NEXT||'pit'; const was=state; const r=_f.apply(this,arguments); if(state==='respawn'&&was!=='respawn') deathStart(c); return r; }; })(fallPit);
-caught=(function(_f){ return function(){ const ch=MECH.chase, k=ch&&ch.kind; const c=k==='dark'?'dark':k==='rise'?'rise':'chaser'; const was=state, f=focus(), fx=f.x, fy=f.y;
+fallPit=(function(_f){ return function(){
+  if(victoryConfirmed()) return;
+  const c=window.DEATH_NEXT||'pit'; const was=state; const r=_f.apply(this,arguments); if(state==='respawn'&&was!=='respawn') deathStart(c); return r; }; })(fallPit);
+caught=(function(_f){ return function(){
+  if(victoryConfirmed()) return;
+  const ch=MECH.chase, k=ch&&ch.kind; const c=k==='dark'?'dark':k==='rise'?'rise':'chaser'; const was=state, f=focus(), fx=f.x, fy=f.y;
   const keep=ch?{front:ch.front,emerge:ch.emerge,intro:ch.intro}:null; const r=_f.apply(this,arguments);
   if(state==='respawn'&&was!=='respawn'){ GSX.caught++; deathStart(c);
     // 촛농 괴물: 바로 죽지 않고 손으로 붙잡아 끌어당겨 꿀꺽 삼킨 뒤에 샘으로 돌아간다
     if(c==='chaser'&&ch&&keep){ ch.after={front:ch.front,emerge:ch.emerge,intro:ch.intro}; Object.assign(ch,keep); ch.spd=0; ch.grabT=0; ch.hold=2.4; DEATH.grab={x:fx,y:fy}; DEATH.hold=1.55; } }
   return r; }; })(caught);
-loseFlesh=(function(_f){ return function(){ const c=hitCause(); const was=state; const r=_f.apply(this,arguments); if(state==='respawn'&&was!=='respawn'){ deathStart(c); DEATH.flesh=true; } return r; }; })(loseFlesh);
+loseFlesh=(function(_f){ return function(){
+  if(victoryConfirmed()) return;
+  const c=hitCause(); const was=state; const r=_f.apply(this,arguments); if(state==='respawn'&&was!=='respawn'){ deathStart(c); DEATH.flesh=true; } return r; }; })(loseFlesh);
 
 // 샘으로 돌아가기 전에 그 자리에서 0.9초 머문다
 stepRespawn=(function(_s){ return function(dt){ if(respawn&&!respawn.moved&&DEATH.t<(DEATH.hold||0.9)){ return; } return _s(dt); }; })(stepRespawn);
