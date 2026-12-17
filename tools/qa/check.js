@@ -1594,6 +1594,53 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...languageStart);
+  // Settings selected before the first game must survive a new document and apply to both menus.
+  const prefs=await b.newPage({viewport:{width:844,height:390}});
+  prefs.on('pageerror',e=>errs.push(e.message));
+  await prefs.addInitScript(()=>{ window.requestAnimationFrame=()=>0; });
+  await prefs.goto(URL+'&preferences=1');
+  const preferences=await prefs.evaluate(()=>{
+    const bad=[], click=id=>document.getElementById(id).click();
+    click('bSet');
+    click('s_bSnd'); click('s_bVib'); click('bLang1');
+    const chosen=LANG;
+    if(sndOn||vibOn||master.gain.value!==0) bad.push('settings did not mute sound or haptics');
+    click('bSetX'); click('bS11');
+    if(document.getElementById('langpick')) bad.push('language already chosen in settings was requested again');
+    return {bad,chosen};
+  });
+  R.fail.push(...preferences.bad);
+  await prefs.reload();
+  const restored=await prefs.evaluate(chosen=>{
+    const bad=[], click=id=>document.getElementById(id).click();
+    if(LANG!==chosen||!LANG_SAVED) bad.push('chosen language not restored');
+    click('bSet');
+    if(sndOn||vibOn||master.gain.value!==0) bad.push('muted sound or haptics reenabled on reload');
+    for(const [id,k] of [['bSnd','sndOff'],['bVib','vibOff']]){
+      for(const key of [id,'s_'+id]){
+        const el=document.getElementById(key);
+        if(el.getAttribute('aria-pressed')!=='false'||el.querySelector('span').textContent!==tr(k)) bad.push(key+' not restored');
+      }
+    }
+    click('bSetX'); startLevel('s12'); setPause(true);
+    click('bSnd'); click('bVib');
+    return bad;
+  },preferences.chosen);
+  R.fail.push(...restored);
+  await prefs.reload();
+  R.fail.push(...await prefs.evaluate(()=>{
+    const bad=[];
+    document.getElementById('bSet').click();
+    if(!sndOn||!vibOn||!(master.gain.value>0)) bad.push('reenabled sound or haptics not restored');
+    for(const [id,k] of [['bSnd','sndOn'],['bVib','vibOn']]){
+      for(const key of [id,'s_'+id]){
+        const el=document.getElementById(key);
+        if(el.getAttribute('aria-pressed')!=='true'||el.querySelector('span').textContent!==tr(k)) bad.push(key+' not reenabled');
+      }
+    }
+    return bad;
+  }));
+  await prefs.close();
   // The first story can finish automatically after the player leaves the window.
   for(const mode of ['active','hidden','blur']){
     await boot.goto(URL+'&intro='+mode);
