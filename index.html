@@ -469,15 +469,15 @@ const LEVELS={
 };
 const stage={cols:[],hidden:0,maxSize:1,t0:0,cleared:false,clearT:0,seen:{},sx:0,st:0,wore:false};
 let titleOn=true;
-const capEl=document.getElementById('cap'); let capQ=[], capTimer=0;
-function capNext(){ clearTimeout(capTimer); if(titleOn){ capEl.style.opacity=0; return; } if(!capQ.length){ capEl.style.opacity=0; return; } capEl.textContent=capQ.shift(); capEl.style.opacity=1; capTimer=setTimeout(capNext,3600); }
-function story(key){ if(!LV||!LV.story||stage.seen[key]||!LV.story[key])return; stage.seen[key]=1; const idle=!capQ.length&&capEl.style.opacity!=='1'; const ln=LV.story[key]; capQ.push(...(ln[LANG]||ln.ko||ln)); if(idle) capNext(); }
+const capEl=document.getElementById('cap'); let capQ=[], capTimer=0, capBusy=false;
+function capNext(){ clearTimeout(capTimer); capBusy=false; if(titleOn){ capEl.style.opacity=0; return; } if(!capQ.length){ capEl.style.opacity=0; return; } capBusy=true; capEl.textContent=capQ.shift(); capEl.style.opacity=1; capTimer=setTimeout(capNext,3600); }
+function story(key){ if(!LV||!LV.story||stage.seen[key]||!LV.story[key])return; stage.seen[key]=1; const idle=!capQ.length&&!capBusy; const ln=LV.story[key]; capQ.push(...(ln[LANG]||ln.ko||ln)); if(idle) capNext(); }
 function loadLevel(id){ RUN++; clearRunNote(); stopSting(); setTimeout(mixBgm,0);
   LV=LEVELS[id]; LV.id=id; setTerrain(LV.cps,LV.len);
   waxes=[];rocks=[];springs=[];pickups=[];shards=[];parts=[];friends=[];bursts=[];splats=[];
   lock[0]=2;lock[N-1]=2; LV.build(); rocks.push({x:-60,y:-400,w:90,h:1400},{x:LEN-40,y:-400,w:90,h:1400});
   stage.hidden=0; stage.maxSize=1; stage.t0=T; stage.cleared=false; stage.saved=null; stage.bossWin=null; stage.seen={}; stage.sx=0; stage.st=T; stage.wore=false; stage.cols=[];
-  hud.flies=[]; hud.pop=null; hud.pend=0; hud.friendShown=0; hud.hidShown=0; hud.hurtT=-9; const rs=document.getElementById('bRescue'); if(rs) rs.hidden=true; slowT=0; capQ=[]; capNext();
+  hud.flies=[]; hud.pop=null; hud.pend=0; hud.friendShown=0; hud.hidShown=0; hud.hurtT=-9; const rs=document.getElementById('bRescue'); if(rs) rs.hidden=true; slowT=0; capQ=[]; capNext(true);
   resetPlayer(); story('start');
   document.getElementById('bRefill').style.display=LV.respawn?'':'none'; document.getElementById('bHome').style.gridColumn=LV.respawn?'':'span 2';
 }
@@ -485,7 +485,7 @@ function clearStage(){
   if(stage.cleared)return; const run=RUN; stage.cleared=true; stage.clearT=T; slowT=0.9; if(press){press=null;pressStop();}
   confetti(70);
   const f=focus(); sparkle(f.x,f.y,24); bursts.push({x:f.x,y:f.y,t:0,r:120,ring:true,gold:true}); fever=1; feverT=T;
-  if(AC){ const q=qt(); [0,2,4,7,9].forEach((n,i)=>bell(n,q+i*S16*2,0.2)); } vib([20,40,20,40,60]); capQ=[]; story('exit'); capNext(); playSting(); mixBgm(); say('yahoo',true); setTimeout(()=>{ if(run===RUN&&!titleOn&&stage.cleared) say('giggle',true); },650);
+  if(AC){ const q=qt(); [0,2,4,7,9].forEach((n,i)=>bell(n,q+i*S16*2,0.2)); } vib([20,40,20,40,60]); capQ=[]; capNext(); story('exit'); playSting(); mixBgm(); say('yahoo',true); setTimeout(()=>{ if(run===RUN&&!titleOn&&stage.cleared) say('giggle',true); },650);
   const win=stage.bossWin;
   const got=win?win.got:[true,typeof chalOK==='function'?chalOK():stage.maxSize>=20,typeof hidOK==='function'?hidOK():stage.hidden>=3];
   const sec=win?win.sec:Math.round(tickSeconds(T-stage.t0));
@@ -1601,7 +1601,7 @@ window.addEventListener('keydown',e=>{
   if(!titleOn&&!stage.cleared) setPause(!paused);
 });
 function startLevel(id){ titleOn=false; paused=false; audioInit(); pauseEl.hidden=true; titleEl.hidden=true; hideResult(); uiEl.hidden=false; for(const k of ['map','village']){ const e=document.getElementById(k); if(e) e.hidden=true; } loadLevel(id); }
-function toTitle(){ clearRunNote(); titleOn=true; stopSting(); setTimeout(mixBgm,0); paused=false; pauseEl.hidden=true; uiEl.hidden=true; rescueEl.hidden=true; hideResult(); titleEl.hidden=false; if(press){press=null;pressStop();} showBest(); }
+function toTitle(){ clearRunNote(); titleOn=true; capQ=[]; capNext(); stopSting(); setTimeout(mixBgm,0); paused=false; pauseEl.hidden=true; uiEl.hidden=true; rescueEl.hidden=true; hideResult(); titleEl.hidden=false; if(press){press=null;pressStop();} showBest(); }
 document.getElementById('bS11').onclick=()=>startLevel('s11'); document.getElementById('bPlay').onclick=()=>startLevel('play');
 document.getElementById('bAgain').onclick=()=>startLevel('s11'); document.getElementById('bToTitle').onclick=toTitle;
 document.getElementById('result').addEventListener('pointerdown',e=>{ if(RES.on&&RES.step<9&&!e.target.closest('button')) finishResult(); });
