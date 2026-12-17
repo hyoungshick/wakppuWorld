@@ -1441,5 +1441,37 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     R.fail.push(...introPause);
   }
   await boot.close();
+  // 쫓아오는 촛농 파도는 틈에서 자연스럽게 떨어지고 다시 나타나지 않는다. 구슬 뱀은 화면 안에서 사라지지 않는다.
+  // 보스전 말랑이는 바닥 부스러기로 껍질이 생기지 않고 빛나는 샘에서만 다시 입는다. 질주 구간의 아이템은 보스 무대로 이어진다.
+  {
+    const pg2=await b.newPage({viewport:{width:844,height:390}}); pg2.on('pageerror',e=>errs.push(e.message));
+    await pg2.addInitScript(()=>{ window.__qaDirectBoss=1; }); await pg2.goto(URL); await pg2.waitForTimeout(500);
+    const flow=await pg2.evaluate(async()=>{ const bad=[], g=__g, tick=n=>{ for(let i=0;i<n;i++) g.step(1/120); };
+      for(const id of ['s14','s34']){ g.startLevel(id); tick(30); const c=MECH.chase; const G=chaseGaps().filter(G=>G.a>c.x0&&G.a<c.x1).sort((a,b)=>a.a-b.a)[0]; if(!G){ bad.push(id+' chase has no gap'); continue; }
+        toShell(G.a-150,5); const y=ball.y; ball.x=G.a+260; c.active=true; c.intro=3; c.emerge=1; c.front=G.a-500; c.spd=500; c.t=5; let fellAt=null;
+        for(let i=0;i<120*4;i++){ ball.x=G.a+260; ball.y=y; ball.vx=ball.vy=0; tick(1); if(c.fall&&fellAt==null) fellAt=c.front; }
+        if(g.state!=='shell') bad.push(id+' test player died: '+g.state);
+        if(fellAt==null||Math.abs(fellAt-G.a)>1) bad.push(id+' wave did not fall at the edge '+fellAt+' vs '+G.a);
+        if(!c.done||!c.gone) bad.push(id+' wave still chasing after falling');
+        for(let i=0;i<120*5;i++){ ball.x+=5; ball.y=gY(ball.x)-ball.r; ball.vy=0; tick(1); if(!c.gone||!c.done){ bad.push(id+' wave came back'); break; } } }
+      for(const px of [300,1900,3300,4500]){ g.startLevel('b3'); const B=MECH.boss, pw=new Map(), pv=new Map(); let turns=0;
+        for(let i=0;i<120*45;i++){ ball.x=px; ball.vx=0; ball.inv=5; tick(1);
+          for(const S of B.snakes){ const vis=S.segs.some(p=>{ const q=w2s(p.x,p.y)[0]; return q>-p.r*0.5&&q<W+p.r*0.5; }), w=pw.get(S)||0;
+            if(S.wait>0&&w<=0){ turns++; if(pv.get(S)) bad.push('serpent vanished on screen (player '+px+')'); } pw.set(S,S.wait); pv.set(S,S.wait<=0&&vis); } }
+        if(turns<2) bad.push('serpent turned only '+turns+' times (player '+px+')'); }
+      g.startLevel('b3'); tick(60); for(const s of springs) s.used=true; burstShell(true,ball.x,ball.y); tick(120);
+      if(g.state!=='flesh') bad.push('boss shell did not break: '+g.state);
+      else { if(springs.some(s=>s.used)) bad.push('used boss springs did not relight for the soft body'); WG.meter=WG.need; tick(5); if(g.state!=='flesh') bad.push('boss shell regrew from floor pieces');
+        for(const S of MECH.boss.snakes) S.wait=99; const sp=springs[1]; for(let i=0;i<240&&g.state==='flesh';i++){ for(const q of g.drops) q.x+=(sp.x-q.x)*0.2; tick(1); } tick(120);
+        if(g.state!=='shell') bad.push('did not put the shell back on at the spring: '+g.state); if(springs.some(s=>!s.used||s.lent)) bad.push('boss springs heal more than once'); }
+      window.__qaDirectBoss=0; for(const k in BOSSRUN) delete BOSSRUN[k]; g.startLevel('b3'); tick(30); if(LV.id!=='b3r') bad.push('boss did not start with the run: '+LV.id);
+      ITEM.act.giant=6; ball.shield=true; clearStage(); await new Promise(r=>setTimeout(r,1600));
+      if(LV.id!=='b3'||!(ITEM.act.giant>5)||!ball.shield) bad.push('items did not carry into the boss: '+LV.id+' '+JSON.stringify(ITEM.act)+' '+ball.shield);
+      g.startLevel('b3'); if(Object.keys(ITEM.act).length||ball.shield) bad.push('items carried into a retry');
+      for(const k in BOSSRUN) delete BOSSRUN[k]; g.startLevel('s34'); tick(30); ITEM.act.star=4; clearStage(); g.startLevel('b3'); if(LV.id!=='b3r'||ITEM.act.star!==4) bad.push('items from 3-4 did not carry into the boss run');
+      g.startLevel('s33'); if(ITEM.act.star) bad.push('items carried into an unrelated stage');
+      return bad; });
+    R.fail.push(...flow); await pg2.close();
+  }
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();

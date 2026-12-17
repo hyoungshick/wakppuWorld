@@ -24,6 +24,8 @@ function bpGlow(x,y,r,k){ if(k<=0) return; ctx.strokeStyle='rgba(255,90,70,'+(0.
 function bpFlash(p){ if(p.flash>0){ ctx.strokeStyle='rgba(255,255,255,'+p.flash+')'; ctx.lineWidth=8; ctx.beginPath(); ctx.arc(p.x,p.y,(p.r||40)+6,0,TAU); ctx.stroke(); p.flash=Math.max(0,p.flash-0.05); } }
 function bpCracks(p){ ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=2.5; for(const l of p.cr){ ctx.beginPath(); ctx.moveTo(p.x+l[0][0],p.y+l[0][1]); for(let i=1;i<l.length;i++) ctx.lineTo(p.x+l[i][0],p.y+l[i][1]); ctx.stroke(); } }
 function bpShadow(x,w,k){ const y=gY(x); ctx.fillStyle='rgba(90,40,60,'+(0.18+0.25*k)+')'; ctx.beginPath(); ctx.ellipse(x,y-2,w,w*0.18,0,0,TAU); ctx.fill(); }
+// 지금 화면에 보이는 세계 x 범위
+function bpView(){ const a=w2s(cam.x,0)[0], k=w2s(cam.x+100,0)[0]-a; if(!(k>0)) return [-1e9,1e9]; return [cam.x-(W/2)/k*100,cam.x+(W/2)/k*100]; }
 function bpRedef(id,build){ const L=LEVELS[id]; L.build=()=>{ build(L.M); fillExt(L.M,L.world); }; }
 
 // ───────── 1. 풍선 대장: 풍선 셋, 곤돌라, 대장, 방패가 한 몸으로 난다 ─────────
@@ -193,7 +195,7 @@ bpRedef('b3',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
     left(){ return [B.segs.reduce((a,p)=>a+(p.knot&&p.alive?p.hp:0),0),3]; },
     step(dt){ if(B.dead) return; const f=focus();
       for(const S of B.snakes){ const H=S.segs[0];
-        if(S.wait>0){ S.wait-=dt; for(const p of S.segs) p.x=S.dir>0?-400:4000; continue; } S.t+=dt;
+        if(S.wait>0){ S.wait-=dt; for(const p of S.segs) p.x=S.dir>0?-1200:LEN+1200; if(S.wait<=0){ S.trail=[]; for(const p of S.segs){ p.x=S.x; p.y=gY(S.x)-28; } } continue; } S.t+=dt;
         // 머리: 땅을 따라 구르다가, 멈칫(예고)한 뒤 높이 뛰어올라 덮친다
         if(S.leap===1){ S.rear=(S.rear||0)+dt; if(S.rear>0.55){ S.leap=2; S.lvy=-980; S.ly=0; } }
         else { S.x+=S.dir*S.speed*dt; }
@@ -205,7 +207,10 @@ bpRedef('b3',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
         // 침: 입이 빛난 뒤 구슬을 뱉는다
         S.spit-=dt; if(S.spit<=0&&!S.spitT&&Math.sign(f.x-S.x)===S.dir&&!S.leap){ S.spitT=0.5; bpTele(0.5); }
         if(S.spitT){ S.spitT-=dt; if(S.spitT<=0){ S.spitT=0; S.spit=3.2+Math.random(); shoot(H.x+S.dir*30,H.y-6,S.dir*520,-260,'pellet'); } }
-        const tail=S.segs[S.segs.length-1]; if((S.dir<0&&tail.x<250)||(S.dir>0&&tail.x>3350)){ S.dir*=-1; S.x=S.dir>0?-300:3900; S.trail=[]; S.wait=1.3; S.leap=0; S.ly=0; } }
+        // 방향 바꾸기: 꼬리까지 화면 밖으로 완전히 나간 뒤에 돌아서 같은 쪽에서 다시 들어온다(예전에는 화면 안에서 사라졌다가 반대쪽 화면 안에 갑자기 나타났다)
+        // 예전처럼 무대 끝(꼬리 250 / 3350)에서 돌되, 그때 몸이 화면에 보이면 다 빠져나갈 때까지 조금 더 간다. 다시 들어올 때도 화면 밖에서 들어온다
+        const tail=S.segs[S.segs.length-1], vw=bpView();
+        if((S.dir<0&&tail.x<250&&S.segs.every(p=>p.x+p.r<vw[0]-20))||(S.dir>0&&tail.x>3350&&S.segs.every(p=>p.x-p.r>vw[1]+20))){ S.dir*=-1; S.x=S.dir>0?Math.min(-300,vw[0]-140):Math.max(3900,vw[1]+140); S.trail=[]; S.wait=1.3; S.leap=0; S.ly=0; } }
       B.o=B.segs.find(p=>p.knot&&p.alive)||B.segs[0]; },
     draw(){ if(B.dead) return; ctx.save();
       for(const S of B.snakes){ if(S.wait>0) continue; const P=S.segs;
