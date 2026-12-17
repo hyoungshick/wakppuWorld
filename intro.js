@@ -54,7 +54,13 @@ Object.assign(I18N.ko,{inNew:'처음 보는 것',inNewMon:'새 몬스터',inRese
     ov.className=it.mon?'mon':''; const th=ov.querySelector('.thumb'); th.innerHTML=''; th.appendChild(img); ov.querySelector('.tag').textContent=tr(it.mon?'inNewMon':'inNew'); ov.querySelector('b').textContent=nm(it.n); ov.querySelector('.tx').textContent=nm(it.d);
     ov.hidden=false; requestAnimationFrame(()=>ov.classList.add('in')); { const f0=focus(); if(Math.hypot(f0.vx||0,f0.vy||0)<300) slowT=Math.max(slowT,0.3); }
     if(AC){ const q=AC.currentTime; bell(it.mon?2:5,q,0.1); bell(it.mon?6:9,q+0.09,0.1); } vib(10); }
-  window.introTick=function(dt){ if(!INTRO.on){ if(Q.length&&INTRO.cool<=0) next(); return; } if(paused) return; left-=dt; ov.querySelector('.bar').style.transform='scaleX('+Math.max(0,left/dur)+')'; if(left<=0||stage.cleared||titleOn) hide(); };
+  window.introTick=function(dt){
+    // Menus must receive pointer input even while a tip is visible or fading out.
+    if(titleOn||stage.cleared||(typeof BOOK!=='undefined'&&BOOK.on)){ Q.length=0; hide(); ov.hidden=true; return; }
+    if(paused){ ov.hidden=true; return; } // Keep the current tip and its remaining reading time.
+    if(!INTRO.on){ if(Q.length&&INTRO.cool<=0) next(); return; }
+    ov.hidden=false; left-=dt; ov.querySelector('.bar').style.transform='scaleX('+Math.max(0,left/dur)+')'; if(left<=0) hide();
+  };
   window.introHide=hide;
   // 설정: 도움말 다시 보기
   const st=document.getElementById('stog'); if(st){ const b=document.createElement('button'); b.id='s_bTips'; b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#5d554b" stroke-width="2"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6" fill="none" stroke="#5d554b" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.2" fill="#5d554b"/></svg><span></span>'; st.appendChild(b);

@@ -1822,6 +1822,44 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   }));
   await prefs.close();
+  // First-seen tips must not steal pointer input from the pause menu on small screens.
+  for(const [width,height] of [[568,320],[640,360],[480,320]]){
+    const tips=await b.newPage({viewport:{width,height}});
+    tips.on('pageerror',e=>errs.push(e.message));
+    await tips.addInitScript(()=>{ window.requestAnimationFrame=()=>0; window.__introTest=1; });
+    await tips.goto(URL+'&itemTips=1');
+    const point=await tips.evaluate(()=>{
+      startLevel('s11'); toShell(ball.x,3); PROG.seen={}; INTRO.cool=0; render(1/60);
+      const ov=document.getElementById('intro');
+      if(!INTRO.on||ov.hidden) return null;
+      // Complete the entrance animation (the test controls the render loop).
+      ov.classList.add('in'); ov.style.transition='none';
+      const r=ov.getBoundingClientRect();
+      document.getElementById('bPause').click(); render(1/60);
+      const q=document.getElementById('bResume').getBoundingClientRect();
+      const l=Math.max(q.left,r.left),t=Math.max(q.top,r.top);
+      const rr=Math.min(q.right,r.right),bb=Math.min(q.bottom,r.bottom);
+      if(l>=rr||t>=bb) return null;
+      return {x:(l+rr)/2,y:(t+bb)/2,hidden:ov.hidden,tip:INTRO.on?.it.k};
+    });
+    const size=width+'x'+height;
+    if(!point||!point.tip) R.fail.push('tip pause overlap setup failed '+size);
+    else {
+      if(!point.hidden) R.fail.push('item tip visible over pause menu '+size);
+      await tips.mouse.click(point.x,point.y);
+      const resumed=await tips.evaluate(key=>{
+        const bad=[], ov=document.getElementById('intro');
+        if(paused){ bad.push('item tip intercepted Resume pointer'); setPause(false); }
+        render(1/60);
+        if(INTRO.on?.it.k!==key||ov.hidden) bad.push('paused item tip did not resume');
+        openMap(1); render(1/60);
+        if(INTRO.on||!ov.hidden) bad.push('item tip remained visible on map');
+        return bad;
+      },point.tip);
+      R.fail.push(...resumed.map(msg=>msg+' '+size));
+    }
+    await tips.close();
+  }
   // The first story can finish automatically after the player leaves the window.
   for(const mode of ['active','hidden','blur']){
     await boot.goto(URL+'&intro='+mode);
