@@ -694,7 +694,9 @@ function captureHero(x){ if(state!=='shell'&&state!=='flesh') return; const keep
   cage.onBreak=()=>{ if(MECH.captured===C){ C.ph='freed'; C.t=0; } }; }
 Object.assign(I18N.ko,{rescueBack:'← 친구를 가둔 왁스를 깨 줘!'});
 Object.assign(I18N.en,{rescueBack:'← Break the wax to free your friend!'});
-function stepCapture(dt){ const C=MECH.captured; if(!C) return; C.t+=dt;
+function stepCapture(dt){ const C=MECH.captured;
+  // 부활이 끝나기 전에 동료 전환으로 껍질을 만들면 사망 처리와 제한 시간 초기화가 끊긴다.
+  if(!C||state==='respawn') return; C.t+=dt;
   if(C.ph==='caught'){ if(state==='shell'){ ball.x=C.x; ball.y=C.cage.y; ball.vx=ball.vy=0; } if(C.t>1.8){ C.ph='rescue'; story('rescue'); setComp(C.helper,true); toShell(C.x-650,10); ball.vx=240; } }
   else if(C.ph==='rescue'&&(state==='shell'||state==='flesh')){
     // 우리를 뛰어넘어도 다음 샘이 체크포인트가 되기 전에 구출 목표로 돌려보낸다.
