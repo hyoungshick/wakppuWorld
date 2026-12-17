@@ -51,7 +51,7 @@ function crumbleFinal(b){ const r=b.r, n=8+((Math.random()*3)|0), A=[]; for(let 
   for(let k=0;k<14;k++){ const a=rnd(TAU), rr=r*rnd(0.75,1); flake(b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,Math.cos(a)*rnd(20,90)+b.vx*0.3,-rnd(30,140)); }
   puff(b.x,b.y,10,'rgba(255,250,240,.55)',80,0.6,4,60);
   sndPeel(1); vib([8,14,6,10,12,18,20]); shake=Math.max(shake,2.5); stop(0.04); setFace('happy',1.2);
-  setTimeout(()=>say('hehe'),260); }
+  duringRun(260,()=>say('hehe')); }
 function crumbToward(b,o){ const dx=o.x-b.x, dy=o.y-b.y, d=Math.hypot(dx,dy)||1; for(let k=0;k<2;k++) flake(b.x+dx/d*b.r,b.y+dy/d*b.r,dx/d*rnd(320,460),dy/d*rnd(320,460)-120,rnd(3,5)); }
 
 function drawCrumb(b,r){ const C=b.crumb; if(!C) return; ctx.lineCap='round'; ctx.lineJoin='round';

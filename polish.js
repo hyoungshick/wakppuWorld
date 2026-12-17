@@ -47,7 +47,7 @@ let goalTok=0;
 function showGoals(id,ms){ const tok=++goalTok; goalEl.innerHTML='<h4>'+stageTitle(id)+'</h4>'+goalsHTML(id,true); goalEl.classList.add('in'); setTimeout(()=>{ if(tok===goalTok) goalEl.classList.remove('in'); },ms||3200); }
 const POL={chalT:0,chalWas:false,resp:[],sadT:-1,lastState:'',cliffT:0};
 { const _ll=loadLevel; loadLevel=function(id){ _ll(id); goalEl.classList.remove('in'); goalTok++; POL.resp=[]; POL.sadT=-1; POL.chalWas=true;
-    const first=id==='s11'&&!(stBits('s11')&1); if(id!=='play'&&!first&&!titleOn) setTimeout(()=>{ if(LV&&LV.id===id&&!titleOn&&!stage.cleared&&!BOOK.on) showGoals(id); },500);
+    const first=id==='s11'&&!(stBits('s11')&1); if(id!=='play'&&!first&&!titleOn) duringRun(500,()=>{ if(!BOOK.on) showGoals(id); });
     POL.chalWas=!!(LEVELS[id]&&!LEVELS[id].boss&&id!=='play'&&PROGK[id]&&chalOf(id).t()); }; }
 // 쉬는 창에 목표
 { const pc=document.getElementById('pcard'), g=document.createElement('div'); g.id='pgoals'; pc.insertBefore(g,pc.children[1]||null);

@@ -1132,6 +1132,44 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...respawnControls);
+  // A restart has the same level id but a different run. Replay pending callbacks deterministically.
+  const runHints=await pg.evaluate(()=>{
+    const bad=[], timers=[];
+    const timer=window.setTimeout, goals=showGoals, talk=bubble, voice=say;
+    let shown=0, lines=0, laughs=0;
+    try{
+      window.setTimeout=(fn,ms,...args)=>{
+        if([260,500,900].includes(ms)){ timers.push(fn); return 0; }
+        return timer(fn,ms,...args);
+      };
+      showGoals=()=>shown++;
+      bubble=(...args)=>{ lines++; talk(...args); };
+      say=k=>{ if(k==='hehe') laughs++; };
+      for(const mode of ['normal','restart','pause','map','title','clear','item']){
+        startLevel('s12');
+        crumbleFinal(ball);
+        showNote('previous run',6000);
+        if(mode==='restart') startLevel('s12');
+        if(mode==='pause') setPause(true);
+        if(mode==='map') openMap(1);
+        if(mode==='title') toTitle();
+        if(mode==='item') giveItem(ball.x,ball.y,'wing');
+        if(mode==='clear') clearStage();
+        if((mode==='restart'||mode==='map'||mode==='title')&&Number(noteEl.style.opacity)!==0) bad.push(mode+' kept previous note');
+        shown=lines=laughs=0;
+        timers.splice(0).forEach(fn=>fn());
+        const active=mode==='normal'||mode==='restart';
+        if(shown!==Number(active||mode==='item')||lines!==Number(active)||laughs!==Number(mode==='normal'||mode==='item'))
+          bad.push(mode+' delayed goals/lines/laughs '+[shown,lines,laughs]);
+        if(paused) setPause(false);
+      }
+    } finally {
+      window.setTimeout=timer; showGoals=goals; bubble=talk; say=voice;
+      startLevel('s12');
+    }
+    return bad;
+  });
+  R.fail.push(...runHints);
   // 39. Start fresh documents in actual script order. Changing just the hash would reuse the page.
   const boot=await b.newPage({viewport:{width:844,height:390}});
   boot.on('pageerror',e=>errs.push(e.message));
