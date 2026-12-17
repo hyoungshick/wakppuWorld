@@ -132,6 +132,35 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...gatePause);
+  // The map is still a menu when focus is lost during its closing animation.
+  const mapPause=await pg.evaluate(()=>{
+    const bad=[], raf=window.requestAnimationFrame;
+    for(const key of ['hidden','hasFocus']){
+      const original=Object.getOwnPropertyDescriptor(document,key);
+      try{
+        openMap(1);
+        document.querySelector('#mPath [data-id="s12"]').click();
+        const frames=[];
+        window.requestAnimationFrame=fn=>frames.push(fn);
+        document.querySelector('#mCard .go').click();
+        window.requestAnimationFrame=raf;
+        if(!MAPGO.busy||!titleOn) return ['map transition did not start'];
+        Object.defineProperty(document,key,{configurable:true,value:key==='hidden'?true:()=>false});
+        if(key==='hidden') document.dispatchEvent(new Event('visibilitychange'));
+        else window.dispatchEvent(new Event('blur'));
+        for(const fn of frames) fn(performance.now()+1000);
+        if(titleOn||LV.id!=='s12'||!paused||pauseEl.hidden) bad.push('stage started unattended after '+key+' on map');
+      } finally {
+        window.requestAnimationFrame=raf;
+        if(original) Object.defineProperty(document,key,original);
+        else delete document[key];
+      }
+      document.getElementById('bResume').click();
+      if(paused||titleOn||LV.id!=='s12') bad.push('cannot resume after map '+key);
+    }
+    return bad;
+  });
+  R.fail.push(...mapPause);
   // 12. impact: a fast hit breaks a hard block at once, a slow one does not
   const im=await pg.evaluate(()=>{ const bad=[]; const g=__g; g.startLevel('s12'); const o=thick(1500,80,100,2,{thr:950,hard:true}); o.y=gY(1500)-o.h/2;
     toShell(1380,6); ball.y=o.y; ball.vx=600; ball.vy=0; for(let i=0;i<40;i++) g.step(1/120); if(!o.alive) bad.push('hard block broke at 600'); const hp0=o.hp;
