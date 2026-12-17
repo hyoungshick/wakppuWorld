@@ -21,8 +21,8 @@ const BX={on:false,t:0,got:0,n0:0};
     setTimeout(()=>{ if(run===RUN&&!titleOn&&!stage.cleared) showNote(tr('bxStart'),2200); },600);
   } }; }
 { const _sp=stepPickups; stepPickups=function(dt){ if(BX.on&&stage.cleared) return; let n0=0; if(BX.on) for(const p of pickups) if(p.alive) n0++; _sp(dt); if(BX.on){ let n1=0; for(const p of pickups) if(p.alive) n1++; if(n1<n0) BX.got+=n0-n1; } }; }
-step=(function(_s){ return function(dt){ _s(dt); if(!BX.on||titleOn||stage.cleared||state==='trapped') return; BX.t-=dt; if(BX.t<=0){ BX.t=0; clearStage(); } }; })(step);
-drawMechScreen=(function(_d){ return function(){ _d(); const show=BX.on&&!titleOn&&!uiEl.hidden; BX.el.style.display=show?'block':'none'; if(!show) return; const s=Math.ceil(BX.t);
+step=(function(_s){ return function(dt){ _s(dt); if(!BX.on||titleOn||stage.cleared||state==='trapped') return; BX.t-=dt; if(tickSeconds(BX.t)<=0){ BX.t=0; clearStage(); } }; })(step);
+drawMechScreen=(function(_d){ return function(){ _d(); const show=BX.on&&!titleOn&&!uiEl.hidden; BX.el.style.display=show?'block':'none'; if(!show) return; const s=Math.ceil(tickSeconds(BX.t));
   BX.el.textContent='⏱ '+s+'  ✦ '+BX.got; BX.el.style.color=s<=10?'#e0605a':'#5d4a40'; }; })(drawMechScreen);
 clearStage=(function(_c){ return function(){ if(BX.on&&!stage.cleared){ const w=LV.world, run=RUN, got=BX.got;
       const best=Math.max(PROG.bonus[w]||0,got); PROG.bonus[w]=best; saveProg();

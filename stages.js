@@ -515,7 +515,7 @@ function nope(b,h){ solid(b,h,0.7); sndTock(1); b.inv=Math.max(b.inv,0.15); puff
 // 마지막 일격 때 기록을 확정한다. 뒤따르는 연출과 결과창은 이 기록을 다시 쓴다.
 function recordBossWin(){
   if(stage.bossWin) return;
-  const elapsed=T-stage.t0, sec=Math.round(elapsed);
+  const elapsed=tickSeconds(T-stage.t0), sec=Math.round(elapsed);
   const got=[true,stage.noFall,elapsed<120];
   stage.bossWin={got,sec,flags:saveBest(got,sec)};
   if(typeof plogEnd==='function') plogEnd(true);

@@ -264,6 +264,8 @@ function duringRun(ms,fn){
 
 // ───────── 물리 상수
 const STEP=1/120, G=2000;
+// 누적 시간의 부동소수점 오차가 도장과 시간 초과 판정을 바꾸지 않도록 물리 틱에 맞춘다.
+function tickSeconds(seconds){ return Math.round(seconds/STEP)*STEP; }
 const DX=14; let LEN=9800, N=Math.floor(LEN/DX)+1;
 const DMAX=96, SIG=92, SIGW=290, WIDE=0.3, KP=900, CPR=52, KR=250, CR=7, TEN=1500;
 const RESPAWN=14;
@@ -485,7 +487,7 @@ function clearStage(){
   if(AC){ const q=qt(); [0,2,4,7,9].forEach((n,i)=>bell(n,q+i*S16*2,0.2)); } vib([20,40,20,40,60]); capQ=[]; story('exit'); capNext(); playSting(); mixBgm(); say('yahoo',true); setTimeout(()=>{ if(run===RUN&&!titleOn&&stage.cleared) say('giggle',true); },650);
   const win=stage.bossWin;
   const got=win?win.got:[true,typeof chalOK==='function'?chalOK():stage.maxSize>=20,typeof hidOK==='function'?hidOK():stage.hidden>=3];
-  const sec=win?win.sec:Math.round(T-stage.t0);
+  const sec=win?win.sec:Math.round(tickSeconds(T-stage.t0));
   // 클리어하는 순간에 도장, 기록, 친구를 한꺼번에 저장한 뒤 연출을 시작한다
   stage.saved=win?win.flags:saveBest(got,sec);
   setTimeout(()=>{ if(stage.cleared&&RUN===run&&!titleOn) showResult(got,sec); },1900);

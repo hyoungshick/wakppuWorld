@@ -12,7 +12,7 @@ function plogLoad(){
 }
 function plogSave(a){ try{ localStorage.setItem(PLOG_KEY,JSON.stringify(a.slice(-600))); }catch(_){ } }
 let PLOG_CUR=null;
-function plogEnd(ok){ const c=PLOG_CUR; PLOG_CUR=null; if(!c||window.__qaNoLog) return; const sec=Math.round(T-c.t0); if(!ok&&sec<5) return;
+function plogEnd(ok){ const c=PLOG_CUR; PLOG_CUR=null; if(!c||window.__qaNoLog) return; const sec=Math.round(tickSeconds(T-c.t0)); if(!ok&&sec<5) return;
   const a=plogLoad(); a.push({id:c.id,ok:ok?1:0,sec,falls:c.falls,hurts:BPLOG.hurtsAll,comp:COMPID,v:1,at:Date.now()}); plogSave(a); }
 { const _ll=loadLevel; loadLevel=function(id){ if(PLOG_CUR&&!PLOG_CUR.done) plogEnd(false); _ll(id); if(LEVELS[id]&&/^[sb]\d+r?$/.test(id)) PLOG_CUR={id,t0:T,falls:0}; }; }
 // 낙사, 추격 실패, 시간 초과, 속살 피격은 모두 deathStart에서 한 번만 센다.
