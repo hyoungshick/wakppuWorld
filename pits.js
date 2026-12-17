@@ -135,12 +135,13 @@ function stepCollapse(dt){ const f=focus();
       // 여러 번 깔리면 바위가 조금씩 느려진다(최소 55%)
       C.miss=(C.miss||0)+1; const m=C.miss>=5?0.3:Math.max(0.45,1-0.15*C.miss); C.v0=C.v0||C.v; C.vmax0=C.vmax0||C.vmax; C.v=C.v0*m; C.vmax=C.vmax0*m; C.vStart=C.v; }
     if(C.front>C.b+200){ C.done=true; } }
-  // 죽고 나면 다리를 되살려 다시 도전할 수 있게
-  // 다시 시작하면 다시 시작점보다 앞에 있는 다리는 모두 처음 모습으로(어떤 이유로 죽었든)
-  if(state==='respawn'){ const rx=(respawn&&respawn.to!=null)?respawn.to:(lastSp?lastSp.x:0);
-    for(const C of COLL){ if(C.b<rx) continue; C.active=false; C.done=false; C.front=C.a-260; C.drop=null; C.whist=false;
-      for(const k of C.planks){ k.t=-1; k.vy=0; k.y=C.ey+k.i*C.slope; if(k.gone){ k.gone=false; } if(!rocks.includes(k)) rocks.push(k); } }
-    for(const k of PLANKS){ if(k.coll) continue; if(k.x>rx&&(k.gone||k.t>=0)){ k.gone=false; k.t=-1; k.vy=0; k.y=k.y0??k.y; if(!rocks.includes(k)) rocks.push(k); } } }
+  // 자동 부활도 수동 샘 귀환과 똑같이 복귀 지점 앞의 다리를 되살린다.
+  if(state==='respawn') resetBridgesFrom((respawn&&respawn.to!=null)?respawn.to:(lastSp?lastSp.x:0));
+}
+function resetBridgesFrom(rx){
+  for(const C of COLL){ if(C.b<rx) continue; C.active=false; C.done=false; C.front=C.a-260; C.drop=null; C.whist=false;
+    for(const k of C.planks){ k.t=-1; k.vy=0; k.y=C.ey+k.i*C.slope; if(k.gone){ k.gone=false; } if(!rocks.includes(k)) rocks.push(k); } }
+  for(const k of PLANKS){ if(k.coll) continue; if(k.x>rx&&(k.gone||k.t>=0)){ k.gone=false; k.t=-1; k.vy=0; k.y=k.y0??k.y; if(!rocks.includes(k)) rocks.push(k); } }
 }
 stepMech=(function(_s){ return function(dt){ if(LV) stepCollapse(dt); _s(dt); }; })(stepMech);
 const BDROP=0.7;

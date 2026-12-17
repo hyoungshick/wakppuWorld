@@ -1345,6 +1345,48 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...waveReturn);
+  // Returning to the prior spring must restore the destructible route ahead of it.
+  const bridgeReturn=await pg.evaluate(()=>{
+    const bad=[], back=()=>document.getElementById('bSpring').click();
+    const tick=n=>{ for(let i=0;i<n;i++) step(STEP); };
+    const before=x=>springs.filter(s=>!s.rescue&&s.x<x).sort((a,b)=>b.x-a.x)[0];
+    const shellAt=sp=>{ toShell(sp.x,5,springY(sp)); lastSp=sp; };
+    for(const id of ['s22','s31','s53']){
+      startLevel(id);
+      const C=COLL[0], sp=before(C.a);
+      shellAt(sp);
+      ball.x=C.a+150; ball.y=C.planks[1].y-ball.r-8; ball.vx=200; ball.vy=0; tick(24);
+      if(state!=='shell'||!C.active||lastSp!==sp){ bad.push(id+' collapse return setup'); continue; }
+      back();
+      // Wait at the spring: the previous boulder must not destroy the route offscreen.
+      for(let i=0;i<720;i++){
+        ball.x=sp.x; ball.y=springY(sp)-ball.r-6; ball.vx=ball.vy=0; tick(1);
+      }
+      if(state!=='shell'||GSX.resp||C.active||C.done||C.planks.some(k=>k.gone||k.t>=0||!rocks.includes(k)))
+        bad.push(id+' collapse bridge destroyed after manual return');
+      // The restored bridge must still trigger normally on the next attempt.
+      ball.x=C.a+150; ball.y=C.planks[1].y-ball.r-8; ball.vx=200; ball.vy=0; tick(24);
+      if(!C.active||C.done||C.drop<=0||C.drop>=BDROP) bad.push(id+' collapse bridge cannot restart');
+    }
+    for(const id of ['s12','s14','s34','s43','s44','s51','s53']){
+      startLevel(id);
+      const k=PLANKS.find(k=>!k.coll), sp=before(k.x);
+      shellAt(sp); ball.x=k.x+k.w/2; ball.y=k.y-ball.r; ball.vx=ball.vy=0;
+      for(let i=0;i<150&&!k.gone&&state==='shell';i++) tick(1);
+      if(!k.gone||state!=='shell'||lastSp!==sp){ bad.push(id+' plank return setup'); continue; }
+      back();
+      if(k.gone||k.t>=0||!rocks.includes(k)||k.y!==k.y0) bad.push(id+' broken plank not restored by manual return');
+      // Checkpoints beyond this bridge should not restore planks left behind.
+      const next=springs.filter(s=>!s.rescue&&s.x>k.x+k.w).sort((a,b)=>a.x-b.x)[0];
+      ball.x=k.x+k.w/2; ball.y=k.y-ball.r; ball.vx=ball.vy=0;
+      for(let i=0;i<150&&!k.gone&&state==='shell';i++) tick(1);
+      if(!k.gone){ bad.push(id+' restored plank cannot crumble'); continue; }
+      shellAt(next); back();
+      if(!k.gone||rocks.includes(k)) bad.push(id+' restored plank behind checkpoint');
+    }
+    return bad;
+  });
+  R.fail.push(...bridgeReturn);
   // A restart has the same level id but a different run. Replay pending callbacks deterministically.
   const runHints=await pg.evaluate(()=>{
     const bad=[], timers=[];

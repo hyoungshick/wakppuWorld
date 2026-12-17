@@ -1218,6 +1218,7 @@ document.getElementById('bSpring').onclick=()=>{
   const healed=!wasShell||(cracks>0&&!keep);
   cancelPress();
   if(sp) toShell(sp.x,m,springY(sp)); else toShell(LV.start,m);
+  resetBridgesFrom(ball.x);
   giveChaseSpace(ball.x,true);
   if(keep){ ball.cracks=cracks; ball.crk=lines; }
   if(healed){
