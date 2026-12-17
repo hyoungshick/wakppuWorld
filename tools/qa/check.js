@@ -824,6 +824,36 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...damageLog);
+  // A projectile already in flight can arrive after the exit, the final hit, or bonus expiry.
+  const victoryDamage=await pg.evaluate(()=>{
+    const bad=[];
+    for(const id of ['s12','b1','x1']){
+      for(const form of ['shell','flesh']){
+        startLevel(id);
+        const x=LV.exit||LV.start+300, y=gY(x)-230;
+        if(form==='flesh'){ state='flesh'; drops=[mkDrop(x,y,0,0,1)]; }
+        else { toShell(x,2); Object.assign(ball,{y,vy:0,inv:0,shield:true}); }
+        shoot(x-90,y,900,0,'blob');
+        if(id==='b1') bossDefeat(MECH.boss,null);
+        if(id==='x1') BX.t=STEP;
+        step(STEP);
+        const tag=id+' '+form;
+        if(!(stage.cleared||stage.bossWin)||!PROJ.length) bad.push(tag+' missing pending shot at win');
+        for(let i=0;i<15;i++) step(STEP);
+        if(PROJ.length||state!==form||GSX.resp||BPLOG.hurtsAll||(form==='shell'&&!ball.shield))
+          bad.push(tag+' damaged after victory');
+      }
+    }
+    startLevel('s14'); clearStage();
+    caught(); fallPit();
+    if(state==='respawn'||GSX.resp||GSX.caught) bad.push('late hazard changed victory');
+    startLevel('s12');
+    state='flesh'; drops=[mkDrop(900,gY(900)-230,0,0,1)];
+    shoot(900,drops[0].y,0,0,'blob'); step(STEP);
+    if(state!=='respawn'||GSX.resp!==1||BPLOG.hurtsAll!==1) bad.push('victory immunity leaked to next run');
+    return bad;
+  });
+  R.fail.push(...victoryDamage);
   // Boss aim previews must agree with the actual hit at the same point and speed.
   const bossContacts=await pg.evaluate(()=>{
     const bad=[];
