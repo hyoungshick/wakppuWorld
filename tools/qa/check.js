@@ -161,6 +161,26 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...mapPause);
+  // Escape and reopening the map before the next frame must cancel the old stage start.
+  const mapReopen=await pg.evaluate(()=>{
+    const raf=window.requestAnimationFrame, frames=[];
+    try{
+      openMap(1);
+      document.querySelector('#mPath [data-id="s12"]').click();
+      window.requestAnimationFrame=fn=>frames.push(fn);
+      document.querySelector('#mCard .go').click();
+      if(!MAPGO.busy) return ['missing map transition'];
+      window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+      if(gpLayer()?.id!=='title') return ['map cancel did not return to title'];
+      openMap(2);
+      window.requestAnimationFrame=raf;
+      for(const fn of frames) fn(performance.now()+1000);
+      if(!titleOn||gpLayer()?.id!=='map'||MAPW!==2||MAPGO.busy)
+        return ['cancelled stage started over the reopened map'];
+      return [];
+    } finally { window.requestAnimationFrame=raf; }
+  });
+  R.fail.push(...mapReopen);
   // 12. impact: a fast hit breaks a hard block at once, a slow one does not
   const im=await pg.evaluate(()=>{ const bad=[]; const g=__g; g.startLevel('s12'); const o=thick(1500,80,100,2,{thr:950,hard:true}); o.y=gY(1500)-o.h/2;
     toShell(1380,6); ball.y=o.y; ball.vx=600; ball.vy=0; for(let i=0;i<40;i++) g.step(1/120); if(!o.alive) bad.push('hard block broke at 600'); const hp0=o.hp;
