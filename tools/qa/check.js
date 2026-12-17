@@ -1302,6 +1302,40 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...records);
+  await boot.goto(URL+'&language=1');
+  // Rapid confirmation while the first-run language picker fades must start only once.
+  const languageStart=await boot.evaluate(()=>{
+    const bad=[], pending=[], timer=window.setTimeout;
+    const original={playBook,startLevel,openMap};
+    let starts=0;
+    try{
+      window.setTimeout=(fn,ms,...args)=>{
+        if(ms===380){ pending.push(fn); return 0; }
+        return timer(fn,ms,...args);
+      };
+      playBook=startLevel=openMap=()=>{ starts++; };
+      LANG_SAVED=false;
+      const start=document.getElementById('bS11');
+      start.click();
+      const picker=document.getElementById('langpick');
+      if(!picker) return ['missing initial language picker'];
+      start.click();
+      if(document.querySelectorAll('#langpick').length!==1) bad.push('duplicate language picker');
+      const [ko,en]=picker.querySelectorAll('button');
+      ko.click();
+      en.click();
+      start.click();
+      if(starts) bad.push('title click passed through language picker');
+      if(LANG!=='ko'||localStorage.getItem('wakppu.lang')!=='ko') bad.push('second input overwrote language');
+      pending.splice(0).forEach(fn=>fn());
+      if(starts!==1||document.getElementById('langpick')) bad.push('language confirmation started '+starts+' times');
+    } finally {
+      window.setTimeout=timer;
+      ({playBook,startLevel,openMap}=original);
+    }
+    return bad;
+  });
+  R.fail.push(...languageStart);
   await boot.close();
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();
