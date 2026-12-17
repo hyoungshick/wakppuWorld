@@ -31,13 +31,14 @@ function speakTTSMachine(text,lang,ok,tok){ const N=nativeTTS();
 function stopSpeak(){ NARR.tok++; if(NARR.cur){ try{ NARR.cur.stop(); }catch(_){ } NARR.cur=null; } duck(false); }
 
 // ───────── 자막 줄 넘기기: 목소리가 끝나야 다음 줄로
-let capGeneration=0;
+let capGeneration=0, capPaused=false;
 capNext=function(cancelVoice=false){
   const generation=++capGeneration;
-  clearTimeout(capTimer); capTimer=0; capBusy=false;
+  clearTimeout(capTimer); capTimer=0; capBusy=false; capPaused=false;
   if(titleOn&&!BOOKON()){ capEl.style.opacity=0; stopSpeak(); return; }
   if(!capQ.length){ capEl.style.opacity=0; if(cancelVoice) stopSpeak(); return; }
   capBusy=true;
+  if(paused&&!titleOn){ capPaused=true; return; }
   const line=capQ.shift(); capEl.textContent=line; capEl.style.opacity=NARR.subs?1:0; const t0=performance.now(), lang=LANG;
   speakLine(line,lang).then(()=>{
     if(generation!==capGeneration) return;
@@ -56,5 +57,15 @@ function BOOKON(){ return typeof BOOK!=='undefined'&&BOOK.on; }
   bv.onclick=()=>{ NARR.voice=!NARR.voice; try{ localStorage.setItem('wakppu.voice',NARR.voice?'1':'0'); }catch(_){ } if(!NARR.voice) stopSpeak(); sync(); };
   bs.onclick=()=>{ NARR.subs=!NARR.subs; try{ localStorage.setItem('wakppu.subs',NARR.subs?'1':'0'); }catch(_){ } sync(); };
   sync(); const _al=applyLang; applyLang=function(){ _al(); sync(); }; }
-// 일시정지하면 목소리도 멈춘다
-setPause=(function(_sp){ return function(v){ _sp(v); if(v) stopSpeak(); }; })(setPause);
+// 일시정지 중에는 자막도 넘기지 않고, 재개하면 중단한 줄부터 다시 읽는다.
+setPause=(function(_sp){ return function(v){
+  const was=paused;
+  _sp(v);
+  if(!was&&paused){
+    if(capBusy&&!capPaused){
+      ++capGeneration; clearTimeout(capTimer); capTimer=0;
+      capQ.unshift(capEl.textContent); capPaused=true;
+    }
+    stopSpeak();
+  } else if(was&&!paused&&capPaused) capNext();
+}; })(setPause);

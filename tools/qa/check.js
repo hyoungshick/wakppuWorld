@@ -1817,6 +1817,39 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
         await flush(pending[0]); capNext();
         if(pending.at(-1)?.text!==line('rescue')||capEl.style.opacity!=='0') bad.push('voice-only story did not advance');
       }
+      // Pausing during the real capture/rescue narration must hold its sequence, even
+      // when the interrupted audio completion arrives late or its timer is already armed.
+      for(const visible of [true,false]) for(const finished of [true,false]){
+        NARR.subs=visible; pending.length=0;
+        startLevel('s34'); toShell(LV.M.trap+1,5); tick(1); tick(234);
+        const cage=MECH.captured;
+        if(cage?.ph!=='rescue'){ bad.push('pause narration capture setup failed'); continue; }
+        shatter(cage.cage,cage.x,cage.cage.y,0,-150); tick(60);
+        const original=pending[0], caught=line('caught'), rescue=line('rescue');
+        const mode=(visible?'subtitles':'voice-only')+'/'+(finished?'timer':'late audio');
+        if(!original||original.text!==caught){ bad.push('pause narration setup '+mode); continue; }
+        if(finished) await flush(original);
+        setPause(true); setPause(true);
+        if(!finished) await flush(original);
+        if(finished&&visible) await new Promise(done=>setTimeout(done,1250));
+        if(paused!==true||capTimer!==0||!capBusy||capEl.textContent!==caught||pending.length!==1)
+          bad.push('paused narration advanced or armed a timer: '+mode);
+        setPause(false); setPause(false);
+        if(paused||pending.length!==2||pending[1]?.text!==caught||capQ[0]!==rescue||
+           capEl.style.opacity!==(visible?'1':'0'))
+          bad.push('resume failed to replay interrupted line exactly once: '+mode);
+        else {
+          await flush(pending[1]); capNext();
+          if(pending.at(-1)?.text!==rescue) bad.push('resume skipped rescue instruction: '+mode);
+        }
+      }
+      // Leaving a paused run must discard the held line rather than replay it on the next run.
+      NARR.subs=true; pending.length=0; startLevel('s44'); const interrupted=pending.at(-1);
+      setPause(true); openMap(1);
+      startLevel('s24'); clearStage(); const next=pending.at(-1), before=capTimer;
+      await flush(interrupted);
+      if(capTimer!==before||pending.at(-1)!==next||capEl.textContent!==line('exit'))
+        bad.push('paused narration leaked across map and next stage');
       // Clear the previous line; the one-line exit story must be visible and spoken only once.
       NARR.subs=true; startLevel('s24'); capQ=[]; capNext(); pending.length=0;
       clearStage();
