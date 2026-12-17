@@ -26,12 +26,14 @@ stepMech=(function(_s){ return function(dt){ _s(dt);
   RETRY.cp=x; RETRY.flagT=T; if(AC){ const t=AC.currentTime; bell(9,t,0.05); bell(14,t+0.07,0.045); } }; })(stepMech);
 // 같은 자리에서 거듭 쓰러졌는지 센다
 deathStart=(function(_d){ return function(c){ const r=_d.apply(this,arguments);
+  // 쓰러진 뒤 연출 중에 틈에 도달한 파도는 복귀 시 기존처럼 다시 추격한다.
+  if(respawn) respawn.waveFalling=!!MECH.chase?.fall;
   rescueEl.hidden=true; rescueEl.classList.remove('call'); STUCK.said=false;
   RETRY.n=Math.abs(DEATH.x-RETRY.x)<1500?RETRY.n+1:1; RETRY.x=DEATH.x; RETRY.fast=RETRY.n>=2; RETRY.skip=false; return r; }; })(deathStart);
 // 샘으로 돌아온 직후 추격자와 겹치지 않게 한다. 멀리 있는 추격자는 당기지 않는다.
 function giveChaseSpace(x,manual=false){
   const c=MECH.chase;
-  if(!c||!c.active||c.done) return;
+  if(!c||!c.active||c.done||(manual&&c.fall)) return;
   // 수동 귀환을 반복해 추격을 계속 멈추지 못하도록 위험한 거리에서만 물린다.
   if(c.kind==='rise'){
     const floor=gY(x);
@@ -53,7 +55,7 @@ stepRespawn=(function(_s){ return function(dt){ const rs=respawn;
   if(rs&&!respawn){
     // 같은 위치로 돌아와도 이전에 멈춰 있던 시간은 이어받지 않는다.
     stage.sx=focus().x; stage.st=STUCK.t=T;
-    if(rs.to==null) giveChaseSpace(stage.sx);
+    if(rs.to==null&&!rs.waveFalling) giveChaseSpace(stage.sx);
   }
   // 깃발은 위치만 저장한다. 일반 샘이나 추격전 복귀에는 기존 회복 규칙을 쓴다.
   if(rs&&rs.flagged&&rs.damage&&state==='shell'&&!respawn) Object.assign(ball,rs.damage);
