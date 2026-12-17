@@ -1561,6 +1561,24 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       else { if(springs.some(s=>s.used)) bad.push('used boss springs did not relight for the soft body'); WG.meter=WG.need; tick(5); if(g.state!=='flesh') bad.push('boss shell regrew from floor pieces');
         for(const S of MECH.boss.snakes) S.wait=99; const sp=springs[1]; for(let i=0;i<240&&g.state==='flesh';i++){ for(const q of g.drops) q.x+=(sp.x-q.x)*0.2; tick(1); } tick(120);
         if(g.state!=='shell') bad.push('did not put the shell back on at the spring: '+g.state); if(springs.some(s=>!s.used||s.lent)) bad.push('boss springs heal more than once'); }
+      // Leaving while the boss spring guide is visible must not carry that guide into the next level.
+      for(const dst of ['s12','b3','b5']){
+        g.startLevel('b3'); toShell(1000,5); burstShell(true,ball.x,ball.y); tick(40);
+        if(g.state!=='flesh'){ bad.push('boss spring guide setup failed'); continue; }
+        let labels=0; const fillText=ctx.fillText;
+        ctx.fillText=function(s,...args){ if(s===tr('bossSpring')) labels++; return fillText.call(this,s,...args); };
+        try{
+          drawMechScreen();
+          if(!labels) bad.push('boss spring guide not visible before transition');
+          labels=0;
+          setPause(true); document.getElementById('bHome').click();
+          drawMechScreen();
+          if(labels) bad.push('boss spring guide remained on map');
+          labels=0;
+          g.startLevel(dst); drawMechScreen();
+          if(labels||BSG.k!==0||BSG.s) bad.push('stale boss spring guide after loading '+dst);
+        } finally { ctx.fillText=fillText; }
+      }
       window.__qaDirectBoss=0; for(const k in BOSSRUN) delete BOSSRUN[k]; g.startLevel('b3'); tick(30); if(LV.id!=='b3r') bad.push('boss did not start with the run: '+LV.id);
       ITEM.act.giant=6; ball.shield=true; clearStage(); await new Promise(r=>setTimeout(r,1600));
       if(LV.id!=='b3'||!(ITEM.act.giant>5)||!ball.shield) bad.push('items did not carry into the boss: '+LV.id+' '+JSON.stringify(ITEM.act)+' '+ball.shield);
