@@ -69,8 +69,24 @@ function giveItem(x,y,fixed){ const k=fixed||pickItem();
   if(k==='shield'){ ball.shield=true; }
   else if(k==='boom'){ const f=focus(), R=420; bursts.push({x:f.x,y:f.y,t:0,r:R,ring:true,gold:true}); shake=Math.max(shake,12); sndBurst(); let n=0;
     for(const o of waxes){ if(!o.alive||o.boss||o.vault||o.type==='plate'||o.type==='ibox') continue; const dx=o.x-f.x, dy=o.y-f.y, d=Math.hypot(dx,dy)||1, half=o.round?o.r:Math.max(o.w||0,o.h||0)/2; if(d>R+half) continue; o.hp-=2; n++; if(o.hp<=0) shatter(o,o.x,o.y,dx/d*320,dy/d*320,{quiet:n>2}); else crackStage(o,o.x,o.y); } }
-  else ITEM.act[k]=D.t; }
-function stepItems(dt){ for(const k in ITEM.act){ ITEM.act[k]-=dt; if(ITEM.act[k]<=0) delete ITEM.act[k]; }
+  else {
+    // 크기 효과만 서로 교체한다. 이전 효과가 뒤늦게 다시 나타나지 않는다.
+    if(k==='giant') delete ITEM.act.tiny;
+    if(k==='tiny') delete ITEM.act.giant;
+    ITEM.act[k]=D.t;
+  }
+}
+function stepItems(dt){
+  for(const k in ITEM.act){
+    ITEM.act[k]-=dt;
+    if(ITEM.act[k]>0) continue;
+    delete ITEM.act[k];
+    // 비행 중 누른 채로 시간이 끝나도 발사 입력으로 이어지지 않게 한다.
+    if(k==='wing'&&state==='shell'&&press){
+      cancelPress();
+      GP.held=false;
+    }
+  }
   for(let i=ITEM.fx.length-1;i>=0;i--){ const e=ITEM.fx[i]; e.t+=dt; e.y-=60*dt; if(e.t>1.1) ITEM.fx.splice(i,1); }
   const f=focus();
   if(ITEM.act.magnet) for(const p of pickups){ if(!p.alive||p.lost) continue; const d=Math.hypot(p.x-f.x,p.y-f.y); if(d<460&&!p.free){ p.free=true; p.t=0.45; p.vx=0; p.vy=0; } }

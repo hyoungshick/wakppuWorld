@@ -413,6 +413,39 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     for(const id of have){ g.startLevel(id); const n=NOOK.list[0]; if(PITS.some(p=>n.shelf.x+n.shelf.w>p.a-100&&n.up.a<p.b+100)) bad.push(id+' nook over a pit'); if(n.gy>1300) bad.push(id+' nook in a pit'); }
     return bad; });
   R.fail.push(...power);
+  // A steering hold must never become a launch, even at landing or item expiry.
+  const itemTransitions=await pg.evaluate(()=>{
+    const bad=[];
+    const give=k=>giveItem(ball.x,ball.y,k);
+    for(const last of ['tiny','giant']){
+      startLevel('s12');
+      const first=last==='tiny'?'giant':'tiny';
+      give('magnet'); give(first); give(last);
+      if(ITEM.act[first]||!ITEM.act.magnet||shellScale()!==(last==='tiny'?0.55:1.75))
+        bad.push('conflicting size effects after '+last);
+      stepItems(1); give(last);
+      if(ITEM.act[last]!==ITEMDEF[last].t) bad.push('size refresh failed');
+    }
+    for(const mode of ['ground','landing','expire']){
+      startLevel('s12'); toShell(1600,2);
+      give('wing');
+      const air=mode==='landing';
+      Object.assign(ball,{on:!air,gT:air?0.5:0,vx:0,vy:air?180:0});
+      JB.airT=air?0.5:0;
+      __g.hold(ball.x+120);
+      Object.assign(press,{depth:DMAX,hold:1});
+      if(predict()) bad.push('launch preview while flying');
+      if(mode==='expire') stepItems(ITEMDEF.wing.t+STEP);
+      __g.up();
+      if(ball.vy!==(air?180:0)||ball.vx||JB.early) bad.push('wing release launched or buffered '+mode);
+      if(mode==='expire'){
+        __g.hold(ball.x+120); press.depth=DMAX; __g.up();
+        if(!REL.fired||ball.vy>=0) bad.push('fresh launch lost after flight');
+      }
+    }
+    return bad;
+  });
+  R.fail.push(...itemTransitions);
   // 24. The new companion powers must respect damage, input and shell boundaries.
   const powerEdges=await pg.evaluate(()=>{
     const bad=[], g=__g;

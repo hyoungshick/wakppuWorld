@@ -15,7 +15,7 @@ function sightRocks(b,isBall,e){ let res=null;
     let nx,ny,pen; if(dd<1e-6){ nx=b.x<k.x+k.w/2?-1:1; ny=0; pen=b.r; } else { const dist=Math.sqrt(dd); nx=dx/dist; ny=dy/dist; pen=b.r-dist; }
     solid(b,{nx,ny,pen},e); res=ny<-0.6?'top':(res||'side'); }
   return res; }
-predict=function(){ if(!press||press.hold<0.1) return null;
+predict=function(){ if(!press||press.hold<0.1||puActive('wing')) return null;
   const isBall=state==='shell', src=isBall?ball:(state==='flesh'&&drops.length?drops.reduce((a,b)=>b.m>a.m?b:a):null);
   if(!src||src.gT>0.13||Math.abs(src.x-press.wx)>330) return null;
   const dn=press.depth/DMAX, gr=beatGrade(dn), ob=gr>0, m=BEATM[gr]*kickMul(src);
