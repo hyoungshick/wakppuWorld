@@ -752,6 +752,45 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...grabRestart);
+  // Invulnerable contacts must not count as hits or reapply the boss jump impulse.
+  const damageLog=await pg.evaluate(()=>{
+    const bad=[];
+    startLevel('b2');
+    const B=MECH.boss,o=B.o;
+    for(const a of B.arms) a.alive=false;
+    B.ph='hop'; B.vy=80; o.y=gY(o.x)-420;
+    toShell(o.x,2);
+    Object.assign(ball,{y:o.y+o.r,inv:0,vx:0,vy:0});
+    B.step(STEP);
+    if(ball.cracks!==2||ball.vy!==-900) bad.push('first boss landing missed');
+    ball.vx=42; ball.vy=-120;
+    for(let i=0;i<5;i++) B.step(STEP);
+    if(ball.vx!==42||ball.vy!==-120) bad.push('repeated boss knockback');
+    if(BPLOG.hurts!==1||BPLOG.hurtsAll!==1) bad.push('boss contact counted repeatedly');
+    PLOG_CUR.t0=T-10;
+    startLevel('s12');
+    const row=plogLoad().at(-1);
+    if(row?.id!=='b2'||row.hurts!==1) bad.push('wrong saved boss damage');
+    toShell(800,2); ball.inv=0;
+    boom(ball.x,ball.y,100); boom(ball.x,ball.y,100);
+    if(ball.cracks!==2||BPLOG.hurtsAll!==1) bad.push('overlapping explosions counted twice');
+    startLevel('s12'); ball.inv=0;
+    giveItem(ball.x,ball.y,'shield'); giveItem(ball.x,ball.y,'star');
+    hurtShell(1);
+    if(!ball.shield||BPLOG.hurtsAll) bad.push('star spent shield on pickup frame');
+    for(const size of [1,3]){
+      startLevel('s12');
+      const q=mkDrop(800,300,0,0,size); drops=[q]; state='flesh';
+      q.inv=0.2; hurtFlesh(q,1);
+      if(BPLOG.hurtsAll) bad.push('immune jelly counted as hit');
+      q.inv=0; giveItem(q.x,q.y,'star'); hurtFlesh(q,1);
+      if(state!=='flesh'||q.m!==size||BPLOG.hurtsAll) bad.push('star did not protect jelly '+size);
+      stepItems(ITEMDEF.star.t+STEP); q.inv=0; hurtFlesh(q,1);
+      if(state!=='respawn'||BPLOG.hurtsAll!==1||PLOG_CUR.falls!==1) bad.push('incorrect hit after star expiry');
+    }
+    return bad;
+  });
+  R.fail.push(...damageLog);
   // Boss aim previews must agree with the actual hit at the same point and speed.
   const bossContacts=await pg.evaluate(()=>{
     const bad=[];
