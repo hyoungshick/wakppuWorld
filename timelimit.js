@@ -10,7 +10,7 @@ const TL={start:0,hurry:false,lastTick:-1,frozen:null};
 if(typeof DEATH_TXT!=='undefined') DEATH_TXT.time=['Time ran out','시간이 다 됐어'];
 startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); TL.start=T; TL.hurry=false; TL.lastTick=-1; TL.frozen=null; return r; }; })(startLevel);
 clearStage=(function(_c){ return function(){ if(!stage.cleared&&TL.frozen==null){ const l=tlLeft(); if(l!=null) TL.frozen=Math.max(0,l); } return _c.apply(this,arguments); }; })(clearStage);
-function tlLeft(){ const lim=LV&&TIME_LIMIT[LV.id]; if(!lim) return null; return lim-(T-TL.start); }
+function tlLeft(){ const lim=LV&&TIME_LIMIT[LV.id]; if(!lim) return null; return tickSeconds(lim-(T-TL.start)); }
 stepMech=(function(_s){ return function(dt){ _s(dt); const left=tlLeft(); if(left==null||stage.cleared||titleOn) return;
   if(!TL.hurry&&left<=30&&left>0){ TL.hurry=true; if(AC){ const q=AC.currentTime; [0,4,7,12,7,12].forEach((n,i)=>bell(n+5,q+i*0.09,0.11)); } if(typeof showNote==='function') showNote(LANG==='ko'?'서둘러!':'Hurry up!',1600); }
   if(left<=10&&left>0){ const s=Math.ceil(left); if(s!==TL.lastTick){ TL.lastTick=s; if(AC) tone(AC.currentTime,0.05,'square',1200,1200,0.04); } }
@@ -27,7 +27,7 @@ stepRespawn=(function(_s){ return function(dt){
 // 시계: 남은 시간을 보여 준다
 window.parTick=(function(){ let last=''; return function(){ const c=document.getElementById('parclock'); if(!c) return; const lim=LV&&TIME_LIMIT[LV.id];
   const show=!titleOn&&!!lim&&!uiEl.hidden; c.style.display=show?'block':'none'; if(!show) return;
-  const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'), el=T-stage.t0, par=parOf(LV);
+  const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'), el=tickSeconds(T-stage.t0), par=parOf(LV);
   const left=stage.cleared?(TL.frozen!=null?TL.frozen:0):Math.max(0,tlLeft()), lightning=(stage.cleared?(stage.clearSec||0):el)<=par;
   const txt=(lightning?'⚡ ':'⏱ ')+fmt(Math.ceil(left)); if(txt!==last){ last=txt; c.textContent=txt; }
   c.style.color=left<=30?'#e0605a':'#5d4a40'; c.style.transform=left<=30&&!stage.cleared&&((T*(left<=10?4:2))|0)%2?'scale(1.12)':'none'; }; })();

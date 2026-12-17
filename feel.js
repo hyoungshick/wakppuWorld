@@ -31,12 +31,12 @@ Object.assign(I18N.en,{parGot:'Lightning run!'}); Object.assign(I18N.ko,{parGot:
 function parOf(L){ return Math.max(20,Math.round(L.len/820/5)*5); }
 { const c=document.createElement('div'); c.id='parclock'; c.style.cssText='position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));z-index:3;pointer-events:none;font:900 12px/1 system-ui,sans-serif;color:#5d4a40;background:#fffaf2;border:2px solid rgba(93,74,64,.16);border-radius:999px;padding:5px 10px 5px 8px;box-shadow:0 3px 0 rgba(93,74,64,.10);display:none;font-variant-numeric:tabular-nums'; document.body.appendChild(c);
   let lastTxt=''; window.parTick=function(){ const show=!titleOn&&LV&&/^s\d\d$/.test(LV.id)&&LV.id!=='s11'&&!uiEl.hidden; c.style.display=show?'block':'none'; if(!show) return;
-    const par=parOf(LV), el=stage.cleared?(stage.clearSec||0):T-stage.t0, left=par-el, fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+    const par=parOf(LV), el=stage.cleared?(stage.clearSec||0):tickSeconds(T-stage.t0), left=par-el, fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
     const txt=(left>=0?'⚡ ':'')+fmt(Math.max(0,el))+' / '+fmt(par); if(txt!==lastTxt){ lastTxt=txt; c.textContent=txt; }
     c.style.color=left<0?'#a09482':left<10?'#e0605a':'#5d4a40'; c.style.transform=left>=0&&left<10&&((T*2)|0)%2?'scale(1.08)':'none'; }; }
 clearStage=(function(_c){ return function(){
   if(LV&&/^s\d\d$/.test(LV.id)&&!stage.cleared){
-    const sec=T-stage.t0; stage.clearSec=sec;
+    const sec=tickSeconds(T-stage.t0); stage.clearSec=sec;
     if(sec<=parOf(LV)){
       PROG.par=PROG.par||{};
       PROG.par[LV.id]=Math.min(PROG.par[LV.id]||1e9,Math.round(sec));

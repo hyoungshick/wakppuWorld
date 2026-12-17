@@ -1170,6 +1170,42 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...runHints);
+  // The same number of physics ticks must give the same result at any session age.
+  const clockEdges=await pg.evaluate(()=>{
+    const bad=[], savedT=T;
+    const advance=n=>{ for(let i=0;i<n;i++) T+=STEP; };
+    try{
+      for(const age of [0,50,200]){
+        for(const extra of [-1,0,1]){
+          T=age; startLevel('s12');
+          delete PROG.par.s12;
+          const par=parOf(LV);
+          advance(Math.round(par/STEP)+extra);
+          clearStage();
+          if(!!PROG.par.s12!==(extra<=0)) bad.push('lightning '+age+' tick '+extra);
+          T=age; startLevel('b1');
+          advance(Math.round(120/STEP)+extra);
+          recordBossWin();
+          if(stage.bossWin.got[2]!==(extra<0)) bad.push('boss '+age+' tick '+extra);
+        }
+        T=age; startLevel('s12'); delete PROG.st.s12;
+        advance(Math.round(30.5/STEP));
+        clearStage();
+        if(PROG.st.s12.t!==31||plogLoad().at(-1)?.sec!==31) bad.push('half-second rounding '+age);
+        T=age; startLevel('s12');
+        advance(Math.round(TIME_LIMIT.s12/STEP)-1);
+        if(tlLeft()<=0) bad.push('early timeout '+age);
+        step(STEP);
+        if(state!=='respawn'||DEATH.cause!=='time') bad.push('late timeout '+age);
+      }
+      startLevel('x1');
+      for(let i=0;i<Math.round(60/STEP)-1;i++) BX.t-=STEP;
+      step(STEP);
+      if(!stage.cleared||BX.t!==0) bad.push('bonus extra tick');
+    } finally { T=savedT; startLevel('s12'); }
+    return bad;
+  });
+  R.fail.push(...clockEdges);
   // 39. Start fresh documents in actual script order. Changing just the hash would reuse the page.
   const boot=await b.newPage({viewport:{width:844,height:390}});
   boot.on('pageerror',e=>errs.push(e.message));
