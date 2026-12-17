@@ -1491,6 +1491,10 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       g.startLevel('b3'); if(Object.keys(ITEM.act).length||ball.shield) bad.push('items carried into a retry');
       for(const k in BOSSRUN) delete BOSSRUN[k]; g.startLevel('s34'); tick(30); ITEM.act.star=4; clearStage(); g.startLevel('b3'); if(LV.id!=='b3r'||ITEM.act.star!==4) bad.push('items from 3-4 did not carry into the boss run');
       g.startLevel('s33'); if(ITEM.act.star) bad.push('items carried into an unrelated stage');
+      // 보스가 쓰러지는 연출: 바로 사라지지 않고, 구한 동료는 터지는 순간 나온다. 판은 그대로 끝난다
+      window.__qaDirectBoss=1; g.startLevel('b3'); tick(120); const nf=friends.length; bossDefeat(MECH.boss,'chewy'); const D=MECH.boss.die;
+      if(!D) bad.push('boss defeat has no dying animation'); else { if(friends.length!==nf) bad.push('rescued friend appeared before the boss burst');
+        tick(60); if(friends.length!==nf) bad.push('rescued friend appeared too early'); tick(60); if(!D.popped||friends.length!==nf+1) bad.push('boss did not burst or friend missing: '+D.popped+' '+(friends.length-nf)); }
       return bad; });
     R.fail.push(...flow); await pg2.close();
   }
