@@ -506,6 +506,40 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...rescue);
+  // Expiry during either capture transition must finish one respawn before changing companions.
+  const captureRetry=await pg.evaluate(()=>{
+    const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };
+    for(const phase of ['caught','freed']){
+      startLevel('s34'); setComp('sparkle',false); toShell(LV.M.trap+1,5); ticks(1);
+      const c=MECH.captured;
+      if(c?.ph!=='caught'){ bad.push('capture retry setup failed'); continue; }
+      if(phase==='freed'){
+        ticks(234);
+        if(c.ph!=='rescue'){ bad.push('capture retry rescue setup failed'); continue; }
+        shatter(c.cage,c.x,c.cage.y,0,-150);
+      }
+      // Isolate the scene transition from incidental pickups near the helper spawn.
+      pickups.length=0;
+      // Let the real clock expire just before the timed scene transition.
+      TL.start=T-TIME_LIMIT.s34+(phase==='caught'?1.65:0.2);
+      let sawDeath=false, interrupted=false;
+      for(let i=0;i<600;i++){
+        ticks(1);
+        if(state==='respawn'){
+          sawDeath=true;
+          if((phase==='caught'&&c.ph!=='caught')||(phase==='freed'&&!MECH.captured)) interrupted=true;
+        }
+        if(sawDeath&&state==='shell'&&(phase==='caught'?c.ph==='rescue':!MECH.captured)) break;
+      }
+      if(!sawDeath||interrupted||GSX.resp!==1||PLOG_CUR.falls!==1||state!=='shell'||respawn||tlLeft()<TIME_LIMIT.s34-2)
+        bad.push('3-4 '+phase+' interrupted or duplicated timeout respawn');
+      const target=phase==='caught'?c.x-650:c.x, size=phase==='caught'?10:c.keep, companion=phase==='caught'?c.helper:c.prev;
+      if(Math.abs(ball.x-target)>20||ball.size!==size||COMPID!==companion)
+        bad.push('3-4 '+phase+' lost capture transition after timeout');
+    }
+    return bad;
+  });
+  R.fail.push(...captureRetry);
   // 22. Exercise cancellation only. Never activate the erase button.
   const resetMenu=await pg.evaluate(()=>{
     const bad=[], el=id=>document.getElementById(id), before=localStorage.getItem('wakppu.prog');
