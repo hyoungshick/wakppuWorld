@@ -227,7 +227,7 @@ function applyLang(){ document.documentElement.lang=LANG; document.title=tr('tit
   for(const id of ['bLang','bLang1']){ const b=document.getElementById(id); if(b) b.querySelector('span').textContent=tr('lang'); }
   if(typeof showBest==='function') showBest(); if(typeof fitCard==='function'){ fitCard('tcard'); if(paused) fitCard('pcard'); } }
 function syncSet(){ for(const id of ['bSnd','bVib','bFull']){ const o=document.getElementById(id), c=document.getElementById('s_'+id); if(o&&c){ c.setAttribute('aria-pressed',o.getAttribute('aria-pressed')||'true'); c.querySelector('span').textContent=o.querySelector('span').textContent; } } }
-function toggleLang(){ LANG=LANG==='en'?'ko':'en'; try{ localStorage.setItem('wakppu.lang',LANG); }catch(_){ } applyLang(); }
+function toggleLang(){ LANG=LANG==='en'?'ko':'en'; LANG_SAVED=true; try{ localStorage.setItem('wakppu.lang',LANG); }catch(_){ } applyLang(); }
 // ───────── 기본 도구
 const TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
@@ -606,6 +606,7 @@ function resetPlayer(){
 
 // ───────── 소리
 let AC=null, master=null, sfx=null, mus=null, noiseBuf=null, sndOn=true, vibOn=true;
+try{ sndOn=localStorage.getItem('wakppu.snd')!=='0'; vibOn=localStorage.getItem('wakppu.vib')!=='0'; }catch(_){ }
 const BPM=126, S16=60/BPM/4, BEAT=S16*4; let beat0=0, nextT=0, stepIdx=0, pressOsc=null;
 const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51,1567.98,1760];
 function audioInit(){
@@ -1193,8 +1194,9 @@ for(const ev of ['pointerup','touchend','click']) window.addEventListener(ev,()=
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(!titleOn&&!stage.cleared) setPause(true); if(AC)AC.suspend().catch(()=>{}); } else if(AC&&!paused) AC.resume().catch(()=>{}); });
 const bSnd=document.getElementById('bSnd'), bVib=document.getElementById('bVib');
-bSnd.onclick=()=>{ sndOn=!sndOn; bSnd.setAttribute('aria-pressed',sndOn); bSnd.querySelector('span').textContent=tr(sndOn?'sndOn':'sndOff'); audioInit(); if(master)master.gain.value=sndOn?0.9:0; };
-bVib.onclick=()=>{ vibOn=!vibOn; bVib.setAttribute('aria-pressed',vibOn); bVib.querySelector('span').textContent=tr(vibOn?'vibOn':'vibOff'); if(vibOn){ if(navigator.vibrate)vib(20); else showNote(tr('novib')); } };
+bSnd.setAttribute('aria-pressed',sndOn); bVib.setAttribute('aria-pressed',vibOn);
+bSnd.onclick=()=>{ sndOn=!sndOn; try{ localStorage.setItem('wakppu.snd',sndOn?'1':'0'); }catch(_){ } bSnd.setAttribute('aria-pressed',sndOn); bSnd.querySelector('span').textContent=tr(sndOn?'sndOn':'sndOff'); audioInit(); if(master)master.gain.value=sndOn?0.9:0; };
+bVib.onclick=()=>{ vibOn=!vibOn; try{ localStorage.setItem('wakppu.vib',vibOn?'1':'0'); }catch(_){ } bVib.setAttribute('aria-pressed',vibOn); bVib.querySelector('span').textContent=tr(vibOn?'vibOn':'vibOff'); if(vibOn){ if(navigator.vibrate)vib(20); else showNote(tr('novib')); } };
 document.getElementById('bRefill').onclick=()=>{ for(const o of waxes){ if(!o.alive){o.alive=true;o.hp=o.maxHp;o.cr=[];o.falling=false;o.vy=0;o.pop=0.2;o.x=o.x0;if(o.float)o.y=o.y0;if(o.type==='plate')setPlateLock(o,1);} } for(const p of pickups) if(!p.alive&&!p.free){p.alive=true;p.x=p.home[0];} showNote(tr('refilled'),1500); };
 function canReturnToSpring(){
   return !titleOn&&!stage.cleared&&(state==='shell'||state==='flesh');
