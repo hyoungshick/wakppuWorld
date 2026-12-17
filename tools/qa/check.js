@@ -1399,6 +1399,25 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...languageStart);
+  // The first story can finish automatically after the player leaves the window.
+  for(const mode of ['active','hidden','blur']){
+    await boot.goto(URL+'&intro='+mode);
+    const introPause=await boot.evaluate(mode=>{
+      PROG.st={}; delete PROG.seen.open; LANG_SAVED=true;
+      document.getElementById('bS11').click();
+      if(!BOOK.on||BOOK.kind!=='intro') return ['intro did not start'];
+      Object.defineProperty(document,'hidden',{value:mode==='hidden'});
+      Object.defineProperty(document,'hasFocus',{value:()=>mode!=='blur'});
+      if(mode==='hidden') document.dispatchEvent(new Event('visibilitychange'));
+      if(mode==='blur') window.dispatchEvent(new Event('blur'));
+      bookPage(BOOK.pages.length);
+      if(BOOK.on||titleOn||LV.id!=='s11'||paused!==(mode!=='active')||pauseEl.hidden===paused)
+        return ['wrong pause state after intro '+mode];
+      if(paused) document.getElementById('bResume').click();
+      return paused||LV.id!=='s11'?['cannot resume after intro '+mode]:[];
+    },mode);
+    R.fail.push(...introPause);
+  }
   await boot.close();
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();
