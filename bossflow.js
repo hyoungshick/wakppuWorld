@@ -26,7 +26,7 @@ drawSpring=(function(_d){ return function(s){ _d(s); if(!LV||!LV.boss||state!=='
   ctx.save(); const g=ctx.createLinearGradient(0,y-420,0,y); g.addColorStop(0,'rgba(255,226,150,0)'); g.addColorStop(1,'rgba(255,226,150,'+(0.35+0.25*p)+')'); ctx.fillStyle=g; ctx.fillRect(s.x-48,y-420,96,420);
   ctx.strokeStyle='rgba(255,190,90,'+(0.5+0.4*p)+')'; ctx.lineWidth=4; ctx.setLineDash([10,8]); ctx.lineDashOffset=-T*30; ctx.beginPath(); ctx.ellipse(s.x,y,70+6*p,20+2*p,0,0,TAU); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }; })(drawSpring);
 // 표시: 샘 위에 통통 튀는 화살표와 이름표. 샘이 화면 밖이면 그쪽 가장자리에 화살표를 띄운다
-drawMechScreen=(function(_d){ return function(){ _d.apply(this,arguments); if(BSG.k<0.02||!BSG.s) return; const s=BSG.s, y=springY(s);
+drawMechScreen=(function(_d){ return function(){ _d.apply(this,arguments); if(titleOn||BSG.k<0.02||!BSG.s) return; const s=BSG.s, y=springY(s);
   const p=w2s(s.x,y-150-Math.abs(Math.sin(T*3.2))*14), m=34, off=p[0]<m?-1:p[0]>W-m?1:0, x=clamp(p[0],m,W-m), yy=clamp(p[1],70,H-60);
   ctx.save(); ctx.setTransform(DPR,0,0,DPR,0,0); ctx.globalAlpha*=BSG.k; const label=tr('bossSpring');
   ctx.font='800 14px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; const tw=ctx.measureText(label).width+22;
@@ -50,6 +50,6 @@ function carryFits(from,id){ const bid=bossOfLevel(id); if(!bid) return false; i
 clearStage=(function(_c){ return function(){ if(LV&&!stage.cleared){ const act={}; for(const k in ITEM.act) if(ITEM.act[k]>0.3) act[k]=ITEM.act[k];
     ITEM_CARRY=(Object.keys(act).length||ball.shield)?{from:LV.id,act,shield:!!ball.shield}:null; }
   return _c.apply(this,arguments); }; })(clearStage);
-loadLevel=(function(_l){ return function(id){ const C=ITEM_CARRY; ITEM_CARRY=null; const r=_l.apply(this,arguments);
+loadLevel=(function(_l){ return function(id){ const C=ITEM_CARRY; ITEM_CARRY=null; BSG.k=0; BSG.s=null; const r=_l.apply(this,arguments);
   if(C&&carryFits(C.from,id)){ for(const k in C.act) ITEM.act[k]=C.act[k]; if(C.shield) ball.shield=true; if(typeof bubble==='function') bubble(tr('itemKeep'),1.6); }
   return r; }; })(loadLevel);
