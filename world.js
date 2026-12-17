@@ -171,7 +171,9 @@ function stepDrips(dt){ const bp=beatNow();
   for(let i=MECH.hot.length-1;i>=0;i--){ const h=MECH.hot[i]; h.life-=dt; h.vy+=G*0.75*dt; h.y+=h.vy*dt;
     const gy=gY(h.x); let gone=h.life<=0;
     if(h.y>gy-4){ gone=true; splats.push({x:h.x,w:rnd(14,20),col:'rgba(255,170,80,.85)',life:1.6}); noise(AC?AC.currentTime:0,0.08,'highpass',3000,0.8,0.1); puff(h.x,gy,4,'rgba(255,240,220,.8)',80,0.4,4,-60); }
-    if(state==='shell'){ const dx=ball.x-h.x, dy=ball.y-h.y; if(dx*dx+dy*dy<(ball.r+h.r)**2&&ball.inv<=0){ gone=true; melt(); } }
+    if(state==='shell'){ const dx=ball.x-h.x, dy=ball.y-h.y; if(dx*dx+dy*dy<(ball.r+h.r)**2&&!damageImmune(ball)){
+        gone=true; // 뜨거운 촛농도 무적·클리어·비눗방울 코팅 규칙을 따른다. 보호막이 없을 때만 녹인다.
+        if(ball.shield) hurtShell(Math.sign(dx)||1,h.x,h.y); else melt(); } }
     else if(state==='flesh'){ for(const q of drops){ const dx=q.x-h.x, dy=q.y-h.y; if(dx*dx+dy*dy<(q.r+h.r)**2){ gone=true; window.LASTHIT={k:'drip',t:T}; hurtFlesh(q,Math.sign(dx)||1); break; } } }
     if(gone) MECH.hot.splice(i,1); } }
 // 뜨거운 촛농에 맞으면 껍질이 녹아 속살이 된다

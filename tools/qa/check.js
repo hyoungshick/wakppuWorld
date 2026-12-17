@@ -1010,6 +1010,77 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...victoryDamage);
+  // Hot wax must honor immunity and the one-use bubble coat just like other hits.
+  const dripDamage=await pg.evaluate(()=>{
+    const bad=[], modes=['normal','inv','star','shield','starShield','win','winShield','expired','expiredShield','shieldTwice','fleshStar','fleshNormal','fleshWin'];
+    // Run the actual dripper's projectile emission and collision, both isolated and inside full physics ticks.
+    const ids=[]; for(const id of Object.keys(LEVELS)){ startLevel(id); if(MECH.drips.length) ids.push(id); }
+    if(ids.length<7) bad.push('dripper stage coverage shrank: '+ids.join(','));
+    for(const id of ids) for(const suite of ['collision','physics']) for(const mode of modes){
+      startLevel(id); const o=MECH.drips[0]; setComp('chewy'); toShell(o.x+250,5);
+      const emit=()=>{
+        MECH.hot.length=0;
+        o.lastB=Math.floor(beatNow()/o.every+o.bph)===1?2:1;
+        stepDrips(STEP);
+        const h=MECH.hot.find(h=>h.x===o.x);
+        // Let the projectile leave its source so it cannot be confused with a direct enemy collision.
+        for(let i=0;i<18;i++) stepDrips(STEP);
+        return MECH.hot.includes(h)?h:null;
+      };
+      const tick=()=>{ if(suite==='collision') stepDrips(STEP); else step(STEP); };
+      const tag=id+' '+suite+' '+mode;
+      let h=emit(); if(!h){ bad.push(tag+' emission failed'); continue; }
+      if(mode.startsWith('flesh')){
+        ball.x=h.x; ball.y=h.y+14; burstShell(false);
+        const q=drops[0]; Object.assign(q,{x:h.x+2,y:h.y+8,inv:0}); const m=q.m;
+        if(mode==='fleshStar') giveItem(q.x,q.y,'star');
+        if(mode==='fleshWin') clearStage();
+        tick();
+        if(mode==='fleshNormal'?state!=='respawn':state!=='flesh'||q.m!==m||BPLOG.hurtsAll) bad.push(tag+' wrong jelly damage');
+        continue;
+      }
+      const place=()=>Object.assign(ball,{x:h.x+2,y:h.y+16,vx:0,vy:0});
+      place(); ball.inv=0;
+      const shield=['shield','starShield','shieldTwice','winShield','expiredShield'].includes(mode);
+      if(shield) giveItem(ball.x,ball.y,'shield');
+      if(['star','starShield','expired','expiredShield'].includes(mode)) giveItem(ball.x,ball.y,'star');
+      if(mode==='inv') ball.inv=.2;
+      if(mode.startsWith('win')) clearStage();
+      if(mode.startsWith('expired')){ stepItems(ITEMDEF.star.t+STEP); ball.inv=0; }
+      const protect=!['normal','expired'].includes(mode), spend=['shield','shieldTwice','expiredShield'].includes(mode);
+      tick();
+      if(state!==(protect?'shell':'flesh')||(protect&&ball.cracks!==0)||ball.shield!==(shield&&!spend)||(spend&&ball.inv<.5)||(!spend&&protect&&BPLOG.hurtsAll))
+        bad.push(tag+' wrong shell/shield damage: '+state+' shield='+ball.shield+' inv='+ball.inv);
+      if(mode==='shieldTwice'&&state==='shell'){
+        // A new drop during the post-shield invulnerability cannot melt the shell; after it ends, the original lethal effect returns.
+        h=emit(); if(!h){ bad.push(tag+' second emission failed'); continue; }
+        place(); tick(); if(state!=='shell') bad.push(tag+' melted during shield recovery');
+        if(state==='shell'){
+          if(!MECH.hot.includes(h)) h=emit();
+          if(!h){ bad.push(tag+' third emission failed'); continue; }
+          place(); ball.inv=0; tick(); if(state!=='flesh') bad.push(tag+' unprotected hit did not melt shell');
+        }
+      }
+    }
+    // Actual stage position, item box pickup, and natural beat-driven projectile travel (no forced contact).
+    for(const shield of [false,true]){
+      startLevel('s22'); setComp('chewy');
+      const o=MECH.drips.find(o=>Math.abs(gY(o.x-80)-gY(o.x+80))<1);
+      const box=waxes.find(o=>o.type==='ibox'&&o.alive);
+      if(!o||!box){ bad.push('natural drip setup failed'); continue; }
+      toShell(o.x,5); Object.assign(ball,{x:o.x,y:gY(o.x)-ball.r-1,vx:0,vy:0,inv:0,gT:0,on:true});
+      if(shield){ box.ik='shield'; openItemBox(box,0); }
+      let emitted=false;
+      for(let i=0;i<360;i++){
+        step(STEP); if(MECH.hot.some(h=>h.x===o.x)) emitted=true;
+        if(state!=='shell'||(shield&&!ball.shield)) break;
+      }
+      if(!emitted||(shield?(state!=='shell'||ball.shield||ball.cracks||ball.inv<.5):state!=='flesh'))
+        bad.push('natural drip '+(shield?'shield':'unprotected')+' did not react correctly');
+    }
+    startLevel('s12'); return bad;
+  });
+  R.fail.push(...dripDamage);
   // Boss aim previews must agree with the actual hit at the same point and speed.
   const bossContacts=await pg.evaluate(()=>{
     const bad=[];
