@@ -1236,6 +1236,39 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...clockEdges);
+  // Holding B across blur must not dismiss auto-pause. A held Start must not undo its own pause.
+  const padBlur=await pg.evaluate(async()=>{
+    const bad=[], frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    const pad={index:0,connected:true,axes:[0,0],buttons:[]};
+    const original=Object.getOwnPropertyDescriptor(navigator,'getGamepads');
+    try{
+      Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+      for(const button of [1,9]){
+        __g.startLevel('s12');
+        await frame();
+        pad.buttons[button]={pressed:true};
+        await frame();
+        if(paused!==(button===9)) bad.push('unexpected pause before blur '+button);
+        window.dispatchEvent(new Event('blur'));
+        await frame();
+        if(!paused) bad.push('held pad button resumed on blur '+button);
+        pad.buttons[button].pressed=false;
+        await frame();
+        if(!paused) bad.push('pad release resumed after blur '+button);
+        pad.buttons[button].pressed=true;
+        await frame();
+        if(paused) bad.push('fresh pad press failed to resume '+button);
+        pad.buttons[button].pressed=false;
+        await frame();
+      }
+    } finally {
+      if(original) Object.defineProperty(navigator,'getGamepads',original);
+      else delete navigator.getGamepads;
+      GP.pad=null; setPause(false);
+    }
+    return bad;
+  });
+  R.fail.push(...padBlur);
   // 39. Start fresh documents in actual script order. Changing just the hash would reuse the page.
   const boot=await b.newPage({viewport:{width:844,height:390}});
   boot.on('pageerror',e=>errs.push(e.message));
