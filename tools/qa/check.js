@@ -1093,6 +1093,56 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...padCancel);
+  // Keycap stairs must distinguish genuine release from interrupted input.
+  const keycapCancel=await pg.evaluate(()=>{
+    const bad=[], tick=n=>{ for(let i=0;i<n;i++) __g.step(STEP); };
+    // First isolate the keycap impulse, then run complete physics ticks on all three stages with keycaps.
+    for(const suite of ['isolated','s51','s52','s53']) for(const skin of ['shell','flesh']) for(const mode of ['release','cancel','lostpointercapture','pause','blur','padRelease','padCancel','padLost','keyRelease','keyCancel','newPress','foreignCancel','drag','retry']){
+      startLevel(suite==='isolated'?'s51':suite); const k=MECH.keys[0]; toShell(k.x,5,k.rock.y);
+      if(skin==='flesh') burstShell(false);
+      const b=skin==='shell'?ball:drops[0];
+      const settle=()=>{ Object.assign(b,{x:k.x,y:k.rock.y-b.r,vx:0,vy:0,on:true,gT:0}); };
+      settle(); cam.x=k.x; cam.y=b.y; cam.z=1;
+      const [sx,sy]=w2s(k.x,k.rock.y+55);
+      const pe=(type,id=5,x=sx)=>cv.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:sy,bubbles:true}));
+      const pad=mode.startsWith('pad'), key=mode.startsWith('key'), held={x:1,y:-1,a:true};
+      const ke=(type,k,code)=>window.dispatchEvent(new KeyboardEvent(type,{key:k,code,bubbles:true}));
+      if(key){ AIM.tilt=-1; ke('keydown','ArrowUp','ArrowUp'); ke('keydown',' ','Space'); gpGame(gpRead(),{a:true},STEP); }
+      else if(pad){ AIM.tilt=-1; gpGame(held,{a:true},STEP); }
+      else pe('pointerdown');
+      for(let i=0;i<60;i++){ settle(); if(pad) gpGame(held,{},STEP); if(key) gpGame(gpRead(),{},STEP); tick(1); }
+      const tag=suite+' '+skin+' '+mode;
+      if(!press||k.stepN!==4||state!==skin){ bad.push(tag+' keycap setup failed'); continue; }
+      settle();
+      if(mode==='release'){ pe('pointerup'); pe('lostpointercapture'); }
+      if(mode==='cancel'||mode==='retry'){ pe('pointercancel'); pe('pointerup'); }
+      if(mode==='lostpointercapture'){ pe('lostpointercapture'); pe('pointerup'); }
+      if(mode==='pause'){ setPause(true); setPause(false); pe('pointerup'); }
+      if(mode==='blur'){ window.dispatchEvent(new Event('blur')); setPause(false); pe('pointerup'); }
+      if(mode==='padRelease') gpGame({x:1,y:-1,a:false},{},STEP);
+      if(mode==='padCancel'){ gpGame(held,{b:true},STEP); gpGame({a:false},{},STEP); }
+      if(mode==='padLost'){ GP.pad={index:42}; GP.padA=true; onPadLost(42); setPause(false); gpGame({a:false},{},STEP); }
+      if(mode==='keyRelease'){ ke('keyup',' ','Space'); gpGame(gpRead(),{},STEP); ke('keyup','ArrowUp','ArrowUp'); }
+      if(mode==='keyCancel'){ ke('keydown','Backspace','Backspace'); gpGame(gpRead(),{b:true},STEP); ke('keyup',' ','Space'); ke('keyup','Backspace','Backspace'); ke('keyup','ArrowUp','ArrowUp'); gpGame(gpRead(),{},STEP); }
+      if(mode==='newPress'){ pe('pointercancel'); pe('pointerdown',6,sx+200); }
+      if(mode==='foreignCancel'){ pe('pointercancel',6); pe('pointerup'); }
+      if(mode==='drag'){ pe('pointermove',5,sx+200); press.wx=s2wx(press.sx); }
+      const normal=['release','padRelease','keyRelease','foreignCancel','drag'].includes(mode);
+      const vy=b.vy;
+      if(suite==='isolated') stepKeys(STEP); else tick(1);
+      const wrong=normal?b.vy>=-800:(suite==='isolated'?b.vy!==vy:b.vy<-800);
+      if(k.stepN!==0||wrong) bad.push(tag+' keycap '+(normal?'did not launch':'launched on cancellation')+' ('+Math.round(b.vy)+')');
+      if(mode==='retry'){ // The very same cap must accept the next intentional release.
+        settle(); pe('pointerdown');
+        for(let i=0;i<60;i++){ settle(); tick(1); }
+        settle(); pe('pointerup'); tick(1);
+        if(k.stepN!==0||b.vy>=-800) bad.push(tag+' next release failed');
+      }
+      cancelPress(); GP.held=false;
+    }
+    startLevel('s12'); return bad;
+  });
+  R.fail.push(...keycapCancel);
   // 35. Aim assist must not pull other friends into a box that only Torr can break.
   const vaultApproach=await pg.evaluate(()=>{
     const bad=[];

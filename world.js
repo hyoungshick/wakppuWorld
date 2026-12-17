@@ -239,9 +239,11 @@ function stepCandles(dt){ const f=focus(); const alive=state==='shell'||state===
 // ───────── 키캡 발판: 누르면 한 칸씩 딸깍 들어가고, 떼면 튀어 올라 위에 있는 것을 쏘아 올린다
 function keycap(x,w,h,col){ const top=gY(x)-h; const r={x:x-w/2,y:top,w,h:h+60,key:true,col:col||pick(['#fbf7ff','#f3eefe','#fff6fb'])}; rocks.push(r); const k={x,w,h,rock:r,top,dep:0,stepN:0,pop:0}; MECH.keys.push(k); return k; }
 function stepKeys(dt){ for(const k of MECH.keys){ const held=press&&Math.abs(press.wx-k.x)<k.w/2+12;
-    if(held){ const n=Math.min(4,1+Math.floor(press.hold/0.16)); if(n!==k.stepN){ k.stepN=n; clickSnd(n); vib(8); } }
-    else if(k.stepN>0){ const on=state==='shell'&&Math.abs(ball.x-k.x)<k.w/2+ball.r*0.6&&ball.y+ball.r<k.rock.y+14;
-      const dq=on?null:(state==='flesh'?drops.find(q=>Math.abs(q.x-k.x)<k.w/2+q.r*0.5&&q.y+q.r<k.rock.y+14):null);
+    if(held){ k.heldPress=press; const n=Math.min(4,1+Math.floor(press.hold/0.16)); if(n!==k.stepN){ k.stepN=n; clickSnd(n); vib(8); } }
+    else if(k.stepN>0){ // 같은 입력을 옮기거나 실제로 뗐을 때만 발사한다. 취소/화면 전환은 제외한다.
+      const released=k.heldPress===press||k.heldPress?.released; k.heldPress=null;
+      const on=released&&state==='shell'&&Math.abs(ball.x-k.x)<k.w/2+ball.r*0.6&&ball.y+ball.r<k.rock.y+14;
+      const dq=on?null:(released&&state==='flesh'?drops.find(q=>Math.abs(q.x-k.x)<k.w/2+q.r*0.5&&q.y+q.r<k.rock.y+14):null);
       const pw=560+k.stepN*150; if(on){ ball.vy=-pw*SKIN.kick; ball.vx+=ball.vx>0?60:-30; ball.launchT=1.1; } if(dq){ dq.vy=-pw*0.9; }
       k.stepN=0; k.pop=1; clickSnd(0); sndPong(0.8); if(on||dq){ bursts.push({x:k.x,y:k.rock.y,t:0,r:60,ring:true}); vib([10,10,18]); } }
     const lt=leftTop(k.x-k.w/2-14), full=Math.max(0,lt+2-k.top), tgt=full*k.stepN/4; k.dep+=(tgt-k.dep)*Math.min(1,dt*(k.stepN?22:30)); k.pop*=Math.exp(-6*dt); k.rock.y=k.top+k.dep; } }
