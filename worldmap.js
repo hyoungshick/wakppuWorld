@@ -13,6 +13,37 @@ const WM={n:[],t:0};
 #map #mPath .nd2.boss{width:clamp(60px,15.5vh,84px);height:clamp(60px,15.5vh,84px)}
 #map #mPath .nd2.cur{animation:none;box-shadow:0 0 0 5px rgba(255,200,90,.75),0 6px 0 rgba(150,120,90,.25)}
 #map #mPath .nd2 .st i{width:7px;height:7px}
+/* Compact controls must not cover the stage buttons or one another. */
+@media(max-width:700px){
+  #map #mComps{gap:6px;padding:6px 8px;box-sizing:border-box}
+  #map #mComps .cps{gap:4px;flex:none}
+  #map #mComps .cp{width:42px;height:42px}
+  #map #mComps .cp svg{width:36px;height:36px}
+  #map #mComps .cpc{gap:6px;max-width:none}
+  #map #mComps .cpc>svg{width:48px;height:48px;flex:none}
+  #map #mComps .cpc .tx{overflow-wrap:anywhere}
+}
+@media(max-width:600px){
+  #map #mPath .nd2 .nm{max-width:calc(18.5vw - 8px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis}
+  #map #mComps{flex-direction:column;align-items:center;gap:4px;padding:4px 8px}
+  #map #mComps .cpc{max-width:100%}
+  #map #mComps .cpc .tx{font-size:11px;line-height:1.2}
+  #map #mComps .cpc b{font-size:14px}
+}
+@media(max-width:600px) and (max-height:350px){
+  #map #mComps .cpc>svg,#map #mComps .cpc .ttl,#map #mComps .cpc .ttl+br,#map #mComps .cpc .ln{display:none}
+  #map #mComps .cpc .sk{margin-top:0}
+  #map #mPath .nd2 .nm{top:calc(100% + 2px);font-size:10px;line-height:1.1;padding:2px 4px}
+}
+@media(max-width:440px){
+  #map #mTop{top:calc(62px + env(safe-area-inset-top));right:auto;width:max-content;gap:8px}
+  #map #mTop .wt{width:38px;height:38px;flex:none}
+  #map #mName{top:calc(116px + env(safe-area-inset-top));margin-top:0;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+  #map #mBonus{top:calc(106px + env(safe-area-inset-top))}
+  #map #mPath .nd2{width:min(14vw,68px);height:min(14vw,68px)}
+  #map #mPath .nd2.boss{width:min(17vw,84px);height:min(17vw,84px)}
+}
+
 `; document.head.appendChild(st); }
 function wmPos(i,w){ return [W*(0.13+0.185*i), H*(0.44+0.06*Math.sin(i*1.7+w*1.3)+(i===4?-0.02:0))]; }
 function wmLayout(){ WM.n=[]; let i=0; for(const b of document.querySelectorAll('#mPath .nd2')){ const p=wmPos(i,MAPW); b.style.left=p[0]+'px'; b.style.top=p[1]+'px'; WM.n.push({id:b.dataset.id,x:p[0],y:p[1],lk:b.classList.contains('lk'),cur:b.classList.contains('cur'),boss:b.classList.contains('boss'),done:!!(stBits(b.dataset.id)&1)}); i++; } }

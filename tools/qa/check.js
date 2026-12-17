@@ -1822,6 +1822,78 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   }));
   await prefs.close();
+  // Map controls must remain reachable with a long bonus score and all companions unlocked.
+  for(const [width,height] of [[844,390],[640,360],[568,320],[480,320],[390,844],[360,640],[320,568]]){
+    const mp=await b.newPage({viewport:{width,height},reducedMotion:'reduce',hasTouch:true});
+    mp.on('pageerror',e=>errs.push(e.message));
+    await mp.addInitScript(()=>{ window.__qaMapRAF=window.requestAnimationFrame.bind(window); window.requestAnimationFrame=()=>0; });
+    await mp.goto(URL+'&mapTargets=1');
+    const layout=await mp.evaluate(()=>{
+      const bad=[], label=e=>e.id||e.dataset.w||e.dataset.id||e.dataset.c||e.tagName;
+      PROG.comps=[...COMP_ORDER]; PROG.sel='rainbow';
+      for(const id of ORDER.flat()) PROG.st[id]={b:7,t:30};
+      for(let w=1;w<=5;w++) PROG.bonus[w]=80;
+      for(const lang of ['en','ko']){
+        LANG=lang;
+        for(let w=1;w<=5;w++) for(const comp of COMP_ORDER){
+          PROG.sel=comp; openMap(w);
+          for(const e of document.querySelectorAll('#map button')){
+            if(!e.getClientRects().length) continue;
+            const r=e.getBoundingClientRect();
+            for(const [dx,dy] of [[0,0],[.3,0],[-.3,0],[0,.3],[0,-.3]]){
+              const x=r.left+r.width*(.5+dx),y=r.top+r.height*(.5+dy);
+              const hit=document.elementFromPoint(x,y)?.closest('button');
+              if(hit!==e){ bad.push(lang+' world '+w+' '+comp+' '+label(e)+' hit '+(hit?label(hit):'overlay')); break; }
+            }
+          }
+          for(const labelEl of document.querySelectorAll('#map .nd2 .nm')){
+            const r=labelEl.getBoundingClientRect();
+            if(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')!==labelEl.parentElement)
+              bad.push(lang+' world '+w+' '+comp+' stage name obscured '+label(labelEl.parentElement));
+          }
+        }
+      }
+      LANG='en'; openMap(5);
+      return bad;
+    });
+    const size=width+'x'+height;
+    R.fail.push(...layout.map(msg=>'map target '+size+' '+msg));
+    // Use actual screen coordinates rather than DOM .click(), which bypasses overlap.
+    const tap=async selector=>{ const r=await mp.locator(selector).boundingBox(); await mp.touchscreen.tap(r.x+r.width/2,r.y+r.height/2); };
+    await tap('#mTop [data-w="1"]');
+    if(!await mp.evaluate(()=>MAPW===1&&titleOn&&!document.getElementById('map').hidden))
+      R.fail.push('map world tab activated another control '+size);
+    await mp.evaluate(()=>openMap(1));
+    await tap('#mPath [data-id="s11"]');
+    if(await mp.evaluate(()=>document.getElementById('mCard').hidden))
+      R.fail.push('map stage touch did not open card '+size);
+    else {
+      // A touch on the backdrop over another control should close the card, not activate that control.
+      const backdrop=await mp.evaluate(()=>{
+        const r=document.getElementById('mBonus').getBoundingClientRect();
+        return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===document.getElementById('mCard');
+      });
+      await tap('#mBonus');
+      if(!await mp.evaluate(()=>titleOn&&!document.getElementById('map').hidden))
+        R.fail.push('bonus activated behind stage card '+size);
+      if(backdrop&&!await mp.evaluate(()=>document.getElementById('mCard').hidden))
+        R.fail.push('stage card backdrop did not dismiss '+size);
+    }
+    await mp.evaluate(()=>openMap(1));
+    await tap('#mBonus');
+    if(!await mp.evaluate(()=>!titleOn&&LV.id==='x1'))
+      R.fail.push('bonus button unreachable '+size);
+    await mp.evaluate(()=>openMap(1));
+    await tap('#mPath [data-id="s11"]');
+    if(!await mp.evaluate(()=>document.getElementById('mCard').hidden)){
+      // Let the actual map transition animate; the game loop itself was disabled above.
+      await mp.evaluate(()=>{ window.requestAnimationFrame=window.__qaMapRAF; });
+      await tap('#mCard .go'); await mp.waitForTimeout(900);
+      if(!await mp.evaluate(()=>!titleOn&&LV.id==='s11'&&document.getElementById('map').hidden))
+        R.fail.push('map card Play did not start stage '+size);
+    }
+    await mp.close();
+  }
   // First-seen tips must not steal pointer input from the pause menu on small screens.
   for(const [width,height] of [[568,320],[640,360],[480,320]]){
     const tips=await b.newPage({viewport:{width,height}});
