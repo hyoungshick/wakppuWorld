@@ -1495,6 +1495,18 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       window.__qaDirectBoss=1; g.startLevel('b3'); tick(120); const nf=friends.length; bossDefeat(MECH.boss,'chewy'); const D=MECH.boss.die;
       if(!D) bad.push('boss defeat has no dying animation'); else { if(friends.length!==nf) bad.push('rescued friend appeared before the boss burst');
         tick(60); if(friends.length!==nf) bad.push('rescued friend appeared too early'); tick(60); if(!D.popped||friends.length!==nf+1) bad.push('boss did not burst or friend missing: '+D.popped+' '+(friends.length-nf)); }
+      // 싸우는 도중 새로 생긴 적만 솟아나는 연출을 받는다(판을 만들 때 둔 적은 아니다)
+      window.__qaDirectBoss=0; g.startLevel('s21'); tick(30); if(waxes.some(o=>o.bornT!=null)) bad.push('level-built foes got a spawn animation');
+      const fz=frost(ball.x+400,{range:0}); if(fz.bornT==null) bad.push('a foe spawned mid-play has no spawn animation'); tick(2);
+      // 동료를 바꾸면 색이 스며들지만, 그리는 동안 빌린 색은 곧바로 돌려놓는다(능력치는 새 동료 그대로)
+      setComp('wakppu'); setComp('torr',true); if(!(MORPH.t<0.5)) bad.push('companion switch has no color morph'); tick(1);
+      if(SKIN!==COMPS.torr) bad.push('companion skin left blended after drawing'); tick(80); if(MORPH.t<0.5) bad.push('companion morph did not finish');
+      // 판의 목표 카드가 떠 있는 채로 지도로 가도 카드가 지도 위에 남지 않는다
+      showGoals('s21',5000); openMap(1); if(goalEl.classList.contains('in')) bad.push('goal card stayed over the map');
+      // 지도에서 판으로: 막이 그 칸으로 닫힌 뒤 판이 시작되고, 막은 곧 걷힌다
+      { const n=[...document.querySelectorAll('#mPath .nd2')].find(b=>!b.classList.contains('lk')); n.click(); const go=document.querySelector('#mCard .go'); go.click();
+        if(document.getElementById('map').hidden) bad.push('map closed before its transition'); await new Promise(r=>setTimeout(r,900));
+        if(!document.getElementById('map').hidden||titleOn) bad.push('map transition did not start the stage'); if([...document.body.children].some(e=>e.style&&e.style.zIndex==='9')) bad.push('map transition overlay left behind'); }
       return bad; });
     R.fail.push(...flow); await pg2.close();
   }

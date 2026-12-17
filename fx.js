@@ -75,3 +75,68 @@ stepMech=(function(_s){ return function(dt){ _s(dt); stepBossDie(dt);
   // 빠르게 구를 때 흙먼지
   const b=ball; if(state==='shell'&&b.on&&Math.abs(b.vx)>760){ FX.dustT-=dt; if(FX.dustT<=0){ FX.dustT=0.045; const dir=Math.sign(b.vx), gy=gY(b.x);
       parts.push({x:b.x-dir*b.r*0.7,y:gy-4,vx:-dir*rnd(60,160),vy:-rnd(40,120),life:0.35,max:0.35,col:'rgba(255,250,240,.75)',size:rnd(5,9)*(0.6+b.r/60),g:-30}); } } }; })(stepMech);
+
+// ════════ 둘째 묶음 ════════
+// 6) 싸우는 도중에 새로 생기는 적(보스가 부르는 졸개, 얼음 병정 등)은 갑자기 나타나지 않고 땅에서 쑥 솟아난다
+// 7) 동료를 바꾸면 몸 색이 한 프레임에 바뀌지 않고, 새 색의 방울이 감돌며 색이 스며들고 머리 위에 동료 표식이 떠오른다
+// 8) 지도에서 판을 고르면 지도가 그 칸으로 다가가며 크림색 막이 그 칸으로 닫히고, 판에서 주인공 자리로 다시 열린다
+
+// ───── 6. 새로 생기는 적
+const BORN={live:false,list:[]};
+startLevel=(function(_s){ return function(){ BORN.live=false; BORN.list.length=0; try{ return _s.apply(this,arguments); } finally { BORN.live=true; } }; })(startLevel);
+addWax=(function(_a){ return function(o){ const r=_a.apply(this,arguments); if(BORN.live&&r&&r.type==='soldier'&&!r.boss&&!r.hero&&!r.capture&&LV&&!titleOn){ r.bornT=T; BORN.list.push(r); } return r; }; })(addWax);
+const fxBack=u=>{ u=clamp(u,0,1)-1; return 1+2.7*u*u*u+1.7*u*u; };
+function bornPaint(o,fn,args){ const a=T-o.bornT; if(!(a>=0&&a<0.45)) return fn.apply(this,args); const u=a/0.45, e=fxBack(u), sy=Math.max(0.02,e), sx=1.3-0.3*Math.min(1,e);
+  const ay=o.float?o.y:o.y+(o.round?o.r:(o.h||0)/2); ctx.save(); ctx.translate(o.x,ay); ctx.scale(o.float?Math.max(0.02,e):sx,sy); ctx.translate(-o.x,-ay); try{ return fn.apply(this,args); } finally { ctx.restore(); } }
+drawWax=(function(_d){ return function(o){ return o&&o.bornT!=null?bornPaint(o,_d,arguments):_d.apply(this,arguments); }; })(drawWax);
+drawFoe=(function(_d){ return function(o){ return o&&o.bornT!=null?bornPaint(o,_d,arguments):_d.apply(this,arguments); }; })(drawFoe);
+function stepBorn(){ for(let i=BORN.list.length-1;i>=0;i--){ const o=BORN.list[i]; BORN.list.splice(i,1); if(!o.alive) continue; const gy=o.float?o.y:gY(o.x), ice=!!o.frost, col=ice?'rgba(225,242,255,.95)':'rgba(255,250,240,.9)';
+    puff(o.x,gy,12,col,220,0.45,7,260); bursts.push({x:o.x,y:gy-10,t:0,r:80,ring:true});
+    for(let k=0;k<8;k++){ const a=Math.PI+k/7*Math.PI; parts.push({x:o.x+Math.cos(a)*24,y:gy-2,vx:Math.cos(a)*rnd(120,220),vy:-rnd(160,300),life:0.45,max:0.45,col:ice?'#d7ecfb':'#e8dcc8',size:rnd(4,7),g:900}); }
+    if(AC&&Math.abs(o.x-focus().x)<1400){ const q=AC.currentTime; tone(q,0.16,'triangle',220,520,0.06); noise(q,0.12,'lowpass',900,0.8,0.06); } } }
+
+// ───── 7. 동료 바꾸기: 색이 스며든다
+const MORPH={t:9,from:null};
+function hexRgb(h){ const m=/^#?([0-9a-f]{6})$/i.exec(h||''); if(!m) return null; const n=parseInt(m[1],16); return [(n>>16)&255,(n>>8)&255,n&255,1]; }
+function anyRgb(c){ if(!c) return null; if(c[0]==='#') return hexRgb(c); const m=/rgba?\(([^)]+)\)/.exec(c); if(!m) return null; const p=m[1].split(',').map(Number); return [p[0],p[1],p[2],p[3]==null?1:p[3]]; }
+function mixHex(a,b,k){ const A=hexRgb(a), B=hexRgb(b); if(!A||!B) return k<0.5?a:b; const v=i=>Math.round(A[i]+(B[i]-A[i])*k); return '#'+((1<<24)|(v(0)<<16)|(v(1)<<8)|v(2)).toString(16).slice(1); }
+function mixCol(a,b,k){ const A=anyRgb(a), B=anyRgb(b); if(!A||!B) return k<0.5?a:b; const v=i=>A[i]+(B[i]-A[i])*k; return 'rgba('+(v(0)|0)+','+(v(1)|0)+','+(v(2)|0)+','+v(3).toFixed(3)+')'; }
+function morphSkin(){ if(MORPH.t>=0.5||!MORPH.from) return null; const a=MORPH.from, b=SKIN, k=fxEase(MORPH.t/0.5);
+  const s=Object.assign({},b,{in:mixHex(a.in,b.in,k),g:b.g.map((c,i)=>mixHex(a.g[i],c,k)),line:mixCol(a.line,b.line,k),crack:mixCol(a.crack,b.crack,k)});
+  if(k<0.5){ s.dots=a.dots; s.beads=a.beads; s.rainbow=a.rainbow; } return s; }
+setComp=(function(_s){ return function(id,fx){ const was=COMPID, old=SKIN; const r=_s.apply(this,arguments);
+  if(fx&&was!==COMPID&&!titleOn){ MORPH.t=0; MORPH.from=old; if(state==='shell') ball.sq=Math.max(ball.sq||0,1.2); } return r; }; })(setComp);
+function withMorph(fn,args){ const m=morphSkin(); if(!m) return fn.apply(this,args); const s=SKIN; SKIN=m; try{ return fn.apply(this,args); } finally { SKIN=s; } }
+drawBall=(function(_d){ return function(){ const r=withMorph(_d,arguments); drawMorphFx(); return r; }; })(drawBall);
+drawDrop=(function(_d){ return function(){ return withMorph(_d,arguments); }; })(drawDrop);
+function drawMorphFx(){ const t=MORPH.t; if(t>=0.9||!MORPH.from) return; const f=focus(), r=state==='shell'?ball.r:24, x=f.x, y=f.y;
+  // 새 색 방울이 몸 둘레를 돌며 안으로 스며든다
+  if(t<0.5){ const u=t/0.5, e=fxEase(u); for(let i=0;i<8;i++){ const a=i/8*TAU+t*12, rad=r*(1.9-1.0*e), px=x+Math.cos(a)*rad, py=y+Math.sin(a)*rad*0.8;
+      ctx.fillStyle=SKIN.in; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2; ctx.globalAlpha=1-u*0.6; ctx.beginPath(); ctx.arc(px,py,5+4*(1-u),0,TAU); ctx.fill(); ctx.stroke(); } ctx.globalAlpha=1; }
+  // 머리 위로 새 동료의 표식이 톡 튀어 오른다
+  if(typeof drawEmblem==='function'){ const u=t/0.9, s=13*fxBack(Math.min(1,u*2.2)), a=u<0.7?1:1-(u-0.7)/0.3; ctx.save(); ctx.globalAlpha=a; drawEmblem(COMPID,x,y-r-26-u*34,Math.max(1,s)); ctx.restore(); } }
+
+// ───── 8. 지도에서 판으로
+const MAPGO={busy:false,node:null};
+document.addEventListener('click',e=>{ const n=e.target.closest&&e.target.closest('#mPath .nd2'); if(n) MAPGO.node=n; },true);
+document.addEventListener('click',e=>{ const go=e.target.closest&&e.target.closest('#mCard .go'); if(!go||window.__qaNoIris) return;
+  const fn=go.onclick; if(typeof fn!=='function') return; e.stopPropagation(); e.preventDefault(); if(MAPGO.busy) return;
+  const m=document.getElementById('map'), card=document.getElementById('mCard'), n=MAPGO.node&&MAPGO.node.isConnected?MAPGO.node:null;
+  const R=n?n.getBoundingClientRect():null, cx=R?R.left+R.width/2:innerWidth/2, cy=R?R.top+R.height/2:innerHeight/2;
+  MAPGO.busy=true; if(card) card.hidden=true; if(AC){ const q=AC.currentTime; tone(q,0.35,'triangle',660,220,0.07); bell(9,q+0.05,0.06); }
+  const ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:9;pointer-events:auto'; document.body.appendChild(ov);
+  if(m){ m.style.transformOrigin=cx+'px '+cy+'px'; m.style.transition='none'; }
+  const R0=Math.hypot(innerWidth,innerHeight)*1.05, D=420, t0=performance.now();
+  // 막은 판이 그려지기 시작한 뒤(두 프레임 뒤)에 걷는다. 그 사이 화면이 깜빡이지 않게
+  const end=go=>{ MAPGO.busy=false; if(m){ m.style.transform=''; m.style.transformOrigin=''; } if(go) requestAnimationFrame(()=>requestAnimationFrame(()=>ov.remove())); else ov.remove(); };
+  const tick=now=>{ const u=Math.min(1,(now-t0)/D), e=u*u*(3-2*u), r=Math.max(0,R0*(1-e));
+    // 다른 화면으로 넘어갔으면 그만둔다
+    if(!m||m.hidden||(card&&!card.hidden)){ end(); return; }
+    m.style.transform='scale('+(1+0.35*e)+')';
+    ov.style.background='radial-gradient(circle at '+cx+'px '+cy+'px, rgba(250,245,236,0) '+Math.max(0,r-22)+'px, rgba(255,196,120,'+(0.5*(1-e)+0.1)+') '+r+'px, rgba(250,245,236,.97) '+(r+1)+'px)';
+    if(u<1){ requestAnimationFrame(tick); return; }
+    end(true); fn.call(go,e); };
+  requestAnimationFrame(tick); },true);
+// 지도에서 넘어온 판은 막이 다 닫힌 상태에서 열린다(곧바로 시작하던 것과 같은 아이리스)
+
+stepMech=(function(_s){ return function(dt){ _s(dt); stepBorn(); if(MORPH.t<9) MORPH.t+=dt; }; })(stepMech);

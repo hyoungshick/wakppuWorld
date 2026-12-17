@@ -86,3 +86,5 @@ function stepPolish(dt){ if(!LV||titleOn||stage.cleared) return; const f=focus()
 // 마을에 들어서면 친구들이 차례로 폴짝 뛰며 반긴다
 openVillage=(function(_ov){ return function(){ _ov(); for(let i=0;i<Math.min(60,VIL.n);i++) VIL.hop[i]=0.35+i*0.035; if(VIL.n>0&&AC){ const q=qt(); [0,4,7].forEach((n,i)=>bell(n,q+i*S16*2,0.1)); } }; })(openVillage);
 toTitle=(function(_tt){ return function(){ goalEl.classList.remove('in'); goalTok++; _tt(); }; })(toTitle);
+// 지도는 배경이 투명해서, 판의 목표 카드가 떠 있는 채로 지도로 가면 카드가 지도 위에 비쳐 보였다
+openMap=(function(_om){ return function(){ goalEl.classList.remove('in'); goalTok++; return _om.apply(this,arguments); }; })(openMap);
