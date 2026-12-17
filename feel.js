@@ -34,7 +34,21 @@ function parOf(L){ return Math.max(20,Math.round(L.len/820/5)*5); }
     const par=parOf(LV), el=stage.cleared?(stage.clearSec||0):T-stage.t0, left=par-el, fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
     const txt=(left>=0?'⚡ ':'')+fmt(Math.max(0,el))+' / '+fmt(par); if(txt!==lastTxt){ lastTxt=txt; c.textContent=txt; }
     c.style.color=left<0?'#a09482':left<10?'#e0605a':'#5d4a40'; c.style.transform=left>=0&&left<10&&((T*2)|0)%2?'scale(1.08)':'none'; }; }
-clearStage=(function(_c){ return function(){ if(LV&&/^s\d\d$/.test(LV.id)&&!stage.cleared){ const sec=T-stage.t0; stage.clearSec=sec; if(sec<=parOf(LV)){ PROG.par=PROG.par||{}; PROG.par[LV.id]=Math.min(PROG.par[LV.id]||1e9,Math.round(sec)); saveProg(); setTimeout(()=>showNote('⚡ '+tr('parGot')+' '+Math.round(sec)+'s',2600),900); } } return _c.apply(this,arguments); }; })(clearStage);
+clearStage=(function(_c){ return function(){
+  if(LV&&/^s\d\d$/.test(LV.id)&&!stage.cleared){
+    const sec=T-stage.t0; stage.clearSec=sec;
+    if(sec<=parOf(LV)){
+      PROG.par=PROG.par||{};
+      PROG.par[LV.id]=Math.min(PROG.par[LV.id]||1e9,Math.round(sec));
+      saveProg();
+      const run=RUN;
+      setTimeout(()=>{
+        if(run===RUN&&!titleOn&&stage.cleared) showNote('⚡ '+tr('parGot')+' '+Math.round(sec)+'s',2600);
+      },900);
+    }
+  }
+  return _c.apply(this,arguments);
+}; })(clearStage);
 
 // ───────── 3. 아이템: 공중에 뜬 '?' 왁스 상자를 깨면 바로 효과가 난다
 const ITEMDEF={

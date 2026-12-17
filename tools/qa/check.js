@@ -1065,6 +1065,13 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   boot.on('pageerror',e=>errs.push(e.message));
   await boot.addInitScript(()=>{
     window.requestAnimationFrame=()=>0;
+    if(location.hash==='#recovery'){
+      localStorage.setItem('wakppu.prog',JSON.stringify({
+        st:{s11:{b:5,t:40},s12:{b:3,t:'old'},b5:{b:-1,t:145}},
+        bonus:{1:12,2:'old'},par:{s12:-1},comps:['sparkle','sparkle'],sel:'torr'
+      }));
+      return;
+    }
     localStorage.setItem('wakppu.prog',JSON.stringify({st:{s11:{b:5,t:40},b5:{b:3,t:145}},hid:'old',par:true,bonus:'old'}));
   });
   const entries=await pg.evaluate(()=>[
@@ -1092,6 +1099,33 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     },id);
     R.fail.push(...errors);
   }
+  await boot.goto(URL+'#recovery');
+  const records=await boot.evaluate(()=>{
+    const bad=[];
+    const timers=[], schedule=window.setTimeout, note=showNote;
+    let notices=0;
+    try{
+      window.setTimeout=(fn,ms,...args)=>{
+        if(ms===900){ timers.push(fn); return 0; }
+        return schedule(fn,ms,...args);
+      };
+      showNote=(msg,...args)=>{ if(String(msg).includes(tr('parGot'))) notices++; else note(msg,...args); };
+      startLevel('s12'); stage.t0=T-15; clearStage();
+      startLevel('x2'); BX.got=8; clearStage();
+      timers.splice(0).forEach(fn=>fn());
+      if(notices) bad.push('late lightning notice after level change');
+      const p=JSON.parse(localStorage.getItem('wakppu.prog'));
+      if(p.st.s11.b!==5||p.st.s11.t!==40||p.st.b5.t!==145||p.st.b5.b||p.ended) bad.push('stamp recovery');
+      if((p.st.s12.b&3)!==3||p.st.s12.t!==15||p.par.s12!==15) bad.push('invalid time blocked new best');
+      if(p.bonus[1]!==12||p.bonus[2]!==8) bad.push('invalid bonus blocked new best');
+      if(p.comps.join(',')!=='wakppu,sparkle'||p.sel!=='wakppu') bad.push('inconsistent character selection');
+      startLevel('s12'); stage.t0=T-25; clearStage();
+      timers.splice(0).forEach(fn=>fn());
+      if(notices!==1||PROG.st.s12.t!==15) bad.push('normal lightning notice or faster best lost');
+    } finally { window.setTimeout=schedule; showNote=note; }
+    return bad;
+  });
+  R.fail.push(...records);
   await boot.close();
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();
