@@ -160,7 +160,11 @@ bookEl.addEventListener('pointerdown',e=>{ if(e.target.classList.contains('skip'
     { const ft=p&&p.quick?0.22:0.4; if(BOOK.t<ft){ ctx.fillStyle='rgba(255,250,244,'+(1-BOOK.t/ft)+')'; ctx.fillRect(0,0,W,H); } } const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.4,W/2,H/2,Math.max(W,H)*0.75); vg.addColorStop(0,'rgba(90,60,90,0)'); vg.addColorStop(1,'rgba(90,60,90,.18)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H); }; }
 
 // ───────── 연결: 처음 시작할 때 시작 이야기, 큰 초 뒤에 엔딩 이야기
-document.getElementById('bS11').onclick=()=>{ audioInit(); const any=Object.keys(PROG.st).length>0; if(any) return openMap(); if(!PROG.seen.open){ PROG.seen.open=1; saveProg(); titleEl.hidden=true; playBook('intro',()=>{ startLevel('s11'); stage.seen.start=1; capQ=[]; stopSpeak(); capEl.style.opacity=0; }); } else startLevel('s11'); };
+document.getElementById('bS11').onclick=()=>{ audioInit(); const any=Object.keys(PROG.st).length>0; if(any) return openMap(); if(!PROG.seen.open){ PROG.seen.open=1; saveProg(); titleEl.hidden=true; playBook('intro',()=>{
+    startLevel('s11'); stage.seen.start=1; capQ=[]; stopSpeak(); capEl.style.opacity=0;
+    // 이야기가 자동으로 끝날 때 창을 떠나 있다면 첫 판의 기록 시간을 멈춘다.
+    if(document.hidden||!document.hasFocus()) setPause(true);
+  }); } else startLevel('s11'); };
 startEnding=function(B){ B.phase='ending'; B.t=0;
   PROG.ended=true; recordBossWin(); saveProg();
   stage.cleared=true; stage.clearT=T; if(press){ press=null; pressStop(); } uiEl.hidden=true; rescueEl.hidden=true; capQ=[]; clearTimeout(capTimer);
