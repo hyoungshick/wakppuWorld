@@ -893,7 +893,7 @@ function drawBossHUD(u,Tp){ const [l,mx]=bossLeft(); const tw=clamp(W*0.32,180,3
   const finish=()=>{ if(done) return; done=true; el.classList.add('out'); setTimeout(()=>el.remove(),750); if(AC) setTimeout(mixBgm,0); };
   // 순서: HERSOFT 로고가 저절로 나왔다 사라지고, 타이틀의 TAP TO START를 눌러 시작한다 (소리는 그 첫 탭에서 켜진다)
   stage=1; t1=performance.now(); el.classList.add('id'); setTimeout(()=>{ if(stage===1) finish(); },2700);
-  el.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(performance.now()-t1>600) finish(); });
+  el.addEventListener('click',e=>{ e.stopPropagation(); if(performance.now()-t1>600) finish(); });
   // 종소리: 빠르게 오르는 벨 아르페지오가 반짝이는 화음으로 피어나 울린다 (GlobeRun과 같은 소리)
   function hsChime(){ if(!AC||!sndOn) return; const ctx=AC, t0=ctx.currentTime+0.02;
     const len=Math.floor(ctx.sampleRate*3.4), buf=ctx.createBuffer(2,len,ctx.sampleRate); for(let ch=0;ch<2;ch++){ const d=buf.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6); }
