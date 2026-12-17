@@ -55,7 +55,8 @@ const POL={chalT:0,chalWas:false,resp:[],sadT:-1,lastState:'',cliffT:0};
 
 // ───────── 지도: 스테이지를 누르면 이름, 목표, 최고 기록이 뜨고 거기서 시작한다
 { const m=document.getElementById('map'), c=document.createElement('div'); c.id='mCard'; c.hidden=true; m.appendChild(c);
-  c.addEventListener('pointerdown',e=>{ if(e.target===c) c.hidden=true; });
+  // Dismiss after the click is delivered, not on touch-down (which can expose the button underneath).
+  c.addEventListener('click',e=>{ if(e.target===c){ e.stopPropagation(); c.hidden=true; } });
   renderMap=(function(_rm){ return function(){ _rm(); c.hidden=true;
     for(const b of document.querySelectorAll('#mPath .nd2')){ const id=b.dataset.id, L=LEVELS[id]; if(!L) continue; if(!b.classList.contains('lk')){ const s=document.createElement('span'); s.className='nm'; s.textContent=nm(L.name).replace(/^\d-\d\s*/,''); b.appendChild(s); }
       const old=b.onclick; b.onclick=()=>{ if(!unlocked(id)) return old(); audioInit(); if(AC){ bell(4,qt(),0.12); } const bt=(PROG.st[id]&&PROG.st[id].t)?tr('bestT')+' '+fmtTime(PROG.st[id].t):'';
