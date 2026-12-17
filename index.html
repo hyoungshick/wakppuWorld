@@ -238,13 +238,29 @@ const VIEW_H=720;
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2); W=window.innerWidth; H=window.innerHeight;
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); S=Math.min(H/VIEW_H,W/900);
-  if(H>W) showNote(tr('rotate'),4000);
+  if(H>W) showNote(tr('rotate'),4000,true);
   readSA();
 }
 let SA={l:0,t:0,r:0,b:0};
 function readSA(){ const el=document.getElementById('sa'); if(!el)return; const c=getComputedStyle(el); SA={t:parseFloat(c.paddingTop)||0,r:parseFloat(c.paddingRight)||0,b:parseFloat(c.paddingBottom)||0,l:parseFloat(c.paddingLeft)||0}; }
 const noteEl=document.getElementById('note'), rescueEl=document.getElementById('bRescue'); let noteTimer=0;
-function showNote(t,ms){ noteEl.textContent=t; noteEl.style.opacity=1; clearTimeout(noteTimer); noteTimer=setTimeout(()=>noteEl.style.opacity=0,ms||2500); }
+let persistentNote=false;
+function showNote(t,ms,keepOnTransition=false){
+  persistentNote=keepOnTransition;
+  noteEl.textContent=t; noteEl.style.opacity=1;
+  clearTimeout(noteTimer);
+  noteTimer=setTimeout(()=>noteEl.style.opacity=0,ms||2500);
+}
+function clearRunNote(){
+  if(persistentNote) return;
+  clearTimeout(noteTimer);
+  noteEl.style.opacity=0;
+}
+// 같은 판을 다시 시작해도 이전 시도의 안내가 새 판으로 넘어오지 않게 한다.
+function duringRun(ms,fn){
+  const run=RUN;
+  setTimeout(()=>{ if(run===RUN&&!titleOn&&!paused&&!stage.cleared) fn(); },ms);
+}
 
 // ───────── 물리 상수
 const STEP=1/120, G=2000;
@@ -453,7 +469,7 @@ let titleOn=true;
 const capEl=document.getElementById('cap'); let capQ=[], capTimer=0;
 function capNext(){ clearTimeout(capTimer); if(titleOn){ capEl.style.opacity=0; return; } if(!capQ.length){ capEl.style.opacity=0; return; } capEl.textContent=capQ.shift(); capEl.style.opacity=1; capTimer=setTimeout(capNext,3600); }
 function story(key){ if(!LV||!LV.story||stage.seen[key]||!LV.story[key])return; stage.seen[key]=1; const idle=!capQ.length&&capEl.style.opacity!=='1'; const ln=LV.story[key]; capQ.push(...(ln[LANG]||ln.ko||ln)); if(idle) capNext(); }
-function loadLevel(id){ RUN++; stopSting(); setTimeout(mixBgm,0);
+function loadLevel(id){ RUN++; clearRunNote(); stopSting(); setTimeout(mixBgm,0);
   LV=LEVELS[id]; LV.id=id; setTerrain(LV.cps,LV.len);
   waxes=[];rocks=[];springs=[];pickups=[];shards=[];parts=[];friends=[];bursts=[];splats=[];
   lock[0]=2;lock[N-1]=2; LV.build(); rocks.push({x:-60,y:-400,w:90,h:1400},{x:LEN-40,y:-400,w:90,h:1400});
@@ -812,7 +828,7 @@ function mkDrop(x,y,vx,vy,m){ return {x,y,vx,vy,m,r:dropR(m),on:false,gT:9,dent:
 function breakOut(){
   const o={x:ball.x,y:ball.y,w:130,h:140,col:'#efe4d4',type:'thick',friend:0,loot:0,round:false,h2:0};
   crumbleBlock(o); stats.broken=0;
-  drops=[mkDrop(ball.x,ball.y,60,-330,1)]; state='flesh'; setFace('happy',1.2); story('out'); trap.cr=[]; sndPeel(1.3); const run=RUN; setTimeout(()=>{ if(run===RUN&&!titleOn) say('wow',true); },300); drops[0].sv=7; drops[0].wob=1; stop(0.05); shake=Math.max(shake,3); vib([30,20,50]);
+  drops=[mkDrop(ball.x,ball.y,60,-330,1)]; state='flesh'; setFace('happy',1.2); story('out'); trap.cr=[]; sndPeel(1.3); duringRun(300,()=>say('wow',true)); drops[0].sv=7; drops[0].wob=1; stop(0.05); shake=Math.max(shake,3); vib([30,20,50]);
 }
 function startSelfBurst(){ const b=ball; if(b.breakT>=0)return; b.breakT=0; b.brk=0; setFace('shock',0.5); say('strain',true); }
 function stepSelfBurst(dt){ const b=ball; if(!(b.breakT>=0))return; b.breakT+=dt;
@@ -1579,7 +1595,7 @@ window.addEventListener('keydown',e=>{
   if(!titleOn&&!stage.cleared) setPause(!paused);
 });
 function startLevel(id){ titleOn=false; paused=false; audioInit(); pauseEl.hidden=true; titleEl.hidden=true; hideResult(); uiEl.hidden=false; for(const k of ['map','village']){ const e=document.getElementById(k); if(e) e.hidden=true; } loadLevel(id); }
-function toTitle(){ titleOn=true; stopSting(); setTimeout(mixBgm,0); paused=false; pauseEl.hidden=true; uiEl.hidden=true; rescueEl.hidden=true; hideResult(); titleEl.hidden=false; if(press){press=null;pressStop();} showBest(); }
+function toTitle(){ clearRunNote(); titleOn=true; stopSting(); setTimeout(mixBgm,0); paused=false; pauseEl.hidden=true; uiEl.hidden=true; rescueEl.hidden=true; hideResult(); titleEl.hidden=false; if(press){press=null;pressStop();} showBest(); }
 document.getElementById('bS11').onclick=()=>startLevel('s11'); document.getElementById('bPlay').onclick=()=>startLevel('play');
 document.getElementById('bAgain').onclick=()=>startLevel('s11'); document.getElementById('bToTitle').onclick=toTitle;
 document.getElementById('result').addEventListener('pointerdown',e=>{ if(RES.on&&RES.step<9&&!e.target.closest('button')) finishResult(); });

@@ -819,7 +819,7 @@ const _respawnFlag=()=>{};
 })();
 let MAPW=1;
 const WCOL=[null,['#fbe3c4','#f6c995'],['#dcebc9','#b6d39b'],['#d9e4f6','#a9c1e8'],['#f8dbe5','#efb2c8'],['#e6defa','#c7b6ef']];
-function openMap(w){ hideResult(); titleOn=true; uiEl.hidden=true; rescueEl.hidden=true; titleEl.hidden=true; paused=false; pauseEl.hidden=true; capQ=[]; capNext(); stopSting(); setTimeout(mixBgm,0);
+function openMap(w){ clearRunNote(); hideResult(); titleOn=true; uiEl.hidden=true; rescueEl.hidden=true; titleEl.hidden=true; paused=false; pauseEl.hidden=true; capQ=[]; capNext(); stopSting(); setTimeout(mixBgm,0);
   if(!w){ w=1; for(let k=1;k<=5;k++) if(unlocked(ORDER[k-1][0])) w=k; }
   MAPW=w; renderMap(); document.getElementById('map').hidden=false; }
 function renderMap(){ const w=MAPW; let h='';

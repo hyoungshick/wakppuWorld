@@ -59,7 +59,7 @@ function drawBubble(){ const B=SK.bub; if(!B||titleOn) return; const f=focus(), 
   ctx.fillStyle='#5d4f66'; ctx.textBaseline='middle'; ctx.fillText(B.text,x+11,y+h/2+1); ctx.restore(); }
 { const _ms=drawMechScreen; drawMechScreen=function(){ _ms(); drawBubble(); }; }
 
-{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); SK.bub=null; if(id!=='s11'&&id!=='play'&&LV&&!LV.boss) setTimeout(()=>{ if(LV&&LV.id===id&&!titleOn) bubble(nm(typeof charPick==='function'?charPick('line'):SKIN.line),2.2); },900); }; }
+{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); SK.bub=null; if(id!=='s11'&&id!=='play'&&LV&&!LV.boss) duringRun(900,()=>{ if(!SK.bub) bubble(nm(typeof charPick==='function'?charPick('line'):SKIN.line),2.2); }); }; }
 
 // ───────── 지도: 동료 카드
 function compSVG(c,locked,size){ const s=size||64, id=c.id; const g=c.g; let acc='';
