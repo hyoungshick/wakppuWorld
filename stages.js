@@ -689,6 +689,8 @@ function finaleName(B){ B.lump=false; B.phase='name'; B.t=0; const cx=B.cx, y=gY
 function captureHero(x){ if(state!=='shell'&&state!=='flesh') return; const keep=curSize(), prev=COMPID, hx=x+60;
   if(state==='flesh') toShell(hx,keep); ball.x=hx; ball.vx=0; ball.vy=0; story('caught'); shake=Math.max(shake,14); sndCrack(2,1); vib([40,30,60]); if(press){ press=null; pressStop(); }
   const cage=addWax({type:'thick',x:hx,w:200,h:200,hp:3,thr:280,friend:0,loot:0,col:'#efe4d4',hero:true}); cage.y=gY(hx)-cage.h/2;
+  // 갇힘 연출 중에는 그림만 보인다. 동료가 오기 전에는 어떤 공격도 우리를 부수지 못한다.
+  waxes.splice(waxes.indexOf(cage),1);
   const helper=PROG.comps.includes('torr')?'torr':(PROG.comps.includes('sparkle')?'sparkle':'wakppu');
   const C=MECH.captured={cage,keep,prev,x:hx,t:0,ph:'caught',helper};
   cage.onBreak=()=>{ if(MECH.captured===C){ C.ph='freed'; C.t=0; } }; }
@@ -697,7 +699,10 @@ Object.assign(I18N.en,{rescueBack:'← Break the wax to free your friend!'});
 function stepCapture(dt){ const C=MECH.captured;
   // 부활이 끝나기 전에 동료 전환으로 껍질을 만들면 사망 처리와 제한 시간 초기화가 끊긴다.
   if(!C||state==='respawn') return; C.t+=dt;
-  if(C.ph==='caught'){ if(state==='shell'){ ball.x=C.x; ball.y=C.cage.y; ball.vx=ball.vy=0; } if(C.t>1.8){ C.ph='rescue'; story('rescue'); setComp(C.helper,true); toShell(C.x-650,10); ball.vx=240; } }
+  if(C.ph==='caught'){ C.cage.y=gY(C.x)-C.cage.h/2; if(state==='shell'){ ball.x=C.x; ball.y=C.cage.y; ball.vx=ball.vy=0; } if(C.t>1.8){
+    // 동료가 도착한 프레임에 갇힌 주인공의 남은 탄이나 파편이 우리를 부수지 않게 한다.
+    SHOTS.length=0; for(const s of shards) s.chain=0;
+    C.ph='rescue'; waxes.push(C.cage); story('rescue'); setComp(C.helper,true); toShell(C.x-650,10); ball.vx=240; } }
   else if(C.ph==='rescue'&&(state==='shell'||state==='flesh')){
     // 우리를 뛰어넘어도 다음 샘이 체크포인트가 되기 전에 구출 목표로 돌려보낸다.
     const b=state==='shell'?ball:drops[0];

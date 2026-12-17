@@ -1471,6 +1471,7 @@ function render(dt){
   drawProps(x0,x1);
   for(const sp of splats){ if(sp.x<x0||sp.x>x1)continue; ctx.globalAlpha=Math.min(1,sp.life)*0.85; ctx.fillStyle=sp.col; ctx.beginPath(); ctx.ellipse(sp.x,gY(sp.x)+1.5,sp.w,3.2,0,0,TAU); ctx.fill(); } ctx.globalAlpha=1;
   for(const o of waxes) if(o.alive&&!o.nodraw&&o.x>x0-140&&o.x<x1+140) drawWax(o);
+  if(MECH.captured?.ph==='caught'){ const o=MECH.captured.cage; if(o.x>x0-140&&o.x<x1+140) drawWax(o); }
   drawMechFront(x0,x1);
   if(state==='trapped'){ const tk=trap.t>=0?Math.min(1,trap.t/TRAP_T):0; ctx.save(); if(tk>0) ctx.translate(Math.sin(T*90)*tk*0.8,Math.cos(T*77)*tk*0.5);
     const o={x:ball.x,y:ball.y,w:130,h:140,col:'#efe4d4',type:'block',cr:[[[-65,-20],[-30,-8],[-12,-30],[6,-6],[20,-22]],[[6,-6],[10,20],[30,34]]].concat(trap.cr),pop:(1+Math.sin(T*9)*0.012)*trap.pop*(1+tk*tk*0.06),round:false}; drawWax(o);

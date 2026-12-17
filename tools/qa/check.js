@@ -506,6 +506,66 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...rescue);
+  // The cage is part of the capture cutscene until the helper arrives. Neither
+  // the captive's own burst nor already-active effects may damage it prematurely.
+  const cageLock=await pg.evaluate(()=>{
+    const bad=[], tick=n=>{ for(let i=0;i<n;i++) step(STEP); };
+    for(const mode of ['pop','giant','shot','fever','carryover','normal']){
+      startLevel('s34'); setComp('sparkle',false); toShell(LV.M.trap-5,5);
+      if(mode==='giant'||mode==='shot') giveItem(ball.x,ball.y,mode);
+      ball.vx=700; ball.vy=0;
+      for(let i=0;i<25&&!MECH.captured;i++) tick(1);
+      const C=MECH.captured;
+      if(!C){ bad.push('no capture: '+mode); continue; }
+      if(mode==='normal'){
+        const draw=drawWax; let count=0;
+        drawWax=function(o){ if(o===C.cage) count++; return draw(o); };
+        try{ cam.x=C.x; cam.y=C.cage.y; render(0); }
+        finally{ drawWax=draw; }
+        if(count!==1) bad.push('capture cage not visible exactly once during cutscene');
+      }
+      if(mode==='pop') gpGame({x:0,y:0,x2:true},{x2:true},STEP);
+      if(mode==='fever'){ combo=20; comboT=2; FV.armed=true; }
+      if(mode==='carryover'){
+        // Use actual breakable-wax fragments and a live popper shot at the
+        // captured hero's cage, immediately before the helper takes over.
+        for(let i=0;i<250&&C.ph==='caught'&&C.t+STEP<=1.8;i++) tick(1);
+        if(C.ph!=='caught'||C.t+STEP<=1.8){ bad.push('carryover transition setup failed'); continue; }
+        const w=block(C.x-240,48,48), n=shards.length;
+        shatter(w,w.x,w.y,600,0);
+        const sh=shards.slice(n).find(s=>s.chain);
+        if(!sh){ bad.push('carryover shard setup failed'); continue; }
+        Object.assign(sh,{x:C.x,y:C.cage.y,vx:600,vy:0,rest:false});
+        SHOTS.push({x:C.x,y:C.cage.y,vx:600,vy:0,t:0,b:0,n:0});
+      }
+      let intact=true, reached=false;
+      for(let i=0;i<250;i++){
+        if(!C.cage.alive||C.cage.hp!==3||C.cage.cr.length) intact=false;
+        if(MECH.captured!==C||C.ph!=='caught'){
+          reached=MECH.captured===C&&C.ph==='rescue';
+          break;
+        }
+        tick(1);
+      }
+      if(!intact||!reached||COMPID!==C.helper||waxes.filter(o=>o===C.cage).length!==1){
+        bad.push('capture cage damaged or skipped helper: '+mode);
+        continue;
+      }
+      // Once the helper has arrived, normal gameplay collisions must still
+      // be able to damage the same cage and complete the rescue.
+      if(mode==='normal'){
+        toShell(C.x-C.cage.w/2-shellR(10)-30,10);
+        Object.assign(ball,{y:C.cage.y,vx:1250,vy:0,on:false,launchT:1});
+        for(let i=0;i<20&&C.cage.hp===3;i++) tick(1);
+        if(C.cage.hp===3) bad.push('helper cannot damage the released cage');
+        if(C.cage.alive) shatter(C.cage,C.x,C.cage.y,0,-150);
+        tick(60);
+        if(MECH.captured||COMPID!==C.prev||ball.size!==C.keep) bad.push('helper did not restore the captive');
+      }
+    }
+    return bad;
+  });
+  R.fail.push(...cageLock);
   // Expiry during either capture transition must finish one respawn before changing companions.
   const captureRetry=await pg.evaluate(()=>{
     const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };
