@@ -81,6 +81,36 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...gate);
+  // Backgrounding during the BOSS banner must not start an unattended fight.
+  const gatePause=await pg.evaluate(()=>{
+    const bad=[], timer=window.setTimeout;
+    for(const hidden of [true,false]){
+      const key=hidden?'hidden':'hasFocus', original=Object.getOwnPropertyDescriptor(document,key);
+      let enter;
+      try{
+        __g.startLevel('b2r');
+        window.setTimeout=(fn,ms,...args)=>{
+          if(ms===1300){ enter=fn; return 0; }
+          return timer(fn,ms,...args);
+        };
+        clearStage();
+        window.setTimeout=timer;
+        Object.defineProperty(document,key,{configurable:true,value:hidden?true:()=>false});
+        if(hidden) document.dispatchEvent(new Event('visibilitychange'));
+        else window.dispatchEvent(new Event('blur'));
+        enter();
+        if(LV.id!=='b2'||!paused||pauseEl.hidden) bad.push('boss running after '+key+' during banner');
+      } finally {
+        window.setTimeout=timer;
+        if(original) Object.defineProperty(document,key,original);
+        else delete document[key];
+      }
+      document.getElementById('bResume').click();
+      if(paused||LV.id!=='b2'||!MECH.boss) bad.push('boss resume failed after '+key);
+    }
+    return bad;
+  });
+  R.fail.push(...gatePause);
   // 12. impact: a fast hit breaks a hard block at once, a slow one does not
   const im=await pg.evaluate(()=>{ const bad=[]; const g=__g; g.startLevel('s12'); const o=thick(1500,80,100,2,{thr:950,hard:true}); o.y=gY(1500)-o.h/2;
     toShell(1380,6); ball.y=o.y; ball.vx=600; ball.vy=0; for(let i=0;i<40;i++) g.step(1/120); if(!o.alive) bad.push('hard block broke at 600'); const hp0=o.hp;

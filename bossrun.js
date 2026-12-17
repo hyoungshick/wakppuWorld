@@ -16,4 +16,9 @@ placeHidden=(function(_p){ return function(L){ if(L&&L.run) return; return _p(L)
 clearStage=(function(_c){ return function(){ if(LV&&LV.run){ if(stage.cleared) return; stage.cleared=true; const bid=LV.run, run=RUN; BOSSRUN[bid]=true;
     const el=document.createElement('div'); el.id='bossban'; el.innerHTML='<b>BOSS!</b>'; document.body.appendChild(el); setTimeout(()=>el.remove(),1500);
     shake=Math.max(shake,10); vib([30,40,60]); if(AC){ const q=AC.currentTime; tone(q,0.5,'sawtooth',110,55,0.12); tone(q+0.12,0.5,'square',165,82,0.08); }
-    setTimeout(()=>{ if(RUN===run&&!titleOn&&stage.cleared&&LV&&LV.id===bid+'r') startLevel(bid); },1300); return; } return _c.apply(this,arguments); }; })(clearStage);
+    setTimeout(()=>{
+      if(RUN!==run||titleOn||!stage.cleared||!LV||LV.id!==bid+'r') return;
+      startLevel(bid);
+      // 성문 통과 후 배너가 떠 있는 동안에는 이전 판이 끝나 있어 자동 일시정지가 적용되지 않는다.
+      if(document.hidden||!document.hasFocus()) setPause(true);
+    },1300); return; } return _c.apply(this,arguments); }; })(clearStage);
