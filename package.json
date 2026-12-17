@@ -8,7 +8,9 @@
     "mobile:sync": "npm run build:www && npx cap sync android",
     "qa": "node tools/qa/check.js",
     "qa:bot": "node tools/qa/bot.js",
-    "narration": "node tools/narration-lines.js"
+    "narration": "node tools/narration-lines.js",
+    "qa:regress": "node tools/qa/regress.js",
+    "qa:regress:quick": "node tools/qa/regress.js --quick"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.0"

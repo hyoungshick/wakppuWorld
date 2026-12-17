@@ -1,0 +1,12 @@
+const { chromium } = (()=>{ try{ return require('playwright'); }catch(_){ return require('/opt/npm-tools/node_modules/playwright'); } })();
+const GAME='file://'+require('path').resolve(__dirname,'../../../index.html')+'?unlock=1', OUT=process.env.QA_OUT||require('os').tmpdir();
+(async()=>{ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
+  const pg=await b.newPage({viewport:{width:844,height:390}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+  await pg.goto(GAME); await pg.waitForTimeout(500);
+  const r=await pg.evaluate(()=>{ const g=__g; const out={};
+    g.startLevel('s12'); setComp('torr'); toShell(2000,1); for(let i=0;i<60;i++) g.step(1/120); out.comp=COMPID; g.ball.vy=-1300; for(let i=0;i<40;i++) g.step(1/120);
+    out.h=Math.round(gY(g.ball.x)-g.ball.y); g.hold(g.ball.x); pressStart(); out.slam=g.ball.slam; out.vy=Math.round(g.ball.vy); g.up(); let land=0; for(let i=0;i<100;i++){ g.step(1/120); if(g.ball.on){land=i;break;} } out.land=land;
+    g.startLevel('s12'); setComp('rainbow'); toShell(2000,1); for(let i=0;i<60;i++) g.step(1/120); out.comp2=COMPID; g.ball.vy=-1300; for(let i=0;i<80;i++) g.step(1/120);
+    g.hold(g.ball.x+300); const log=[]; for(let i=0;i<40;i++){ g.step(1/120); if(i%8==0) log.push(Math.round(g.ball.vy)+(g.ball.on?'on':'')+' g'+g.ball.gT.toFixed(2)); } g.up(); g.step(1/120); log.push('rel '+Math.round(g.ball.vy)); out.rlog=log.join(' | ');
+    return out; });
+  console.log(JSON.stringify(r)); console.log(errs); await b.close(); })();
