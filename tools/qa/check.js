@@ -1660,6 +1660,64 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     },mode);
     R.fail.push(...introPause);
   }
+  // Story sequencing is independent of subtitle visibility and of a previous run's audio completion.
+  await boot.goto(URL+'&narration=1');
+  const narration=await boot.evaluate(async()=>{
+    const bad=[], pending=[], voice=speakLine, subs=NARR.subs;
+    const line=k=>LV.story[k][LANG][0];
+    const flush=async p=>{ p.done(); await Promise.resolve(); await Promise.resolve(); };
+    try{
+      // Hold or complete actual narration promises in controlled order.
+      speakLine=text=>new Promise(done=>pending.push({text,done}));
+      NARR.subs=true;
+      startLevel('s44'); const old=pending.at(-1);
+      startLevel('s44'); const current=pending.at(-1);
+      story('exit');
+      const timer=capTimer, first=line('start');
+      await flush(old);
+      if(capTimer!==timer||capEl.textContent!==first||capQ[0]!==line('exit'))
+        bad.push('previous run audio completion advanced the restarted story');
+      await flush(current);
+      capNext();
+      if(capEl.textContent!==line('exit')||capEl.style.opacity!=='1') bad.push('current narration did not advance in order');
+      NARR.subs=false; pending.length=0;
+      // Cross the real 3-4 event and break the cage, with subtitles off and audio still in flight.
+      const tick=n=>{ for(let i=0;i<n;i++) step(STEP); };
+      startLevel('s34'); toShell(LV.M.trap+1,5); tick(1);
+      const C=MECH.captured;
+      tick(234);
+      if(C?.ph!=='rescue') bad.push('voice-only capture setup failed');
+      else { shatter(C.cage,C.x,C.cage.y,0,-150); tick(60); }
+      const sequence=[pending[0]?.text,...capQ], want=['caught','rescue','freed'].map(line);
+      if(pending.length!==1||want.some((text,i)=>sequence.indexOf(text)<0||(i>0&&sequence.indexOf(text)<=sequence.indexOf(want[i-1]))))
+        bad.push('voice-only story was interrupted when the subtitles were hidden');
+      if(MECH.captured||COMPID!==C?.prev||ball.size!==C?.keep) bad.push('voice-only rescue did not restore the hero');
+      if(pending.length){
+        await flush(pending[0]); capNext();
+        if(pending.at(-1)?.text!==line('rescue')||capEl.style.opacity!=='0') bad.push('voice-only story did not advance');
+      }
+      // Clear the previous line; the one-line exit story must be visible and spoken only once.
+      NARR.subs=true; startLevel('s24'); capQ=[]; capNext(); pending.length=0;
+      clearStage();
+      if(pending.length!==1||pending[0]?.text!==line('exit')||capEl.textContent!==line('exit')||capEl.style.opacity!=='1')
+        bad.push('stage clear immediately skipped its exit subtitle');
+      // A screen change while audio is in flight invalidates that completion.
+      for(const dest of ['map','title','book']){
+        startLevel('s44'); story('exit'); const prev=pending.at(-1);
+        if(dest==='map') openMap(1);
+        else if(dest==='title') toTitle();
+        else playBook('intro',()=>{});
+        const before=capTimer;
+        await flush(prev);
+        if(capQ.length||capEl.style.opacity!=='0'||capTimer!==before) bad.push(dest+' retained old caption or callback');
+        if(dest==='book') bookEnd();
+      }
+    } finally {
+      capQ=[]; capNext(); stopSpeak(); speakLine=voice; NARR.subs=subs; toTitle();
+    }
+    return bad;
+  });
+  R.fail.push(...narration);
   await boot.close();
   // 쫓아오는 촛농 파도는 틈에서 자연스럽게 떨어지고 다시 나타나지 않는다. 구슬 뱀은 화면 안에서 사라지지 않는다.
   // 보스전 말랑이는 바닥 부스러기로 껍질이 생기지 않고 빛나는 샘에서만 다시 입는다. 질주 구간의 아이템은 보스 무대로 이어진다.

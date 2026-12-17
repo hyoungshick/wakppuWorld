@@ -727,7 +727,7 @@ function startEnding(B){ B.phase='ending'; B.t=0; PROG.ended=true; saveProg(); i
     for(const l of E.lights){ const x=W/2+l.x*W*0.48, y=H*l.y+Math.sin(l.t*2+l.x*9)*3, a=Math.min(1,l.t*2); const g=ctx.createRadialGradient(x,y,1,x,y,26); g.addColorStop(0,'rgba(255,200,110,'+(0.9*a)+')'); g.addColorStop(1,'rgba(255,200,110,0)'); ctx.fillStyle=g; ctx.fillRect(x-26,y-26,52,52); ctx.fillStyle='rgba(255,236,190,'+a+')'; ctx.beginPath(); ctx.arc(x,y,2.4,0,TAU); ctx.fill(); } };
   MECH.finale={step:E.step,draw:E.draw}; }
 function endFocus(){ const B=MECH.boss; const t=MECH.ending.t; return {x:B.cx,y:gY(B.cx)-lerp(700,420,clamp((t-14)/6,0,1)),vx:0,vy:0}; }
-function showEndCard(){ capQ=[]; clearTimeout(capTimer); capEl.style.opacity=0; const el=document.getElementById('endcard'); el.hidden=false; document.getElementById('endT').textContent=tr('theEnd'); document.getElementById('endS').textContent=tr('thanks'); }
+function showEndCard(){ capQ=[]; capNext(true); const el=document.getElementById('endcard'); el.hidden=false; document.getElementById('endT').textContent=tr('theEnd'); document.getElementById('endS').textContent=tr('thanks'); }
 
 // ════════ 진행, 결과, 다음 스테이지 ════════
 loadBest=function(){ const id=LV?LV.id:'s11', s=PROG.st[id]||{}; return {v:s.b||0,t:s.t||0}; };

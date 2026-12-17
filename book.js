@@ -137,7 +137,7 @@ BOOKS.outro=[QK(BOOKS.end[0],'Chorong! The lost name is back.','초롱! 잃어�
 #book.quick .txt.pop{animation:bkPop .38s cubic-bezier(.2,1.5,.4,1)}
 @keyframes bkPop{0%{transform:translateX(-50%) scale(.6)}100%{transform:translateX(-50%) scale(1)}}`; document.head.appendChild(st); }
 const bookEl=document.createElement('div'); bookEl.id='book'; bookEl.hidden=true; bookEl.innerHTML='<div class="dots"></div><button class="skip"></button><div class="next"></div><div class="txt"></div>'; document.body.appendChild(bookEl);
-function playBook(kind,done){ const P=BOOKS[kind]; if(!P) return done&&done(); BOOK.on=true; BOOK.kind=kind; BOOK.pages=P; BOOK.i=-1; BOOK.done=done; BOOK.title=!titleEl.hidden; titleEl.hidden=true; bookEl.hidden=false; uiEl.hidden=true; rescueEl.hidden=true; capEl.style.opacity=0; capQ=[];
+function playBook(kind,done){ const P=BOOKS[kind]; if(!P) return done&&done(); BOOK.on=true; BOOK.kind=kind; BOOK.pages=P; BOOK.i=-1; BOOK.done=done; BOOK.title=!titleEl.hidden; titleEl.hidden=true; bookEl.hidden=false; uiEl.hidden=true; rescueEl.hidden=true; capQ=[]; capNext(true);
   bookEl.classList.toggle('quick',!!P[0].quick); bookEl.querySelector('.skip').textContent=tr('skip')+' ›'; bookEl.querySelector('.dots').innerHTML=P.map(()=>'<i></i>').join(''); bookPage(0); }
 function bookPage(i){ const P=BOOK.pages; if(i>=P.length) return bookEnd(); BOOK.i=i; BOOK.t=0; const tok=++BOOK.tok; const p=P[i], text=p[LANG]||p.en, tx=bookEl.querySelector('.txt');
   [...bookEl.querySelectorAll('.dots i')].forEach((d,k)=>d.classList.toggle('on',k===i)); tx.classList.add('off'); bookEl.querySelector('.next').textContent='';
@@ -161,13 +161,13 @@ bookEl.addEventListener('pointerdown',e=>{ if(e.target.classList.contains('skip'
 
 // ───────── 연결: 처음 시작할 때 시작 이야기, 큰 초 뒤에 엔딩 이야기
 document.getElementById('bS11').onclick=()=>{ audioInit(); const any=Object.keys(PROG.st).length>0; if(any) return openMap(); if(!PROG.seen.open){ PROG.seen.open=1; saveProg(); titleEl.hidden=true; playBook('intro',()=>{
-    startLevel('s11'); stage.seen.start=1; capQ=[]; stopSpeak(); capEl.style.opacity=0;
+    startLevel('s11'); stage.seen.start=1; capQ=[]; capNext(true);
     // 이야기가 자동으로 끝날 때 창을 떠나 있다면 첫 판의 기록 시간을 멈춘다.
     if(document.hidden||!document.hasFocus()) setPause(true);
   }); } else startLevel('s11'); };
 startEnding=function(B){ B.phase='ending'; B.t=0;
   PROG.ended=true; recordBossWin(); saveProg();
-  stage.cleared=true; stage.clearT=T; if(press){ press=null; pressStop(); } uiEl.hidden=true; rescueEl.hidden=true; capQ=[]; clearTimeout(capTimer);
+  stage.cleared=true; stage.clearT=T; if(press){ press=null; pressStop(); } uiEl.hidden=true; rescueEl.hidden=true; capQ=[]; capNext(true);
   playSting('bgm_ending',true); if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.5); say('wow',true); MECH.ending={t:0,step:()=>{},draw:()=>{},screen:()=>{}};
   const run=RUN;
   setTimeout(()=>{ if(run===RUN&&!titleOn&&MECH.boss===B) playBook('outro',()=>showEndCard()); },1600); };
