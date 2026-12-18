@@ -12,6 +12,28 @@ const seed0=+(process.argv[2]||1), secs=+(process.argv[3]||60);
   await pg.goto(GAME); await pg.waitForTimeout(700);
   let s=seed0; const R=()=>{ s=(s*16807)%2147483647; return (s-1)/2147483646; }, pick=a=>a[Math.floor(R()*a.length)];
   const ids=await pg.evaluate(()=>ORDER.flat());
+  // A run's presentation must agree with its logical state, even when physics
+  // is not stepping (pause, menus) or a restart replaces the run in place.
+  const checkRunEffects=()=>pg.evaluate(()=>{
+    if((!DANGER.on||currentScreen()!=='play')&&(DANGER.on||+DANGER.el.style.opacity!==0))
+      __qaInv.v.push('stale run effect: danger '+currentScreen());
+  });
+  // Guarantee these transitions are exercised with the effect active before
+  // fuzzing arbitrary combinations; a random run may never take two hits.
+  for(const dest of ['pause','map','title','restart','next']){
+    await pg.evaluate(()=>{
+      startLevel('s12'); ball.inv=0; hurtShell(1,ball.x,ball.y);
+      ball.inv=0; hurtShell(1,ball.x,ball.y);
+    });
+    await pg.waitForFunction(()=>DANGER.on&&ball.cracks===2);
+    await pg.evaluate(dest=>{
+      if(dest==='pause') setPause(true);
+      else if(dest==='map') openMap(1);
+      else if(dest==='title') toTitle();
+      else startLevel(dest==='restart'?'s12':'s23');
+    },dest);
+    await checkRunEffects();
+  }
   const t0=Date.now(); let n=0;
   const visibleButtons=()=>pg.evaluate(()=>[...document.querySelectorAll('button')].filter(e=>{ const r=e.getBoundingClientRect(); return r.width>4&&r.height>4&&r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&getComputedStyle(e).visibility!=='hidden'; }).map(e=>{ const r=e.getBoundingClientRect(); return [r.x+r.width/2,r.y+r.height/2,e.id||e.className||e.textContent.slice(0,10)]; }));
   while(Date.now()-t0<secs*1000){ n++;
@@ -31,6 +53,7 @@ const seed0=+(process.argv[2]||1), secs=+(process.argv[3]||60);
       else if(a<0.9){ const x=100+R()*640, y=60+R()*300; await pg.touchscreen.tap(x,y); }
       else await pg.waitForTimeout(300+R()*700);
     }catch(e){ errs.push('driver: '+e.message.split('\n')[0]); }
+    await checkRunEffects();
     if(n%15===0){ const v=await pg.evaluate(()=>__qaInv.v.length); if(v) break; }
   }
   const res=await pg.evaluate(()=>({bl:Object.entries(__qaInv.blocked.reduce((m,k)=>(m[k]=(m[k]||0)+1,m),{})),v:[...new Set(__qaInv.v)].slice(0,12),screens:__qaInv.screens.length,blocked:__qaInv.blocked.length,ignored:__qaInv.ignoredHits}));

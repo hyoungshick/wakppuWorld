@@ -2355,5 +2355,31 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       return bad; });
     R.fail.push(...flow); await pg2.close();
   }
+  // Settings is a layout-specific invariant: every action remains entirely
+  // on-screen and hittable when the open dialog is resized or rotated.
+  for(const lang of ['en','ko']){
+    const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+    p.on('pageerror',e=>errs.push(e.message));
+    await p.addInitScript(lang=>localStorage.setItem('wakppu.lang',lang),lang);
+    await p.goto(URL); await p.locator('#bSet').tap();
+    for(const [width,height] of [[320,320],[568,320],[390,844],[320,320]]){
+      await p.setViewportSize({width,height}); await p.waitForTimeout(100);
+      const bad=await p.evaluate(()=>{
+        const box=document.getElementById('settings');
+        return gpButtons(box).filter(button=>{
+          const r=button.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+          return r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||!hit||!button.contains(hit);
+        }).map(button=>button.id);
+      });
+      if(bad.length) R.fail.push('settings resize '+lang+' '+width+'x'+height+' inaccessible: '+bad.join(','));
+    }
+    if(await p.evaluate(()=>{const r=document.getElementById('bLang1').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;})){
+      await p.locator('#bLang1').tap();
+      if(!await p.evaluate(lang=>LANG!==lang,lang)) R.fail.push('settings language tap failed after resize '+lang);
+      await p.locator('#bSetX').tap();
+      if(!await p.evaluate(()=>document.getElementById('settings').hidden)) R.fail.push('settings close failed after resize '+lang);
+    }
+    await p.close();
+  }
   if(errs.length) R.fail.push('page errors: '+errs.slice(0,3).join(' | '));
   console.log(R.fail.length?'FAIL\n'+R.fail.join('\n'):'OK: all checks passed'); await b.close(); process.exit(R.fail.length?1:0); })();

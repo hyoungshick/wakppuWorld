@@ -33,10 +33,15 @@ wrapGlobal('openMap',f=>function(){ RUNQ.q.length=0; return f.apply(this,argumen
 const RUN_STATE=['ball','stage','DEATH','SEAL','ML','POL','STUCK','FALLFX','JB','CLT','DANGER','BSG','MORPH'];
 const RUN_SCALARS={rustleT:-9,tockT:-9,landT:-9,healT:-9,relT:-9,combo:0,comboT:0,fever:0,feverT:-9,beatStreak:0,hitstop:0,shake:0,slowT:0};
 const RUN_PRISTINE={};
+// DOM와 오디오처럼 값 복사만으로 되돌릴 수 없는 판 연출은 여기서 정리한다.
+// 판을 떠나거나 다시 시작할 때 같은 정리 규칙을 적용한다.
+const RUN_EFFECTS=[clearDanger];
+function resetRunEffects(){ for(const clear of RUN_EFFECTS) clear(); }
 // 평범한 객체와 배열만 복사한다. 화면 요소, 오디오 같은 객체는 같은 것을 그대로 가리킨다
 function deepCopy(v){ if(v==null||typeof v!=='object') return v; if(Array.isArray(v)) return v.map(deepCopy); if(Object.getPrototypeOf(v)!==Object.prototype) return v; return Object.fromEntries(Object.entries(v).filter(([,x])=>typeof x!=='function').map(([k,x])=>[k,deepCopy(x)])); }
 for(const n of RUN_STATE){ try{ const o=(0,eval)(n); if(o&&typeof o==='object') RUN_PRISTINE[n]=deepCopy(o); }catch(_){ } }
 function resetRunState(){
+  resetRunEffects();
   for(const n in RUN_PRISTINE){ let o; try{ o=(0,eval)(n); }catch(_){ continue; } if(!o) continue;
     for(const k of Object.keys(o)){ const x=o[k]; if(k in RUN_PRISTINE[n]||typeof x==='function') continue; if(x&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)!==Object.prototype) continue; delete o[k]; }
     Object.assign(o,deepCopy(RUN_PRISTINE[n])); }
@@ -70,6 +75,7 @@ function screenCheck(){
   const s=currentScreen(); if(s===SCR.cur) return;
   const prev=SCR.cur; SCR.cur=s; SCR.t=performance.now(); if(!prev) return;
   resetControls();
+  if(s!=='play') resetRunEffects();
   if(window.__qaInv) window.__qaInv.screens.push(prev+'>'+s);
 }
 // 매 그림 프레임마다 확인한다(일시정지 중에도 돈다)

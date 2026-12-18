@@ -17,9 +17,17 @@ hurtShell=(function(_h){ return function(nx,ix,iy){ const b=ball; if(b.inv>0||b.
 // (나) 위기: 금이 두 줄이면(한 번 더 맞으면 껍질이 깨진다) 심장 소리와 붉은 테두리, 음악이 조금 먹먹해진다
 const DANGER={on:false,beat:0};
 { const v=document.createElement('div'); v.id='dangerv'; v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .3s;background:radial-gradient(ellipse at center,rgba(255,80,80,0) 55%,rgba(230,60,70,.42) 100%)'; document.body.appendChild(v); DANGER.el=v; }
-function stepDanger(dt){ const on=!titleOn&&!paused&&!stage.cleared&&state==='shell'&&ball.cracks>=2&&!(LV&&LV.id==='s11');
-  if(on!==DANGER.on){ DANGER.on=on; if(mus&&AC) mus.gain.setTargetAtTime(on?0.36:0.55,AC.currentTime,0.3); if(!on) DANGER.el.style.opacity=0; }
-  if(!on) return; DANGER.beat-=dt; if(DANGER.beat<=0){ DANGER.beat=0.62; if(AC){ const t=AC.currentTime; tone(t,0.09,'sine',70,48,0.22); tone(t+0.16,0.08,'sine',64,44,0.16); } DANGER.el.style.opacity=0.9; setTimeout(()=>{ if(DANGER.on) DANGER.el.style.opacity=0.35; },180); } }
+function clearDanger(){
+  if(DANGER.on&&mus&&AC) mus.gain.setTargetAtTime(0.55,AC.currentTime,0.3);
+  DANGER.on=false; DANGER.beat=0; DANGER.el.style.opacity=0;
+}
+function stepDanger(dt){ const on=!titleOn&&!paused&&!stage.cleared&&SCR.cur==='play'&&state==='shell'&&ball.cracks>=2&&!(LV&&LV.id==='s11');
+  if(!on){ if(DANGER.on) clearDanger(); return; }
+  if(!DANGER.on){ DANGER.on=true; if(mus&&AC) mus.gain.setTargetAtTime(0.36,AC.currentTime,0.3); }
+  // 심장 박동과 붉은 효과 모두 같은 게임 시계로 흐른다. 이전 박동의 예약이 남지 않는다.
+  DANGER.beat-=dt; if(DANGER.beat<=0){ DANGER.beat=0.62; if(AC){ const t=AC.currentTime; tone(t,0.09,'sine',70,48,0.22); tone(t+0.16,0.08,'sine',64,44,0.16); } DANGER.el.style.opacity=0.9; }
+  else if(DANGER.beat<=0.44&&DANGER.el.style.opacity!=='0.35') DANGER.el.style.opacity=0.35;
+}
 // (다) 아슬아슬: 빠르게 구르며 탄이나 몬스터를 스치고 지나가면 콤보가 오르고 반짝 조각을 받는다
 const NEAR=[]; Object.assign(I18N.en,{nearMiss:'Close call!'}); Object.assign(I18N.ko,{nearMiss:'아슬아슬!'});
 function stepNear(dt){ if(state!=='shell'||ball.inv>0) return; const b=ball, sp=Math.hypot(b.vx,b.vy); if(sp<520) return;
