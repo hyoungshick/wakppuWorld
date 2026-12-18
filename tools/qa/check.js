@@ -405,7 +405,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       target=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
       if(target?.closest('button')||gpButtons(result).includes(button)) bad.push('invisible result action '+id);
     }
-    target?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+    target?.dispatchEvent(new MouseEvent('click',{bubbles:true}));
     document.getElementById('rbtns').getAnimations().forEach(a=>a.finish());
     if(!RES.on||RES.step!==9||LV.id!=='s12'||gpButtons(result).length!==3) bad.push('result tap did not reveal controls');
     hideResult();
@@ -1893,6 +1893,50 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
         R.fail.push('map card Play did not start stage '+size);
     }
     await mp.close();
+  }
+  // A touch that dismisses a modal or finishes an animation must not also activate
+  // the button revealed beneath that same touch.
+  for(const [width,height] of [[844,390],[568,320],[390,844]]){
+    const size=width+'x'+height, page=await b.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
+    page.on('pageerror',e=>errs.push(e.message));
+    await page.addInitScript(()=>{ localStorage.setItem('wakppu.lang','en'); window.requestAnimationFrame=()=>0; });
+    const tap=async selector=>{
+      const r=await page.locator(selector).boundingBox();
+      const x=r.x+r.width/2,y=r.y+r.height/2;
+      const hit=await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.id,[x,y]);
+      await page.touchscreen.tap(x,y); return hit;
+    };
+    // No unlock/notitle parameter: the real startup logo must consume its skip tap.
+    await page.goto(URL.split('?')[0]); await page.waitForTimeout(650);
+    if(await tap('#bPlay')!=='hsIntro'||!await page.evaluate(()=>titleOn&&document.getElementById('hsIntro')?.classList.contains('out')))
+      R.fail.push('startup logo skip activated Playground '+size);
+    await page.goto(URL);
+    await tap('#bSet');
+    if(!await page.evaluate(()=>!document.getElementById('settings').hidden))
+      R.fail.push('settings did not open '+size);
+    if(await tap('#bPlay')!=='settings'||!await page.evaluate(()=>titleOn&&document.getElementById('settings').hidden))
+      R.fail.push('settings backdrop activated Playground '+size);
+    await page.evaluate(()=>{ toTitle(); PROG.seen={}; PROG.st={}; });
+    await tap('#bS11');
+    if(!await page.evaluate(()=>BOOK.on&&BOOK.kind==='intro'))
+      R.fail.push('intro book did not open '+size);
+    else {
+      await tap('#book .skip');
+      if(!await page.evaluate(()=>!BOOK.on&&!titleOn&&LV.id==='s11'&&!paused))
+        R.fail.push('book skip activated Pause '+size);
+    }
+    await page.evaluate(()=>{ startLevel('s12'); showResult([true,false,false],30); });
+    await page.waitForTimeout(60);
+    const run=await page.evaluate(()=>RUN);
+    await tap('#bAgain'); // Retry is still hidden; this tap should only finish the result.
+    if(!await page.evaluate(run=>RES.on&&RES.step===9&&RUN===run&&!document.getElementById('result').hidden,run))
+      R.fail.push('result fast-forward activated Retry '+size);
+    else {
+      await page.waitForTimeout(80); await tap('#bAgain');
+      if(!await page.evaluate(run=>!RES.on&&RUN!==run&&LV.id==='s12',run))
+        R.fail.push('visible result Retry did not work '+size);
+    }
+    await page.close();
   }
   // First-seen tips must not steal pointer input from the pause menu on small screens.
   for(const [width,height] of [[568,320],[640,360],[480,320]]){
