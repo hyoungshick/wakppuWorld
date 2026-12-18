@@ -1894,6 +1894,84 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     }
     await mp.close();
   }
+  // Directional input must reach every map control, not only the touch targets.
+  // Exhaust the focus graph: from any button, every other button must have a path
+  // using the same gpMove() that the keyboard and controller use.
+  for(const [width,height] of [[844,390],[640,360],[568,320],[480,320],[390,844],[360,640],[320,568]]){
+    const size=width+'x'+height, mp=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
+    mp.on('pageerror',e=>errs.push(e.message));
+    await mp.addInitScript(()=>{ window.requestAnimationFrame=()=>0; });
+    await mp.goto(URL+'&mapNav=1');
+    const failures=await mp.evaluate(()=>{
+      const bad=[], label=e=>e.id||e.dataset.w||e.dataset.id||e.dataset.c||e.tagName;
+      const check=()=>{
+        const map=gpLayer(), bs=gpButtons(map);
+        const edges=bs.map(button=>[[-1,0],[1,0],[0,-1],[0,1]].map(([dx,dy])=>{
+          gpFocus(button); gpMove(map,dx,dy); return bs.indexOf(GP.foc);
+        }));
+        for(let i=0;i<bs.length;i++){
+          const seen=new Set([i]), q=[i];
+          while(q.length) for(const j of edges[q.shift()]) if(j>=0&&!seen.has(j)){
+            seen.add(j); q.push(j);
+          }
+          if(seen.size<bs.length) return label(bs[i])+' cannot reach '+bs.filter((_,j)=>!seen.has(j)).map(label).join(',');
+        }
+        return null;
+      };
+      PROG.comps=[...COMP_ORDER];
+      for(const id of ORDER.flat()) PROG.st[id]={b:7,t:30};
+      for(const lang of ['en','ko']) for(const score of [0,80,999999]){
+        LANG=lang;
+        for(let w=1;w<=5;w++) for(const comp of COMP_ORDER){
+          PROG.sel=comp; PROG.bonus[w]=score; openMap(w);
+          const problem=check();
+          if(problem) bad.push(lang+' world '+w+' '+comp+' score '+score+' '+problem);
+        }
+      }
+      // Also cover the initial, mostly locked map with only the default companion.
+      UNLOCK_ALL=false; PROG.st={}; PROG.comps=['wakppu']; PROG.sel='wakppu'; PROG.bonus={};
+      for(const lang of ['en','ko']){
+        LANG=lang; openMap(1);
+        const problem=check(); if(problem) bad.push(lang+' initial map '+problem);
+      }
+      return bad;
+    });
+    R.fail.push(...failures.map(msg=>'map directional '+size+' '+msg));
+    await mp.close();
+  }
+  // Reproduce the unreachable short-screen bonus with real key events, then
+  // confirm pressing Enter starts that bonus, rather than opening the boss card.
+  for(const [width,height,lang,score] of [[640,360,'en',80],[568,320,'en',0],[480,320,'ko',0]]){
+    const size=width+'x'+height, page=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
+    page.on('pageerror',e=>errs.push(e.message));
+    await page.addInitScript(lang=>localStorage.setItem('wakppu.lang',lang),lang);
+    await page.goto(URL);
+    await page.evaluate(score=>{
+      UNLOCK_ALL=false; PROG.comps=[...COMP_ORDER];
+      for(const id of ORDER.flat()) PROG.st[id]={b:7,t:30};
+      PROG.bonus[4]=score; openMap(4); GP.used=true; gpFocus(document.getElementById('mVil'));
+    },score);
+    await page.keyboard.press('ArrowDown');
+    await page.waitForFunction(()=>GP.foc!==document.getElementById('mVil'),null,{timeout:1500}).catch(()=>{});
+    if(!await page.evaluate(()=>GP.foc===document.getElementById('mBonus')))
+      R.fail.push('directional down from Village missed Bonus '+size);
+    else {
+      // Wait for the poll loop to observe each released direction before the next press.
+      await page.waitForFunction(()=>!GP.prev.x&&!GP.prev.y);
+      await page.keyboard.press('ArrowUp');
+      await page.waitForFunction(()=>GP.foc===document.getElementById('mVil'),null,{timeout:1500}).catch(()=>{});
+      if(!await page.evaluate(()=>GP.foc===document.getElementById('mVil')))
+        R.fail.push('directional up from Bonus missed Village '+size);
+      await page.waitForFunction(()=>!GP.prev.x&&!GP.prev.y);
+      await page.keyboard.press('ArrowDown');
+      await page.waitForFunction(()=>GP.foc===document.getElementById('mBonus'),null,{timeout:1500}).catch(()=>{});
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(()=>!titleOn&&LV.id==='x4',null,{timeout:1500}).catch(()=>{});
+      if(!await page.evaluate(()=>!titleOn&&LV.id==='x4'&&document.getElementById('map').hidden))
+        R.fail.push('keyboard Bonus did not start '+size);
+    }
+    await page.close();
+  }
   // A touch that dismisses a modal or finishes an animation must not also activate
   // the button revealed beneath that same touch.
   for(const [width,height] of [[844,390],[568,320],[390,844]]){

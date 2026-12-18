@@ -46,6 +46,14 @@ function gpMove(L,dx,dy){
   // 좁은 화면에서 두 선택 버튼이 위아래로 접혀도 같은 방향키를 쓸 수 있다.
   if(L.id==='nfriend'){ gpFocus(L.querySelector((dx||dy)>0?'.go':'.keep')); return; }
   const bs=gpButtons(L); if(!bs.length) return; if(!GP.foc||!bs.includes(GP.foc)){ gpFocus(L.querySelector('.go,.tplay,#bNext,.nd2.cur')&&bs.includes(L.querySelector('.go,.tplay,#bNext,.nd2.cur'))?L.querySelector('.go,.tplay,#bNext,.nd2.cur'):bs[0]); return; }
+  // Keep the right-hand map column reachable even when a wide bonus label
+  // shifts its center away from the village and boss buttons.
+  if(L.id==='map'&&dy){
+    const next=GP.foc.id==='mVil'&&dy>0?'#mBonus':
+      GP.foc.id==='mBonus'?(dy<0?'#mVil':'#mPath .boss'):null;
+    const target=next&&bs.find(b=>b.matches(next));
+    if(target){ gpFocus(target); return; }
+  }
   const r0=GP.foc.getBoundingClientRect(), cx=r0.left+r0.width/2, cy=r0.top+r0.height/2; let best=null, bs2=1e9; for(const b of bs){ if(b===GP.foc) continue; const r=b.getBoundingClientRect(), x=r.left+r.width/2-cx, y=r.top+r.height/2-cy, along=x*dx+y*dy, perp=Math.abs(x*dy)+Math.abs(y*dx); if(along<8) continue; const sc=along+perp*2.2; if(sc<bs2){ bs2=sc; best=b; } } if(best) gpFocus(best); }
 function gpClick(el){ if(!el) return; const r=el.getBoundingClientRect(), o={bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:77,pointerType:'mouse'}; el.dispatchEvent(new PointerEvent('pointerdown',o)); el.dispatchEvent(new PointerEvent('pointerup',o)); el.click(); }
 function gpTip(){ if(GP.tipped) return; GP.tipped=true; const d=document.createElement('div'); d.id='gptip'; d.textContent=tr('padTip'); document.body.appendChild(d); setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),600); },5200); }
