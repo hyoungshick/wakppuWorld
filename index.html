@@ -147,6 +147,16 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .btns i.home::before{content:"";position:absolute;left:1px;top:0;border:7px solid transparent;border-bottom:7px solid #5d554b;border-top:0}
 .btns i.home::after{content:"";position:absolute;left:3px;top:7px;width:10px;height:8px;background:#5d554b;border-radius:0 0 2px 2px}
 @media (max-width:720px){.route small{display:none}.route .ln{width:14px}}
+@media (max-width:560px) and (orientation:portrait){
+  .rcard{padding-left:14px;padding-right:14px}
+  .rbody{flex-direction:column;gap:8px}
+  .rleft{flex:none}
+  .rleft canvas{width:84px}
+  .rname{text-align:center}
+  .chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .btns{flex-wrap:wrap;gap:8px}
+  .btns button,.btns button.main{padding:10px 12px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -546,7 +556,7 @@ function buildRoute(){ const v=loadBest().v, n=(v&1)+((v>>1)&1)+((v>>2)&1); cons
 function finishResult(){ const r=RES; r.timers.forEach(clearTimeout); r.timers=[]; document.getElementById('rcard').classList.add('in'); document.getElementById('ribbon').classList.add('in');
   for(let i=0;i<3;i++){ const e=document.getElementById('st'+i); if(r.got[i]){ if(!e.classList.contains('on')){ e.querySelector('.sv').innerHTML=sealSVG(['exit','size','hid'][i],true); e.classList.add('on'); } if(r.flags.newBits&(1<<i)) e.querySelector('em').classList.add('in'); } else e.classList.add('show'); }
   for(let i=0;i<4;i++){ const c=document.getElementById('c'+i); c.classList.add('in'); c.querySelector('span').textContent=c.dataset.v; } if(r.flags.best) document.getElementById('cBest').classList.add('in');
-  document.getElementById('route').classList.add('in'); document.getElementById('rbtns').classList.add('in'); r.step=9; }
+  document.getElementById('route').classList.add('in'); document.getElementById('rbtns').classList.add('in'); r.step=9; fitResult(); }
 function hideResult(){ RES.on=false; RES.timers.forEach(clearTimeout); RES.timers=[]; document.getElementById('result').hidden=true; }
 function fitResult(){ const w=document.getElementById('rwrap'); w.style.transform='none'; const c=document.getElementById('rcard'); const h=c.offsetHeight+30, sc=Math.min(1,(window.innerHeight-16)/h); w.style.transform='scale('+sc.toFixed(3)+')'; }
 // 결과 화면 위의 효과: 색종이와 도장 둘레의 불꽃

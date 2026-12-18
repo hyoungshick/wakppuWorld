@@ -2016,6 +2016,38 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     }
     await page.close();
   }
+  // Portrait result actions must fit and remain tappable after rotating the device.
+  // Check normal, boss and bonus results, including the changed button count.
+  for(const lang of ['en','ko']){
+    const page=await b.newPage({viewport:{width:844,height:390},hasTouch:true,reducedMotion:'reduce'});
+    page.on('pageerror',e=>errs.push(e.message));
+    await page.addInitScript(lang=>{ localStorage.setItem('wakppu.lang',lang); window.__qaDirectBoss=1; window.requestAnimationFrame=()=>0; },lang);
+    await page.goto(URL);
+    for(const [width,height] of [[320,568],[360,640],[390,844],[320,480],[568,320],[844,390]]){
+      for(const [id,action,dst] of [['s12','bNext','s13'],['s12','bAgain','s12'],['s12','bToTitle','map'],['b3','bToTitle','map'],['x1','bAgain','x1'],['b5','bToTitle','map']]){
+        // Open at the previous size, rotate while the result is open, then use a real touch.
+        await page.evaluate(id=>{ startLevel(id); showResult([true,true,true],256); finishResult(); },id);
+        await page.setViewportSize({width,height});
+        await page.waitForTimeout(80); // Allow the resize handler to refit the open card.
+        const bad=await page.evaluate(()=>{
+          const btns=[...document.querySelectorAll('#rbtns button')].filter(e=>e.offsetWidth);
+          return btns.filter(e=>{
+            const r=e.getBoundingClientRect();
+            return r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||
+              document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')!==e;
+          }).map(e=>e.id);
+        });
+        const label=lang+' '+width+'x'+height+' '+id+' '+action;
+        if(bad.length){ R.fail.push('result controls clipped or blocked '+label+': '+bad.join(',')); continue; }
+        const r=await page.locator('#'+action).boundingBox();
+        const run=await page.evaluate(()=>RUN);
+        await page.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);
+        if(!await page.evaluate(([dst,run])=>!RES.on&&(dst==='map'?titleOn&&!document.getElementById('map').hidden:!titleOn&&LV.id===dst&&RUN!==run),[dst,run]))
+          R.fail.push('result control did not navigate '+label);
+      }
+    }
+    await page.close();
+  }
   // First-seen tips must not steal pointer input from the pause menu on small screens.
   for(const [width,height] of [[568,320],[640,360],[480,320]]){
     const tips=await b.newPage({viewport:{width,height}});
