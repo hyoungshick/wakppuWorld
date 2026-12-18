@@ -50,16 +50,23 @@ function resetRunState(){
 loadLevel=(function(_l){ return function(){ resetRunState(); return _l.apply(this,arguments); }; })(loadLevel);
 
 // ───────── 2. 화면 전환과 입력
-const SCR={cur:'',t:0,downs:new Map(),keys:new Set()};
-function overlayOn(id){ const e=document.getElementById(id); return !!e&&!e.hidden&&getComputedStyle(e).display!=='none'; }
-function currentScreen(){
-  if(document.getElementById('langpick')) return 'lang';
-  if(typeof BOOK!=='undefined'&&BOOK.on) return 'book';
-  if(typeof INTRO!=='undefined'&&INTRO.on) return 'intro';
-  if(typeof RES!=='undefined'&&RES.on) return 'result';
-  if(paused) return 'pause';
-  if(overlayOn('village')) return 'village';
-  if(overlayOn('map')) return 'map';
+const SCR={cur:'',seq:0,downs:new Map(),releases:new Map(),keys:new Map()};
+// 입력을 받는 최상위 겹침 화면의 우선순위는 패드와 공통 규칙이 공유한다.
+// INTRO.on은 플레이를 멈추지 않는 발견 안내이므로 여기에 넣지 않는다.
+const SCREEN_LAYERS=['resetq','langpick','hsIntro','nfriend','plog','book','mCard','village','settings','result','endcard','pause','map','title'];
+function currentLayer(){
+  for(const id of SCREEN_LAYERS){
+    const el=document.getElementById(id); if(!el||el.hidden) continue;
+    if(id==='pause'&&!paused) continue;
+    const cs=getComputedStyle(el);
+    if(cs.display==='none'||cs.visibility==='hidden') continue;
+    if(el.offsetParent===null&&cs.position!=='fixed') continue;
+    return el;
+  }
+  return null;
+}
+function currentScreen(layer=currentLayer()){
+  if(layer) return layer.id;
   if(titleOn) return 'title';
   if(typeof MECH!=='undefined'&&MECH.ending) return 'ending';
   return 'play';
@@ -68,12 +75,19 @@ function currentScreen(){
 function resetControls(){
   if(press){ press=null; pressStop(); }
   if(typeof clearControlInput==='function') clearControlInput();
-  if(typeof GP!=='undefined') GP.held=false;
+  if(typeof GP!=='undefined'){ GP.held=false; if(GP.foc) gpFocus(null); }
   relT=-9; if(typeof REL!=='undefined'){ REL.fired=false; REL.g=0; REL.dn=0; }
 }
 function screenCheck(){
-  const s=currentScreen(); if(s===SCR.cur) return;
-  const prev=SCR.cur; SCR.cur=s; SCR.t=performance.now(); if(!prev) return;
+  const now=performance.now();
+  for(const [id,r] of SCR.releases) if(now-r.at>2000) SCR.releases.delete(id);
+  const layer=currentLayer(), s=currentScreen(layer);
+  if(s===SCR.cur){
+    // 같은 지도/목록을 다시 그려도 이전 DOM 버튼을 계속 선택할 수 없다.
+    if(typeof GP!=='undefined'&&GP.foc&&(!layer||!layer.contains(GP.foc))) gpFocus(null);
+    return;
+  }
+  const prev=SCR.cur; SCR.cur=s; SCR.seq++; if(!prev) return;
   resetControls();
   if(s!=='play') resetRunEffects();
   if(window.__qaInv) window.__qaInv.screens.push(prev+'>'+s);
@@ -82,6 +96,9 @@ function screenCheck(){
 (function loop(){ try{ screenCheck(); }catch(_){ } requestAnimationFrame(loop); })();
 // 화면 전환 함수 직후에도 바로 확인해서, 같은 프레임 안에 이어지는 입력이 새 화면으로 새지 않게 한다.
 for(const k of ['setPause','startLevel','toTitle','openMap','showResult','hideResult']) wrapGlobal(k,f=>function(){ const r=f.apply(this,arguments); screenCheck(); return r; });
+
+// 패드/키 폴링도 같은 프레임의 화면 변경을 먼저 반영한다.
+wrapGlobal('gpRead',f=>function(){ screenCheck(); return f.apply(this,arguments); });
 
 // 보이는 버튼인지: 숨김, 투명, 가림을 모두 따진다
 function actionable(el,x,y){
@@ -93,18 +110,25 @@ function actionable(el,x,y){
 }
 function coreBlock(e,why){ e.stopImmediatePropagation(); if(e.cancelable) e.preventDefault(); if(window.__qaInv) window.__qaInv.blocked.push(why+':'+e.type); }
 // 터치와 클릭: 화면이 바뀌기 전에 시작된 누르기는 새 화면에 닿지 않는다. 보이지 않는 버튼은 눌리지 않는다.
-addEventListener('pointerdown',e=>{ screenCheck(); SCR.downs.set(e.pointerId,performance.now());
+addEventListener('pointerdown',e=>{ screenCheck(); SCR.releases.delete(e.pointerId); SCR.downs.set(e.pointerId,SCR.seq);
   const b=e.target.closest&&e.target.closest('button,[role=button],a'); if(b&&!actionable(b,e.clientX,e.clientY)) coreBlock(e,'hidden-button'); },true);
+addEventListener('pointercancel',e=>{ SCR.downs.delete(e.pointerId); SCR.releases.delete(e.pointerId); },true);
 for(const ev of ['pointerup','click']) addEventListener(ev,e=>{
-  const id=e.pointerId!=null&&e.pointerId>=0?e.pointerId:null, t0=id!=null?SCR.downs.get(id):null;
-  if(ev==='pointerup'&&id!=null) SCR.downs.delete(id);
-  if(t0!=null&&t0<SCR.t){ coreBlock(e,'stale-press'); return; }
+  screenCheck();
+  const id=e.pointerId!=null&&e.pointerId>=0?e.pointerId:null;
+  const seq=id==null?null:(SCR.downs.get(id)??SCR.releases.get(id)?.seq);
+  if(id!=null){
+    // pointerup 뒤 브라우저가 별도로 click을 보낼 수 있다. 그때까지 누른 화면의 세대를 보존한다.
+    if(ev==='pointerup'){ SCR.downs.delete(id); if(seq!=null) SCR.releases.set(id,{seq,at:performance.now()}); }
+    else SCR.releases.delete(id);
+  }
+  if(seq!=null&&seq!==SCR.seq){ coreBlock(e,'stale-press'); return; }
   if(ev==='click'&&e.detail>0){ const b=e.target.closest&&e.target.closest('button,[role=button],a'); if(b&&!actionable(b,e.clientX,e.clientY)) coreBlock(e,'hidden-button'); }
 },true);
 // 키보드: 화면이 바뀌기 전에 누른 키를 떼는 동작은 새 화면에서 무시한다. 포커스된 버튼이 보이지 않으면 Enter와 Space로도 누를 수 없다.
-addEventListener('keydown',e=>{ screenCheck(); if(!e.repeat) SCR.keys.add(e.code+'@'+SCR.t);
+addEventListener('keydown',e=>{ screenCheck(); if(!e.repeat) SCR.keys.set(e.code||e.key,SCR.seq);
   if((e.key==='Enter'||e.key===' ')&&document.activeElement&&document.activeElement.matches&&document.activeElement.matches('button,[role=button],a')&&!actionable(document.activeElement)) coreBlock(e,'hidden-focus'); },true);
-addEventListener('keyup',e=>{ const mine=[...SCR.keys].find(k=>k.startsWith(e.code+'@')); if(mine){ SCR.keys.delete(mine); if(+mine.split('@')[1]<SCR.t) coreBlock(e,'stale-key'); } },true);
+addEventListener('keyup',e=>{ screenCheck(); const id=e.code||e.key, seq=SCR.keys.get(id); SCR.keys.delete(id); if(seq!=null&&seq!==SCR.seq) coreBlock(e,'stale-key'); },true);
 
 // ───────── 3. 피해와 판 결과
 function runOver(){ return titleOn||(typeof victoryConfirmed==='function'?victoryConfirmed():stage.cleared); }

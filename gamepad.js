@@ -15,6 +15,8 @@ addEventListener('keydown',e=>{
   if(e.target&&(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)) return;
   const k=KMAP[e.key]||KCODE[e.code];
   if(!k) return;
+  // window으로 직접 전달된 키도 새 화면의 입력 세대를 먼저 확인한다.
+  if(typeof screenCheck==='function') screenCheck();
   e.preventDefault();
   if(e.repeat) return;
   GP.keys.set(e.code||e.key.toLowerCase(),k);
@@ -39,7 +41,7 @@ function gpRead(){ const s={x:0,y:0,a:false,b:false,x2:false,y2:false,st:false};
   GP.taps=null;
   if(k.l) s.x=-1; if(k.r) s.x=1; if(k.u) s.y=-1; if(k.d) s.y=1; if(k.a) s.a=true; if(k.x) s.x2=true; if(k.y) s.y2=true; if(k.st){ s.st=true; } if(k.b) s.b=true; return s; }
 function gpVisible(el){ return el&&!el.hidden&&el.offsetParent!==null; }
-function gpLayer(){ const ids=['resetq','langpick','hsIntro','nfriend','plog','book','mCard','village','settings','result','endcard','pause','map','title']; for(const id of ids){ const el=document.getElementById(id); if(!el||el.hidden) continue; if(id==='pause'&&!paused) continue; if(id==='hsIntro'&&getComputedStyle(el).display==='none') continue; if(el.offsetParent===null&&getComputedStyle(el).position!=='fixed') continue; if(getComputedStyle(el).display==='none'||getComputedStyle(el).visibility==='hidden') continue; return el; } return null; }
+function gpLayer(){ return typeof currentLayer==='function'?currentLayer():null; }
 function gpButtons(L){ return [...L.querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'); }
 function gpFocus(el){ if(GP.foc) GP.foc.classList.remove('gpf'); GP.foc=el; if(el) el.classList.add('gpf'); }
 function gpMove(L,dx,dy){
