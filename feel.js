@@ -42,9 +42,9 @@ clearStage=(function(_c){ return function(){
       PROG.par[LV.id]=Math.min(PROG.par[LV.id]||1e9,Math.round(sec));
       saveProg();
       const run=RUN;
-      setTimeout(()=>{
+      runLater(0.9,()=>{
         if(run===RUN&&!titleOn&&stage.cleared) showNote('⚡ '+tr('parGot')+' '+Math.round(sec)+'s',2600);
-      },900);
+      },{afterClear:true});
     }
   }
   return _c.apply(this,arguments);

@@ -1594,6 +1594,8 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
         if((mode==='restart'||mode==='map'||mode==='title')&&Number(noteEl.style.opacity)!==0) bad.push(mode+' kept previous note');
         shown=lines=laughs=0;
         timers.splice(0).forEach(fn=>fn());
+        // 판 안의 늦은 실행은 게임 시계 예약(runLater)으로 옮겼다. 예약을 모두 당겨 실행한다.
+        if(typeof RUNQ!=='undefined'){ for(const e of RUNQ.q) e.t=-1; runQueueStep(); }
         const active=mode==='normal'||mode==='restart';
         if(shown!==Number(active||mode==='item')||lines!==Number(active)||laughs!==Number(mode==='normal'||mode==='item'))
           bad.push(mode+' delayed goals/lines/laughs '+[shown,lines,laughs]);
@@ -1736,6 +1738,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       if(p.comps.join(',')!=='wakppu,sparkle'||p.sel!=='wakppu') bad.push('inconsistent character selection');
       startLevel('s12'); stage.t0=T-25; clearStage();
       timers.splice(0).forEach(fn=>fn());
+      if(typeof RUNQ!=='undefined'){ for(const e of RUNQ.q) e.t=-1; runQueueStep(); }   // 판 안의 늦은 알림은 게임 시계 예약으로 옮겼다
       if(notices!==1||PROG.st.s12.t!==15) bad.push('normal lightning notice or faster best lost');
     } finally { window.setTimeout=schedule; showNote=note; }
     return bad;

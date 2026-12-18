@@ -495,13 +495,13 @@ function clearStage(){
   if(stage.cleared)return; const run=RUN; stage.cleared=true; stage.clearT=T; slowT=0.9; if(press){press=null;pressStop();}
   confetti(70);
   const f=focus(); sparkle(f.x,f.y,24); bursts.push({x:f.x,y:f.y,t:0,r:120,ring:true,gold:true}); fever=1; feverT=T;
-  if(AC){ const q=qt(); [0,2,4,7,9].forEach((n,i)=>bell(n,q+i*S16*2,0.2)); } vib([20,40,20,40,60]); capQ=[]; capNext(); story('exit'); playSting(); mixBgm(); say('yahoo',true); setTimeout(()=>{ if(run===RUN&&!titleOn&&stage.cleared) say('giggle',true); },650);
+  if(AC){ const q=qt(); [0,2,4,7,9].forEach((n,i)=>bell(n,q+i*S16*2,0.2)); } vib([20,40,20,40,60]); capQ=[]; capNext(); story('exit'); playSting(); mixBgm(); say('yahoo',true); runLater(0.65,()=>say('giggle',true),{afterClear:true});
   const win=stage.bossWin;
   const got=win?win.got:[true,typeof chalOK==='function'?chalOK():stage.maxSize>=20,typeof hidOK==='function'?hidOK():stage.hidden>=3];
   const sec=win?win.sec:Math.round(tickSeconds(T-stage.t0));
   // 클리어하는 순간에 도장, 기록, 친구를 한꺼번에 저장한 뒤 연출을 시작한다
   stage.saved=win?win.flags:saveBest(got,sec);
-  setTimeout(()=>{ if(stage.cleared&&RUN===run&&!titleOn) showResult(got,sec); },1900);
+  runLater(1.9,()=>{ if(stage.cleared) showResult(got,sec); },{afterClear:true});
 }
 function loadBest(){ let v=0,t=0; try{ v=+localStorage.getItem('wakppu.s11')||0; t=+localStorage.getItem('wakppu.s11.t')||0; }catch(_){ } return {v,t}; }
 function saveBest(got,sec){ const o=loadBest(); const now=o.v|(got[0]?1:0)|(got[1]?2:0)|(got[2]?4:0), best=!o.t||sec<o.t; try{ localStorage.setItem('wakppu.s11',now); if(best) localStorage.setItem('wakppu.s11.t',sec); }catch(_){ } showBest(); return {newBits:now&~o.v, best:best&&!!o.t, first:!o.v}; }
@@ -1684,6 +1684,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="power.js"></script>
 <script src="bossflow.js"></script>
 <script src="fx.js"></script>
+<script src="core.js"></script>
 <script>
 // 스테이지의 지형, 적, 아이템과 시작 처리가 모두 등록된 뒤 바로가기 주소를 연다.
 {

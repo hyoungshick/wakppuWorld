@@ -8,6 +8,7 @@ const QA = __dirname, SIM = path.join(QA, 'sim');
 const OUT = process.env.QA_OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'wak-qa-'));
 fs.mkdirSync(OUT, { recursive: true });
 const quick = process.argv.includes('--quick');
+if (process.argv.includes('--lint-timers')) process.exit(0);   // 아래 timer lint 항목이 이 파일을 빈 실행으로 부른다
 const env = Object.assign({}, process.env, { QA_OUT: OUT });
 
 function run(file, args, min) {
@@ -29,6 +30,16 @@ function test(name, file, args, min, judge) {
 
 // 1. 자동 점검
 test('check', path.join(QA, 'check.js'), [], 15, o => [/OK: all checks passed/.test(o), lines(o).slice(-3).join(' | ')]);
+// 1-1. 판 안의 늦은 실행은 runLater로: 화면 효과용 setTimeout 개수가 늘면 실패한다
+test('timer lint', __filename, ['--lint-timers'], 1, () => {
+  const allow = JSON.parse(fs.readFileSync(path.join(QA, 'timers-allow.json'), 'utf8')), root = path.resolve(QA, '../..'), over = [];
+  for (const f of fs.readdirSync(root).filter(f => f.endsWith('.js') || f === 'index.html')) { const n = (fs.readFileSync(path.join(root, f), 'utf8').match(/setTimeout\(/g) || []).length; if (n > (allow[f] || 0)) over.push(f + ' ' + n + '>' + (allow[f] || 0)); }
+  return [!over.length, over.length ? 'use runLater for in-stage delays (core.js): ' + over.join(', ') : 'ok'];
+});
+// 1-2. 판을 다시 시작해도 처음 시작한 것과 같은 상태인지(이전 판 상태 잔류 검사)
+test('fresh restart state', path.join(SIM, 'freshstate.js'), [quick ? 's12,b2,s44' : 's11,s12,s14,s23,s34,b2,s44,b5,x2'], 20, o => [/FRESH OK/.test(o), lines(o).filter(l => !/^FRESH/.test(l)).slice(0, 6).join(' | ') || 'same']);
+// 1-3. 불변 조건: 무작위 터치, 키, 화면 전환, 창 가림을 섞어도 규칙이 깨지지 않는지
+for (const seed of quick ? [3] : [3, 11, 29]) test('invariants seed ' + seed, path.join(SIM, 'inv.js'), [String(seed), quick ? '40' : '75'], 6, o => [/INV OK/.test(o), (o.match(/\{"seed".*\}/) || ['no result'])[0].slice(0, 240)]);
 // 2. 보스 1~4: 모든 판을 이겨야 한다
 test('bosses', path.join(SIM, 'bb.js'), [quick ? 'casual' : 'casual,novice', '1'], 25, o => {
   const rs = lines(o).filter(l => l.startsWith('{') && l.includes('"id"')).map(l => JSON.parse(l));

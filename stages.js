@@ -527,11 +527,11 @@ function bossDefeat(B,comp){ if(B.dead) return; B.dead=true;
   confetti(60); bursts.push({x,y,t:0,r:260,ring:true,gold:true}); sparkle(x,y,40); stop(0.2); shake=Math.max(shake,22); sndBurst(); vib([40,30,80]);
   if(comp){ if(!PROG.comps.includes(comp)) PROG.comps.push(comp); saveProg(); const c=COMPS[comp]; friends.push({x,y,vx:0,vy:-520,r:34,col:c.in,t:0,hops:0,sq:0,sung:false,notes:[0,2,4,7,9].slice(0,4)}); stage.cols.push(c.in); }
   recordBossWin();
-  story('defeat'); const run=RUN; setTimeout(()=>{
+  story('defeat'); const run=RUN; runLater(comp?3.6:2,()=>{
     if(RUN!==run||titleOn||!LV||!LV.boss||stage.cleared) return;
     if(paused){ stage.bossWin.pending=true; return; }
     clearStage();
-  },comp?3600:2000); }
+  }); }
 
 // 1. 풍선 대장: 땅에 내려앉을 때 돌진, 떠 있을 때 아래에서 쏘아 맞히기, 어지러울 때 아무렇게나
 defBoss('b1',{music:'bgm_boss',

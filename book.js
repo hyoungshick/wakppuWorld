@@ -170,7 +170,7 @@ startEnding=function(B){ B.phase='ending'; B.t=0;
   stage.cleared=true; stage.clearT=T; if(press){ press=null; pressStop(); } uiEl.hidden=true; rescueEl.hidden=true; capQ=[]; capNext(true);
   playSting('bgm_ending',true); if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.5); say('wow',true); MECH.ending={t:0,step:()=>{},draw:()=>{},screen:()=>{}};
   const run=RUN;
-  setTimeout(()=>{ if(run===RUN&&!titleOn&&MECH.boss===B) playBook('outro',()=>showEndCard()); },1600); };
+  runLater(1.6,()=>{ if(run===RUN&&!titleOn&&MECH.boss===B) playBook('outro',()=>showEndCard()); },{afterClear:true}); };
 // 설정에서 이야기 다시 보기
 // 설정의 그림책 버튼은 없앴다. 이야기는 처음 시작할 때의 데모 하나로 합쳤다. 그 자리에는 완전 초기화를 둔다
 Object.assign(I18N.en,{resetAll:'Reset all',resetQ:'Erase all progress and settings and start over?',resetYes:'Erase',resetNo:'Cancel'});
