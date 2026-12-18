@@ -2016,6 +2016,95 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     }
     await page.close();
   }
+  // A long play log must not hide the focused action (especially Clear).
+  // Keyboard/controller directions must also let the player read the whole table.
+  for(const lang of ['en','ko']) for(const [width,height] of [[320,568],[390,844],[568,320],[844,390]]){
+    const label=lang+' '+width+'x'+height, page=await b.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
+    page.on('pageerror',e=>errs.push(e.message));
+    await page.addInitScript(lang=>localStorage.setItem('wakppu.lang',lang),lang);
+    await page.goto(URL);
+    const rows=await page.evaluate(()=>{
+      const ids=Object.keys(LEVELS).filter(id=>/^[sb]\d+r?$/.test(id));
+      plogSave(ids.map(id=>({id,ok:1,sec:30,falls:1})));
+      document.getElementById('bSet').click(); document.getElementById('s_bPlog').click();
+      GP.used=true; return plogLoad().length;
+    });
+    const snap=()=>page.evaluate(()=>{
+      const log=document.getElementById('plog'), tb=log.querySelector('.tb');
+      return {
+        focus:GP.foc?.className.split(' ')[0], rows:plogLoad().length,
+        hidden:log.hidden, settings:!document.getElementById('settings').hidden,
+        scroll:tb.scrollTop, max:tb.scrollHeight-tb.clientHeight, clipped:tb.scrollWidth>tb.clientWidth+1,
+        blocked:[...log.querySelectorAll('button')].filter(e=>{
+          const r=e.getBoundingClientRect();
+          return r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||
+            document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')!==e;
+        }).map(e=>e.className.split(' ')[0])
+      };
+    });
+    await page.waitForFunction(()=>GP.foc===document.querySelector('#plog .x'),null,{timeout:2000}).catch(()=>{});
+    let q=await snap();
+    if(q.focus!=='x'||q.blocked.length||q.clipped) R.fail.push('play log actions or table not visible '+label+' '+JSON.stringify(q));
+    const key=async k=>{
+      await page.keyboard.press(k);
+      await page.waitForTimeout(100);
+      await page.waitForFunction(()=>!GP.prev.x&&!GP.prev.y&&!GP.prev.a,null,{timeout:2000}).catch(()=>{});
+      return snap();
+    };
+    q=await key('ArrowLeft');
+    if(q.focus!=='cl'||q.blocked.length) R.fail.push('play log Clear focus is hidden '+label);
+    q=await key('ArrowRight');
+    if(q.focus!=='x') R.fail.push('play log Close focus not reachable '+label);
+    q=await key('ArrowDown');
+    if(q.rows!==rows||q.focus!=='x'||q.max<=0||q.scroll<=0||q.blocked.length)
+      R.fail.push('play log keyboard down cannot read records '+label+' '+JSON.stringify(q));
+    q=await key('ArrowUp');
+    if(q.scroll!==0||q.rows!==rows||q.focus!=='x') R.fail.push('play log keyboard up cannot return '+label);
+
+    // The actual gamepad polling loop reads these D-pad button states.
+    await page.evaluate(()=>{
+      window.__logPad={index:42,connected:true,axes:[0,0],buttons:Array.from({length:16},()=>({pressed:false}))};
+      Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[window.__logPad]});
+      window.__logPad.buttons[13].pressed=true;
+    });
+    await page.waitForFunction(()=>GP.prev.y===1,null,{timeout:2000}).catch(()=>{});
+    await page.evaluate(()=>{ window.__logPad.buttons[13].pressed=false; });
+    await page.waitForFunction(()=>!GP.prev.y,null,{timeout:2000}).catch(()=>{});
+    q=await snap();
+    if(q.scroll<=0||q.focus!=='x'||q.blocked.length||q.rows!==rows) R.fail.push('play log D-pad cannot read records '+label);
+    await page.evaluate(()=>{ window.__logPad.buttons[12].pressed=true; });
+    await page.waitForFunction(()=>GP.prev.y===-1,null,{timeout:2000}).catch(()=>{});
+    await page.evaluate(()=>{ window.__logPad.buttons[12].pressed=false; });
+    await page.waitForFunction(()=>!GP.prev.y,null,{timeout:2000}).catch(()=>{});
+    if((await snap()).scroll!==0) R.fail.push('play log D-pad cannot return '+label);
+
+    // Real touch drag must still scroll the table while keeping the footer available.
+    const tb=await page.locator('#plog .tb').boundingBox();
+    if(tb.y+tb.height<=height&&tb.height>80){
+      const c=await page.context().newCDPSession(page), x=tb.x+tb.width/2;
+      const y=tb.y+tb.height-15, dy=Math.min(135,tb.height-30);
+      await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+      for(let i=1;i<=8;i++){
+        await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-dy*i/8}]});
+        await page.waitForTimeout(20);
+      }
+      await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); await page.waitForTimeout(150);
+      q=await snap();
+      if(q.scroll<=0||q.blocked.length||q.rows!==rows) R.fail.push('play log touch cannot scroll records safely '+label);
+      await c.detach();
+    } else R.fail.push('play log table does not fit touch view '+label);
+    q=await key('Enter');
+    if(!q.hidden||!q.settings||q.rows!==rows) R.fail.push('play log Close changed stored records '+label);
+    await page.evaluate(()=>document.getElementById('s_bPlog').click());
+    await page.waitForFunction(()=>GP.foc===document.querySelector('#plog .x'),null,{timeout:2000}).catch(()=>{});
+    // With visible focus, deliberately clearing a record list still works.
+    q=await key('ArrowLeft');
+    if(q.focus==='cl'&&!q.blocked.length){
+      q=await key('Enter');
+      if(q.rows||q.hidden||q.blocked.length) R.fail.push('play log explicit Clear failed '+label);
+    } else R.fail.push('play log explicit Clear unreachable '+label);
+    await page.close();
+  }
   // Portrait result actions must fit and remain tappable after rotating the device.
   // Check normal, boss and bonus results, including the changed button count.
   for(const lang of ['en','ko']){
