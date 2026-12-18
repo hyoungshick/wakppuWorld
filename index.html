@@ -1617,7 +1617,7 @@ function toTitle(){ clearRunNote(); titleOn=true; capQ=[]; capNext(); stopSting(
 document.getElementById('bS11').onclick=()=>startLevel('s11'); document.getElementById('bPlay').onclick=()=>startLevel('play');
 document.getElementById('bAgain').onclick=()=>startLevel('s11'); document.getElementById('bToTitle').onclick=toTitle;
 document.getElementById('result').addEventListener('click',e=>{ if(RES.on&&RES.step<9&&!e.target.closest('button')) finishResult(); });
-window.addEventListener('resize',()=>{ if(RES.on){ fitResult(); resizeFx(); } if(paused) fitCard('pcard'); if(titleOn) fitCard('tcard'); }); document.getElementById('bHome').onclick=toTitle;
+window.addEventListener('resize',()=>{ if(RES.on){ fitResult(); resizeFx(); } if(paused) fitCard('pcard'); if(titleOn) fitCard('tcard'); if(!document.getElementById('settings').hidden) fitCard('scard'); }); document.getElementById('bHome').onclick=toTitle;
 document.getElementById('bLang').onclick=toggleLang; document.getElementById('bLang1').onclick=toggleLang;
 { const st=document.getElementById('stog'); for(const id of ['bSnd','bVib','bFull']){ const o=document.getElementById(id), c=o.cloneNode(true); c.id='s_'+id; c.onclick=()=>{ o.click(); syncSet(); }; st.appendChild(c); }
   const se=document.getElementById('settings'); document.getElementById('bSet').onclick=()=>{ audioInit(); syncSet(); se.hidden=false; fitCard('scard'); }; document.getElementById('bSetX').onclick=()=>{ se.hidden=true; }; se.addEventListener('click',e=>{ if(e.target===se) se.hidden=true; }); }
