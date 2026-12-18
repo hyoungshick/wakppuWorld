@@ -24,10 +24,12 @@ function plogSummary(a){ const by={}; for(const r of a){ const k=r.id; const s=b
 { const css=document.createElement('style'); css.textContent=`
 #plog{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(40,28,36,.45)}
 #plog[hidden]{display:none}
-#plog .box{background:#fffaf2;border-radius:18px;padding:14px 16px;max-width:min(560px,92vw);max-height:84vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.2);font:600 13px/1.4 system-ui,sans-serif;color:#5d554b}
-#plog h3{margin:0 0 8px;font:900 17px/1 'Black Han Sans',system-ui,sans-serif;color:#7a5a3a}
+#plog .box{background:#fffaf2;border-radius:18px;padding:14px 16px;max-width:min(560px,92vw);max-height:84vh;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.2);font:600 13px/1.4 system-ui,sans-serif;color:#5d554b}
+#plog .tb{min-height:0;overflow:auto;touch-action:pan-x pan-y}
+#plog h3{flex-shrink:0;margin:0 0 8px;font:900 17px/1 'Black Han Sans',system-ui,sans-serif;color:#7a5a3a}
 #plog table{border-collapse:collapse;width:100%}#plog td,#plog th{padding:3px 8px;text-align:right;border-bottom:1px solid #f0e4d4}#plog td:first-child,#plog th:first-child{text-align:left}
-#plog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}#plog button{border:0;border-radius:12px;padding:7px 14px;background:#f6d9a8;color:#5d4a40;font:800 13px/1 system-ui,sans-serif}`; document.head.appendChild(css);
+@media(max-width:360px){#plog td,#plog th{padding-inline:4px;overflow-wrap:anywhere}}
+#plog .row{display:flex;flex-shrink:0;gap:8px;justify-content:flex-end;margin-top:10px}#plog button{border:0;border-radius:12px;padding:7px 14px;background:#f6d9a8;color:#5d4a40;font:800 13px/1 system-ui,sans-serif}`; document.head.appendChild(css);
   const ov=document.createElement('div'); ov.id='plog'; ov.hidden=true; ov.innerHTML='<div class="box"><h3></h3><div class="tb"></div><div class="row"><button class="cp"></button><button class="cl"></button><button class="x"></button></div></div>'; document.body.appendChild(ov);
   const render=()=>{ const a=plogLoad(), by=plogSummary(a), H=tr('plogHead'); ov.querySelector('h3').textContent=tr('plog');
     const ord=ORDER.flat(), ids=Object.keys(by).sort((x,y)=>(ord.indexOf(x.replace(/r$/,''))*2+(/r$/.test(x)?0:1))-(ord.indexOf(y.replace(/r$/,''))*2+(/r$/.test(y)?0:1))); ov.querySelector('.tb').innerHTML=ids.length?'<table><tr>'+H.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+ids.map(i=>{ const s=by[i]; return '<tr><td>'+plogName(i)+'</td><td>'+s.n+'</td><td>'+Math.round(100*s.ok/s.n)+'%</td><td>'+(s.falls/s.n).toFixed(1)+'</td><td>'+(s.ok?Math.round(s.sec/s.ok)+'s':'-')+'</td></tr>'; }).join('')+'</table>':'<p>'+tr('plogNone')+'</p>';

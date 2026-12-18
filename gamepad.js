@@ -45,6 +45,8 @@ function gpFocus(el){ if(GP.foc) GP.foc.classList.remove('gpf'); GP.foc=el; if(e
 function gpMove(L,dx,dy){
   // 좁은 화면에서 두 선택 버튼이 위아래로 접혀도 같은 방향키를 쓸 수 있다.
   if(L.id==='nfriend'){ gpFocus(L.querySelector((dx||dy)>0?'.go':'.keep')); return; }
+  // Keep the action focus visible while vertical directions scroll the log table.
+  if(L.id==='plog'&&dy){ const tb=L.querySelector('.tb'); tb.scrollTop+=dy*Math.max(24,Math.floor(tb.clientHeight*.75)); return; }
   const bs=gpButtons(L); if(!bs.length) return; if(!GP.foc||!bs.includes(GP.foc)){ gpFocus(L.querySelector('.go,.tplay,#bNext,.nd2.cur')&&bs.includes(L.querySelector('.go,.tplay,#bNext,.nd2.cur'))?L.querySelector('.go,.tplay,#bNext,.nd2.cur'):bs[0]); return; }
   // Keep the right-hand map column reachable even when a wide bonus label
   // shifts its center away from the village and boss buttons.
