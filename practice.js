@@ -57,12 +57,31 @@ stageTitle=(function(_t){ return function(id){ return id==='tut'?nm(LEVELS.tut.n
 
 // 처음 하는 사람: 시작 이야기 다음에 연습 마당(book.js의 시작 버튼이 부른다). 이미 했거나 기록이 있으면 바로 1-1
 function practiceDone(){ return !!(PROG.seen&&PROG.seen.tut)||Object.keys(PROG.st||{}).length>0; }
-function startFirstStage(){ startLevel('s11'); stage.seen.start=1; capQ=[]; capNext(true); if(document.hidden||!document.hasFocus()) setPause(true); }
+function startFirstStage(){ startLevel('s11'); capQ=[]; capNext(true); stage.seen.start=0; story('start'); if(document.hidden||!document.hasFocus()) setPause(true); }
 function finishPractice(){ PROG.seen=PROG.seen||{}; PROG.seen.tut=1; saveProg(); }
-// 마당 끝: 결과 화면 없이 1-1로 이어진다
+// 마당 끝: 결과 화면 없이 1-1로 이어진다. 갑자기 넘어가지 않게 세 박자로 잇는다
+//  1. 연습 끝 카드(무엇을 했는지, 이제 무엇이 시작되는지)  2. 크림색으로 천천히 덮인다  3. 1-1 이름 카드와 함께 막이 열린다
+Object.assign(I18N.ko,{pracDone:'연습 끝!',pracNext:'이제 진짜 모험이야. 친구들을 찾으러 가자!'});
+Object.assign(I18N.en,{pracDone:'Practice done!',pracNext:'Now the real adventure begins. Let\'s go find your friends!'});
+const PTR={el:null,veil:null,on:false};
+{ const v=document.createElement('div'); v.id='pracVeil'; v.style.cssText='position:fixed;inset:0;z-index:40;background:#faf5ec;opacity:0;pointer-events:none;transition:opacity .55s ease';
+  const c=document.createElement('div'); c.id='pracCard'; c.style.cssText='position:fixed;left:50%;top:42%;z-index:41;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,1.4,.4,1);text-align:center;padding:16px 26px;border-radius:24px;background:rgba(255,252,246,.94);box-shadow:0 6px 24px rgba(160,110,70,.25);color:#6a4a2a;font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;max-width:86vw';
+  document.body.appendChild(v); document.body.appendChild(c); PTR.veil=v; PTR.el=c; }
+function pracCard(big,small){ const c=PTR.el; c.innerHTML='<div style="font-weight:900;font-size:30px;color:#e0782c">'+big+'</div>'+(small?'<div style="margin-top:6px;font-weight:700;font-size:16px">'+small+'</div>':''); c.style.opacity=1; c.style.transform='translate(-50%,-50%) scale(1)'; }
+function pracCardOff(){ PTR.el.style.opacity=0; PTR.el.style.transform='translate(-50%,-50%) scale(.9)'; }
+function pracVeil(on){ PTR.veil.style.opacity=on?1:0; }
+function practiceToStage(skip){ if(PTR.on) return; PTR.on=true; if(skip){ capQ=[]; capNext(true); }
+  const go=()=>{ pracVeil(true); runLater(0.6,()=>{ PTR.on=false; pracCardOff(); startFirstStage(); pracVeil(false);
+      runLater(0.45,()=>pracCard(stageTitle('s11'),'')); runLater(2.15,pracCardOff); },{afterClear:true}); };
+  if(skip){ go(); return; }
+  runLater(0.5,()=>pracCard(tr('pracDone'),tr('pracNext')),{afterClear:true});
+  runLater(2.7,go,{afterClear:true}); }
+// 다시 시작하거나 다른 판을 열면 넘어가던 중이던 것을 걷는다
+loadLevel=(function(_l){ return function(){ PTR.on=false; pracCardOff(); pracVeil(false); return _l.apply(this,arguments); }; })(loadLevel);
+// 제목 화면으로 나가면 넘어가던 중이라도 걷는다
+(function guard(){ if(titleOn&&(PTR.on||PTR.el.style.opacity==='1'||PTR.veil.style.opacity==='1')){ PTR.on=false; pracCardOff(); pracVeil(false); } requestAnimationFrame(guard); })();
 clearStage=(function(_c){ return function(){ if(!LV||LV.id!=='tut') return _c.apply(this,arguments);
-  if(stage.cleared) return; stage.cleared=true; finishPractice(); say('happy',true); setFace('happy',1.4); sparkle(focus().x,focus().y-40,14);
-  runLater(1.6,()=>startFirstStage(),{afterClear:true}); }; })(clearStage);
+  if(stage.cleared) return; stage.cleared=true; finishPractice(); say('happy',true); setFace('happy',1.4); sparkle(focus().x,focus().y-40,14); practiceToStage(false); }; })(clearStage);
 
 // 그때그때 설명: 첫 금, 첫 껍질 깨짐, 샘에서 다시 시작
 step=(function(_s){ return function(dt){ const c0=ball.cracks, s0=state; _s(dt);
@@ -75,7 +94,7 @@ step=(function(_s){ return function(dt){ const c0=ball.cracks, s0=state; _s(dt);
 { const b=document.createElement('button'); b.id='bSkipTut'; b.type='button'; b.hidden=true;
   b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:30;padding:6px 14px;border-radius:16px;border:2px solid rgba(120,96,80,.35);background:rgba(255,252,246,.9);color:#6a4a2a;font:700 14px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;';
   document.body.appendChild(b); PRAC.skip=b;
-  b.onclick=()=>{ if(!LV||LV.id!=='tut'||stage.cleared) return; finishPractice(); stage.cleared=true; startFirstStage(); };
+  b.onclick=()=>{ if(!LV||LV.id!=='tut'||stage.cleared) return; finishPractice(); stage.cleared=true; practiceToStage(true); };
   Object.assign(I18N.ko,{skipTut:'건너뛰기 ▶',practice:'연습 마당'}); Object.assign(I18N.en,{skipTut:'Skip ▶',practice:'Practice Path'});
   (function loop(){ const on=!!(LV&&LV.id==='tut'&&!titleOn&&!paused&&!stage.cleared&&typeof SCR!=='undefined'&&SCR.cur==='play'); if(b.hidden===on){ b.hidden=!on; if(on) b.textContent=tr('skipTut'); } requestAnimationFrame(loop); })(); }
 

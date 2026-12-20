@@ -69,3 +69,23 @@ setPause=(function(_sp){ return function(v){
     stopSpeak();
   } else if(was&&!paused&&capPaused) capNext();
 }; })(setPause);
+
+// ───────── 그 자리의 말은 그 자리에서만: 지나간 곳의 안내는 늦게 틀지 않는다
+// 게임 안 안내(story)는 말할 자리가 있다. 줄마다 생긴 자리를 적어 두고,
+//  - 차례가 왔을 때 주인공이 그 자리를 한참 지나갔으면 그 줄은 건너뛴다
+//  - 새 안내가 생겼을 때 지금 읽는 줄이 이미 한참 지난 자리의 것이면 끊고 넘어간다
+// 같은 자리에서 이어지는 안내(잡혔다, 구해 줘, 풀려났다)는 순서대로 그대로 읽는다.
+// 책, 엔딩처럼 story를 거치지 않는 줄은 자리가 없으므로 그대로 둔다.
+const CAPSRC=new Map();
+const CAP_PASS=650;   // 이만큼(월드 단위) 지나가면 그 자리의 안내는 늦은 것으로 본다
+function capStale(line){ const s=CAPSRC.get(line); if(!s) return false; if(!LV||LV.id!==s.lv) return true; if(titleOn) return false; const f=focus(); return f.x-s.x>CAP_PASS||s.x-f.x>CAP_PASS*2; }
+story=(function(_s){ return function(key){ if(!LV||!LV.story||stage.seen[key]||!LV.story[key]) return _s(key);
+  const ln=LV.story[key], lines=ln[LANG]||ln.ko||ln, f=focus(); for(const l of lines) CAPSRC.set(l,{x:f.x,lv:LV.id});
+  for(let i=capQ.length-1;i>=0;i--) if(capStale(capQ[i])) capQ.splice(i,1);
+  const cut=capBusy&&!paused&&capStale(capEl.textContent);
+  _s(key); if(cut&&capBusy) capNext(true); }; })(story);
+capNext=(function(_c){ return function(cancelVoice){ if(!paused) while(capQ.length&&capStale(capQ[0])) capQ.shift(); return _c.apply(this,arguments); }; })(capNext);
+loadLevel=(function(_l){ return function(){ CAPSRC.clear(); return _l.apply(this,arguments); }; })(loadLevel);
+// 읽는 중이라도 주인공이 그 자리를 한참 지나가면 그 줄은 거기서 끝낸다(다음 줄도 같은 규칙으로 걸러진다)
+step=(function(_s){ return function(dt){ _s(dt); if(!capBusy||paused||titleOn) return; const s=CAPSRC.get(capEl.textContent); if(!s||!LV||s.lv!==LV.id) return;
+  if(focus().x-s.x>CAP_PASS*1.4) capNext(true); }; })(step);

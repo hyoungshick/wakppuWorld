@@ -1336,14 +1336,33 @@ function drawWax(o){
   ctx.restore();
 }
 function drawSpring(s){
+  // 왁스 샘: 몽당초가 녹아 흘러내린 따뜻한 왁스가 고인 작은 그릇. 가운데서 왁스 방울이 퐁퐁 솟고 김이 높이 오른다.
+  // 말랑이가 이 김이나 그릇에 닿으면 왁스가 감싸 올라 껍질이 된다(금 간 껍질은 낫는다).
   const y=springY(s); ctx.save(); ctx.translate(s.x,y);
-  const g=ctx.createRadialGradient(0,0,4,0,0,74); g.addColorStop(0,'rgba(255,214,170,.75)'); g.addColorStop(1,'rgba(255,214,170,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(0,0,74,30,0,0,TAU); ctx.fill();
-  ctx.fillStyle='#ffe9c9'; ctx.beginPath(); ctx.ellipse(0,3,44,9,0,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(-10,1,16,3,0,0,TAU); ctx.fill();
-  // 김이 높이 피어오른다. 뛰어서 지나가도 이 김에 닿으면 껍질을 입는다
-  for(let k=0;k<6;k++){ const t=(T*0.32+k/6)%1; ctx.fillStyle='rgba(255,248,236,'+(0.5*(1-t))+')'; ctx.beginPath(); ctx.arc(-20+(k%3)*20+Math.sin(T*2+k)*7,-10-t*250,6+t*13,0,TAU); ctx.fill(); }
-  // 몽당초
-  ctx.translate(62,-2); ctx.fillStyle='#f6ead6'; rr(-8,-16,16,18,5); ctx.fill(); ctx.strokeStyle='rgba(150,130,108,.5)'; ctx.lineWidth=1.2; ctx.stroke();
-  const fl=1+Math.sin(T*11)*0.12; ctx.fillStyle='#ffb74d'; ctx.beginPath(); ctx.ellipse(0,-24,4*fl,7*fl,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff1b8'; ctx.beginPath(); ctx.ellipse(0,-22,2,3.5,0,0,TAU); ctx.fill();
+  const g=ctx.createRadialGradient(0,-6,4,0,-6,96); g.addColorStop(0,'rgba(255,206,130,.6)'); g.addColorStop(1,'rgba(255,206,130,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(0,-6,96,40,0,0,TAU); ctx.fill();
+  // 김 기둥: 닿는 자리를 보여 준다. 뛰어서 지나가도 이 김에 닿으면 껍질을 입는다
+  const col=ctx.createLinearGradient(0,0,0,-300); col.addColorStop(0,'rgba(255,236,196,.42)'); col.addColorStop(1,'rgba(255,236,196,0)'); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(-30,-4); ctx.quadraticCurveTo(-46,-150,-22,-300); ctx.lineTo(22,-300); ctx.quadraticCurveTo(46,-150,30,-4); ctx.closePath(); ctx.fill();
+  for(let k=0;k<7;k++){ const t=(T*0.32+k/7)%1; ctx.fillStyle='rgba(255,246,226,'+(0.55*(1-t))+')'; ctx.beginPath(); ctx.arc(-18+(k%3)*18+Math.sin(T*2+k)*7,-14-t*260,6+t*13,0,TAU); ctx.fill(); }
+  // 그릇: 땅 위에 올라앉은 캐러멜빛 받침 그릇(땅의 크림색과 확실히 구분되게)
+  ctx.save(); ctx.translate(0,-12); ctx.scale(1.3,1.3);
+  ctx.fillStyle='#d99554'; ctx.beginPath(); ctx.ellipse(0,-2,56,13,0,Math.PI,TAU); ctx.fill();
+  // 고인 왁스: 금빛 꿀처럼 빛나며 일렁인다
+  const pg=ctx.createLinearGradient(0,-10,0,8); pg.addColorStop(0,'#fff1c4'); pg.addColorStop(1,'#ffb84a'); ctx.fillStyle=pg; ctx.beginPath(); ctx.ellipse(0,-1,49,10,0,0,TAU); ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=1.6; for(let k=0;k<2;k++){ const u=(T*0.7+k*0.5)%1; ctx.globalAlpha=1-u; ctx.beginPath(); ctx.ellipse(0,-1,8+u*36,2+u*7,0,0,TAU); ctx.stroke(); } ctx.globalAlpha=1;
+  for(let k=0;k<3;k++){ const u=(T*1.3+k*0.37)%1, bx=Math.sin(k*2.1+Math.floor(T*1.3+k*0.37)*1.7)*30; ctx.fillStyle='rgba(255,250,236,'+(0.9*(1-u))+')'; ctx.beginPath(); ctx.arc(bx,-2-u*3,2+u*3.5,0,TAU); ctx.fill(); }
+  // 가운데서 솟는 왁스 방울
+  for(let k=0;k<6;k++){ const u=(T*1.1+k/6)%1, dir=(k%2?1:-1)*(0.45+0.25*(k%3)), px=dir*u*26, py=-4*u*(1-u)*58-2; ctx.fillStyle='#ffe7a8'; ctx.strokeStyle='rgba(200,120,50,.85)'; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.arc(px,py,3.4*(1-u*0.3),0,TAU); ctx.fill(); ctx.stroke(); }
+  // 그릇 앞면과 받침
+  ctx.fillStyle='#e9a865'; ctx.strokeStyle='#b8733a'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.ellipse(0,-1,56,13,0,0,Math.PI); ctx.quadraticCurveTo(-54,18,-30,22); ctx.lineTo(30,22); ctx.quadraticCurveTo(54,18,56,-1); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='rgba(255,236,200,.55)'; ctx.beginPath(); ctx.ellipse(-26,9,12,4,-0.2,0,TAU); ctx.fill();
+  ctx.fillStyle='#cf8a4c'; ctx.beginPath(); ctx.ellipse(0,23,26,5,0,0,TAU); ctx.fill();
+  ctx.restore();
+  // 몽당초: 녹은 왁스가 그릇으로 흘러든다
+  ctx.translate(78,-14); ctx.fillStyle='#f6ead6'; rr(-9,-26,18,28,6); ctx.fill(); ctx.strokeStyle='rgba(150,130,108,.5)'; ctx.lineWidth=1.2; ctx.stroke();
+  ctx.fillStyle='#f6ead6'; ctx.beginPath(); ctx.moveTo(-9,-14); ctx.quadraticCurveTo(-16,-6,-17,2); ctx.lineTo(-11,3); ctx.quadraticCurveTo(-10,-6,-6,-12); ctx.fill();
+  const dp=(T*0.8)%1; ctx.fillStyle='#fff0cf'; ctx.beginPath(); ctx.arc(-15,2+dp*5,2.4*(1-dp*0.5),0,TAU); ctx.fill();
+  const fl=1+Math.sin(T*11)*0.12; ctx.fillStyle='#ffb74d'; ctx.beginPath(); ctx.ellipse(0,-34,4.5*fl,8*fl,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff1b8'; ctx.beginPath(); ctx.ellipse(0,-32,2.2,4,0,0,TAU); ctx.fill();
   ctx.restore();
 }
 // 몸 테두리 색: 몸 색의 어두운 쪽을 더 짙게 (동료마다 자기 색의 테두리를 갖는다)

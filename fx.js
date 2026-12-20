@@ -40,26 +40,41 @@ function stepBossDie(dt){ const B=MECH.boss, D=B&&B.die; if(!D||D.t>1.3) return;
     for(const fr of D.held){ fr.x=D.x; fr.y=D.y; friends.push(fr); } D.held=[]; } }
 
 // ───── 3. 샘에서 껍질을 다시 입는 모습
-function drawReshellWrap(){ if(state!=='reshell'||!reshell) return; const s=reshell.sp, t=reshell.t, u=clamp(t/0.45,0,1), e=fxEase(u), gy=springY(s), cx=s.x, cy=gy-24;
+function drawReshellWrap(){ if(titleOn||state!=='reshell'||!reshell) return; const s=reshell.sp, t=reshell.t, u=clamp(t/0.45,0,1), e=fxEase(u), gy=springY(s), cx=s.x, cy=gy-24;
   ctx.save(); const gl=ctx.createRadialGradient(cx,cy,4,cx,cy,120); gl.addColorStop(0,'rgba(255,236,190,'+(0.55*e)+')'); gl.addColorStop(1,'rgba(255,236,190,0)'); ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(cx,cy,120,0,TAU); ctx.fill();
-  for(let i=0;i<9;i++){ const a=i/9*TAU+t*9, rad=(1-e)*96+18, h=(1-e)*28, x=cx+Math.cos(a)*rad, y=cy+12-h+Math.sin(a)*rad*0.38;
-    const b=i/9*TAU+(t-0.05)*9, bx=cx+Math.cos(b)*(rad+10), by=cy+12-h+Math.sin(b)*(rad+10)*0.38;
-    ctx.lineCap='round'; ctx.strokeStyle='rgba(217,160,96,'+(0.5+0.4*(1-u))+')'; ctx.lineWidth=10*(1-u*0.5); ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(x,y); ctx.stroke();
-    ctx.strokeStyle='rgba(255,246,228,.95)'; ctx.lineWidth=6*(1-u*0.5); ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(x,y); ctx.stroke();
-    ctx.fillStyle='#fbefd9'; ctx.strokeStyle='#d9a060'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(x,y,6+4*(1-u),0,TAU); ctx.fill(); ctx.stroke(); }
+  // 그릇의 왁스가 리본처럼 솟아 말랑이를 빙글 감싼다(끝이 몸에 닿으며 껍질이 된다)
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  for(let i=0;i<4;i++){ const ph=i/4*TAU, head=Math.min(1,e*1.25-i*0.05); if(head<=0.02) continue; const P=[];
+    for(let j=0;j<=16;j++){ const v=j/16*head, a=ph+v*TAU*1.15+t*5, rad=48*(1-v)+20*v, x=cx+Math.cos(a)*rad, y=gy-2-(gy-2-cy)*v+Math.sin(a)*rad*0.32; P.push([x,y]); }
+    const w=9*(1-u*0.4); for(const [st,lw] of [['rgba(214,150,80,.75)',w+3],['rgba(255,240,206,.97)',w]]){ ctx.strokeStyle=st; ctx.lineWidth=lw; ctx.beginPath(); P.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); } }
+  ctx.restore(); }
+// 샘이 하는 일을 그림으로: 지금 필요할 때만, 가장 가까운 샘 위에 작은 말풍선을 띄운다
+//  말랑이(껍질 없음)일 때: 말랑이 -> 껍질 쓴 왁뿌볼,  금 간 껍질일 때: 금 간 공 -> 매끈한 공
+function springNeed(){ if(titleOn||stage.cleared||paused) return ''; if(state==='flesh') return 'coat'; if(state==='shell'&&ball.cracks>0) return 'heal'; return ''; }
+function drawSpringTip(){ const need=springNeed(); if(!need||!springs) return; const f=focus(); let best=null, bd=1e9;
+  for(const s of springs){ if(s.used||s.comp) continue; const d=Math.abs(s.x-f.x); if(d<bd&&d<1100){ bd=d; best=s; } } if(!best) return;
+  const ps=1/(S*cam.z), y=springY(best), bob=Math.sin(T*3)*4*ps, cx=best.x, cy=y-92*ps+bob, R=12*ps, k=Math.min(1,1.3-bd/1100);
+  ctx.save(); ctx.globalAlpha=k; ctx.fillStyle='rgba(255,252,244,.95)'; ctx.strokeStyle='rgba(214,150,80,.9)'; ctx.lineWidth=2.5*ps;
+  ctx.beginPath(); ctx.roundRect(cx-52*ps,cy-22*ps,104*ps,44*ps,20*ps); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx-8*ps,cy+21*ps); ctx.lineTo(cx,cy+32*ps); ctx.lineTo(cx+8*ps,cy+21*ps); ctx.fill();
+  const L=cx-27*ps, Rr=cx+27*ps, sk=(SKIN&&SKIN.g&&SKIN.g[1])||'#7fd6b8';
+  if(need==='coat'){ ctx.fillStyle=sk; ctx.beginPath(); ctx.ellipse(L,cy+4*ps,R*1.05,R*0.8,0,0,TAU); ctx.fill(); }
+  else { ctx.fillStyle='#fbf3e4'; ctx.strokeStyle='rgba(150,120,90,.8)'; ctx.lineWidth=1.6*ps; ctx.beginPath(); ctx.arc(L,cy,R,0,TAU); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(L-R*0.6,cy-R*0.3); ctx.lineTo(L-R*0.1,cy+R*0.1); ctx.lineTo(L+R*0.2,cy-R*0.4); ctx.lineTo(L+R*0.6,cy+R*0.3); ctx.stroke(); }
+  ctx.fillStyle='#e0782c'; ctx.beginPath(); ctx.moveTo(cx-7*ps,cy-6*ps); ctx.lineTo(cx+5*ps,cy-6*ps); ctx.lineTo(cx+5*ps,cy-11*ps); ctx.lineTo(cx+13*ps,cy); ctx.lineTo(cx+5*ps,cy+11*ps); ctx.lineTo(cx+5*ps,cy+6*ps); ctx.lineTo(cx-7*ps,cy+6*ps); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(255,236,200,.95)'; ctx.strokeStyle='rgba(214,150,80,.95)'; ctx.lineWidth=2*ps; ctx.beginPath(); ctx.arc(Rr,cy,R*1.15,0,TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=sk; ctx.beginPath(); ctx.arc(Rr,cy+1*ps,R*0.68,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(Rr-R*0.45,cy-R*0.5,R*0.3,R*0.15,-0.6,0,TAU); ctx.fill();
   ctx.restore(); }
 function drawCoatFlash(){ const C=FX.coat; if(!C) return; const u=C.t/0.35; if(u>=1){ FX.coat=null; return; } const r=ball.r*(1+0.9*fxOut(u));
   ctx.save(); ctx.globalAlpha=1-u; ctx.fillStyle='rgba(255,255,250,.75)'; ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r*(1+0.15*u),0,TAU); ctx.fill();
   ctx.strokeStyle='rgba(255,214,140,.9)'; ctx.lineWidth=5*(1-u)+1; ctx.beginPath(); ctx.arc(ball.x,ball.y,r,0,TAU); ctx.stroke(); ctx.restore(); }
 
 // ───── 4. 새 샘에 닿았을 때 몽당초 불꽃이 커진다
-function drawSpringLight(){ for(let i=FX.spFx.length-1;i>=0;i--){ const E=FX.spFx[i], u=E.t/0.9; if(u>=1){ FX.spFx.splice(i,1); continue; } const s=E.s, y=springY(s), fx=s.x+62, fy=y-28;
+function drawSpringLight(){ for(let i=FX.spFx.length-1;i>=0;i--){ const E=FX.spFx[i], u=E.t/0.9; if(u>=1){ FX.spFx.splice(i,1); continue; } const s=E.s, y=springY(s), fx=s.x+78, fy=y-48;
     const big=Math.sin(Math.min(1,u*2.2)*Math.PI*0.5)*(1-fxEase((u-0.45)/0.55)), R=30+90*big;
     ctx.save(); const g=ctx.createRadialGradient(fx,fy,2,fx,fy,R); g.addColorStop(0,'rgba(255,214,120,'+(0.75*big)+')'); g.addColorStop(1,'rgba(255,200,110,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(fx,fy,R,0,TAU); ctx.fill();
     ctx.fillStyle='rgba(255,154,60,'+(0.9*big)+')'; ctx.beginPath(); ctx.ellipse(fx,fy-14*big,8+10*big,14+26*big,0,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,241,184,'+big+')'; ctx.beginPath(); ctx.ellipse(fx,fy-8*big,4+5*big,7+12*big,0,0,TAU); ctx.fill();
     ctx.strokeStyle='rgba(255,205,110,'+(0.8*(1-u))+')'; ctx.lineWidth=4*(1-u)+1; ctx.beginPath(); ctx.ellipse(s.x+20,y-10-u*160,50+60*u,14+12*u,0,0,TAU); ctx.stroke(); ctx.restore(); } }
 
-drawMechFront=(function(_d){ return function(x0,x1){ _d.apply(this,arguments); drawSpringLight(); drawReshellWrap(); }; })(drawMechFront);
+drawMechFront=(function(_d){ return function(x0,x1){ _d.apply(this,arguments); drawSpringLight(); drawReshellWrap(); drawSpringTip(); }; })(drawMechFront);
 // 껍질 번쩍임은 껍질 위에 그린다
 drawBall=(function(_d){ return function(){ const r=_d.apply(this,arguments); drawCoatFlash(); return r; }; })(drawBall);
 

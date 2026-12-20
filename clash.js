@@ -29,8 +29,10 @@ function plainSoldier(o){ return o.alive&&o.type==='soldier'&&!o.onHit&&!o.can&&
 drawMechFront=(function(_d){ return function(x0,x1){ _d.apply(this,arguments); if(state!=='shell'||titleOn||stage.cleared) return;
   const b=ball;
   for(const o of waxes){ if(!plainSoldier(o)||o.x<x0||o.x>x1) continue; const dx=o.x-b.x; if(Math.abs(dx)>520||Math.abs(o.y-b.y)>320) continue;
-    const near=1-Math.min(1,Math.abs(dx)/520), ok=ATK.pw>o.thr, coming=!(b.vx*dx<0&&Math.abs(b.vx)>200)||Math.abs(dx)<160;   // 빠르게 멀어지는 중이 아니면 보인다 if(!coming) continue;
-    const ps=1/(S*cam.z), R=(15+4*near)*ps, x=o.x, y=o.y-(o.r||30)-R*1.6-Math.sin(T*5)*4*ps;   // 화면에서 늘 같은 크기 ctx.save(); ctx.globalAlpha=0.55+0.45*near;
+    const near=1-Math.min(1,Math.abs(dx)/520), ok=ATK.pw>o.thr, coming=!(b.vx*dx<0&&Math.abs(b.vx)>200)||Math.abs(dx)<160;   // 빠르게 멀어지는 중이 아니면 보인다
+    if(!coming) continue;
+    const ps=1/(S*cam.z), R=(15+4*near)*ps, x=o.x, y=o.y-(o.r||30)-R*1.6-Math.sin(T*5)*4*ps;   // 화면에서 늘 같은 크기
+    ctx.save(); ctx.globalAlpha=0.55+0.45*near;
     ctx.fillStyle=ok?'rgba(80,200,120,.95)':'rgba(236,90,90,.95)'; ctx.strokeStyle='#fff'; ctx.lineWidth=3*ps; ctx.beginPath(); ctx.arc(x,y,R,0,TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle='#fff';
     if(ok){ ctx.beginPath(); for(let i=0;i<10;i++){ const a=i/10*TAU-Math.PI/2, rr=i%2?R*0.32:R*0.72; ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } ctx.closePath(); ctx.fill(); }
     else { ctx.beginPath(); ctx.roundRect(x-R*0.12,y-R*0.6,R*0.24,R*0.72,R*0.1); ctx.fill(); ctx.beginPath(); ctx.arc(x,y+R*0.42,R*0.14,0,TAU); ctx.fill(); }
