@@ -14,7 +14,7 @@ A new line was added at the start of the world 2 boss. It answers the line at th
 
 ## Lines
 
-All lines are in `narration/todo.json`: `book.intro.2`, `b2.start.0` and the eleven `tut.*` lines (the new Practice Path before stage 1-1), each in English and Korean (26 files). Each entry has `key` (the file name, without extension), `lang`, `where` and `text`. Read the text exactly as written.
+All lines are in `narration/todo.json` (32 files, English and Korean): `book.intro.2`, `b2.start.0`, the eleven `tut.*` lines (the new Practice Path before stage 1-1), and three lines rewritten so the hero's lost name reads naturally (the hero cannot quite remember its name but feels it must save its friends): the storybook line about the little Mallang at the end of the line, the matching opening-demo card, and the first ending line about Chorong's name. Each entry has `key` (the file name, without extension), `lang`, `where` and `text`. Read the text exactly as written.
 
 ## Voice
 
@@ -33,3 +33,7 @@ A short practice stage now plays before 1-1 on the first run. Its eleven tips (`
 - Same voice as the stage tips in 1-1 (`s11.wall` and its neighbours), not the slower storybook delivery: clear, warm, a little upbeat.
 - Keep each take short and easy to follow; the player hears it once while trying the move.
 - `tut.crack` starts with a small "Ouch" / "아야"; keep it light, not alarmed.
+
+## Added: rewritten name lines
+
+The owner found "its name slipped out through the crack" unnatural. The new wording: the little Mallang cannot quite remember its name, but feels it has to save its friends. Use the same voice and pace as the neighbouring lines of each book, with a short, gentle pause at the "...".
