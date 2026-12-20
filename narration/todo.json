@@ -1,5 +1,29 @@
 [
  {
+  "key": "nar_en_8abd719e",
+  "lang": "en",
+  "where": "book.open.4",
+  "text": "At the very end of the line walked one little Mallang in a cracked shell. It could not quite remember its name... but it knew it had to save its friends."
+ },
+ {
+  "key": "nar_ko_21d6af01",
+  "lang": "ko",
+  "where": "book.open.4",
+  "text": "행렬의 맨 끝에는 금 간 껍질을 입은 작은 말랑이가 걸어가고 있었습니다. 이름은 잘 생각나지 않았지만... 친구들을 구해야 한다는 생각이 들었습니다."
+ },
+ {
+  "key": "nar_en_7f29a2b4",
+  "lang": "en",
+  "where": "book.end.0",
+  "text": "Chorong. The name it had forgotten had been carried all the way here in the candle wax."
+ },
+ {
+  "key": "nar_ko_f675c5e3",
+  "lang": "ko",
+  "where": "book.end.0",
+  "text": "초롱. 잊어버렸던 그 이름이 촛농에 묻어 여기까지 실려 와 있었던 것입니다."
+ },
+ {
   "key": "nar_en_6a6a0aff",
   "lang": "en",
   "where": "book.intro.2",
@@ -10,6 +34,18 @@
   "lang": "ko",
   "where": "book.intro.2",
   "text": "넘치도록 쌓인 왁스가 마을로 흘러내렸어. 왁스에 갇힌 말랑이들은 딱딱하게 굳어 이름을 잊었고, 얼굴도 무섭게 변했어."
+ },
+ {
+  "key": "nar_en_eaa2c8a3",
+  "lang": "en",
+  "where": "book.intro.3",
+  "text": "One little Mallang was sealed too. It could not quite remember its name... but it knew it had to save its friends."
+ },
+ {
+  "key": "nar_ko_108d8a7c",
+  "lang": "ko",
+  "where": "book.intro.3",
+  "text": "작은 말랑이 하나도 왁스 속에 갇혔어. 이름은 잘 생각나지 않았지만... 친구들을 구해야 한다는 생각이 들었어."
  },
  {
   "key": "nar_en_d6d4c6ce",

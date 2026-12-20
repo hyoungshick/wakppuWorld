@@ -48,16 +48,16 @@
   "text": "왁스는 언덕을 타고 흘러내렸고, 왁스에 덮인 말랑이들은 제 이름을 잊은 채 왁스 군단이 되어 행진했습니다."
  },
  {
-  "key": "nar_en_56dd9ef0",
+  "key": "nar_en_8abd719e",
   "lang": "en",
   "where": "book.open.4",
-  "text": "At the very end of the line walked one little Mallang in a cracked shell. Its name had slipped out through the crack, but it was still awake."
+  "text": "At the very end of the line walked one little Mallang in a cracked shell. It could not quite remember its name... but it knew it had to save its friends."
  },
  {
-  "key": "nar_ko_ae6dabd6",
+  "key": "nar_ko_21d6af01",
   "lang": "ko",
   "where": "book.open.4",
-  "text": "행렬의 맨 끝에는 금 간 껍질을 입은 작은 말랑이가 걸어가고 있었습니다. 이름은 금 사이로 새어 나가 버렸지만, 그 말랑이는 깨어 있었습니다."
+  "text": "행렬의 맨 끝에는 금 간 껍질을 입은 작은 말랑이가 걸어가고 있었습니다. 이름은 잘 생각나지 않았지만... 친구들을 구해야 한다는 생각이 들었습니다."
  },
  {
   "key": "nar_en_31dcb536",
@@ -72,16 +72,16 @@
   "text": "그리고 어느 아침, 그 금이 쩍 벌어졌습니다..."
  },
  {
-  "key": "nar_en_96f7e0b4",
+  "key": "nar_en_7f29a2b4",
   "lang": "en",
   "where": "book.end.0",
-  "text": "Chorong. The name that had leaked out through the crack had been carried all the way here in the candle wax."
+  "text": "Chorong. The name it had forgotten had been carried all the way here in the candle wax."
  },
  {
-  "key": "nar_ko_43c0639d",
+  "key": "nar_ko_f675c5e3",
   "lang": "ko",
   "where": "book.end.0",
-  "text": "초롱. 금 사이로 새어 나갔던 이름이 촛농에 묻어 여기까지 실려 와 있었던 것입니다."
+  "text": "초롱. 잊어버렸던 그 이름이 촛농에 묻어 여기까지 실려 와 있었던 것입니다."
  },
  {
   "key": "nar_en_3e1aba07",
@@ -192,16 +192,16 @@
   "text": "넘치도록 쌓인 왁스가 마을로 흘러내렸어. 왁스에 갇힌 말랑이들은 딱딱하게 굳어 이름을 잊었고, 얼굴도 무섭게 변했어."
  },
  {
-  "key": "nar_en_cc1b66b2",
+  "key": "nar_en_eaa2c8a3",
   "lang": "en",
   "where": "book.intro.3",
-  "text": "One little Mallang was sealed too. Its name slipped out through a crack, but it stayed awake. Let's go save our friends."
+  "text": "One little Mallang was sealed too. It could not quite remember its name... but it knew it had to save its friends."
  },
  {
-  "key": "nar_ko_a82644db",
+  "key": "nar_ko_108d8a7c",
   "lang": "ko",
   "where": "book.intro.3",
-  "text": "작은 말랑이 하나도 왁스 속에 갇혔어. 이름은 금 사이로 새어 나갔지만 아직 깨어 있었지. 이제 친구들을 구하러 가자."
+  "text": "작은 말랑이 하나도 왁스 속에 갇혔어. 이름은 잘 생각나지 않았지만... 친구들을 구해야 한다는 생각이 들었어."
  },
  {
   "key": "nar_en_f8b81155",

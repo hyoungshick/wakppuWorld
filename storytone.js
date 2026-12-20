@@ -5,7 +5,7 @@
 const STORY_GAME={
  s11:{start:['The last Mallang in the wax army... is still awake!','왁스 군단 맨 끝에, 아직 잠들지 않은 말랑이가 하나 있어!'],
   out:['Crack! The shell breaks open!','쩍! 껍질이 갈라졌어!'],
-  shell:[['No name? It leaked out through the crack.','Until you find it, you\'re Wakppu Ball!'],['이름이 기억나지 않아? 갈라진 틈으로 빠져나갔나 봐.','이름을 찾을 때까지 넌 왁뿌볼이야!']],
+  shell:[['Can\'t remember your name? That\'s okay.','Until you find it, you\'re Wakppu Ball!'],['이름이 기억나지 않아? 괜찮아.','이름을 찾을 때까지 넌 왁뿌볼이야!']],
   friend:['Crack! A song rings out, and a friend remembers its name!','껍질이 깨지면서 노래가 흘러나왔어! 친구가 이름을 되찾았어!'],
   hidden:['A hidden friend wakes up!','숨어서 잠들어 있던 친구를 깨웠어!'],
   view:['Village lights over the hill!','언덕 너머로 마을 불빛이 보여!'],

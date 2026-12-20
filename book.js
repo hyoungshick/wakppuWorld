@@ -62,8 +62,8 @@ const BOOKS={
    draw:t=>{ const u=U(); bkSky('#e7d9ee','#efe3e6','#f7efe4'); bkHills(H*0.66,'#e6dbe8',18*u,0.006,0); bkHills(H*0.8,'#efe4d8',10*u,0.012,1);
      const off=(t*40*u)%(110*u); for(let i=-1;i<9;i++){ const x=W*1.05-i*110*u-off, st=Math.sin(t*6+i)*0.5+0.5; bkMallang(x,H*0.82-st*6*u,30*u,FRIENDC[(i+7)%7],{shell:true,face:'sleep',helm:'#d8c8ad'}); }
      for(let i=0;i<3;i++){ ctx.fillStyle='rgba(120,90,110,.25)'; ctx.font='800 '+(20*u)+'px system-ui'; ctx.fillText(LANG==='ko'?'뚜벅':'tromp',W*(0.2+i*0.3),H*0.55+Math.sin(t*6+i)*4); } }},
-  {en:'At the very end of the line walked one little Mallang in a cracked shell. Its name had slipped out through the crack, but it was still awake.',
-   ko:'행렬의 맨 끝에는 금 간 껍질을 입은 작은 말랑이가 걸어가고 있었습니다. 이름은 금 사이로 새어 나가 버렸지만, 그 말랑이는 깨어 있었습니다.',
+  {en:'At the very end of the line walked one little Mallang in a cracked shell. It could not quite remember its name... but it knew it had to save its friends.',
+   ko:'행렬의 맨 끝에는 금 간 껍질을 입은 작은 말랑이가 걸어가고 있었습니다. 이름은 잘 생각나지 않았지만... 친구들을 구해야 한다는 생각이 들었습니다.',
    draw:t=>{ const u=U(); bkSky('#e9dcf0','#f3e6ea','#fbf3e6'); bkHills(H*0.78,'#efe4d8',10*u,0.01,0); for(let i=1;i<5;i++) bkMallang(W*0.62+i*120*u+t*16*u,H*0.8-Math.abs(Math.sin(t*5+i))*5*u,30*u,FRIENDC[i],{shell:true,face:'sleep',helm:'#d8c8ad'});
      const x=W*0.36, y=H*0.62; bkMallang(x,y,90*u,'#8fdcc5',{shell:true,crack:true,glow:true,face:'',lx:Math.sin(t*1.1)*0.75,sq:Math.sin(t*9)*0.012,blink:((t*0.4)%1)>0.93});
      for(let i=0;i<4;i++){ const k=((t*0.3+i/4)%1); bkNote(x+30*u+k*120*u,y-90*u-k*120*u,(18+k*6)*u,1-k,'#7ccab0'); } }},
@@ -107,7 +107,7 @@ BOOKS.intro=[QK(BOOKS.open[0],'Long ago in the Mallang land, everyone sang their
      for(let i=0;i<9;i++){ const x=W*(0.1+i*0.1), y=H*0.58+(i%2)*10*u, d=Math.abs(i-4)/4, c=Math.max(0,Math.min(1,(t-0.55-d*0.5)*2.2));
        if(c<1) bkMallang(x,y,24*u,FRIENDC[i%7],{face:c>0?'shock':'happy'});
        if(c>0) bkBlock(x,y-4*u,0.5*u,'angry',c); } }},
-  {en:'One little Mallang was sealed too. Its name slipped out through a crack, but it stayed awake. Let\'s go save our friends.',ko:'작은 말랑이 하나도 왁스 속에 갇혔어. 이름은 금 사이로 새어 나갔지만 아직 깨어 있었지. 이제 친구들을 구하러 가자.',quick:1,draw:t=>{ const u=U(); bkSky('#e9dcef','#f3e6ea','#fbf1e6'); bkHills(H*0.66,'#e6d6e2',16*u,0.006,0);
+  {en:'One little Mallang was sealed too. It could not quite remember its name... but it knew it had to save its friends.',ko:'작은 말랑이 하나도 왁스 속에 갇혔어. 이름은 잘 생각나지 않았지만... 친구들을 구해야 한다는 생각이 들었어.',quick:1,draw:t=>{ const u=U(); bkSky('#e9dcef','#f3e6ea','#fbf1e6'); bkHills(H*0.66,'#e6d6e2',16*u,0.006,0);
      for(let i=0;i<10;i++){ if(i===4||i===5) continue; const x=W*(0.06+i*0.098), y=H*0.6+(i%2)*10*u; bkBlock(x,y,0.42*u,'angry',1); }
      // 왁스가 떨어져 초롱이를 덮고, 게임 첫 장면과 같은 네모난 왁스 덩어리가 된다
      const x=W/2, y=H*0.42, k=Math.max(0,Math.min(1,(t-0.2)/0.9));

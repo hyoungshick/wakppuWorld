@@ -1,7 +1,7 @@
 // ════════ 말랑이 마을: 구한 친구들이 모여 살고, 구할수록 마을이 살아난다 ════════
 'use strict';
-Object.assign(I18N.en,{village:'Village',vCount:n=>n+' / 60 friends home',vNext:n=>'Next: '+n+' friends',v0:'The village is quiet. Rescue hidden friends to bring them home.',v5:'The first lamp is lit',v10:'Friends play in the square',v20:'A band starts to play',v30:'A playground opens',v45:'The village festival begins',v60:'Everyone is home, and the little Mallang gets a crown',vAll:'Everyone is home!',vTap:'Tap a friend to say hello'});
-Object.assign(I18N.ko,{village:'마을',vCount:n=>'돌아온 친구 '+n+' / 60',vNext:n=>'다음: '+n+'명',v0:'마을이 조용해. 숨은 친구를 구해서 집으로 데려오자!',v5:'첫 집에 등불이 켜진다',v10:'친구들이 광장에서 뛰어논다',v20:'음악대가 연주를 시작한다',v30:'놀이터가 열린다',v45:'마을 축제가 시작된다',v60:'모두 돌아오고, 작은 말랑이가 왕관을 쓴다',vAll:'모두 집에 돌아왔어!',vTap:'친구를 누르면 인사해'});
+Object.assign(I18N.en,{hNext:k=>k+(k>1?' more friends':' more friend')+' to light the next house',hLit:'Five friends live here',hNextTap:(k,m)=>k+' / 5 friends here. '+m+' more and the lamp turns on!',hLater:'Five friends will live here someday',hAll:'Every house is lit',village:'Village',vCount:n=>n+' / 60 friends home',vNext:n=>'Next: '+n+' friends',v0:'The village is quiet. Rescue hidden friends to bring them home.',v5:'The first lamp is lit',v10:'Friends play in the square',v20:'A band starts to play',v30:'A playground opens',v45:'The village festival begins',v60:'Everyone is home, and the little Mallang gets a crown',vAll:'Everyone is home!',vTap:'Tap a friend to say hello'});
+Object.assign(I18N.ko,{hNext:k=>'다음 집까지 '+k+'명',hLit:'친구 다섯이 함께 사는 집이야',hNextTap:(k,m)=>'친구 '+k+'/5명이 와 있어. '+m+'명 더 오면 불이 켜져!',hLater:'언젠가 친구 다섯이 여기 살 거야',hAll:'모든 집에 불이 켜졌어',village:'마을',vCount:n=>'돌아온 친구 '+n+' / 60',vNext:n=>'다음: '+n+'명',v0:'마을이 조용해. 숨은 친구를 구해서 집으로 데려오자!',v5:'첫 집에 등불이 켜진다',v10:'친구들이 광장에서 뛰어논다',v20:'음악대가 연주를 시작한다',v30:'놀이터가 열린다',v45:'마을 축제가 시작된다',v60:'모두 돌아오고, 작은 말랑이가 왕관을 쓴다',vAll:'모두 집에 돌아왔어!',vTap:'친구를 누르면 인사해'});
 const VMILE=[5,10,20,30,45,60];
 const VIL={on:false,t:0,hop:{},n:0,beat:-1};
 function villageCount(){ let q=null; try{ q=new URLSearchParams(location.search).get('vil'); }catch(_){ } if(q!==null&&q!=='') return clamp(+q||0,0,60);
@@ -28,12 +28,21 @@ function vilBtn(){ const m=document.getElementById('map'); let b=document.getEle
 renderMap=(function(_rm){ return function(){ _rm(); vilBtn(); }; })(renderMap);
 function openVillage(){ VIL.on=true; VIL.t=0; VIL.n=villageCount(); VIL.hop={}; vilEl.hidden=false; document.getElementById('map').hidden=true; if(PROG.vnew){ PROG.vnew=0; saveProg(); }
   const n=VIL.n, nx=VMILE.find(m=>m>n); vilEl.querySelector('.vc').textContent=tr('vCount',n);
-  vilEl.querySelector('.vn').textContent=n>=60?tr('vAll'):(n===0?tr('v0')+' ':'')+tr('vNext',nx)+' · '+tr('v'+nx)+(n>0?'  ·  '+tr('vTap'):''); }
+  // 집 하나에 친구 다섯: 다음 집까지 몇 명 남았는지 먼저 알려 준다
+  const hk=n>=60?'':tr('hNext',5-n%5)+'  ·  ';
+  vilEl.querySelector('.vn').textContent=n>=60?tr('vAll'):(n===0?tr('v0')+' ':'')+hk+tr('vNext',nx)+' · '+tr('v'+nx)+(n>0?'  ·  '+tr('vTap'):''); }
 function closeVillage(){ VIL.on=false; vilEl.hidden=true; openMap(MAPW); }
 vilEl.querySelector('.vb').onclick=e=>{ e.stopPropagation(); closeVillage(); };
 // 마을 사람 자리: 번호마다 늘 같은 자리
 function vilSpot(i,u){ const fx=(i*0.6180339887+0.11)%1, fy=(i*0.7548776662+0.37)%1; let x=W*(0.06+0.88*fx); const y=H*(0.75+0.17*fy); if(Math.abs(x-W/2)<46*u&&y<H*0.82) x+=(x<W/2?-1:1)*50*u; return [x,y]; }
-vilEl.addEventListener('pointerdown',e=>{ if(e.target.closest('.vb')) return; const u=U(); let best=-1, bd=1e9; const all=Math.min(60,VIL.n)+1;
+// 집 자리: 친구 60명이면 집 12채가 모두 켜진다(한 집에 다섯)
+const VHOUSES=12;
+function vilHouse(i,u){ return [W*(0.05+i*(0.9/(VHOUSES-1))),H*(0.6+(i%2)*0.03)]; }
+function houseTap(e){ const u=U(), n=VIL.n, lit=Math.floor(n/5);
+  for(let i=0;i<VHOUSES;i++){ const [hx,hy]=vilHouse(i,u); if(Math.abs(e.clientX-hx)<30*u&&e.clientY>hy-62*u&&e.clientY<hy+12*u){
+      const txt=n>=60?tr('hAll'):i<lit?tr('hLit'):i===lit?tr('hNextTap',n%5,5-n%5):tr('hLater'); VIL.house={i,t:VIL.t,txt}; if(AC){ bell(i<lit?7:2,qt(),0.12); } vib(6); return true; } }
+  return false; }
+vilEl.addEventListener('pointerdown',e=>{ if(e.target.closest('.vb')) return; if(houseTap(e)) return; const u=U(); let best=-1, bd=1e9; const all=Math.min(60,VIL.n)+1;
   for(let i=0;i<all;i++){ const p=i===all-1?[W/2,H*0.74]:vilSpot(i,u), d=Math.hypot(p[0]-e.clientX,p[1]-e.clientY); if(d<bd){ bd=d; best=i; } }
   if(best>=0&&bd<60*u+30){ VIL.hop[best]=VIL.t; if(AC){ const q=qt(); bell([0,2,4,7,9,11,12][best%7],q,0.16); } if(best===all-1) say('hehe',true); else if(Math.random()<0.4) say('giggle',true); vib(8); } });
 function drawVillage(dt){ VIL.t+=dt; const t=VIL.t, n=VIL.n, u=U(); ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -41,7 +50,13 @@ function drawVillage(dt){ VIL.t+=dt; const t=VIL.t, n=VIL.n, u=U(); ctx.setTrans
   bkCloud(W*0.18,H*0.16,34*u,n>=5?'rgba(255,255,255,.9)':'rgba(255,255,255,.55)'); bkCloud(W*0.7,H*0.11,28*u,n>=5?'rgba(255,255,255,.9)':'rgba(255,255,255,.55)');
   bkHills(H*0.5,n>=5?'#f6cfe0':'#ddd3df',26*u,0.006,0); bkHills(H*0.6,n>=5?'#ffd9c6':'#e6dcd6',16*u,0.009,2);
   // 집: 다섯 명마다 한 집씩 등불이 켜진다
-  const lit=Math.floor(n/5); for(let i=0;i<8;i++) bkHouse(W*(0.08+i*0.12),H*(0.6+(i%2)*0.03),1.25*u,i<lit);
+  const lit=Math.floor(n/5);
+  for(let i=0;i<VHOUSES;i++){ const [hx,hy]=vilHouse(i,u), sc=1.05*u; bkHouse(hx,hy,sc,i<lit);
+    if(i<lit) bkMallang(hx,hy-15*sc,5.6*sc,FRIENDC[i%7],{face:'happy',blink:((t*0.3+hsh(i*3))%1)>0.93});   // 창 너머로 친구가 보인다
+    else if(i===lit){ const k=n%5; for(let j=0;j<5;j++){ ctx.fillStyle=j<k?FRIENDC[(i+j)%7]:'rgba(150,130,150,.28)'; ctx.beginPath(); ctx.arc(hx+(j-2)*9*u,hy+9*u,3.6*u,0,TAU); ctx.fill(); }
+      const pulse=0.5+0.5*Math.sin(t*3); ctx.strokeStyle='rgba(255,200,110,'+(0.25+0.35*pulse)+')'; ctx.lineWidth=2.5*u; ctx.beginPath(); ctx.roundRect(hx-9*sc,hy-22*sc,18*sc,16*sc,5*sc); ctx.stroke(); }
+    const ht=VIL.house&&VIL.house.i===i?t-VIL.house.t:9; if(ht<2.4){ const txt=VIL.house.txt, a=Math.min(1,(2.4-ht)*3); ctx.save(); ctx.globalAlpha=a; ctx.font='800 '+Math.round(12.5*u)+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      const tw=ctx.measureText(txt).width+20*u, bx=clamp(hx,tw/2+6,W-tw/2-6), by=hy-80*u-ht*6*u; ctx.fillStyle='rgba(255,252,246,.95)'; ctx.beginPath(); ctx.roundRect(bx-tw/2,by-14*u,tw,28*u,14*u); ctx.fill(); ctx.fillStyle='#6a4a5e'; ctx.fillText(txt,bx,by+1); ctx.restore(); } }
   ctx.fillStyle=n>=5?'#fbe6cf':'#e9e2d6'; ctx.fillRect(0,H*0.66,W,H*0.34); ctx.fillStyle='rgba(255,255,255,.4)'; ctx.beginPath(); ctx.ellipse(W/2,H*0.8,W*0.42,H*0.12,0,0,TAU); ctx.fill();
   // 축제: 깃발 줄과 등
   if(fest){ ctx.strokeStyle='rgba(150,110,120,.6)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,H*0.3); ctx.quadraticCurveTo(W/2,H*0.44,W,H*0.3); ctx.stroke();
