@@ -20,7 +20,7 @@ resetMech=(function(_r){ return function(){ _r(); PLATS.length=0; PLANKS.length=
 
 // 판을 새로 시작하면 목숨을 채운다
 startLevel=(function(_s){ return function(id){ const keep=LIFE.go>0; LIFE.go=0; LIFE.n=3; LIFE.lost=0; return _s.apply(this,arguments); }; })(startLevel);
-function livesOn(){ return LV&&!LV.bonus&&LV.id!=='play'; }
+function livesOn(){ return LV&&!LV.bonus&&(LV.id!=='play'&&LV.id!=='tut'); }
 
 // ───── 발판과 다리 움직이기
 function riders(k){ const out=[]; const bs=state==='shell'?[ball]:(state==='flesh'?drops:[]);

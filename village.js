@@ -8,9 +8,9 @@ function villageCount(){ let q=null; try{ q=new URLSearchParams(location.search)
   let n=0; const H2=PROG.hid||{}; for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; n+=pop3(hidBitsOf(id)); } return Math.min(60,n); }
 // 클리어할 때 그 판에서 구한 숨은 친구 수를 남긴다(셋을 다 못 구해도 마을에는 온다)
 clearStage=(function(_cs){ return function(){ const was=stage.cleared, id=LV&&LV.id, boss=LV&&LV.boss, n0=villageCount();
-    if(!was&&id&&!boss&&id!=='play'){ PROG.hid=PROG.hid||{}; PROG.hid[id]=(hidBitsOf(id)|(stage.hidBits|0))&7; }
+    if(!was&&id&&!boss&&(id!=='play'&&id!=='tut')){ PROG.hid=PROG.hid||{}; PROG.hid[id]=(hidBitsOf(id)|(stage.hidBits|0))&7; }
     const r=_cs();
-    if(!was&&stage.cleared&&id&&!boss&&id!=='play'){ const n1=villageCount(); if(VMILE.some(m=>n0<m&&n1>=m)) PROG.vnew=1; saveProg(); VIL.n=n1; } return r; }; })(clearStage);
+    if(!was&&stage.cleared&&id&&!boss&&(id!=='play'&&id!=='tut')){ const n1=villageCount(); if(VMILE.some(m=>n0<m&&n1>=m)) PROG.vnew=1; saveProg(); VIL.n=n1; } return r; }; })(clearStage);
 
 { const st=document.createElement('style'); st.textContent=`
 #village{position:fixed;inset:0;z-index:6;-webkit-tap-highlight-color:transparent}

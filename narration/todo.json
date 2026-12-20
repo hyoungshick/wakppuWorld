@@ -22,5 +22,137 @@
   "lang": "ko",
   "where": "b2.start.0",
   "text": "후루룩 소리의 주인, 큰 슬랑이야. 뭐든 다 삼켜 버려!"
+ },
+ {
+  "key": "nar_en_67e7874e",
+  "lang": "en",
+  "where": "tut.roll.0",
+  "text": "Press and hold the ground where you want to go. You roll that way!"
+ },
+ {
+  "key": "nar_ko_d3e01c3a",
+  "lang": "ko",
+  "where": "tut.roll.0",
+  "text": "가고 싶은 쪽 땅을 꾹 누르고 있어 봐. 그쪽으로 굴러가!"
+ },
+ {
+  "key": "nar_en_cd241649",
+  "lang": "en",
+  "where": "tut.shell.0",
+  "text": "A wax spring! Put on a shell here. With a shell you can smash wax."
+ },
+ {
+  "key": "nar_ko_7a4ca90f",
+  "lang": "ko",
+  "where": "tut.shell.0",
+  "text": "왁스 샘이야! 여기서 껍질을 입어. 껍질이 있어야 왁스를 부술 수 있어."
+ },
+ {
+  "key": "nar_en_df39977d",
+  "lang": "en",
+  "where": "tut.jump.0",
+  "text": "A ledge! Press the ground in front, then let go. Hold longer to fly higher!"
+ },
+ {
+  "key": "nar_ko_cc8b9646",
+  "lang": "ko",
+  "where": "tut.jump.0",
+  "text": "턱이 있어! 앞쪽 땅을 꾹 눌렀다가 떼 봐. 오래 누를수록 높이 떠!"
+ },
+ {
+  "key": "nar_en_341c03aa",
+  "lang": "en",
+  "where": "tut.smash.0",
+  "text": "Ram the wax fast and it breaks! Every piece makes you bigger."
+ },
+ {
+  "key": "nar_ko_9c16ff3c",
+  "lang": "ko",
+  "where": "tut.smash.0",
+  "text": "왁스에 빠르게 부딪히면 깨져! 깰수록 몸이 커져."
+ },
+ {
+  "key": "nar_en_8be9fc89",
+  "lang": "en",
+  "where": "tut.launch.0",
+  "text": "Wax up high? Launch yourself and crash into it!"
+ },
+ {
+  "key": "nar_ko_d5f1c1b0",
+  "lang": "ko",
+  "where": "tut.launch.0",
+  "text": "높이 떠 있는 왁스는 튀어 올라서 들이받아!"
+ },
+ {
+  "key": "nar_en_8409f61c",
+  "lang": "en",
+  "where": "tut.spring.0",
+  "text": "Another spring! It mends cracks, and you start again here if you fall."
+ },
+ {
+  "key": "nar_ko_8f6d0832",
+  "lang": "ko",
+  "where": "tut.spring.0",
+  "text": "또 샘이야! 금 간 껍질을 고쳐 주고, 쓰러지면 여기서 다시 시작해."
+ },
+ {
+  "key": "nar_en_8b335626",
+  "lang": "en",
+  "where": "tut.soldier.0",
+  "text": "A wax soldier! Bump it slowly and your shell cracks. Hit it fast or from the air!"
+ },
+ {
+  "key": "nar_ko_244bd57c",
+  "lang": "ko",
+  "where": "tut.soldier.0",
+  "text": "왁스 병정이야! 천천히 부딪히면 내 껍질에 금이 가. 빠르게 굴러가거나 공중에서 들이받아!"
+ },
+ {
+  "key": "nar_en_a75b30e7",
+  "lang": "en",
+  "where": "tut.crack.0",
+  "text": "Ouch, a crack! Three cracks and the shell breaks."
+ },
+ {
+  "key": "nar_ko_9d8c875d",
+  "lang": "ko",
+  "where": "tut.crack.0",
+  "text": "아야, 금이 갔어! 금이 세 번 가면 껍질이 깨져."
+ },
+ {
+  "key": "nar_en_52897ba9",
+  "lang": "en",
+  "where": "tut.flesh.0",
+  "text": "Shell broken! Touch a wax spring to grow it back. Hits now make you smaller."
+ },
+ {
+  "key": "nar_ko_5e6fdf34",
+  "lang": "ko",
+  "where": "tut.flesh.0",
+  "text": "껍질이 깨졌어! 왁스 샘에 닿으면 껍질이 다시 생겨. 이대로 맞으면 몸이 작아져."
+ },
+ {
+  "key": "nar_en_6a9c0645",
+  "lang": "en",
+  "where": "tut.again.0",
+  "text": "Back at the spring. Try once more!"
+ },
+ {
+  "key": "nar_ko_6693c0a5",
+  "lang": "ko",
+  "where": "tut.again.0",
+  "text": "샘에서 다시 시작이야. 한 번 더 해 보자!"
+ },
+ {
+  "key": "nar_en_3bb523d",
+  "lang": "en",
+  "where": "tut.done.0",
+  "text": "Nicely done! Now the real adventure begins."
+ },
+ {
+  "key": "nar_ko_167394a4",
+  "lang": "ko",
+  "where": "tut.done.0",
+  "text": "잘했어! 이제 진짜 모험을 떠나자."
  }
 ]

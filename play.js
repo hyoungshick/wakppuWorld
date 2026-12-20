@@ -33,8 +33,8 @@ const CHAL={
   s54:{l:L2c('No respawn','한 번도 안 쓰러지기'),t:()=>GSX.resp===0} };
 function chalOf(id){ return CHAL[id]||{l:L2c('No respawn','한 번도 안 쓰러지기'),t:()=>GSX.resp===0}; }
 // 클리어 판정: [출구, 특별 도전, 숨은 친구 셋]. 보스는 [출구, 다시 시작 없이, 2분 안에]
-function chalOK(){ if(LV&&!LV.boss&&LV.id!=='play') return !!chalOf(LV.id).t(); return stage.maxSize>=20; }
-showResult=(function(_sr){ return function(got,sec){ _sr(got,sec); if(LV&&!LV.boss&&LV.id!=='play'){ const c=chalOf(LV.id); document.getElementById('st1l').textContent=nm(c.l); } }; })(showResult);
+function chalOK(){ if(LV&&!LV.boss&&(LV.id!=='play'&&LV.id!=='tut')) return !!chalOf(LV.id).t(); return stage.maxSize>=20; }
+showResult=(function(_sr){ return function(got,sec){ _sr(got,sec); if(LV&&!LV.boss&&(LV.id!=='play'&&LV.id!=='tut')){ const c=chalOf(LV.id); document.getElementById('st1l').textContent=nm(c.l); } }; })(showResult);
 
 // 쓰러짐과 붙잡힘은 death.js에서 각 사건이 시작될 때 한 번만 센다.
 function stepRecords(){ if(combo>GSX.maxCombo) GSX.maxCombo=combo; }
@@ -106,7 +106,7 @@ function stepChain(){ const f=focus(); let k=0;
       s.chain=0; s.vx*=0.3; s.vy*=-0.3; o.hp-=1; if(o.hp<=0) shatter(o,s.x,s.y,s.vx*2,s.vy*2-100); else { crackStage(o,s.x,s.y); } break; } } }
 
 // ───────── 숨은 친구: 출발점 왼쪽에 두지 않고, 갈림길 위나 높은 곳에 둔다. 스테이지마다 꼭 셋
-function placeHidden(L){ if(!L||L.boss||L.id==='play') return; if(L.id==='s11'){ const all=waxes.filter(o=>o.type==='cage'&&o.hidden).sort((a,b)=>a.x-b.x).slice(0,3), bits=hidBitsOf(L.id); all.forEach((o,i)=>{ o.hi=i; o.found=!!(bits>>i&1); o.was=o.found; }); stage.hidBits=bits; stage.hidden=pop3(bits); return; }
+function placeHidden(L){ if(!L||L.boss||(L.id==='play'||L.id==='tut')) return; if(L.id==='s11'){ const all=waxes.filter(o=>o.type==='cage'&&o.hidden).sort((a,b)=>a.x-b.x).slice(0,3), bits=hidBitsOf(L.id); all.forEach((o,i)=>{ o.hi=i; o.found=!!(bits>>i&1); o.was=o.found; }); stage.hidBits=bits; stage.hidden=pop3(bits); return; }
   const cages=waxes.filter(o=>o.alive&&o.type==='cage'&&o.hidden);
   const spots=[]; for(const p of (L.M.pieces||[])){ if(p.k==='fork') spots.unshift({x:p.x0+1180,up:420}); else if(p.k==='bowl'||p.k==='ramp'||p.k==='steps'||p.k==='waves') spots.push({x:(p.x0+p.x1)/2,up:360}); }
   if(!spots.length) spots.push({x:LEN*0.55,up:360});
@@ -122,7 +122,7 @@ function placeHidden(L){ if(!L||L.boss||L.id==='play') return; if(L.id==='s11'){
   all.sort((a,b)=>a.x-b.x); const bits=hidBitsOf(L.id); all.forEach((o,i)=>{ o.hi=i; o.found=!!(bits>>i&1); o.was=o.found; }); stage.hidBits=bits; stage.hidden=pop3(bits); }
 function hidBitsOf(id){ let b=((PROG.hid||{})[id]|0)&7; if(stBits(id)&4) b=7; return b; }
 function pop3(b){ return (b&1)+(b>>1&1)+(b>>2&1); }
-function hidOK(){ if(LV&&LV.boss) return stage.hidden>=3; if(LV&&LV.id==='play') return stage.hidden>=3; return pop3(stage.hidBits|0)>=3; }
+function hidOK(){ if(LV&&LV.boss) return stage.hidden>=3; if(LV&&(LV.id==='play'||LV.id==='tut')) return stage.hidden>=3; return pop3(stage.hidBits|0)>=3; }
 if(PROG.hidv!==2){ const h=PROG.hid||{}; for(const k in h) h[k]=(1<<Math.min(3,h[k]|0))-1; PROG.hid=h; PROG.hidv=2; }
 function moveCage(o,x,up){ o.x=o.x0=x; o.up=up; const y=gY(x)-up; o.y=o.y0=y; o.float=up>0; }
 

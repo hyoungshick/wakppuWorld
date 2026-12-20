@@ -70,7 +70,7 @@ Object.assign(I18N.ko,{inNew:'처음 보는 것',inNewMon:'새 몬스터',inRese
 // 실제 화면에서만 살핀다(자동 테스트 브라우저에서는 띄우지 않는다)
 render=(function(_r){ return function(dt){ _r(dt); dt=dt||0;
     if((navigator.webdriver&&!window.__introTest)||window.__qaNoIntro) return; INTRO.cool-=dt; introTick(dt); if(INTRO.on) return;
-    if(INTRO.cool>0||titleOn||paused||!LV||LV.boss||LV.id==='play'||stage.cleared||MECH.ending||(state!=='shell'&&state!=='flesh')) return;
+    if(INTRO.cool>0||titleOn||paused||!LV||LV.boss||(LV.id==='play'||LV.id==='tut')||stage.cleared||MECH.ending||(state!=='shell'&&state!=='flesh')) return;
     if(typeof BOOK!=='undefined'&&BOOK.on) return; const hit=introScan(); if(hit) introOpen(hit.it,hit.p); }; })(render);
 // 설명하는 물건 둘레에 고리와 화살표(설명이 떠 있는 동안 따라다닌다)
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); const I=INTRO.on; if(!I) return; const p=I.p, o=p.o; if(o&&!o.alive) return; const x=o?o.x:p.x, y=o?o.y:p.y, r=p.r;

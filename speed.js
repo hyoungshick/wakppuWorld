@@ -28,7 +28,7 @@ function drawWind(){ if(titleOn||stage.cleared||(typeof BOOK!=='undefined'&&BOOK
 { const _ms=drawMechScreen; drawMechScreen=function(){ drawWind(); _ms(); }; }
 
 // 손으로 짠 길에도: 긴 내리막이 시작되는 평지마다 발판을 놓는다. 벽, 틈, 기믹 구역, 낭떠러지 앞은 피한다
-function autoDash(L){ if(!L||L.boss||!LV||LV.id==='play') return; const far=x=>DASH.every(p=>Math.abs(p.x-x)>2400);
+function autoDash(L){ if(!L||L.boss||!LV||(LV.id==='play'||LV.id==='tut')) return; const far=x=>DASH.every(p=>Math.abs(p.x-x)>2400);
   for(let x=700;x<LEN-1800;x+=56){ const y=gB(x); if(gB(x+700)-y<105||Math.abs(y-gB(x-170))>26||!far(x-170)) continue; const cx=x-170;
     let ok=true; for(let dx=0;dx<=1300;dx+=70) if(gB(cx+dx)-y>330||y-gB(cx+dx)>60){ ok=false; break; }
     if(ok) for(const r of rocks) if(r.x+r.w>cx-40&&r.x<cx+1100&&r.h<1400){ ok=false; break; }

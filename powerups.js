@@ -56,7 +56,7 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1);
     if(ITEM.act.hop){ ctx.strokeStyle='#7ad08a'; ctx.lineWidth=3; ctx.beginPath(); for(let i=0;i<5;i++){ const yy=b.y+b.r+2+i*3; ctx.moveTo(b.x-10,yy); ctx.lineTo(b.x+10,yy+1.5); } ctx.stroke(); } } }; })(drawMechFront);
 
 // 상자 놓기: 손으로 짠 판에는 조각 목록이 없으니, 판 길이를 따라 고르게 넷
-function placeBoxes(){ if(!LV||LV.boss||LV.bonus||LV.id==='play') return; const have=waxes.filter(o=>o.type==='ibox').length; const want=4-have; if(want<=0) return;
+function placeBoxes(){ if(!LV||LV.boss||LV.bonus||(LV.id==='play'||LV.id==='tut')) return; const have=waxes.filter(o=>o.type==='ibox').length; const want=4-have; if(want<=0) return;
   const pitAt=x=>(typeof PITS!=='undefined')&&PITS.some(P=>x>P.a-250&&x<P.b+250);
   const x0=(LV.start||400)+2200, x1=(LV.exit||LEN)-1200; let put=0;
   for(let i=0;i<want*4&&put<want;i++){ const x=x0+(x1-x0)*((i%want)+0.5+(i/want|0)*0.23)/want;

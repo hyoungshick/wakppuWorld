@@ -4,7 +4,7 @@
 const WMAT={
   choco:{col:'#8a5a3c',fill:'#ffb9c9'}, slime:{col:'#bfeedd',fill:'#7fdcb8'}, marble:{col:'#e6ecfb',fill:'#a9bfee'}, rainbow:{col:'#fff3fb',fill:'#ffd0ea'} };
 const WMIX=[null,{choco:0.3,rainbow:0.05},{slime:0.32,rainbow:0.05},{marble:0.32,rainbow:0.06},{choco:0.16,slime:0.18,rainbow:0.06},{marble:0.2,choco:0.1,rainbow:0.1}];
-function assignMats(L){ if(!L||L.id==='s11'||L.id==='play') return; const mix=WMIX[L.world||1]; if(!mix) return; const R=rngOf('mat'+L.id);
+function assignMats(L){ if(!L||L.id==='s11'||(L.id==='play'||L.id==='tut')) return; const mix=WMIX[L.world||1]; if(!mix) return; const R=rngOf('mat'+L.id);
   for(const o of waxes){ if(o.mat||o.boss||o.hero||o.kind||o.hidden||o.capture) continue; if(o.type!=='block'&&o.type!=='orb') { continue; } let r=R(), acc=0;
     for(const k in mix){ acc+=mix[k]; if(r<acc){ o.mat=k; o.col=WMAT[k].col; o.fill=WMAT[k].fill; o.top=null; if(k==='choco') o.loot=(o.loot||0)+1; break; } } } }
 { const _ll=loadLevel; loadLevel=function(id){ _ll(id); assignMats(LEVELS[id]); }; }

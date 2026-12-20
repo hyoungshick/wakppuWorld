@@ -37,7 +37,7 @@ test('timer lint', __filename, ['--lint-timers'], 1, () => {
   return [!over.length, over.length ? 'use runLater for in-stage delays (core.js): ' + over.join(', ') : 'ok'];
 });
 // 1-2. 판을 다시 시작해도 처음 시작한 것과 같은 상태인지(이전 판 상태 잔류 검사)
-test('fresh restart state', path.join(SIM, 'freshstate.js'), [quick ? 's12,b2,s44' : 's11,s12,s14,s23,s34,b2,s44,b5,x2'], 20, o => [/FRESH OK/.test(o), lines(o).filter(l => !/^FRESH/.test(l)).slice(0, 6).join(' | ') || 'same']);
+test('fresh restart state', path.join(SIM, 'freshstate.js'), [quick ? 'tut,s12,b2,s44' : 'tut,s11,s12,s14,s23,s34,b2,s44,b5,x2'], 20, o => [/FRESH OK/.test(o), lines(o).filter(l => !/^FRESH/.test(l)).slice(0, 6).join(' | ') || 'same']);
 // 1-3. 불변 조건: 무작위 터치, 키, 화면 전환, 창 가림을 섞어도 규칙이 깨지지 않는지
 for (const seed of quick ? [3] : [3, 11, 29]) test('invariants seed ' + seed, path.join(SIM, 'inv.js'), [String(seed), quick ? '40' : '75'], 6, o => [/INV OK/.test(o), (o.match(/\{"seed".*\}/) || ['no result'])[0].slice(0, 240)]);
 // 2. 보스 1~4: 모든 판을 이겨야 한다
@@ -68,7 +68,7 @@ test('friend powers', path.join(SIM, 'pw2.js'), [], 5, o => [/"slam":true/.test(
 // 7. 무작위 입력
 for (const seed of quick ? [7] : [7, 19]) test('monkey seed ' + seed, path.join(SIM, 'monkey.js'), [String(seed)], 10, o => { const m = o.match(/errors (\d+)/); return [!!m && m[1] === '0', m ? m[0] : 'no result']; });
 // 8. 일반 판 완주: 월드마다 하나 이상, 추격전 포함
-const stages = quick ? 's12,s24,s33' : 's12,s21,s24,s33,s34,s43,s52';
+const stages = quick ? 'tut,s12,s24,s33' : 'tut,s12,s21,s24,s33,s34,s43,s52';
 const hm = path.join(OUT, 'stages.jsonl'); try { fs.unlinkSync(hm); } catch (_) { }
 test('stage clears ' + stages, path.join(SIM, 'hmx.js'), [stages, 'casual', '1', hm], 45, () => {
   const rs = fs.existsSync(hm) ? fs.readFileSync(hm, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : [];

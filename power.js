@@ -14,7 +14,7 @@ Object.assign(I18N.en,{mendNow:'The lantern mended your shell!',mendStuck:'The l
 const MEND={used:false};
 function mendFx(x,y){ bursts.push({x,y,t:0,r:130,ring:true,gold:true}); sparkle(x,y,16); confettiAt(x,y,'#9fe8cf'); sndCoat(); vib([12,30,18]); if(AC){ const q=AC.currentTime; [4,7,11].forEach((n,i)=>bell(n,q+i*0.07,0.12)); } setFace('proud',1.2); }
 // how: 'hit' 깨지기 직전, 'stuck' 껍질 없이 왁스 앞에 막힘
-function lanternMend(how){ if(COMPID!=='wakppu'||MEND.used||!LV||LV.boss||LV.id==='s11'||LV.id==='play') return false;
+function lanternMend(how){ if(COMPID!=='wakppu'||MEND.used||!LV||LV.boss||LV.id==='s11'||(LV.id==='play'||LV.id==='tut')) return false;
   if(how==='stuck'){ if(state!=='flesh'||!drops.length) return false; const q=drops.reduce((a,b)=>b.m>a.m?b:a); MEND.used=true; toShell(q.x,curSize()); ball.y=Math.min(ball.y,q.y); mendFx(ball.x,ball.y); showNote(tr('mendStuck'),3000); return true; }
   MEND.used=true; ball.cracks=0; ball.crk=[]; ball.coat=0.3; ball.inv=1.0; hudT=T; mendFx(ball.x,ball.y); bubble(tr('mendNow'),1.8); return true; }
 loadLevel=(function(_l){ return function(){ MEND.used=false; return _l.apply(this,arguments); }; })(loadLevel);
@@ -107,7 +107,7 @@ function nookSpot(){ const L=LV, ex=L.exit||LEN, end=ex-900, a=Math.max(L.start+
     let mech=false; for(const k in MECH){ const v=MECH[k]; if(!Array.isArray(v)) continue; for(const o of v) if(o&&typeof o.x==='number'&&o.x>x0-560&&o.x<x1+200){ mech=true; break; } if(mech) break; } if(mech) continue;
     cand.push(x); }
   if(!cand.length) return null; const mid=ex*0.6; cand.sort((p,q)=>Math.abs(p-mid)-Math.abs(q-mid)); return cand[0]; }
-function buildNook(){ NOOK.list=[]; if(!LV||LV.boss||LV.bonus||LV.id==='s11'||LV.id==='play'||!LV.exit) return; const x=nookSpot(); if(x==null) return;
+function buildNook(){ NOOK.list=[]; if(!LV||LV.boss||LV.bonus||LV.id==='s11'||(LV.id==='play'||LV.id==='tut')||!LV.exit) return; const x=nookSpot(); if(x==null) return;
   const pw=280, px=x-20; let gy=1e9; for(let q=px-240;q<=px+pw;q+=20) gy=Math.min(gy,gY(q)); const H=360;
   for(const p of pickups) if(p.alive&&!p.free&&p.x>px-260&&p.x<px+pw+20) p.alive=false;           // 겹치는 반짝이는 치운다
   const shelf={x:px,y:gy-H,w:pw,h:30,nook:true}; rocks.push(shelf);

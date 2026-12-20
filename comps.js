@@ -42,7 +42,7 @@ function drawAcc(x,y,r,A){ const top=y-r*0.62;
 
 // ───────── 말풍선 상태(전용 스킬과 게이지는 없앴다: 친구마다 늘 가진 힘 하나로 논다)
 const SK={bub:null,idleSaid:false,dir:1};
-function skOn(){ return !titleOn&&!stage.cleared&&LV&&LV.id!=='s11'&&LV.id!=='play'&&!MECH.ending; }
+function skOn(){ return !titleOn&&!stage.cleared&&LV&&LV.id!=='s11'&&(LV.id!=='play'&&LV.id!=='tut')&&!MECH.ending; }
 function confettiAt(x,y,c){ for(let i=0;i<18;i++){ const a=rnd(TAU); parts.push({x,y,vx:Math.cos(a)*rnd(150,360),vy:Math.sin(a)*rnd(150,360)-150,life:1,max:1,col:i%3?c:'#fff',size:rnd(5,9),g:700,conf:true,ph:rnd(TAU)}); } }
 function puffRing(x,y){ for(let i=0;i<14;i++){ const a=Math.PI+i/13*Math.PI; parts.push({x:x+Math.cos(a)*30,y,vx:Math.cos(a)*rnd(160,260),vy:-rnd(20,90),life:0.5,max:0.5,col:'rgba(255,240,248,.9)',size:rnd(7,12)}); } }
 { const _sm=stepMech; stepMech=function(dt){ _sm(dt); const f=focus(); if(f&&Math.abs(f.vx||0)>40) SK.dir=Math.sign(f.vx); stepQuips(dt); stepSqueeze(dt); }; }
@@ -59,7 +59,7 @@ function drawBubble(){ const B=SK.bub; if(!B||titleOn) return; const f=focus(), 
   ctx.fillStyle='#5d4f66'; ctx.textBaseline='middle'; ctx.fillText(B.text,x+11,y+h/2+1); ctx.restore(); }
 { const _ms=drawMechScreen; drawMechScreen=function(){ _ms(); drawBubble(); }; }
 
-{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); SK.bub=null; if(id!=='s11'&&id!=='play'&&LV&&!LV.boss) duringRun(900,()=>{ if(!SK.bub) bubble(nm(typeof charPick==='function'?charPick('line'):SKIN.line),2.2); }); }; }
+{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); SK.bub=null; if(id!=='s11'&&(id!=='play'&&id!=='tut')&&LV&&!LV.boss) duringRun(900,()=>{ if(!SK.bub) bubble(nm(typeof charPick==='function'?charPick('line'):SKIN.line),2.2); }); }; }
 
 // ───────── 지도: 동료 카드
 function compSVG(c,locked,size){ const s=size||64, id=c.id; const g=c.g; let acc='';

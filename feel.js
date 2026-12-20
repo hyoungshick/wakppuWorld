@@ -21,7 +21,7 @@ function clearDanger(){
   if(DANGER.on&&mus&&AC) mus.gain.setTargetAtTime(0.55,AC.currentTime,0.3);
   DANGER.on=false; DANGER.beat=0; DANGER.el.style.opacity=0;
 }
-function stepDanger(dt){ const on=!titleOn&&!paused&&!stage.cleared&&SCR.cur==='play'&&state==='shell'&&ball.cracks>=2&&!(LV&&LV.id==='s11');
+function stepDanger(dt){ const on=!titleOn&&!paused&&!stage.cleared&&SCR.cur==='play'&&state==='shell'&&ball.cracks>=2&&!(LV&&(LV.id==='s11'||LV.id==='tut'));
   if(!on){ if(DANGER.on) clearDanger(); return; }
   if(!DANGER.on){ DANGER.on=true; if(mus&&AC) mus.gain.setTargetAtTime(0.36,AC.currentTime,0.3); }
   // 심장 박동과 붉은 효과 모두 같은 게임 시계로 흐른다. 이전 박동의 예약이 남지 않는다.

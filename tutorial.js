@@ -10,7 +10,7 @@ LEVELS.s11.build=(function(_b){ return function(){ _b();
   arc(3180,3340,3,140,40); arc(3800,3960,3,170,40); }; })(LEVELS.s11.build);
 { const L=LEVELS.s11; L.lift=[2330,4000]; (L.marks=L.marks||[]).push([3000,'wall']); }
 // 벽 앞에서는 손가락 힌트가 사라지지 않게: 실제로 벽을 넘을 때까지 보여 준다
-drawHint=(function(_dh){ return function(){ if(LV&&LV.id==='s11'&&state==='shell'&&!titleOn&&!stage.cleared&&!press){ const f=focus();
+drawHint=(function(_dh){ return function(){ if(LV&&(LV.id==='s11'||(LV.id==='play'||LV.id==='tut'))&&state==='shell'&&!titleOn&&!stage.cleared&&!press){ const f=focus();
       for(const k of rocks){ if(!k.teach||k.passed) continue; if(f.x>k.x+k.w){ k.passed=true; if(!stats.launched) stats.launched=true; sparkle(f.x,f.y,8); continue; }
         if(f.x>k.x-420&&f.x<k.x){ const s=w2s(Math.min(k.x-60,f.x+110),gY(Math.min(k.x-60,f.x+110))+70); const t=(T*0.8)%1, down=t<0.65, lift=t>=0.65?(t-0.65)/0.35:0;
           ctx.save(); ctx.translate(s[0],s[1]-lift*26); const kk=down?0.9:1.08; ctx.fillStyle='rgba(255,255,255,'+(down?0.6:0.35)*(1-lift)+')'; ctx.strokeStyle='rgba(120,108,94,'+0.5*(1-lift)+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,20*kk,0,TAU); ctx.fill(); ctx.stroke();

@@ -776,7 +776,7 @@ loadLevel=function(id){ resetMech(); const L=LEVELS[id]; TH=THEMES[L.world||1]||
   if(LV&&LV.music!==L.music&&bgm) stopBgm();
   _loadLevel(id); MECH.pitY=L.pitY||1600;
   if(L.boss) LV.tap=null;
-  if(id!=='s11'&&id!=='play'){ setComp(PROG.sel&&PROG.comps.includes(PROG.sel)?PROG.sel:'wakppu'); toShell(L.start,1); stage.wore=true; } else setComp('wakppu');
+  if(id!=='s11'&&(id!=='play'&&id!=='tut')){ setComp(PROG.sel&&PROG.comps.includes(PROG.sel)?PROG.sel:'wakppu'); toShell(L.start,1); stage.wore=true; } else setComp('wakppu');
   stage.noFall=true; story('start'); if(AC){ startBgm(); if(id==='b5') ensureS('sting_name'); } };
 bgmKey=function(){ let n=''; try{ n=new URLSearchParams(location.search).get('bgm')||''; }catch(_){ } if(n&&MANI&&MANI.sounds['bgm_w'+n]) return 'bgm_w'+n; return (LV&&LV.music)?LV.music:'bgm_w1'; };
 

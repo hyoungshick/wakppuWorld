@@ -2003,7 +2003,8 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       R.fail.push('intro book did not open '+size);
     else {
       await tap('#book .skip');
-      if(!await page.evaluate(()=>!BOOK.on&&!titleOn&&LV.id==='s11'&&!paused))
+      // 처음 시작: 시작 이야기를 건너뛰면 연습 마당(tut)으로 간다
+      if(!await page.evaluate(()=>!BOOK.on&&!titleOn&&LV.id==='tut'&&!paused))
         R.fail.push('book skip activated Pause '+size);
     }
     await page.evaluate(()=>{ startLevel('s12'); showResult([true,false,false],30); });
@@ -2182,7 +2183,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   for(const mode of ['active','hidden','blur']){
     await boot.goto(URL+'&intro='+mode);
     const introPause=await boot.evaluate(mode=>{
-      PROG.st={}; delete PROG.seen.open; LANG_SAVED=true;
+      PROG.st={}; delete PROG.seen.open; PROG.seen.tut=1; LANG_SAVED=true;   // 연습 마당을 마친 상태: 시작 이야기 뒤 바로 1-1
       document.getElementById('bS11').click();
       if(!BOOK.on||BOOK.kind!=='intro') return ['intro did not start'];
       Object.defineProperty(document,'hidden',{value:mode==='hidden'});

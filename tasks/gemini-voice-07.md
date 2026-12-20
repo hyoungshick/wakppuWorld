@@ -1,4 +1,4 @@
-# Task gemini-voice-07: one rewritten opening line and one boss line
+# Task gemini-voice-07: one rewritten opening line, one boss line, and the Practice Path tips
 
 Status: open
 Assigned to: Gemini
@@ -14,7 +14,7 @@ A new line was added at the start of the world 2 boss. It answers the line at th
 
 ## Lines
 
-The four lines are in `narration/todo.json`: `book.intro.2` and `b2.start.0`, each in English and Korean. Each entry has `key` (the file name, without extension), `lang`, `where` and `text`. Read the text exactly as written.
+All lines are in `narration/todo.json`: `book.intro.2`, `b2.start.0` and the eleven `tut.*` lines (the new Practice Path before stage 1-1), each in English and Korean (26 files). Each entry has `key` (the file name, without extension), `lang`, `where` and `text`. Read the text exactly as written.
 
 ## Voice
 
@@ -26,3 +26,10 @@ Same voice and delivery as gemini-voice-06 so the new take matches its neighbour
 - Listen to both takes next to `book.intro.1` and `book.intro.3` from gemini-voice-06 (`nar_ko_d2b6455b`, `nar_ko_a82644db`, `nar_en_5e9517f2`, `nar_en_cc1b66b2`). Regenerate if the tone or loudness does not match them.
 - Listen to `b2.start.0` right after the `s24.exit` take (`nar_ko_e3ee13d7` and its English pair) so the answer sounds like it follows the question. A little livelier than the storybook lines is fine.
 - Report: the style prompt you used and how many takes each line needed.
+
+## Added: Practice Path (`tut.*`, 22 files)
+
+A short practice stage now plays before 1-1 on the first run. Its eleven tips (`tut.roll`, `tut.shell`, `tut.jump`, `tut.smash`, `tut.launch`, `tut.spring`, `tut.soldier`, `tut.crack`, `tut.flesh`, `tut.again`, `tut.done`) are friendly, clear instructions spoken while the player is moving.
+- Same voice as the stage tips in 1-1 (`s11.wall` and its neighbours), not the slower storybook delivery: clear, warm, a little upbeat.
+- Keep each take short and easy to follow; the player hears it once while trying the move.
+- `tut.crack` starts with a small "Ouch" / "아야"; keep it light, not alarmed.

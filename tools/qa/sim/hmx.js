@@ -10,7 +10,7 @@ const GAME='file://'+require('path').resolve(__dirname,'../../../index.html')+'?
   const done=new Set(); try{ for(const l of require('fs').readFileSync(outf,'utf8').split('\n')) if(l){ const d=JSON.parse(l); done.add(d.id+'|'+d.tier+'|'+d.run); } }catch(_){ }
   const RUNS={perfect:1,skilled:2,casual:2,novice:2};
   for(const id of ids) for(const tier of tiers) for(let run=0;run<(RUNS[tier]||runs);run++){ if(done.has(id+'|'+tier+'|'+run)) continue; const skill=2, P=TIER[tier];
-    const r=await pg.evaluate(([id,skill,P])=>{ const g=window.__g; beatNow=()=>T/BEAT; window._dx=[]; window.__fly=null; window.__yh=[]; window.__pin=null; window.__pinS=null; window.__flyH=900; g.startLevel(id); if(id==='s11') g.breakOut(); const L=g.LV;
+    const r=await pg.evaluate(([id,skill,P])=>{ const g=window.__g; beatNow=()=>T/BEAT; window._dx=[]; window.__fly=null; window.__yh=[]; window.__pin=null; window.__pinS=null; window.__flyH=900; g.startLevel(id); if(id==='s11'||id==='tut') g.breakOut(); const L=g.LV;
       const body=()=>g.state==='shell'?g.ball:(g.drops[0]||g.ball);
       let home=null,stuckN=0,back=0,retreat=0,pend=-1,chg=55,hurts=0,t=0,cd=0,mode='roll',mt=0,lastX=0,lastT=0,resp=0,prev='',stuck=[],maxX=0,bursts=0,wj=0;
       const lim=120*60*7;

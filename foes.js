@@ -132,4 +132,4 @@ function mixFoes(w,id){ const kinds=WFOES[w]; if(!kinds) return; const R=mul32((
   for(const o of waxes.slice()){ if(o.type!=='soldier'||o.kind||o.wick||o.frost||o.boss||o.hero||o.capture) continue; if(R()<0.55){ const k=kinds[(n++)%kinds.length], x=o.x0??o.x; o.alive=false; o.nodraw=true; o.gone=true;
       const i=waxes.indexOf(o); if(i>=0) waxes.splice(i,1);
       if(k==='hopper') hopper(x); else if(k==='snail') snail(x); else if(k==='roller') roller(x); else if(k==='flyer') flyer(x,200); else if(k==='stomper') stomper(x,240); else if(k==='guard') guard(x); } } }
-{ const _ll=loadLevel; loadLevel=function(id){ FOES=[]; _ll(id); const L=LEVELS[id]; if(L&&!L.boss&&id!=='s11'&&id!=='play'&&!(MECH.chase&&MECH.chase.kind)) mixFoes(L.world,id); adoptGrunts(); }; }
+{ const _ll=loadLevel; loadLevel=function(id){ FOES=[]; _ll(id); const L=LEVELS[id]; if(L&&!L.boss&&id!=='s11'&&(id!=='play'&&id!=='tut')&&!(MECH.chase&&MECH.chase.kind)) mixFoes(L.world,id); adoptGrunts(); }; }

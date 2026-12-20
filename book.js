@@ -161,10 +161,12 @@ bookEl.addEventListener('click',e=>{ if(e.target.classList.contains('skip')){ e.
 
 // ───────── 연결: 처음 시작할 때 시작 이야기, 큰 초 뒤에 엔딩 이야기
 document.getElementById('bS11').onclick=()=>{ audioInit(); const any=Object.keys(PROG.st).length>0; if(any) return openMap(); if(!PROG.seen.open){ PROG.seen.open=1; saveProg(); titleEl.hidden=true; playBook('intro',()=>{
+    // 처음이면 연습 마당부터(practice.js). 연습 마당 끝에서 1-1이 이어진다
+    if(typeof practiceDone==='function'&&!practiceDone()){ startLevel('tut'); if(document.hidden||!document.hasFocus()) setPause(true); return; }
     startLevel('s11'); stage.seen.start=1; capQ=[]; capNext(true);
     // 이야기가 자동으로 끝날 때 창을 떠나 있다면 첫 판의 기록 시간을 멈춘다.
     if(document.hidden||!document.hasFocus()) setPause(true);
-  }); } else startLevel('s11'); };
+  }); } else if(typeof practiceDone==='function'&&!practiceDone()) startLevel('tut'); else startLevel('s11'); };
 startEnding=function(B){ B.phase='ending'; B.t=0;
   PROG.ended=true; recordBossWin(); saveProg();
   stage.cleared=true; stage.clearT=T; if(press){ press=null; pressStop(); } uiEl.hidden=true; rescueEl.hidden=true; capQ=[]; capNext(true);

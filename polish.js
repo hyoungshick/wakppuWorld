@@ -47,11 +47,11 @@ let goalTok=0;
 function showGoals(id,ms){ const tok=++goalTok; goalEl.innerHTML='<h4>'+stageTitle(id)+'</h4>'+goalsHTML(id,true); goalEl.classList.add('in'); setTimeout(()=>{ if(tok===goalTok) goalEl.classList.remove('in'); },ms||3200); }
 const POL={chalT:0,chalWas:false,resp:[],sadT:-1,lastState:'',cliffT:0};
 { const _ll=loadLevel; loadLevel=function(id){ _ll(id); goalEl.classList.remove('in'); goalTok++; POL.resp=[]; POL.sadT=-1; POL.chalWas=true;
-    const first=id==='s11'&&!(stBits('s11')&1); if(id!=='play'&&!first&&!titleOn) duringRun(500,()=>{ if(!BOOK.on) showGoals(id); });
-    POL.chalWas=!!(LEVELS[id]&&!LEVELS[id].boss&&id!=='play'&&PROGK[id]&&chalOf(id).t()); }; }
+    const first=id==='s11'&&!(stBits('s11')&1); if((id!=='play'&&id!=='tut')&&!first&&!titleOn) duringRun(500,()=>{ if(!BOOK.on) showGoals(id); });
+    POL.chalWas=!!(LEVELS[id]&&!LEVELS[id].boss&&(id!=='play'&&id!=='tut')&&PROGK[id]&&chalOf(id).t()); }; }
 // 쉬는 창에 목표
 { const pc=document.getElementById('pcard'), g=document.createElement('div'); g.id='pgoals'; pc.insertBefore(g,pc.children[1]||null);
-  setPause=(function(_sp){ return function(v){ if(v){ goalEl.classList.remove('in'); goalTok++; } if(v&&LV&&LV.id!=='play'&&!titleOn&&!stage.cleared){ g.innerHTML=goalsHTML(LV.id,true); g.style.display=''; } _sp(v); }; })(setPause); }
+  setPause=(function(_sp){ return function(v){ if(v){ goalEl.classList.remove('in'); goalTok++; } if(v&&LV&&(LV.id!=='play'&&LV.id!=='tut')&&!titleOn&&!stage.cleared){ g.innerHTML=goalsHTML(LV.id,true); g.style.display=''; } _sp(v); }; })(setPause); }
 
 // ───────── 지도: 스테이지를 누르면 이름, 목표, 최고 기록이 뜨고 거기서 시작한다
 { const m=document.getElementById('map'), c=document.createElement('div'); c.id='mCard'; c.hidden=true; m.appendChild(c);
