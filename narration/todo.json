@@ -96,16 +96,16 @@
   "text": "턱이 있어! 앞쪽 땅을 꾹 눌렀다가 떼 봐. 오래 누를수록 높이 떠!"
  },
  {
-  "key": "nar_en_341c03aa",
+  "key": "nar_en_c324bc69",
   "lang": "en",
   "where": "tut.smash.0",
-  "text": "Ram the wax fast and it breaks! Every piece makes you bigger."
+  "text": "Ram the wax fast and it breaks! Wax blocks never hurt you."
  },
  {
-  "key": "nar_ko_9c16ff3c",
+  "key": "nar_ko_f5934cd5",
   "lang": "ko",
   "where": "tut.smash.0",
-  "text": "왁스에 빠르게 부딪히면 깨져! 깰수록 몸이 커져."
+  "text": "왁스에 빠르게 부딪히면 깨져! 왁스 덩어리는 부딪혀도 아프지 않아."
  },
  {
   "key": "nar_en_8be9fc89",
@@ -132,16 +132,28 @@
   "text": "또 샘이야! 금 간 껍질을 고쳐 주고, 쓰러지면 여기서 다시 시작해."
  },
  {
-  "key": "nar_en_8b335626",
+  "key": "nar_en_91651928",
   "lang": "en",
-  "where": "tut.soldier.0",
-  "text": "A wax soldier! Bump it slowly and your shell cracks. Hit it fast or from the air!"
+  "where": "tut.glow.0",
+  "text": "Roll fast and you glow gold! Glowing means you are strong enough to attack."
  },
  {
-  "key": "nar_ko_244bd57c",
+  "key": "nar_ko_30be8227",
+  "lang": "ko",
+  "where": "tut.glow.0",
+  "text": "빠르게 구르면 몸이 금빛으로 반짝여! 반짝일 때가 공격할 수 있는 때야."
+ },
+ {
+  "key": "nar_en_1a7be8a2",
+  "lang": "en",
+  "where": "tut.soldier.0",
+  "text": "A wax soldier! Glowing, you smash it. Not glowing, it cracks your shell. Check the mark above it!"
+ },
+ {
+  "key": "nar_ko_145b87e0",
   "lang": "ko",
   "where": "tut.soldier.0",
-  "text": "왁스 병정이야! 천천히 부딪히면 내 껍질에 금이 가. 빠르게 굴러가거나 공중에서 들이받아!"
+  "text": "왁스 병정이야! 반짝일 때 부딪히면 이기고, 반짝이지 않을 때 부딪히면 내가 다쳐. 머리 위 표시를 봐!"
  },
  {
   "key": "nar_en_a75b30e7",

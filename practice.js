@@ -6,15 +6,16 @@
 //  다. 부수기: 내리막에서 붙은 속도로 왁스 줄을 들이받는다. 깰수록 몸이 커진다
 //  라. 쏘아 부수기: 높이 뜬 왁스는 튀어 올라 들이받는다
 //  마. 두 번째 왁스 샘: 금 간 껍질이 낫고, 쓰러지면 여기서 다시 시작한다
-//  바. 왁스 병정과 피해: 천천히 부딪히면 금이 간다. 빠르게 또는 공중에서 들이받으면 이긴다. 금과 껍질 깨짐은 그때그때 설명한다
+//  바. 왁스 병정과 피해: 내리막에서 몸이 금빛으로 반짝이는 것(공격 상태, clash.js)을 보여 주고, 반짝일 때 부딪히면 이기고 아니면 다친다는 것을 배운다.
+//     병정 머리 위 표시(초록 별: 깨진다, 빨간 느낌표: 다친다)도 함께. 금과 껍질 깨짐은 그때그때 설명한다
 //  사. 마무리: 두 번째 샘과 병정 하나, 그리고 1-1로
 'use strict';
 const CPS_PRAC=[[0,560],[1300,560],[1500,566],[2700,572],
-  [3000,600],[3400,700],[3700,800],[3800,820],[4700,826],[5400,830],[5600,832],[6900,840],[7300,880],[7700,900],[8600,904]];
+  [3000,600],[3400,700],[3700,800],[3800,820],[4700,826],[5400,830],[5600,832],[5800,834],[6300,960],[6900,968],[7300,990],[7700,1000],[8600,1004]];
 const PRAC={exit:8150, sp:[5480,7050], skip:null};
 LEVELS.tut={name:{en:'Practice Path',ko:'연습 마당'},world:1,len:8600,cps:CPS_PRAC,start:300,respawn:true,burst:false,
   lift:[1350,2700],tap:null,exit:PRAC.exit,
-  marks:[[330,'roll'],[820,'shell'],[1350,'jump'],[2780,'smash'],[4700,'launch'],[5330,'spring'],[5750,'soldier'],[7900,'done']],
+  marks:[[330,'roll'],[820,'shell'],[1350,'jump'],[2780,'smash'],[4700,'launch'],[5330,'spring'],[5820,'glow'],[6250,'soldier'],[7900,'done']],
   build(){
     springs.push({x:980});   // 첫 샘: 여기서 껍질을 입는다(1-1과 같은 흐름)
     GA(420,860,4,40,0); GA(1100,1300,3,46,10);
@@ -30,8 +31,8 @@ LEVELS.tut={name:{en:'Practice Path',ko:'연습 마당'},world:1,len:8600,cps:CP
     // 마. 왁스 샘
     springs.push({x:PRAC.sp[0]});
     // 바. 왁스 병정: 평평한 곳에서 좁게 오가는 병정 하나
-    soldier(6350,{range:20});
-    GA(5650,6200,5,46,10);
+    soldier(6520,{range:20});
+    GA(5850,6300,5,46,10);
     // 사. 마무리
     springs.push({x:PRAC.sp[1]});
     soldier(7560,{range:24}); block(7300,52,62); block(7820,52,62);
@@ -42,10 +43,11 @@ STORY_GAME.tut={
   roll:['Press and hold the ground where you want to go. You roll that way!','가고 싶은 쪽 땅을 꾹 누르고 있어 봐. 그쪽으로 굴러가!'],
   shell:['A wax spring! Put on a shell here. With a shell you can smash wax.','왁스 샘이야! 여기서 껍질을 입어. 껍질이 있어야 왁스를 부술 수 있어.'],
   jump:['A ledge! Press the ground in front, then let go. Hold longer to fly higher!','턱이 있어! 앞쪽 땅을 꾹 눌렀다가 떼 봐. 오래 누를수록 높이 떠!'],
-  smash:['Ram the wax fast and it breaks! Every piece makes you bigger.','왁스에 빠르게 부딪히면 깨져! 깰수록 몸이 커져.'],
+  smash:['Ram the wax fast and it breaks! Wax blocks never hurt you.','왁스에 빠르게 부딪히면 깨져! 왁스 덩어리는 부딪혀도 아프지 않아.'],
   launch:['Wax up high? Launch yourself and crash into it!','높이 떠 있는 왁스는 튀어 올라서 들이받아!'],
   spring:['Another spring! It mends cracks, and you start again here if you fall.','또 샘이야! 금 간 껍질을 고쳐 주고, 쓰러지면 여기서 다시 시작해.'],
-  soldier:['A wax soldier! Bump it slowly and your shell cracks. Hit it fast or from the air!','왁스 병정이야! 천천히 부딪히면 내 껍질에 금이 가. 빠르게 굴러가거나 공중에서 들이받아!'],
+  glow:['Roll fast and you glow gold! Glowing means you are strong enough to attack.','빠르게 구르면 몸이 금빛으로 반짝여! 반짝일 때가 공격할 수 있는 때야.'],
+  soldier:['A wax soldier! Glowing, you smash it. Not glowing, it cracks your shell. Check the mark above it!','왁스 병정이야! 반짝일 때 부딪히면 이기고, 반짝이지 않을 때 부딪히면 내가 다쳐. 머리 위 표시를 봐!'],
   crack:['Ouch, a crack! Three cracks and the shell breaks.','아야, 금이 갔어! 금이 세 번 가면 껍질이 깨져.'],
   flesh:['Shell broken! Touch a wax spring to grow it back. Hits now make you smaller.','껍질이 깨졌어! 왁스 샘에 닿으면 껍질이 다시 생겨. 이대로 맞으면 몸이 작아져.'],
   again:['Back at the spring. Try once more!','샘에서 다시 시작이야. 한 번 더 해 보자!'],
