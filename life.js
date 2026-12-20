@@ -41,7 +41,7 @@ render=(function(_r){ return function(dt){ _r(dt); }; })(render);
 // ───────── 2. 얼굴 있는 하늘: 월드마다 해나 달이 졸다가, 빠르게 달리면 눈을 뜨고 콤보가 쌓이면 웃는다
 const SKYF={1:{c:'#ffb02e',r:'#ffd25a'},2:{c:'#c8f05a',r:'#e8ff9a'},3:{c:'#bfe3ff',r:'#ffffff'},4:{c:'#ff9a4a',r:'#ffd08a'},5:{c:'#d8b8ff',r:'#fff0a0'}};
 drawBackdrop=(function(_d){ return function(k,hz){ _d(k,hz); if(!LV) return; const w=LV.world||1, C=SKYF[w], f=focus(), sp=Math.hypot(f.vx||0,f.vy||0);
-    const R=Math.min(H*0.11,64), x=W*0.74-((cam.x*0.01)%40), y=H*0.30+Math.sin(T*0.6)*4;
+    const R=Math.min(H*0.11,64), x=W*0.74-((cam.x*0.01)%40), y=H*0.30+Math.sin(T*0.6)*4-(typeof GCS!=='undefined'?GCS.b:0)*H*0.6;   // 1-1에서 큰 초를 비출 때는 해가 위로 비켜 준다
     ctx.save(); ctx.translate(x,y);
     ctx.fillStyle=C.r; ctx.globalAlpha=0.9; for(let i=0;i<10;i++){ const a=i/10*TAU+T*0.15; ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(R*1.32,0,R*0.26,R*0.13,0,0,TAU); ctx.fill(); ctx.restore(); }
     ctx.globalAlpha=1; ctx.fillStyle=C.c; ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.fill();

@@ -52,7 +52,7 @@ function drawReshellWrap(){ if(titleOn||state!=='reshell'||!reshell) return; con
 //  말랑이(껍질 없음)일 때: 말랑이 -> 껍질 쓴 왁뿌볼,  금 간 껍질일 때: 금 간 공 -> 매끈한 공
 function springNeed(){ if(titleOn||stage.cleared||paused) return ''; if(state==='flesh') return 'coat'; if(state==='shell'&&ball.cracks>0) return 'heal'; return ''; }
 function drawSpringTip(){ const need=springNeed(); if(!need||!springs) return; const f=focus(); let best=null, bd=1e9;
-  for(const s of springs){ if(s.used||s.comp) continue; const d=Math.abs(s.x-f.x); if(d<bd&&d<1100){ bd=d; best=s; } } if(!best) return;
+  for(const s of springs){ if(s.used||s.comp||(need==='heal'&&s.rescue)) continue; const d=Math.abs(s.x-f.x); if(d<bd&&d<1100){ bd=d; best=s; } } if(!best) return;
   const ps=1/(S*cam.z), y=springY(best), bob=Math.sin(T*3)*4*ps, cx=best.x, cy=y-92*ps+bob, R=12*ps, k=Math.min(1,1.3-bd/1100);
   ctx.save(); ctx.globalAlpha=k; ctx.fillStyle='rgba(255,252,244,.95)'; ctx.strokeStyle='rgba(214,150,80,.9)'; ctx.lineWidth=2.5*ps;
   ctx.beginPath(); ctx.roundRect(cx-52*ps,cy-22*ps,104*ps,44*ps,20*ps); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx-8*ps,cy+21*ps); ctx.lineTo(cx,cy+32*ps); ctx.lineTo(cx+8*ps,cy+21*ps); ctx.fill();

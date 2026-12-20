@@ -88,7 +88,7 @@ drawBall=(function(_db){ return function(dt){ const r0=_db.apply(this,arguments)
   const k=ballSq?ballSq():0; drawEmblem(COMPID,0,-r*(1.02-k*0.5),r*0.34,COMPID==='wakppu'&&MEND.used);
   ctx.restore(); return r0; }; })(drawBall);
 // 교체 샘은 받게 될 친구, 일반 샘은 지금 친구의 표식을 보여 준다.
-drawSpring=(function(_d){ return function(s){ _d(s); if(titleOn) return; const y=springY(s); ctx.save(); ctx.globalAlpha*=s.used?0.35:0.85; drawEmblem(s.comp||COMPID,s.x,y-72+Math.sin(T*2+s.x)*5,11); ctx.restore(); }; })(drawSpring);
+drawSpring=(function(_d){ return function(s){ _d(s); if(titleOn||s.rescue) return; const y=springY(s); ctx.save(); ctx.globalAlpha*=s.used?0.35:0.85; drawEmblem(s.comp||COMPID,s.x,y-72+Math.sin(T*2+s.x)*5,11); ctx.restore(); }; })(drawSpring);
 
 // ───────── 5. 친구마다 다른 길: 보물 쉼터
 // 높은 선반 위 보물: 쫀득이는 매달린 기둥을 타고, 반짝이는 이중 점프로, 무지개는 올라가는 바람을 타고 오른다.
@@ -103,7 +103,7 @@ function nookSpot(){ const L=LV, ex=L.exit||LEN, end=ex-900, a=Math.max(L.start+
     if(COLL.some(C=>x1>C.a-300&&x0<C.b+300)||PITS.some(p=>x1>p.a-300&&x0<p.b+300)) continue;
     if(rocks.some(k=>k.h<1400&&x1>k.x-80&&x0<k.x+k.w+80&&k.y<gy+20&&k.y+k.h>gy-620)) continue;
     if(waxes.some(o=>o.alive&&!o.dz&&o.type!=='plate'&&Math.abs(o.x-x)<(o.type==='soldier'?620:320)&&o.y>gy-700)) continue;
-    if(springs.some(s=>Math.abs(s.x-x)<300)||(MECH.drips||[]).some(o=>Math.abs(o.x-x)<300)||(MECH.keys||[]).some(k=>Math.abs(k.x-x)<400)) continue;
+    if(springs.some(s=>Math.abs(s.x-x)<300)||(typeof DASH!=='undefined'&&DASH.some(p=>x1>p.x-60&&x0<p.x+p.w+60))||(MECH.drips||[]).some(o=>Math.abs(o.x-x)<300)||(MECH.keys||[]).some(k=>Math.abs(k.x-x)<400)) continue;
     let mech=false; for(const k in MECH){ const v=MECH[k]; if(!Array.isArray(v)) continue; for(const o of v) if(o&&typeof o.x==='number'&&o.x>x0-560&&o.x<x1+200){ mech=true; break; } if(mech) break; } if(mech) continue;
     cand.push(x); }
   if(!cand.length) return null; const mid=ex*0.6; cand.sort((p,q)=>Math.abs(p-mid)-Math.abs(q-mid)); return cand[0]; }

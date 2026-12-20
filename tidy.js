@@ -5,6 +5,8 @@
 //    껍질이 없는 속살은 왁스를 깰 수 없어서, 벽 옆에 왁스가 있으면 오르다 막힌다.
 // 3) 자동으로 놓인 것(꿀 왁스 방울, 추가 공격수)이 바위 속에 들어가 있으면 치운다. 손으로 놓은 것은 박자 문처럼 움직이는 바위와 잠깐 겹칠 수 있어 건드리지 않는다.
 'use strict';
+// 밀어낸 자리가 달리기 발판 위면 안 된다(발판은 비어 있어야 한다)
+function tidyOnPad(nx,hw){ return typeof DASH!=='undefined'&&DASH.some(p=>nx+hw>p.x-20&&nx-hw<p.x+p.w+20); }
 const TIDY={log:[]};
 function tidyRemove(o){ let i=waxes.indexOf(o); if(i>=0) waxes.splice(i,1); if(typeof FOES!=='undefined'){ i=FOES.indexOf(o); if(i>=0) FOES.splice(i,1); }
   for(const k in MECH){ const a=MECH[k]; if(Array.isArray(a)){ i=a.indexOf(o); if(i>=0) a.splice(i,1); } } }
@@ -24,7 +26,7 @@ function tidyLevel(){ TIDY.log=[]; if(!LV) return;
         const d=s<0?face-(o.x+hw):(o.x-hw)-face, need=o.float?170:240; if(d<-10||d>=need) continue; if(o.y+hh<k.y-210||o.y-hh>k.y+k.h) continue; if(tidyInRock(o)) continue;
         let moved=false; for(const extra of [0,110,220,330]){ const nx=s<0?face-need-extra-hw:face+need+extra+hw; if(nx<LV.start+150||nx>LEN-300) continue;
           const pit=typeof PITS!=='undefined'&&PITS.some(p=>nx>p.a-40&&nx<p.b+40), dy=gY(nx)-gY(o.x);
-          if(pit||rockNear(nx,o.float?gY(o.x)-o.y:60,hw+20)||waxes.some(w=>w!==o&&w.alive&&Math.abs(w.x-nx)<hw+30&&Math.abs(w.y-(o.y+dy))<hh+30)||springs.some(sp=>Math.abs(sp.x-nx)<hw+40&&!o.float)) continue;
+          if(pit||rockNear(nx,o.float?gY(o.x)-o.y:60,hw+20)||waxes.some(w=>w!==o&&w.alive&&Math.abs(w.x-nx)<hw+30&&Math.abs(w.y-(o.y+dy))<hh+30)||springs.some(sp=>Math.abs(sp.x-nx)<hw+40&&!o.float)||(!o.float&&tidyOnPad(nx,hw))) continue;
           tidyMove(o,nx); TIDY.log.push('moved '+o.type+' from wall '+(k.x|0)); moved=true; break; }
         if(!moved&&(o.type==='ibox'||o.dz)){ tidyRemove(o); TIDY.log.push('removed '+o.type+' by wall '+(k.x|0)); } } } }
   // 2-1) 갇힌 친구(새장) 자리에 겹쳐 선 병사는 옆으로 비킨다
