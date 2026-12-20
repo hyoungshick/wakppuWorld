@@ -124,12 +124,31 @@ function drawSkyArt(k,hz){ const A=AW;
       ctx.fillStyle=C.c; ctx.beginPath(); for(let i=0;i<c.n;i++){ const t=i/(c.n-1); blob(ctx,sx+(t-0.5)*s*2.6,sy-Math.sin(t*Math.PI)*s*0.45,s*(0.42+0.3*Math.sin(t*Math.PI))); } ctx.fill(); } }
   if(A.rays){ ctx.save(); ctx.globalCompositeOperation='lighter'; for(let i=0;i<5;i++){ const x=W*(0.45+i*0.13)+Math.sin(T*0.3+i)*W*0.02, wd=W*(0.04+hsh(i)*0.05); ctx.globalAlpha=0.07+0.04*Math.sin(T*0.5+i*2); ctx.fillStyle='#fffbe8'; ctx.beginPath(); ctx.moveTo(x,-10); ctx.lineTo(x+wd,-10); ctx.lineTo(x+wd-W*0.25,H); ctx.lineTo(x-W*0.25,H); ctx.closePath(); ctx.fill(); } ctx.restore(); }
 }
-// 이야기 속 큰 초: 세상 끝 산꼭대기에서 늘 보이고, 월드가 바뀔수록 커진다
-function drawGreatCandle(k,hz){ const A=AW, s=(0.42+0.13*((LV&&LV.world)||1))*Math.min(1.2,Math.max(0.6,S*1.5)), tx=W*0.8-cam.x*0.012*k, by=hz+30*s;
-  ctx.save(); ctx.fillStyle=A.candle; ctx.globalAlpha=0.75; ctx.beginPath(); ctx.moveTo(tx-200*s,by+80*s); ctx.quadraticCurveTo(tx-40*s,by-150*s,tx,by-160*s); ctx.quadraticCurveTo(tx+40*s,by-150*s,tx+200*s,by+80*s); ctx.fill();
-  ctx.beginPath(); ctx.roundRect(tx-16*s,by-250*s,32*s,96*s,9*s); ctx.fill(); ctx.globalAlpha=1;
-  const fl=1+Math.sin(T*7)*0.08, fx=tx, fy=by-266*s; const g=ctx.createRadialGradient(fx,fy,1,fx,fy,60*s); g.addColorStop(0,'rgba(255,210,140,.7)'); g.addColorStop(1,'rgba(255,210,140,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(fx,fy,60*s,0,TAU); ctx.fill();
-  ctx.fillStyle='rgba(255,180,110,.95)'; ctx.beginPath(); ctx.ellipse(fx,fy,7*s*fl,13*s*fl,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff4cf'; ctx.beginPath(); ctx.ellipse(fx,fy+3*s,3*s,6*s,0,0,TAU); ctx.fill(); ctx.restore(); }
+// 이야기 속 큰 초: 세상 끝 가장 높은 산꼭대기에 홀로 선 금빛 초. 월드가 바뀔수록 조금씩 커진다.
+// 아주 멀리 있으므로 하늘빛 안개에 묻혀 흐리게 보인다(가까운 분홍 초들과 색도 모양도 다르게: 금빛 몸, 흘러내린 촛농, 높은 후광).
+// 산 아래에서 왁스가 가는 줄기로 꼭대기를 향해 천천히 빨려 올라간다. GCB(0~1)는 1-1 첫 장면에서 비출 때 밝기.
+let GCB=0;
+function drawGreatCandle(k,hz){ const A=AW, s=(0.42+0.13*((LV&&LV.world)||1))*Math.min(1.2,Math.max(0.6,S*1.5)), tx=W*0.9-cam.x*0.012*k, by=hz+30*s, b=GCB;
+  ctx.save();
+  // 산: 하늘에 가까운 흐린 색
+  ctx.fillStyle=A.candle; ctx.globalAlpha=0.55; ctx.beginPath(); ctx.moveTo(tx-230*s,by+80*s); ctx.quadraticCurveTo(tx-50*s,by-150*s,tx,by-160*s); ctx.quadraticCurveTo(tx+50*s,by-150*s,tx+230*s,by+80*s); ctx.fill();
+  // 산비탈을 타고 꼭대기로 빨려 오르는 왁스 줄기(가늘고 흐리게)
+  ctx.globalAlpha=0.35+0.45*b; ctx.strokeStyle='#fff3cf'; ctx.lineWidth=Math.max(1,2.2*s); ctx.setLineDash([6*s,9*s]); ctx.lineDashOffset=T*14*s*(1+b*2);
+  for(const side of [-1,1]){ ctx.beginPath(); ctx.moveTo(tx+side*200*s,by+70*s); ctx.quadraticCurveTo(tx+side*70*s,by-60*s,tx+side*8*s,by-150*s); ctx.stroke(); }
+  ctx.setLineDash([]);
+  // 높은 후광: 멀리서도 큰 초인 줄 알게
+  const top=by-300*s, fy=top-20*s, hr=(150+70*b)*s; const hg=ctx.createRadialGradient(tx,fy,2,tx,fy,hr); hg.addColorStop(0,'rgba(255,214,140,'+(0.55+0.3*b)+')'); hg.addColorStop(0.45,'rgba(255,214,150,'+(0.18+0.2*b)+')'); hg.addColorStop(1,'rgba(255,214,150,0)');
+  ctx.globalAlpha=1; ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(tx,fy,hr,0,TAU); ctx.fill();
+  // 몸: 금빛, 위쪽은 녹아 넘친 촛농
+  ctx.globalAlpha=0.8+0.2*b; const bg=ctx.createLinearGradient(tx-18*s,0,tx+18*s,0); bg.addColorStop(0,'#e9c27c'); bg.addColorStop(0.45,'#fbe6b4'); bg.addColorStop(1,'#d9ac62');
+  ctx.fillStyle=bg; ctx.beginPath(); ctx.roundRect(tx-18*s,top,36*s,150*s,6*s); ctx.fill();
+  ctx.fillStyle='#fbe9bf'; ctx.beginPath(); ctx.ellipse(tx,top+2*s,22*s,6*s,0,0,TAU); ctx.fill();
+  for(const [dx,h] of [[-14,34],[-3,58],[9,24],[16,44]]){ ctx.beginPath(); ctx.roundRect(tx+dx*s-3.2*s,top,6.4*s,h*s,3.2*s); ctx.fill(); }
+  // 불꽃
+  const fl=1+Math.sin(T*7)*0.08+0.25*b; ctx.globalAlpha=1; ctx.fillStyle='rgba(255,170,80,.95)'; ctx.beginPath(); ctx.ellipse(tx,fy,8*s*fl,15*s*fl,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff4cf'; ctx.beginPath(); ctx.ellipse(tx,fy+4*s,3.5*s,7*s,0,0,TAU); ctx.fill();
+  // 아주 멀다: 하늘빛 안개를 한 겹 덮는다(비출 때는 걷힌다)
+  const sky=(A.sky&&A.sky[2]&&A.sky[2][1])||'#ffebd9'; ctx.globalAlpha=0.38*(1-0.7*b); ctx.fillStyle=sky; ctx.beginPath(); ctx.roundRect(tx-24*s,top-40*s,48*s,190*s,10*s); ctx.fill();
+  ctx.restore(); }
 function drawLayersArt(k,hz){ const ze=cam.z;
   for(let i=0;i<AW.layers.length;i++){ const L=AW.layers[i], cv2=ARTC.layers[i]; if(!cv2) continue; const zl=1+(ze-1)*L.par*1.6, sc=S*zl, tw=L.w*sc, th=L.h*sc;
     const by=hz+L.y*sc, ty=by-th; let ox=-(((cam.x*L.par*k)%tw)+tw)%tw;
