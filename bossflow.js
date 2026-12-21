@@ -1,18 +1,14 @@
 // ════════ 보스전 흐름 다듬기 ════════
 // 1) 보스전에서 껍질을 다시 입는 곳은 샘 하나뿐이다. 바닥 부스러기를 모아 갑자기 껍질이 생기지 않는다.
-//    말랑이가 되면 이미 쓴 샘도 다시 빛나고, 가장 가까운 샘 위에 '여기서 껍질을 다시 입어' 표시가 뜬다(화면 밖이면 가장자리 화살표).
-//    샘이 금을 고쳐 주는 것은 예전처럼 한 번뿐이다.
+//    말랑이가 되면 아직 쓰지 않은 가장 가까운 샘 위에 '여기서 껍질을 다시 입어' 표시가 뜬다(화면 밖이면 가장자리 화살표).
+//    샘은 다른 판과 같이 한 번만 쓸 수 있다.
 // 2) 보스 앞 질주 구간(또는 바로 앞 판)에서 먹은 아이템은 보스 무대까지 그대로 이어진다.
 'use strict';
 
 // ───── 1. 보스전의 껍질 다시 입기
 // 바닥 부스러기와 왁스 조각으로 모으는 껍질은 보스전에서 쓰지 않는다(껍질일 때 금 메우기는 그대로)
 stepWaxGather=(function(_g){ return function(dt){ if(LV&&LV.boss&&state==='flesh'){ WG.meter=0; WG.flash=0; return; } return _g(dt); }; })(stepWaxGather);
-// 말랑이인 동안은 쓴 샘을 빌려 다시 켠다. 껍질로 돌아오면 다시 '쓴 샘'으로 되돌려 금 고치기는 한 번만 되게 한다
-stepMech=(function(_s){ return function(dt){ _s(dt); if(!LV||!LV.boss||!springs) return; const soft=state==='flesh'||state==='reshell';
-  for(const s of springs){ if(s.rescue) continue;
-    if(state==='flesh'&&s.used&&!s.lent){ s.used=false; s.lent=true; s.glowT=0; }
-    else if(!soft&&s.lent){ s.used=true; s.lent=false; } } }; })(stepMech);
+// 샘은 보스전에서도 한 번만 쓴다(껍질 다시 입기든 금 고치기든). 다 쓴 뒤 말랑이로 맞아 쓰러지면 마지막 샘에서 껍질을 입고 다시 시작한다.
 
 const BSG={k:0,hint:false};
 Object.assign(I18N.ko,{bossSpring:'껍질을 다시 입는 곳',bossSpringHint:'말랑이가 됐어! 빛나는 샘으로 가면 껍질을 다시 입어.'});
@@ -60,11 +56,11 @@ loadLevel=(function(_l){ return function(id){ const C=ITEM_CARRY; ITEM_CARRY=nul
 //  - 움직임이 빨라진다(보스의 모든 시간이 RAGE.speed배로 흐른다)
 //  - 탄이 늘어난다(한 번 쏠 때 옆으로 한 발씩 더)
 //  - 음악이 빨라진다
-// 지는 것은 아니다. 화가 나도 끝까지 싸울 수 있고, 쓰러진 뒤 다시 하면 처음부터 다시 센다.
+// 화난 뒤에도 RAGE.lose초 안에 이기지 못하면 시간이 다 된 것으로 지고, 보스전을 처음부터 다시 한다(질질 끌지 않게).
 const RAGE_AT={b1:90,b2:100,b3:110,b4:120,b5:150};
-const RAGE={t0:0,on:false,k:0,speed:1.25,rate:1.12};
+const RAGE={t0:0,on:false,k:0,speed:1.25,rate:1.12,lose:30,over:false,tick:-1};
 function rageLeft(){ const lim=LV&&RAGE_AT[LV.id]; if(!lim) return null; return lim-(T-RAGE.t0); }
-startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); RAGE.t0=T; RAGE.on=false; RAGE.k=0; return r; }; })(startLevel);
+startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); RAGE.t0=T; RAGE.on=false; RAGE.k=0; RAGE.over=false; return r; }; })(startLevel);
 function rageWrap(B){ if(!B||B.__rage) return; B.__rage=true;
   const st=B.step; B.step=function(dt){ return st.call(this,RAGE.on&&!B.dead?dt*RAGE.speed:dt); };
   const dr=B.draw; B.draw=function(){ dr.apply(this,arguments); if(RAGE.k>0.01&&!B.dead) drawRageFace(B); }; }
@@ -83,19 +79,24 @@ function drawRageFace(B){ const o=rageFace(B); if(!o||o.alive===false) return; c
   ctx.restore(); }
 stepMech=(function(_s){ return function(dt){ _s(dt); const B=MECH.boss; if(!B||!LV||!LV.boss||titleOn) return; rageWrap(B);
   const left=rageLeft(); if(left==null||stage.cleared||B.dead){ RAGE.k=Math.max(0,RAGE.k-dt*2); return; }
-  if(!RAGE.on&&left<=0){ RAGE.on=true; shake=Math.max(shake,10); if(typeof showNote==='function') showNote(LANG==='ko'?'보스가 화났다!':'The boss is furious!',1800); if(AC){ const q=AC.currentTime; [0,-1,-2,-3].forEach((n,i)=>tone(q+i*0.12,0.14,'sawtooth',220*Math.pow(2,n/12),180*Math.pow(2,n/12),0.08)); } }
+  // 시간 초과: 쓰러짐 연출(시간이 다 됐어)이 끝나면 보스전을 처음부터 다시 한다
+  if(RAGE.over){ if(state!=='respawn'){ const id=LV.id; RAGE.over=false; startLevel(id); } return; }
+  if(RAGE.on&&left<=-RAGE.lose&&(state==='shell'||state==='flesh')){ RAGE.over=true; window.DEATH_NEXT='time'; fallPit(); return; }
+  if(!RAGE.on&&left<=0){ RAGE.on=true; shake=Math.max(shake,10); if(typeof showNote==='function') showNote(LANG==='ko'?'보스가 화났다! '+RAGE.lose+'초 안에 이겨!':'The boss is furious! Win within '+RAGE.lose+' s!',2200); if(AC){ const q=AC.currentTime; [0,-1,-2,-3].forEach((n,i)=>tone(q+i*0.12,0.14,'sawtooth',220*Math.pow(2,n/12),180*Math.pow(2,n/12),0.08)); } }
   RAGE.k+=((RAGE.on?1:0)-RAGE.k)*Math.min(1,dt*3);
+  // 질 때까지 마지막 10초는 1초마다 째깍
+  if(RAGE.on){ const r=left+RAGE.lose; if(r<=10&&r>0){ const q=Math.ceil(r); if(q!==RAGE.tick){ RAGE.tick=q; if(AC) tone(AC.currentTime,0.05,'square',1200,1200,0.04); } } }
   // 음악: 곡이 바뀌어 새로 틀어도 같은 빠르기를 유지한다
   if(bgm&&bgm.src&&AC){ const want=RAGE.on?RAGE.rate:1; if(Math.abs(bgm.src.playbackRate.value-want)>0.004) bgm.src.playbackRate.setTargetAtTime(want,AC.currentTime,0.4); } }; })(stepMech);
 // 탄: 화가 나면 한 발 쏠 때 양옆으로 조금 벌어진 탄이 하나씩 더 나간다
 shoot=(function(_s){ return function(x,y,vx,vy,kind){ _s(x,y,vx,vy,kind); if(!RAGE.on||!LV||!LV.boss||RAGE.__in) return; RAGE.__in=true;
   try{ const a=Math.atan2(vy,vx), sp=Math.hypot(vx,vy); for(const d of [-0.22,0.22]) _s(x,y,Math.cos(a+d)*sp,Math.sin(a+d)*sp,kind); } finally { RAGE.__in=false; } }; })(shoot);
 // 판을 떠나면 음악 빠르기를 되돌린다
-toTitle=(function(_t){ return function(){ RAGE.on=false; RAGE.k=0; if(bgm&&bgm.src&&AC) bgm.src.playbackRate.setTargetAtTime(1,AC.currentTime,0.1); return _t.apply(this,arguments); }; })(toTitle);
-loadLevel=(function(_l){ return function(){ if(RAGE.on&&bgm&&bgm.src&&AC) bgm.src.playbackRate.setTargetAtTime(1,AC.currentTime,0.1); RAGE.on=false; RAGE.k=0; RAGE.t0=T; return _l.apply(this,arguments); }; })(loadLevel);
-// 시계: 보스 판에서는 화날 때까지 남은 시간. 화가 나면 빨간 불꽃
+toTitle=(function(_t){ return function(){ RAGE.on=false; RAGE.k=0; RAGE.over=false; if(bgm&&bgm.src&&AC) bgm.src.playbackRate.setTargetAtTime(1,AC.currentTime,0.1); return _t.apply(this,arguments); }; })(toTitle);
+loadLevel=(function(_l){ return function(){ if(RAGE.on&&bgm&&bgm.src&&AC) bgm.src.playbackRate.setTargetAtTime(1,AC.currentTime,0.1); RAGE.on=false; RAGE.k=0; RAGE.t0=T; RAGE.over=false; return _l.apply(this,arguments); }; })(loadLevel);
+// 시계: 보스 판에서는 화날 때까지 남은 시간(😠). 화가 나면 빨간 불꽃과 함께 질 때까지 남은 시간(🔥)
 window.parTick=(function(_p){ return function(){ _p(); const c=document.getElementById('parclock'); if(!c) return; const left=rageLeft();
   if(left==null||titleOn||uiEl.hidden||stage.cleared){ return; } c.style.display='block';
   const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-  const txt=RAGE.on?(LANG==='ko'?'🔥 화남!':'🔥 Furious!'):'😠 '+fmt(Math.ceil(Math.max(0,left))); if(c.textContent!==txt) c.textContent=txt;
+  const txt=RAGE.on?'🔥 '+fmt(Math.ceil(Math.max(0,left+RAGE.lose))):'😠 '+fmt(Math.ceil(Math.max(0,left))); if(c.textContent!==txt) c.textContent=txt;
   c.style.color=RAGE.on||left<=20?'#e0605a':'#5d4a40'; c.style.transform=(RAGE.on||left<=10)&&((T*(RAGE.on?3:4))|0)%2?'scale(1.12)':'none'; }; })(window.parTick);

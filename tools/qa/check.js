@@ -2310,9 +2310,12 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
         if(turns<2) bad.push('serpent turned only '+turns+' times (player '+px+')'); }
       g.startLevel('b3'); tick(60); for(const s of springs) s.used=true; burstShell(true,ball.x,ball.y); tick(120);
       if(g.state!=='flesh') bad.push('boss shell did not break: '+g.state);
-      else { if(springs.some(s=>s.used)) bad.push('used boss springs did not relight for the soft body'); WG.meter=WG.need; tick(5); if(g.state!=='flesh') bad.push('boss shell regrew from floor pieces');
-        for(const S of MECH.boss.snakes) S.wait=99; const sp=springs[1]; for(let i=0;i<240&&g.state==='flesh';i++){ for(const q of g.drops) q.x+=(sp.x-q.x)*0.2; tick(1); } tick(120);
-        if(g.state!=='shell') bad.push('did not put the shell back on at the spring: '+g.state); if(springs.some(s=>!s.used||s.lent)) bad.push('boss springs heal more than once'); }
+      // 샘은 보스전에서도 한 번만: 다 쓴 샘은 말랑이가 되어도 다시 켜지지 않고, 쓰지 않은 샘에서는 껍질을 다시 입는다
+      else { if(springs.some(s=>!s.used)) bad.push('used boss springs relit for the soft body'); WG.meter=WG.need; tick(5); if(g.state!=='flesh') bad.push('boss shell regrew from floor pieces');
+        for(const S of MECH.boss.snakes) S.wait=99; const sp=springs[1]; for(let i=0;i<240&&g.state==='flesh';i++){ for(const q of g.drops) q.x+=(sp.x-q.x)*0.2; tick(1); } tick(60);
+        if(g.state==='shell'||g.state==='reshell') bad.push('a used boss spring put the shell back on');
+        sp.used=false; for(let i=0;i<240&&g.state==='flesh';i++){ for(const q of g.drops) q.x+=(sp.x-q.x)*0.2; tick(1); } tick(120);
+        if(g.state!=='shell') bad.push('did not put the shell back on at an unused spring: '+g.state); if(!sp.used) bad.push('boss spring was not used up'); }
       // Leaving while the boss spring guide is visible must not carry that guide into the next level.
       for(const dst of ['s12','b3','b5']){
         g.startLevel('b3'); toShell(1000,5); burstShell(true,ball.x,ball.y); tick(40);
