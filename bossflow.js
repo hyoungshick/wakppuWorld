@@ -53,3 +53,49 @@ clearStage=(function(_c){ return function(){ if(LV&&!stage.cleared){ const act={
 loadLevel=(function(_l){ return function(id){ const C=ITEM_CARRY; ITEM_CARRY=null; BSG.k=0; BSG.s=null; const r=_l.apply(this,arguments);
   if(C&&carryFits(C.from,id)){ for(const k in C.act) ITEM.act[k]=C.act[k]; if(C.shield) ball.shield=true; if(typeof bubble==='function') bubble(tr('itemKeep'),1.6); }
   return r; }; })(loadLevel);
+
+// ════════ 보스의 화: 오래 끌면 보스가 붉으락푸르락 화를 낸다 ════════
+// 보스 판에는 시간 제한이 없는 대신, 시계가 '화날 때까지 남은 시간'을 거꾸로 센다. 0이 되면
+//  - 대장의 얼굴이 빨갛게 달아오르고 머리 위에 화난 표시와 김이 오른다
+//  - 움직임이 빨라진다(보스의 모든 시간이 RAGE.speed배로 흐른다)
+//  - 탄이 늘어난다(한 번 쏠 때 옆으로 한 발씩 더)
+//  - 음악이 빨라진다
+// 지는 것은 아니다. 화가 나도 끝까지 싸울 수 있고, 쓰러진 뒤 다시 하면 처음부터 다시 센다.
+const RAGE_AT={b1:90,b2:100,b3:110,b4:120,b5:150};
+const RAGE={t0:0,on:false,k:0,speed:1.25,rate:1.12};
+function rageLeft(){ const lim=LV&&RAGE_AT[LV.id]; if(!lim) return null; return lim-(T-RAGE.t0); }
+startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); RAGE.t0=T; RAGE.on=false; RAGE.k=0; return r; }; })(startLevel);
+function rageWrap(B){ if(!B||B.__rage) return; B.__rage=true;
+  const st=B.step; B.step=function(dt){ return st.call(this,RAGE.on&&!B.dead?dt*RAGE.speed:dt); };
+  const dr=B.draw; B.draw=function(){ dr.apply(this,arguments); if(RAGE.k>0.01&&!B.dead) drawRageFace(B); }; }
+// 화난 얼굴을 그릴 곳: 보스마다 얼굴이 있는 부분(뱀은 머리, 왕말랑이는 왕관 아래 몸)
+function rageFace(B){ const id=LV&&LV.id; if(id==='b3'){ const h=(B.snakes&&B.snakes[0]&&B.snakes[0].segs||B.segs||[]).find(q=>q&&q.alive!==false); if(h) return h; } if(id==='b4'&&B.body) return B.body; return B.o; }
+function drawRageFace(B){ const o=rageFace(B); if(!o||o.alive===false) return; const r=o.r||Math.max(o.w||60,o.h||60)/2, k=RAGE.k, x=o.x, y=o.y;
+  ctx.save();
+  // 달아오른 얼굴: 붉은 기운이 숨 쉬듯 진해졌다 옅어진다
+  const pul=0.75+0.25*Math.sin(T*9), g=ctx.createRadialGradient(x,y,r*0.2,x,y,r*1.05); g.addColorStop(0,'rgba(255,60,50,'+(0.62*k*pul)+')'); g.addColorStop(1,'rgba(255,70,60,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r*1.05,0,TAU); ctx.fill();
+  // 화난 표시(네 갈래 핏줄)
+  const mx=x+r*0.7, my=y-r*0.85, s=r*0.38*(0.9+0.15*Math.sin(T*12)); ctx.strokeStyle='rgba(225,40,50,'+k+')'; ctx.lineWidth=Math.max(4,r*0.1); ctx.lineCap='round';
+  for(let q=0;q<4;q++){ const a=q*Math.PI/2+Math.PI/4; ctx.beginPath(); ctx.moveTo(mx+Math.cos(a)*s*0.35,my+Math.sin(a)*s*0.35); ctx.quadraticCurveTo(mx+Math.cos(a+0.6)*s,my+Math.sin(a+0.6)*s,mx+Math.cos(a)*s,my+Math.sin(a)*s); ctx.stroke(); }
+  // 머리에서 오르는 김
+  for(let q=0;q<3;q++){ const u=(T*0.9+q/3)%1; ctx.fillStyle='rgba(255,255,255,'+(0.6*k*(1-u))+')'; ctx.beginPath(); ctx.arc(x+(q-1)*r*0.45+Math.sin(T*3+q)*6,y-r*1.05-u*r*0.9,r*(0.12+0.16*u),0,TAU); ctx.fill(); }
+  ctx.restore(); }
+stepMech=(function(_s){ return function(dt){ _s(dt); const B=MECH.boss; if(!B||!LV||!LV.boss||titleOn) return; rageWrap(B);
+  const left=rageLeft(); if(left==null||stage.cleared||B.dead){ RAGE.k=Math.max(0,RAGE.k-dt*2); return; }
+  if(!RAGE.on&&left<=0){ RAGE.on=true; shake=Math.max(shake,10); if(typeof showNote==='function') showNote(LANG==='ko'?'보스가 화났다!':'The boss is furious!',1800); if(AC){ const q=AC.currentTime; [0,-1,-2,-3].forEach((n,i)=>tone(q+i*0.12,0.14,'sawtooth',220*Math.pow(2,n/12),180*Math.pow(2,n/12),0.08)); } }
+  RAGE.k+=((RAGE.on?1:0)-RAGE.k)*Math.min(1,dt*3);
+  // 음악: 곡이 바뀌어 새로 틀어도 같은 빠르기를 유지한다
+  if(bgm&&bgm.src&&AC){ const want=RAGE.on?RAGE.rate:1; if(Math.abs(bgm.src.playbackRate.value-want)>0.004) bgm.src.playbackRate.setTargetAtTime(want,AC.currentTime,0.4); } }; })(stepMech);
+// 탄: 화가 나면 한 발 쏠 때 양옆으로 조금 벌어진 탄이 하나씩 더 나간다
+shoot=(function(_s){ return function(x,y,vx,vy,kind){ _s(x,y,vx,vy,kind); if(!RAGE.on||!LV||!LV.boss||RAGE.__in) return; RAGE.__in=true;
+  try{ const a=Math.atan2(vy,vx), sp=Math.hypot(vx,vy); for(const d of [-0.22,0.22]) _s(x,y,Math.cos(a+d)*sp,Math.sin(a+d)*sp,kind); } finally { RAGE.__in=false; } }; })(shoot);
+// 판을 떠나면 음악 빠르기를 되돌린다
+toTitle=(function(_t){ return function(){ RAGE.on=false; RAGE.k=0; if(bgm&&bgm.src&&AC) bgm.src.playbackRate.setTargetAtTime(1,AC.currentTime,0.1); return _t.apply(this,arguments); }; })(toTitle);
+loadLevel=(function(_l){ return function(){ if(RAGE.on&&bgm&&bgm.src&&AC) bgm.src.playbackRate.setTargetAtTime(1,AC.currentTime,0.1); RAGE.on=false; RAGE.k=0; RAGE.t0=T; return _l.apply(this,arguments); }; })(loadLevel);
+// 시계: 보스 판에서는 화날 때까지 남은 시간. 화가 나면 빨간 불꽃
+window.parTick=(function(_p){ return function(){ _p(); const c=document.getElementById('parclock'); if(!c) return; const left=rageLeft();
+  if(left==null||titleOn||uiEl.hidden||stage.cleared){ return; } c.style.display='block';
+  const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  const txt=RAGE.on?(LANG==='ko'?'🔥 화남!':'🔥 Furious!'):'😠 '+fmt(Math.ceil(Math.max(0,left))); if(c.textContent!==txt) c.textContent=txt;
+  c.style.color=RAGE.on||left<=20?'#e0605a':'#5d4a40'; c.style.transform=(RAGE.on||left<=10)&&((T*(RAGE.on?3:4))|0)%2?'scale(1.12)':'none'; }; })(window.parTick);

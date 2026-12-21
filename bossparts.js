@@ -29,7 +29,8 @@ function bpView(){ const a=w2s(cam.x,0)[0], k=w2s(cam.x+100,0)[0]-a; if(!(k>0)) 
 function bpRedef(id,build){ const L=LEVELS[id]; L.build=()=>{ build(L.M); fillExt(L.M,L.world); }; }
 
 // ───────── 1. 풍선 대장: 풍선 셋, 곤돌라, 대장, 방패가 한 몸으로 난다 ─────────
-// 하늘: 아래에서 쏘아 풍선을 하나씩 터뜨린다. 하나 터질 때마다 배가 기울고 내려앉고 폭탄이 잦아진다.
+// 하늘: 높이 떠서 탄을 부채꼴로 흩뿌리다가 낮게 내려와 스쳐 지나간다. 낮을 때 아래에서 쏘아 풍선을 하나씩 터뜨린다.
+// 하나 터질 때마다 배가 기울고, 오르내림이 빨라지고, 탄이 많아진다.
 // 땅: 추락한 대장은 방패를 앞세워 돌진한다. 질주로 방패를 깨거나 등 뒤를 치고, 벽에 부딪혀 넘어지면 마구 친다.
 bpRedef('b1',M=>{ spring(300); spring(3300); GL(600,1000,4); GL(2600,3000,4);
   const cx=1800, gy0=gY(cx);
@@ -38,19 +39,30 @@ bpRedef('b1',M=>{ spring(300); spring(3300); GL(600,1000,4); GL(2600,3000,4);
   const shield=bpPart({r:54,x:cx+90,y:gy0-230,col:'#c0574c'});
   const offs=[[-200,-140],[0,-205],[200,-140]];
   const balloons=offs.map(([dx,dy],i)=>bpPart({r:54,x:cx+dx,y:gon.y+dy,col:['#f6c6cf','#ffd96e','#c4dbf5'][i],dx,dy}));
-  const B={o:gen,gon,gen,shield,balloons,ph:'air',t:0,sx:cx,sy:gon.y,svx:0,svy:0,tilt:0,bomb:2.2,bombT:0,side:1,swing:0,swingT:0,shellCol:'#f6e7d2',
+  const B={o:gen,gon,gen,shield,balloons,ph:'air',t:0,sx:cx,sy:gon.y,svx:0,svy:0,tilt:0,bomb:2.2,bombT:0,cy:null,side:1,swing:0,swingT:0,shellCol:'#f6e7d2',
     left(){ return [balloons.filter(p=>p.alive).length+(shield.alive?1:0)+Math.max(0,gen.hp),5]; },
     step(dt){ if(B.dead) return; B.t+=dt; const f=focus(); const popped=balloons.filter(p=>!p.alive).length;
       if(B.ph==='air'){
-        const tx=clamp(f.x,900,2700), ty=gY(B.sx)-185+Math.sin(T*1.7)*16;
-        B.svx+=(clamp(tx-B.sx,-1,1)*(150+popped*70)-B.svx)*Math.min(1,dt*2); B.sx+=B.svx*dt; B.sy+=(ty-B.sy)*Math.min(1,dt*1.5);
+        // 하늘의 리듬: 높이 떠서 탄을 흩뿌린다 -> 내리꽂듯 내려온다 -> 낮게 스치며 쉰다(풍선을 치기 좋은 때) -> 다시 오른다.
+        // 높을 때는 피하고, 낮게 내려왔을 때 뛰어올라 풍선을 터뜨린다. 풍선이 터질수록 리듬이 빨라지고 탄이 많아진다.
+        B.cy=B.cy||{ph:'hi',t:0,alt:0,shot:0}; const C=B.cy; C.t+=dt; const fast=1+popped*0.18;
+        const HI={hi:2.3/fast,dive:0.75,lo:Math.max(1.6,2.6-popped*0.35),up:0.9};
+        if(C.t>HI[C.ph]){ C.ph={hi:'dive',dive:'lo',lo:'up',up:'hi'}[C.ph]; C.t=0; C.shot=0; if(C.ph==='dive'){ sndBoing(0.6); C.dir=Math.sign(f.x-B.sx)||1; C.x0=B.sx; } }
+        const altT={hi:0,dive:1,lo:1,up:0}[C.ph]; C.alt+=(altT-C.alt)*Math.min(1,dt*(C.ph==='dive'?4.5:C.ph==='up'?2.2:3));
+        // 좌우: 높을 때는 주인공 위로 따라오고, 내려올 때는 주인공 쪽으로 내리꽂은 뒤 그대로 가로질러 스쳐 지나간다(옆에서 풍선을 칠 틈)
+        const tx=C.ph==='dive'||C.ph==='lo'?clamp(C.x0+C.dir*(260+700*Math.min(1,(C.ph==='lo'?C.t/HI.lo:0)+0.15)),900,2700):clamp(f.x,900,2700), ty=gY(B.sx)-(300-168*C.alt)+Math.sin(T*1.7)*12;
+        B.svx+=(clamp((tx-B.sx)/240,-1,1)*(170+popped*70)-B.svx)*Math.min(1,dt*2); B.sx+=B.svx*dt; B.sy+=(ty-B.sy)*Math.min(1,dt*(C.ph==='dive'?5:2));
         const tl=balloons.reduce((a,p,i)=>a+(p.alive?0:(i-1)*0.22),0)+(popped===1&&!balloons[1].alive?0.18:0); B.tilt+=(tl+B.svx*0.0004-B.tilt)*Math.min(1,dt*3);
         gon.x=B.sx; gon.y=B.sy; gen.x=B.sx+Math.sin(B.tilt)*-50; gen.y=B.sy-62;
         for(const p of balloons){ if(!p.alive) continue; const c=Math.cos(B.tilt), s=Math.sin(B.tilt); bpSpring(p,B.sx+p.dx*c-p.dy*s+Math.sin(T*2+p.dx)*10,B.sy+p.dx*s+p.dy*c,55,5,dt); }
         B.side=Math.sign(f.x-gen.x)||1; bpSpring(shield,gen.x+B.side*84,gen.y+16,160,14,dt);
-        // 폭탄: 곤돌라 바닥이 빨갛게 깜박인 뒤 떨어뜨린다
-        B.bomb-=dt; if(B.bomb<=0&&!B.bombT){ B.bombT=0.65; bpTele(0.65); }
-        if(B.bombT){ B.bombT-=dt; if(B.bombT<=0){ B.bombT=0; B.bomb=Math.max(1.1,2.6-popped*0.5); const n=1+Math.min(2,popped); for(let i=0;i<n;i++) shoot(gon.x+(i-(n-1)/2)*50,gon.y+40,(f.x-gon.x)*0.55+(i-(n-1)/2)*120,120,'pellet'); } }
+        // 탄: 높이 떠 있을 때만. 곤돌라 바닥이 빨갛게 깜박인 뒤(예고) 주인공 쪽으로 부채꼴로 흩뿌린다.
+        // 한 번은 주인공을 겨누고, 다음 번은 주인공 양옆을 막는다(가만히 있으면 맞고, 움직이면 피할 틈이 있다)
+        const volleys=popped>=2?3:2, at=k=>0.35+k*(HI.hi-0.5)/volleys;
+        if(C.ph==='hi'&&C.shot<volleys&&!B.bombT&&C.t>at(C.shot)){ B.bombT=0.5; bpTele(0.5); }
+        if(B.bombT){ B.bombT-=dt; if(B.bombT<=0){ B.bombT=0; const k=C.shot++, n=3+popped, aim=Math.atan2(f.y-(gon.y+40),f.x-gon.x), spread=0.16+popped*0.03, off=k%2?spread*0.5:0, sp=430+popped*40;
+          for(let i=0;i<n;i++){ const a=aim+(i-(n-1)/2)*spread+off; shoot(gon.x,gon.y+40,Math.cos(a)*sp,Math.sin(a)*sp,'pellet'); }
+          puff(gon.x,gon.y+44,5,'rgba(255,230,200,.9)',140,0.35,5,80); shake=Math.max(shake,3); } }
         if(popped>=3){ B.ph='fall'; B.t=0; B.svy=0; story('crash'); } }
       else if(B.ph==='fall'){ B.svy+=G*1.2*dt; B.sy+=B.svy*dt; gon.x=B.sx; gon.y=B.sy; gen.x=B.sx; gen.y=B.sy-62; shield.x=gen.x+B.side*84; shield.y=gen.y+16; B.tilt*=0.95;
         if(gon.y+gon.h/2>=gY(gon.x)){ shockwave(gon.x,340); bpBreak(B,gon,true); BPLOG.hits--; gen.y=gY(gen.x)-gen.r; B.ph='eye'; B.t=0; B.vx=0; bpTele(1.1); } }
