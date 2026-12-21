@@ -40,13 +40,13 @@ function stepBossDie(dt){ const B=MECH.boss, D=B&&B.die; if(!D||D.t>1.3) return;
     for(const fr of D.held){ fr.x=D.x; fr.y=D.y; friends.push(fr); } D.held=[]; } }
 
 // ───── 3. 샘에서 껍질을 다시 입는 모습
-function drawReshellWrap(){ if(titleOn||state!=='reshell'||!reshell) return; const s=reshell.sp, t=reshell.t, u=clamp(t/0.45,0,1), e=fxEase(u), gy=springY(s), cx=s.x, cy=gy-24;
+function drawReshellWrap(){ if(titleOn||state!=='reshell'||!reshell) return; const s=reshell.sp, t=reshell.t, u=clamp(t/0.45,0,1), e=fxEase(u), gy=springY(s), cx=s.x, mm=drops.reduce((a,q)=>a+(q.m||1),0)||6, R1=shellR(mm), cy=gy-R1;
   ctx.save(); const gl=ctx.createRadialGradient(cx,cy,4,cx,cy,120); gl.addColorStop(0,'rgba(255,236,190,'+(0.55*e)+')'); gl.addColorStop(1,'rgba(255,236,190,0)'); ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(cx,cy,120,0,TAU); ctx.fill();
   // 그릇의 왁스가 리본처럼 솟아 말랑이를 빙글 감싼다(끝이 몸에 닿으며 껍질이 된다)
   ctx.lineCap='round'; ctx.lineJoin='round';
   for(let i=0;i<4;i++){ const ph=i/4*TAU, head=Math.min(1,e*1.25-i*0.05); if(head<=0.02) continue; const P=[];
-    for(let j=0;j<=16;j++){ const v=j/16*head, a=ph+v*TAU*1.15+t*5, rad=48*(1-v)+20*v, x=cx+Math.cos(a)*rad, y=gy-2-(gy-2-cy)*v+Math.sin(a)*rad*0.32; P.push([x,y]); }
-    const w=9*(1-u*0.4); for(const [st,lw] of [['rgba(214,150,80,.75)',w+3],['rgba(255,240,206,.97)',w]]){ ctx.strokeStyle=st; ctx.lineWidth=lw; ctx.beginPath(); P.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); } }
+    for(let j=0;j<=16;j++){ const v=j/16*head, a=ph+v*TAU*1.15+t*5, rad=(R1*1.7)*(1-v)+R1*v, x=cx+Math.cos(a)*rad, y=gy-2-(gy-2-cy)*v+Math.sin(a)*rad*0.32; P.push([x,y]); }
+    const w=10*(1-u*0.35); for(const [st,lw] of [['rgba(190,118,52,.9)',w+4],['rgba(255,226,160,.98)',w],['rgba(255,250,232,.9)',w*0.35]]){ ctx.strokeStyle=st; ctx.lineWidth=lw; ctx.beginPath(); P.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); } }
   ctx.restore(); }
 // 샘이 하는 일을 그림으로: 지금 필요할 때만, 가장 가까운 샘 위에 작은 말풍선을 띄운다
 //  말랑이(껍질 없음)일 때: 말랑이 -> 껍질 쓴 왁뿌볼,  금 간 껍질일 때: 금 간 공 -> 매끈한 공
@@ -69,9 +69,9 @@ function drawCoatFlash(){ const C=FX.coat; if(!C) return; const u=C.t/0.35; if(u
 
 // ───── 4. 새 샘에 닿았을 때 몽당초 불꽃이 커진다
 function drawSpringLight(){ for(let i=FX.spFx.length-1;i>=0;i--){ const E=FX.spFx[i], u=E.t/0.9; if(u>=1){ FX.spFx.splice(i,1); continue; } const s=E.s, y=springY(s), fx=s.x+78, fy=y-48;
-    const big=Math.sin(Math.min(1,u*2.2)*Math.PI*0.5)*(1-fxEase((u-0.45)/0.55)), R=30+90*big;
+    const big=Math.sin(Math.min(1,u*2.2)*Math.PI*0.5)*(1-fxEase((u-0.45)/0.55)), R=30+60*big;
     ctx.save(); const g=ctx.createRadialGradient(fx,fy,2,fx,fy,R); g.addColorStop(0,'rgba(255,214,120,'+(0.75*big)+')'); g.addColorStop(1,'rgba(255,200,110,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(fx,fy,R,0,TAU); ctx.fill();
-    ctx.fillStyle='rgba(255,154,60,'+(0.9*big)+')'; ctx.beginPath(); ctx.ellipse(fx,fy-14*big,8+10*big,14+26*big,0,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,241,184,'+big+')'; ctx.beginPath(); ctx.ellipse(fx,fy-8*big,4+5*big,7+12*big,0,0,TAU); ctx.fill();
+    ctx.fillStyle='rgba(255,154,60,'+(0.9*big)+')'; ctx.beginPath(); ctx.ellipse(fx,fy-8*big,6+5*big,10+14*big,0,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,241,184,'+big+')'; ctx.beginPath(); ctx.ellipse(fx,fy-5*big,3+3*big,5+7*big,0,0,TAU); ctx.fill();
     ctx.strokeStyle='rgba(255,205,110,'+(0.8*(1-u))+')'; ctx.lineWidth=4*(1-u)+1; ctx.beginPath(); ctx.ellipse(s.x+20,y-10-u*160,50+60*u,14+12*u,0,0,TAU); ctx.stroke(); ctx.restore(); } }
 
 drawMechFront=(function(_d){ return function(x0,x1){ _d.apply(this,arguments); drawSpringLight(); drawReshellWrap(); drawSpringTip(); }; })(drawMechFront);
@@ -156,3 +156,39 @@ document.addEventListener('click',e=>{ const go=e.target.closest&&e.target.close
 // 지도에서 넘어온 판은 막이 다 닫힌 상태에서 열린다(곧바로 시작하던 것과 같은 아이리스)
 
 stepMech=(function(_s){ return function(dt){ _s(dt); stepBorn(); if(MORPH.t<9) MORPH.t+=dt; }; })(stepMech);
+
+// ───────── 부딪힘의 손맛: 이겼는지 다쳤는지가 맞는 순간 한눈에 보이게
+// 원칙(이펙트 프레임 시트 tools/qa/fxsheet.js로 보며 다듬었다): 순식간에 터지고 천천히 사그라진다, 맞는 순간 한두 프레임 하얗게 번쩍인다,
+// 맞는 순간 잠깐 멈춘다, 이긴 것은 금빛, 다친 것은 산호빛으로 색만 봐도 구분된다.
+FX.stars=[]; FX.hurtT=-9;
+// '#rrggbb'(또는 #rgb)를 'r,g,b'로. 밝은 배경에서도 보이게 조금 진하게 한다
+function fxRgb(h){ if(typeof h!=='string'||h[0]!=='#') return null; if(h.length===4) h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3]; const n=parseInt(h.slice(1,7),16); return [(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.round(v*0.9)).join(','); }
+// 터짐 별: 가운데 흰 번쩍임 + 끝이 뾰족한 빛살. kind 'win'(금빛, 크다) 'hurt'(산호빛) 'break'(흰빛, 작다)
+function impactStar(x,y,kind,ang,col){ const K={win:{n:7,R:96,d:0.34,c:'255,196,72'},hurt:{n:5,R:62,d:0.28,c:'255,120,110'},break:{n:6,R:62,d:0.26,c:'255,214,150'}}[kind]||{n:5,R:54,d:0.24,c:'255,236,200'};
+  FX.stars.push({x,y,t:0,ang:ang||rnd(TAU),seed:rnd(1),...K}); if(col) FX.stars[FX.stars.length-1].c=col; if(FX.stars.length>12) FX.stars.shift(); }
+function drawImpactStars(dt){ for(let i=FX.stars.length-1;i>=0;i--){ const s=FX.stars[i]; s.t+=dt; const u=s.t/s.d; if(u>=1){ FX.stars.splice(i,1); continue; }
+    const grow=1-Math.pow(1-Math.min(1,u/0.22),4), fade=u<0.35?1:1-(u-0.35)/0.65, R=s.R*(0.35+0.65*grow);
+    ctx.save(); ctx.translate(s.x,s.y);
+    // 가운데 흰 번쩍임: 처음 두 프레임 남짓만 크게
+    if(s.t<0.05){ ctx.fillStyle='rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(0,0,R*0.42,0,TAU); ctx.fill(); }
+    const g=ctx.createRadialGradient(0,0,2,0,0,R*0.7); g.addColorStop(0,'rgba('+s.c+','+(0.55*fade)+')'); g.addColorStop(1,'rgba('+s.c+',0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,R*0.7,0,TAU); ctx.fill();
+    // 빛살: 길이가 제각각이고 바깥으로 밀려나며 가늘어진다
+    ctx.fillStyle='rgba('+s.c+','+fade+')'; ctx.strokeStyle='rgba(255,255,255,'+(0.9*fade)+')'; ctx.lineWidth=1.5;
+    for(let k=0;k<s.n;k++){ const a=s.ang+k/s.n*TAU+Math.sin(k*2.3+s.seed*9)*0.25, L=R*(0.75+0.45*((k*0.618+s.seed)%1)), w=R*0.11*(1-u*0.6), r0=R*0.18*grow+R*0.25*u;
+      const ca=Math.cos(a), sa=Math.sin(a), px=-sa, py=ca; ctx.beginPath(); ctx.moveTo(ca*r0+px*w,sa*r0+py*w); ctx.lineTo(ca*L,sa*L); ctx.lineTo(ca*r0-px*w,sa*r0-py*w); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.restore(); } }
+// 그리기 사이 시간은 렌더 dt를 받아 쓴다(멈춤 동안에도 별은 사그라진다). 판 상태가 아니므로 밖에 두지 않는다
+{ let dtNow=1/60; render=(function(_r){ return function(dt){ dtNow=Math.min(0.05,dt||1/60); return _r.apply(this,arguments); }; })(render);
+  drawMechFront=(function(_d){ return function(x0,x1){ _d.apply(this,arguments); drawImpactStars(dtNow); }; })(drawMechFront); }
+// 이겼을 때: 금빛 공격으로 병정을 깨면 금빛 별과 조금 더 긴 멈춤. 왁스 덩이는 흰 별(작게)
+shatter=(function(_s){ return function(o,ix,iy,bvx,bvy,opt){ const r=_s.apply(this,arguments); if(opt&&opt.quiet) return r;
+  const gold=state==='shell'&&typeof ATK!=='undefined'&&ATK.pw>(o.thr||SOLDIER_THR)&&(o.type==='soldier'||o.thr>=SOLDIER_THR);
+  if(o.type==='soldier'||gold){ impactStar(ix,iy,'win',Math.atan2(bvy||0,bvx||1)); stop(0.085); } else impactStar(ix,iy,'break',Math.atan2(bvy||0,bvx||1),fxRgb(o.fill||o.col));
+  return r; }; })(shatter);
+// 다쳤을 때: 산호빛 별 + 껍질이 잠깐 붉게 물든다
+hurtShell=(function(_h){ return function(nx,ix,iy){ const was=ball.cracks, inv=ball.inv; _h.apply(this,arguments);
+  if(ball.inv>0&&inv<=0&&(ball.cracks!==was||state!=='shell')){ const x=ix===undefined?ball.x-nx*ball.r:ix, y=iy===undefined?ball.y:iy; impactStar(x,y,'hurt'); FX.hurtT=T; } }; })(hurtShell);
+drawBall=(function(_d){ return function(dt){ _d.apply(this,arguments); const u=(T-FX.hurtT)/0.18; if(u<0||u>=1||state!=='shell') return;
+  ctx.save(); if(u<0.25){ ctx.globalAlpha=0.7; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r*1.02,0,TAU); ctx.fill(); } else { ctx.globalAlpha=1-u; ctx.strokeStyle='#ff7b70'; ctx.lineWidth=Math.max(3,ball.r*0.16); ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r*1.04,0,TAU); ctx.stroke(); } ctx.restore(); }; })(drawBall);
+// 판을 새로 열면 남은 별과 다친 표시를 지운다
+loadLevel=(function(_l){ return function(){ FX.stars.length=0; FX.hurtT=-9; return _l.apply(this,arguments); }; })(loadLevel);
