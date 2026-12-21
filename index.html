@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Wak &amp; Roll</title>
 <meta name="theme-color" content="#f5efe4">
 <meta name="description" content="Press the squishy ground, launch a wax-wrapped jelly, and crunch the wax army to free your friends. A side-scrolling action game by HERSOFT.">
@@ -158,6 +158,22 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   .btns button,.btns button.main{padding:10px 12px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* 스마트폰 다듬기: 손가락으로 누르는 단추는 44px 이상, 캔버스 위 흐림 효과는 쓰지 않는다(크로미움 계열 WebView에서 깜박임과 부담) */
+.ov{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(244,238,228,.88)}
+#pause button{min-height:44px}
+@media (min-height:360px){ #mBonus{min-height:44px} }
+/* 가로로 눕힌 휴대폰(높이가 낮을 때): 멈춤 카드를 두 칸으로 나눠 줄이지 않고도 들어가게 한다(왼쪽: 목표와 설정, 오른쪽: 단추) */
+@media (orientation:landscape) and (max-height:500px){
+  #pcard{display:grid;grid-template-columns:minmax(230px,1fr) minmax(230px,1fr);column-gap:18px;align-items:start;padding-top:34px;width:min(640px,92vw)!important}
+  #pcard>#pgoals{grid-column:1;grid-row:2;margin:0}
+  #pcard>.tog{grid-column:1;grid-row:3;margin:8px 0 0;flex-wrap:nowrap;gap:6px}
+  #pcard>.tog>*{flex:1 1 0;min-width:0}
+  #pcard>.col{grid-column:2;grid-row:2;margin:0 0 8px}
+  #pcard>.grid{grid-column:2;grid-row:3;margin:0}
+  #pcard>.share{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
