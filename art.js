@@ -115,7 +115,7 @@ function drawSkyArt(k,hz){ const A=AW;
   const sy=Math.round(Math.max(H*0.7,hz+40)/12)*12, sk=W+'x'+H+'|'+sy; if(!ARTC.sky||ARTC.skyK!==sk){ ARTC.skyK=sk; const cv=ARTC.sky||document.createElement('canvas'); cv.width=Math.ceil(W/3); cv.height=Math.ceil(H/3); const c=cv.getContext('2d'); c.scale(1/3,1/3);
   c.fillStyle=vgrad(c,0,sy,A.sky); c.fillRect(0,0,W,H);
     if(A.glow){ const g=A.glow, gx=W*g.x, gy=H*g.y, gr=Math.max(W,H)*g.r; const gg=c.createRadialGradient(gx,gy,0,gx,gy,gr); gg.addColorStop(0,'rgba('+g.c+',.75)'); gg.addColorStop(0.35,'rgba('+g.c+',.28)'); gg.addColorStop(1,'rgba('+g.c+',0)'); c.fillStyle=gg; c.fillRect(0,0,W,H);
-      if(A.sun){ c.fillStyle=A.sun; c.globalAlpha=0.9; c.beginPath(); c.arc(gx,gy,Math.min(W,H)*0.07,0,TAU); c.fill(); c.globalAlpha=1; } }
+}   // 해는 life.js가 그린다
     ARTC.sky=cv; }
   ctx.drawImage(ARTC.sky,0,0,W,H);
   if(A.stars){ for(let i=0;i<A.stars;i++){ const x=hsh(i*3.1)*W, y=hsh(i*7.7)*H*0.62, tw=0.5+0.5*Math.sin(T*(1+hsh(i)*2)+i), s=(0.6+hsh(i*1.3)*1.4)*Math.max(1,S*1.6); ctx.globalAlpha=0.35+0.65*tw; ctx.fillStyle='#fffdf2'; if(hsh(i*5.3)>0.86){ star5(ctx,x,y,s*2.6,s*0.9); ctx.fill(); } else { ctx.beginPath(); ctx.arc(x,y,s*0.9,0,TAU); ctx.fill(); } } ctx.globalAlpha=1; }

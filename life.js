@@ -5,7 +5,7 @@
 const SINGER={1:{body:'#ff5a7a',stem:'#3fb56b',kind:'bud'},2:{body:'#6fd14f',stem:'#2f9a55',kind:'frog'},3:{body:'#4fb6ff',stem:'#7fd6ff',kind:'drop'},4:{body:'#ff8a3d',stem:'#fff1d6',kind:'shroom'},5:{body:'#a46bff',stem:'#ffcf4a',kind:'note'}};
 let SINGERS=[], SINGC={n:0,t:-9};
 function placeSingers(){ SINGERS=[]; if(!LV||LV.boss||!LEN) return; const R=rngOf('sing'+LV.id); let x=500;
-  while(x<LEN-500){ x+=320+R()*520; const busy=rocks.some(k=>x>k.x-80&&x<k.x+(k.w||0)+80&&k.h<1400)||waxes.some(o=>o.alive&&!o.float&&Math.abs(o.x-x)<90)||springs.some(s=>Math.abs(s.x-x)<110)||Math.abs(gY(x-30)-gY(x+30))>26;
+  while(x<LEN-500){ x+=320+R()*520; const busy=rocks.some(k=>x>k.x-80&&x<k.x+(k.w||0)+80&&k.h<1400)||waxes.some(o=>o.alive&&!o.float&&Math.abs(o.x-x)<90)||returnSpots().some(s=>Math.abs(s.x-x)<110)||Math.abs(gY(x-30)-gY(x+30))>26;
     if(busy) continue; const n=1+(R()<0.35?1:0)+(R()<0.15?1:0); for(let i=0;i<n;i++) SINGERS.push({x:x+i*62,s:1.2+R()*0.6,ph:R()*TAU,pop:0,sung:-9,col:R()<0.2?1:0}); } }
 { const _ll=loadLevel; loadLevel=function(id){ _ll(id); placeSingers(); }; }
 function stepSingers(dt){ const f=focus(), sp=Math.hypot(f.vx||0,f.vy||0);

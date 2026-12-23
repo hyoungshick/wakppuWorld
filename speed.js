@@ -35,7 +35,7 @@ function autoDash(L){ if(!L||L.boss||!LV||(LV.id==='play'||LV.id==='tut')) retur
     if(ok) for(const z of MECH.zones) if(z.x1>cx-80&&z.x0<cx+1100){ ok=false; break; }
     if(!ok) continue;
     // 발판 위에 왁스, 적, 샘, 왁스 덩이가 겹치면 조금씩 뒤로 물려 빈 평지를 찾는다
-    const busy=c=>{ const a=c-60, b=c+230; for(const o of waxes) if(o.alive&&!o.float&&o.x>a&&o.x<b) return true; for(const s of springs) if(s.x>a-60&&s.x<b+40) return true;
+    const busy=c=>{ const a=c-60, b=c+230; for(const o of waxes) if(o.alive&&!o.float&&o.x>a&&o.x<b) return true; for(const s of returnSpots()) if(s.x>a-60&&s.x<b+40) return true;
       for(const o of (typeof FOES!=='undefined'?FOES:[])) if(o.x>a-40&&o.x<b+40) return true; for(const o of WG.lumps) if(o.x>a&&o.x<b) return true; for(const o of friends) if(o.x>a&&o.x<b) return true; return false; };
     let at=null; for(let back=0;back<=660;back+=110){ const c=cx-back; if(c<(LV.start||0)+320||Math.abs(gB(c)-gB(c+170))>30||gB(c+back+700)-gB(c)<90) break; if(!busy(c)){ at=c; break; } }
     if(at!=null){ dashPad(at); x+=2400; } } }

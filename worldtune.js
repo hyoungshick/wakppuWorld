@@ -9,6 +9,6 @@ fillExt=(function(_f){ return function(M,w){ const t=WTUNE[w]; if(!t) return _f(
     if(n>1&&R()<0.45+0.08*w) foeOf(w,p.x1+70,R);
     for(let e=0;e<2;e++) if(n>1&&R()<t.extraFoe-e&&!/tunnel|mine|pit/.test(p.k)){ const x=p.x0+(p.x1-p.x0)*(e?0.7+0.15*R():0.25+0.25*R());
       // 낮은 틈(말랑이로만 지나는 곳) 둘레에는 세우지 않는다: 껍질 없이 지나는 자리에 몬스터가 있으면 빠져나갈 수 없다
-      if(!springs.some(s=>Math.abs(s.x-x)<220)&&!waxes.some(o=>o.alive&&!o.float&&Math.abs(o.x-x)<140)&&!rocks.some(k=>k.low&&Math.abs(k.x-x)<500)&&!waxes.some(o=>o.alive&&(o.hard||o.type==='thick')&&x-o.x>0&&x-o.x<450)) foeOf(w,x,R); } } }; })(fillExt);
+      if(!returnSpots().some(s=>Math.abs(s.x-x)<220)&&!waxes.some(o=>o.alive&&!o.float&&Math.abs(o.x-x)<140)&&!rocks.some(k=>k.low&&Math.abs(k.x-x)<500)&&!waxes.some(o=>o.alive&&(o.hard||o.type==='thick')&&x-o.x>0&&x-o.x<450)) foeOf(w,x,R); } } }; })(fillExt);
 // 손으로 만든 앞부분의 병사도 더 많이 몬스터로 바꾼다
 mixFoes=(function(_m){ return function(w,id){ _m(w,id); const t=WTUNE[w]; if(t&&t.mixTwice) _m(w,id+'+'); }; })(mixFoes);

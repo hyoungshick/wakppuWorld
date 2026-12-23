@@ -25,7 +25,7 @@ function torrSlam(){ const b=ball; if(COMPID!=='torr'||state!=='shell'||b.on||b.
   b.slam=true; b.vx*=0.15; b.vy=1750; b.launchT=0.4; b.va=0; b.sq=-0.6;
   for(let i=0;i<10;i++) parts.push({x:b.x+rnd(-b.r,b.r),y:b.y-b.r,vx:rnd(-40,40),vy:-rnd(60,160),life:0.35,max:0.35,col:i%2?'#cfe1fb':'#fff',size:rnd(5,9)});
   if(AC){ const q=AC.currentTime; tone(q,0.18,'sine',420,120,0.12); } vib(14); return true; }
-pressStart=(function(_ps){ return function(){ if(canPressAirAction()&&torrSlam()){ press=null; if(typeof GP!=='undefined') GP.held=false; return; } return _ps.apply(this,arguments); }; })(pressStart);
+// 누르기와 잇는 일은 friends.js의 AIRMOVE가 한다
 
 function hardHit(o,n,x,y){ o.hp-=n; if(o.hp<=0) shatter(o,x,y,0,-300,{quiet:false}); else { crackStage(o,x,y); o.pop=1.15; } }
 stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on; _sb(dt); if(state!=='shell') return;
@@ -103,7 +103,7 @@ function nookSpot(){ const L=LV, ex=L.exit||LEN, end=ex-900, a=Math.max(L.start+
     if(COLL.some(C=>x1>C.a-300&&x0<C.b+300)||PITS.some(p=>x1>p.a-300&&x0<p.b+300)) continue;
     if(rocks.some(k=>k.h<1400&&x1>k.x-80&&x0<k.x+k.w+80&&k.y<gy+20&&k.y+k.h>gy-620)) continue;
     if(waxes.some(o=>o.alive&&!o.dz&&o.type!=='plate'&&Math.abs(o.x-x)<(o.type==='soldier'?620:320)&&o.y>gy-700)) continue;
-    if(springs.some(s=>Math.abs(s.x-x)<300)||(typeof DASH!=='undefined'&&DASH.some(p=>x1>p.x-60&&x0<p.x+p.w+60))||(MECH.drips||[]).some(o=>Math.abs(o.x-x)<300)||(MECH.keys||[]).some(k=>Math.abs(k.x-x)<400)) continue;
+    if(returnSpots().some(s=>Math.abs(s.x-x)<300)||(typeof DASH!=='undefined'&&DASH.some(p=>x1>p.x-60&&x0<p.x+p.w+60))||(MECH.drips||[]).some(o=>Math.abs(o.x-x)<300)||(MECH.keys||[]).some(k=>Math.abs(k.x-x)<400)) continue;
     let mech=false; for(const k in MECH){ const v=MECH[k]; if(!Array.isArray(v)) continue; for(const o of v) if(o&&typeof o.x==='number'&&o.x>x0-560&&o.x<x1+200){ mech=true; break; } if(mech) break; } if(mech) continue;
     cand.push(x); }
   if(!cand.length) return null; const mid=ex*0.6; cand.sort((p,q)=>Math.abs(p-mid)-Math.abs(q-mid)); return cand[0]; }

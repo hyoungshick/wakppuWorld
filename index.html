@@ -892,7 +892,7 @@ function burstShell(byHit,ix,iy){
 }
 function toShell(x,total,floorY=gY(x)){
   // 이전 벽이나 공중 동작이 새 껍질을 끌어당기지 않게 한다.
-  Object.assign(ball,{on:false,air:0,cling:null,wk:null,wj:null,clingCd:0,kicks:0,dashed:false,dashCd:0,slam:false,glide:false,rockT:-9});
+  Object.assign(ball,{on:false,air:0,cling:null,wk:null,wj:null,clingCd:0,kicks:0,dashed:false,dashCd:0,airTap:null,slam:false,glide:false,rockT:-9});
   if(press) press.shellTap=false;
   // 같은 ball 객체를 새 껍질에도 쓴다. 샘으로 돌아갈 때 이전 발사대가 다시 끌어가지 않게 한다.
   if(typeof MECH!=='undefined') for(const L of MECH.launchers) if(L.body){ L.body=null; L.hold=0; }
@@ -996,7 +996,7 @@ function stepBall(dt){
       const v=solid(b,h,0.35);
       if(o.type==='soldier'){ o.pop=1.1; if(pw<=o.thr){ const c0=b.cracks, s0=state, ix=b.x-h.nx*b.r, iy=b.y-h.ny*b.r; hurtShell(h.nx>=0?1:-1,ix,iy);
         // 느리게 부딪쳐도 둘 다 금이 간다. 두 번째에는 굳덩이도 깨진다
-        if(b.cracks>c0||state!==s0){ o.sh=(o.sh||0)+1; if(o.sh>=2) shatter(o,ix,iy,-h.nx*200,-120); else { addCrack(o,ix,iy); o.pop=1.18; } } } } else if(v<-110) { sndTock(Math.min(1,-v/420)); o.pop=1.05; }
+        if(b.cracks>c0||state!==s0||b.overT===T){ o.sh=(o.sh||0)+1; if(o.sh>=2) shatter(o,ix,iy,-h.nx*200,-120); else { addCrack(o,ix,iy); o.pop=1.18; } } } } else if(v<-110) { sndTock(Math.min(1,-v/420)); o.pop=1.05; }
     }
     if(state!=='shell')return;
   }
@@ -1202,12 +1202,13 @@ function release(e){
   if(!press||e.pointerId!==press.id)return; const p=press; p.released=true; press=null; pressStop();
   const dur=performance.now()-p.t0;
   if(p.shellTap&&dur<230&&!p.moved&&state==='shell'&&Math.hypot(e.clientX-p.sx0,e.clientY-p.sy0)<=16){
+    if(keepAirTap(p)) return;
     if(LV.burst) startSelfBurst();
     else { ball.sq=0.9; ball.ivy-=ball.r*3; sndSquish(0.7); vib(8); setFace('happy',0.7); }
     return;
   }
   if(dur<230&&!p.moved&&state==='flesh'&&!drops.some(q=>q.stick)){ for(const q of drops){ const s=w2s(q.x,q.y); if(Math.hypot(p.sx-s[0],p.sy-s[1])<Math.max(40,q.r*S*cam.z*1.7)){ q.sq=0.9; sndSquish(0.6); vib(8); return; } } }
-  const dn=doRelease(p); if(dn>0.12){ sndPong(dn); vib(Math.round(6+dn*14)); if(dn>0.45)stats.launched=true; }
+  const dn=doRelease(p); if(dur<230&&dn<=0.12) keepAirTap(p); if(dn>0.12){ sndPong(dn); vib(Math.round(6+dn*14)); if(dn>0.45)stats.launched=true; }
 }
 // 시스템 제스처, 포인터 캡처 해제는 사용자가 손을 뗀 동작과 구분한다.
 function cancelPress(e){
@@ -1590,7 +1591,7 @@ function drawHUD(dt){
     if(on){ ctx.strokeStyle='#8c7660'; ctx.lineWidth=12*u; ctx.stroke(); ctx.strokeStyle='#fbefd9'; ctx.lineWidth=8.5*u; ctx.stroke(); ctx.strokeStyle='#fffdf7'; ctx.lineWidth=2.4*u; ctx.beginPath(); ctx.arc(pcx,pcy,pr+1.4*u,a0+0.14,a0+0.6); ctx.stroke(); }
     else { ctx.strokeStyle='rgba(140,118,92,.32)'; ctx.lineWidth=2*u; ctx.setLineDash([2*u,4*u]); ctx.stroke(); ctx.setLineDash([]); }
     if(state==='shell'&&hp<1&&k===left){ const am=(a0+a1)/2, dd=hp*16*u; ctx.globalAlpha=1-hp; ctx.strokeStyle='#fbefd9'; ctx.lineWidth=8.5*u; ctx.beginPath(); ctx.arc(pcx+Math.cos(am)*dd,pcy+Math.sin(am)*dd+hp*hp*14*u,pr,a0+hp*0.4,a1+hp*0.4); ctx.stroke(); ctx.globalAlpha=1; } }
-  ctx.lineCap='butt';
+  ctx.lineCap='butt'; drawOverHud(pcx,pcy,pr+8.5*u,u);
   // ── 크기: 반짝이 아이콘과 큰 숫자, 20까지 차오르는 줄
   hud.sizeBump*=Math.exp(-8*dt);
   const sx=pcx+pr+12*u, sy=Tp+6*u, sw=106*u, sh=30*u; panel(sx,sy,sw,sh);
@@ -1735,6 +1736,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="practice.js"></script>
 <script src="sound.js"></script>
 <script src="meadow.js"></script>
+<script src="overcoat.js"></script>
 <script src="core.js"></script>
 <script>
 // 스테이지의 지형, 적, 아이템과 시작 처리가 모두 등록된 뒤 바로가기 주소를 연다.

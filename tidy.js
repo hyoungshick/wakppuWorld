@@ -26,7 +26,7 @@ function tidyLevel(){ TIDY.log=[]; if(!LV) return;
         const d=s<0?face-(o.x+hw):(o.x-hw)-face, need=o.float?170:240; if(d<-10||d>=need) continue; if(o.y+hh<k.y-210||o.y-hh>k.y+k.h) continue; if(tidyInRock(o)) continue;
         let moved=false; for(const extra of [0,110,220,330]){ const nx=s<0?face-need-extra-hw:face+need+extra+hw; if(nx<LV.start+150||nx>LEN-300) continue;
           const pit=typeof PITS!=='undefined'&&PITS.some(p=>nx>p.a-40&&nx<p.b+40), dy=gY(nx)-gY(o.x);
-          if(pit||rockNear(nx,o.float?gY(o.x)-o.y:60,hw+20)||waxes.some(w=>w!==o&&w.alive&&Math.abs(w.x-nx)<hw+30&&Math.abs(w.y-(o.y+dy))<hh+30)||springs.some(sp=>Math.abs(sp.x-nx)<hw+40&&!o.float)||(!o.float&&tidyOnPad(nx,hw))) continue;
+          if(pit||rockNear(nx,o.float?gY(o.x)-o.y:60,hw+20)||waxes.some(w=>w!==o&&w.alive&&Math.abs(w.x-nx)<hw+30&&Math.abs(w.y-(o.y+dy))<hh+30)||returnSpots().some(sp=>Math.abs(sp.x-nx)<hw+40&&!o.float)||(!o.float&&tidyOnPad(nx,hw))) continue;
           tidyMove(o,nx); TIDY.log.push('moved '+o.type+' from wall '+(k.x|0)); moved=true; break; }
         if(!moved&&(o.type==='ibox'||o.dz)){ tidyRemove(o); TIDY.log.push('removed '+o.type+' by wall '+(k.x|0)); } } } }
   // 2-1) 갇힌 친구(새장) 자리에 겹쳐 선 병사는 옆으로 비킨다

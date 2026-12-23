@@ -32,7 +32,8 @@ function wallNear(b){ for(const k of rocks){ if(k.low||k.pan||k.bridge||k.candle
     if(b.x<k.x&&k.x-b.x<b.r+6) return {k,s:-1}; if(b.x>k.x+k.w&&b.x-(k.x+k.w)<b.r+6) return {k,s:1}; } return null; }
 stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on, pvy=b.vy; _sb(dt); if(state!=='shell') return;
     b.clingCd=Math.max(0,(b.clingCd||0)-dt); if(b.wk){ b.wk.t-=dt; if(b.wk.t<=0) b.wk=null; } b.dashCd=Math.max(0,(b.dashCd||0)-dt);
-    if(b.on){ b.kicks=0; b.cling=null; b.dashed=false; }
+    if(b.on){ b.kicks=0; b.cling=null; }
+    if(shellStanding(b)) b.dashed=false;   // 바위나 발판에 내려서도 다시 뛸 수 있다
     // 붙은 벽을 차고 솟는 동안: 꼭대기를 넘으면 벽 위로 넘겨 주고, 그 전에는 벽 곁에 붙어 곧게 오른다(다시 붙으면 솟다 말고 멈추므로 내려올 때 붙는다)
     if(b.wj){ b.wj.t-=dt; const k=b.wj.k, s=b.wj.s, side=s<0?k.x-b.x:b.x-(k.x+k.w);
       if(b.wj.t<=0||b.on||b.cling) b.wj=null;
@@ -64,13 +65,28 @@ function sparkleDash(){ const b=ball; if(COMPID!=='sparkle'||state!=='shell'||b.
   const dir=Math.sign(b.vx)||SK.dir||1; b.dashed=true; b.dashCd=0.4; b.vx=dir*Math.max(Math.abs(b.vx),980); b.vy=Math.min(b.vy,-160); b.launchT=0.6;
   for(let i=0;i<16;i++) parts.push({x:b.x-dir*b.r,y:b.y+rnd(-b.r,b.r)*0.7,vx:-dir*rnd(120,300),vy:rnd(-60,60),life:0.5,max:0.5,col:i%2?'#ffe07a':'#fff',size:rnd(4,8),star:true});
   if(AC){ const q=AC.currentTime; bell(9,q,0.12); bell(12,q+0.06,0.12); } vib(12); return true; }
-// 누르는 순간 가로채기: 벽차기나 대시를 했으면 이번 누르기는 땅을 누르지 않는다(마우스, 터치, 게임패드 모두 여기로 온다)
-// 몸을 톡 치면 껍질 깨기, 몸 밖을 누르면 공중 동작. 벽에 붙었을 때는 벽차기를 우선한다.
+// ── 공중 동작은 여기 한 곳에서 정한다(반짝이 이중 점프, 또르 내려찍기). 마우스, 터치, 게임패드 모두 같은 길로 온다
+// 순서: 벽차기 → 친구의 공중 동작 → 껍질 깨기. 공중 동작이 남아 있으면 몸을 눌러도 공중 동작이 먼저다.
+// (폰에서는 떠 있는 몸을 바로 누르기 쉽다. 전에는 그때 이중 점프 대신 껍질이 깨졌다)
+// min: 땅을 떠난 뒤 이만큼 지나야 쓸 수 있다. 그보다 일찍 톡 치면 버리지 않고 기억했다가 되는 순간 쓴다.
+const AIRMOVE={ sparkle:{min:0.1,left:b=>!b.dashed&&!(b.dashCd>0),go:wx=>sparkleDash(wx)},
+  torr:{min:0.18,left:b=>!b.slam&&gY(b.x)-(b.y+b.r)>=150,go:()=>torrSlam()} };
+// 땅이나 바위, 발판 위에 서 있는가. 바위 위에서는 b.on이 거짓이므로 이 함수로 판단한다
+function shellStanding(b){ return b.on||b.rockT===T; }
+function airMoveLeft(){ const A=AIRMOVE[COMPID], b=ball; return !!A&&state==='shell'&&!shellStanding(b)&&!b.cling&&!puActive('wing')&&A.left(b); }
+function airMoveReady(){ return airMoveLeft()&&ball.gT>=AIRMOVE[COMPID].min; }
 function canPressAirAction(){
   return press&&!titleOn&&!stage.cleared&&!paused&&!puActive('wing')&&
-    !(press.shellTap&&LV.burst&&!ball.cling&&!ball.wk);
+    !(press.shellTap&&LV.burst&&!ball.cling&&!ball.wk&&!airMoveReady());
 }
-pressStart=(function(_ps){ return function(){ if(canPressAirAction()&&(wallKick()||sparkleDash())){ press=null; if(typeof GP!=='undefined') GP.held=false; return; } return _ps.apply(this,arguments); }; })(pressStart);
+function airAction(){ return wallKick()||(airMoveReady()&&AIRMOVE[COMPID].go(press&&press.wx)); }
+pressStart=(function(_ps){ return function(){ if(canPressAirAction()&&airAction()){ press=null; if(typeof GP!=='undefined') GP.held=false; return; } return _ps.apply(this,arguments); }; })(pressStart);
+// 막 떠오른 순간에 톡 쳤다: 기억해 두면 stepAirTap이 쓴다. 몸을 친 것이었는데 그대로 내려앉으면 원래대로 껍질을 깬다
+function keepAirTap(p){ if(!airMoveLeft()||airMoveReady()) return false; ball.airTap={t:0.25,wx:p.wx,shell:!!p.shellTap}; return true; }
+function stepAirTap(dt){ const b=ball, q=b.airTap; if(!q) return; if(state!=='shell'||press){ b.airTap=null; return; }
+  if(airMoveReady()){ b.airTap=null; AIRMOVE[COMPID].go(q.wx); return; }
+  if((q.t-=dt)<=0||shellStanding(b)){ b.airTap=null; if(q.shell&&LV.burst) startSelfBurst(); } }
+step=(function(_s){ return function(dt){ _s(dt); stepAirTap(dt); }; })(step);
 // 반짝이 대시 안내: 처음 몇 번 공중에 높이 떴을 때
 { const _sb=stepBall; stepBall=function(dt){ _sb(dt); if(COMPID==='sparkle'&&state==='shell'&&!ball.on&&ball.gT>0.35&&!ball.dashed) hintOnce('dash',tr('dashHint')); }; }
 
@@ -90,7 +106,7 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const k of M
     if(W){ const s=W.s, a=0.6+0.4*Math.sin(T*18); ctx.strokeStyle='rgba(255,200,90,'+a+')'; ctx.lineWidth=5; ctx.lineCap='round'; const x=b.x+s*(b.r+18), y=b.y-b.r*0.2; ctx.beginPath(); ctx.moveTo(x-s*4,y+14); ctx.lineTo(x+s*16,y-10); ctx.moveTo(x+s*16,y-10); ctx.lineTo(x+s*2,y-12); ctx.moveTo(x+s*16,y-10); ctx.lineTo(x+s*14,y+4); ctx.stroke(); }
     // 동료마다 다른 껍질 무늬: 한눈에 누가 들어 있는지 보이게
     const r=b.r, id=COMPID; ctx.translate(b.x,b.y); ballSquash(r);
-    if(id==='sparkle'){ ctx.fillStyle='#ffd23f'; for(let i=0;i<6;i++){ const a=i*TAU/6+b.ang; star5(ctx,Math.cos(a)*r*0.86,Math.sin(a)*r*0.86,r*0.11,r*0.05); ctx.fill(); } }
+    if(id==='sparkle'){ /* 별이 커지며 반짝이면 한 번 더 뛸 수 있고, 쓰고 나면 흐려진다 */ const rd=airMoveReady(), k=rd?1.45+0.35*Math.sin(T*16):b.dashed?0.75:1; ctx.fillStyle=b.dashed?'rgba(214,200,170,.7)':'#ffd23f'; for(let i=0;i<6;i++){ const a=i*TAU/6+b.ang; star5(ctx,Math.cos(a)*r*0.86,Math.sin(a)*r*0.86,r*0.11*k,r*0.05*k); ctx.fill(); } }
     else if(id==='torr'){ ctx.strokeStyle='rgba(79,127,196,.85)'; ctx.lineWidth=r*0.12; ctx.beginPath(); ctx.arc(0,0,r*0.9,b.ang-0.7,b.ang+0.7); ctx.stroke(); ctx.fillStyle='#e0edfd'; for(let i=-1;i<=1;i++){ const a=b.ang+i*0.45; ctx.beginPath(); ctx.arc(Math.cos(a)*r*0.9,Math.sin(a)*r*0.9,r*0.07,0,TAU); ctx.fill(); } }
     else if(id==='chewy'){ ctx.fillStyle='rgba(255,255,255,.85)'; for(let i=0;i<10;i++){ const a=i*2.4+b.ang; ctx.beginPath(); ctx.arc(Math.cos(a)*r*0.84,Math.sin(a)*r*0.84,r*0.035,0,TAU); ctx.fill(); } ctx.strokeStyle='rgba(234,139,176,.8)'; ctx.lineWidth=r*0.06; ctx.beginPath(); ctx.arc(0,0,r*0.95,0,TAU); ctx.stroke(); }
     else if(id==='rainbow'){ const cols=['#ff9fb8','#ffd27a','#9fe0b5','#8fc6ff','#c7a2ff']; ctx.lineWidth=r*0.07; cols.forEach((c,i)=>{ ctx.strokeStyle=c; ctx.globalAlpha=0.75; ctx.beginPath(); ctx.arc(0,0,r*(0.97-i*0.06),Math.PI*1.1+Math.sin(T)*0.2,Math.PI*1.9+Math.sin(T)*0.2); ctx.stroke(); }); ctx.globalAlpha=1; }

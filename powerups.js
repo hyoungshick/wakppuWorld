@@ -60,7 +60,7 @@ function placeBoxes(){ if(!LV||LV.boss||LV.bonus||(LV.id==='play'||LV.id==='tut'
   const pitAt=x=>(typeof PITS!=='undefined')&&PITS.some(P=>x>P.a-250&&x<P.b+250);
   const x0=(LV.start||400)+2200, x1=(LV.exit||LEN)-1200; let put=0;
   for(let i=0;i<want*4&&put<want;i++){ const x=x0+(x1-x0)*((i%want)+0.5+(i/want|0)*0.23)/want;
-    if(pitAt(x)||rockNear(x,170,240)||waxes.some(o=>o.alive&&Math.abs(o.x-x)<220)||springs.some(s=>Math.abs(s.x-x)<160)) continue; itemBox(x,170); put++; } }
+    if(pitAt(x)||rockNear(x,170,240)||waxes.some(o=>o.alive&&Math.abs(o.x-x)<220)||returnSpots().some(s=>Math.abs(s.x-x)<160)) continue; itemBox(x,170); put++; } }
 startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ placeBoxes(); }catch(e){ console.log(e); } return r; }; })(startLevel);
 // 날개를 단 동안에는 공을 톡 쳐도 껍질이 터지지 않는다(날아가려고 누른 손이 공 근처일 수 있다)
 startSelfBurst=(function(_f){ return function(){ if(ITEM.act&&ITEM.act.wing) return; return _f.apply(this,arguments); }; })(startSelfBurst);

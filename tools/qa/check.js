@@ -30,6 +30,11 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       __g.startLevel(id); const M=TOY.on; if(!M){ out.push('no meadow in '+id); continue; } if(waxes.some(o=>o.alive&&o.type==='soldier'&&o.x>M.x0&&o.x<M.x1&&!(o.float&&gY(o.x)-o.y>330))) out.push('foe inside the meadow of '+id); if(PITS.some(p=>p.a<M.x1&&p.b>M.x0)) out.push('pit inside the meadow of '+id); }
     TXR.r.length=0; const L=[]; for(let i=0;i<4;i++) L.push(textSpot(W/2+i*8,H*0.5,160,30)); for(let i=0;i<4;i++) for(let j=0;j<i;j++) if(Math.abs(L[i][0]-L[j][0])<159&&Math.abs(L[i][1]-L[j][1])<29) out.push('labels overlap'); TXR.r.length=0; return out; });
   R.fail.push(...toys);
+  // 4-2. the outer wax takes the first hit whatever its strength, then three cracks as before; removed springs still give a return point
+  const over=await pg.evaluate(()=>{ const out=[], g=__g; g.startLevel('s12'); for(let i=0;i<60;i++) g.step(STEP); if(!ball.over) out.push('no outer wax at the start'); ball.inv=0; DMG=3; hurtShell(1); if(ball.cracks||ball.over||state!=='shell') out.push('outer wax did not take the hit'); ball.inv=0; DMG=1; hurtShell(1); if(ball.cracks!==1) out.push('second hit did not crack');
+    for(const id of ['s33','s44']){ g.startLevel(id); if(!RETRY.marks.length) out.push('no return marks in '+id); }
+    g.startLevel('s33'); breakOut(); const m=RETRY.marks.find(x=>x>15000); toShell(m-30,6); ball.vx=300; for(let i=0;i<40;i++) g.step(STEP); if(RETRY.cp!==m) out.push('mark did not plant a flag '+RETRY.cp+' '+m); fallPit(); respawn.x=m+400; for(let i=0;i<500&&state!=='shell';i++) g.step(STEP); if(Math.abs(ball.x-m)>300) out.push('did not return to the flag '+Math.round(ball.x)+' '+m); return out; });
+  R.fail.push(...over);
   // 5. boss: a clear timer from an earlier run must not clear a restarted fight
   const boss=await pg.evaluate(async()=>{ __g.startLevel('b1'); for(let i=0;i<60;i++) __g.step(1/120); bossDefeat(MECH.boss,null); __g.startLevel('b1'); await new Promise(r=>setTimeout(r,2600)); return {cleared:stage.cleared,alive:!MECH.boss.dead}; });
   if(boss.cleared||!boss.alive) R.fail.push('boss restart auto-clear '+JSON.stringify(boss));
@@ -628,7 +633,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     if(document.getElementById('skill')||typeof useSkill!=='undefined'||Object.values(COMPS).some(c=>c.skill)) bad.push('skill system still present');
     g.startLevel('s12'); setComp('torr'); toShell(2000,1); tick(60); ball.vy=-1300; tick(40); g.hold(ball.x); pressStart(); g.up(); if(!ball.slam||ball.vy<1500) bad.push('torr ground pound did not fire');
     g.startLevel('s12'); setComp('rainbow'); toShell(2000,1); tick(60); ball.vy=-1300; tick(80); g.hold(ball.x+300); tick(40); const gv=ball.vy; g.up(); tick(1); if(gv>260||ball.vy<900) bad.push('rainbow glide or dive failed');
-    g.startLevel('s12'); setComp('wakppu'); toShell(2000,1); tick(30); for(let k=0;k<3;k++){ ball.inv=0; hurtShell(1); tick(10); } if(g.state!=='shell'||ball.cracks!==0||!MEND.used) bad.push('lantern mend did not save the shell once');
+    g.startLevel('s12'); setComp('wakppu'); toShell(2000,1); tick(30); ball.over=false; for(let k=0;k<3;k++){ ball.inv=0; hurtShell(1); tick(10); } if(g.state!=='shell'||ball.cracks!==0||!MEND.used) bad.push('lantern mend did not save the shell once');
     const have=g.ORDER.flat().filter(i=>/^s\d\d$/.test(i)&&i!=='s11').filter(id=>{ g.startLevel(id); return NOOK.list.length>0; });
     if(have.length<10) bad.push('friend nooks placed in only '+have.length+' stages');
     for(const id of have){ g.startLevel(id); const n=NOOK.list[0]; if(PITS.some(p=>n.shelf.x+n.shelf.w>p.a-100&&n.up.a<p.b+100)) bad.push(id+' nook over a pit'); if(n.gy>1300) bad.push(id+' nook in a pit'); }
@@ -768,7 +773,10 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     for(const id of COMP_ORDER){
       const p=airborne(id);
       pointer('pointerdown',...p); pointer('pointerup',...p);
-      if(!ball.crumb||ball.dashed||ball.slam) bad.push(id+' lost a direct shell tap');
+      // a friend with an air move uses it first, even when the shell itself is tapped; the next tap breaks the shell
+      if(id==='sparkle'||id==='torr'){ if(ball.crumb||!(id==='sparkle'?ball.dashed:ball.slam)) bad.push(id+' air move lost to a tap on the shell'); }
+      else if(!ball.crumb||ball.dashed||ball.slam) bad.push(id+' lost a direct shell tap');
+      if(id==='sparkle'){ const q=w2s(ball.x,ball.y); pointer('pointerdown',...q); pointer('pointerup',...q); if(!ball.crumb) bad.push('second tap in the air did not break the shell'); }
     }
     for(const id of ['sparkle','torr']){
       const [x,y]=airborne(id);
@@ -776,6 +784,10 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       if(press||!(id==='sparkle'?ball.dashed:ball.slam)) bad.push(id+' lost off-body ability');
       pointer('pointerup',x+160,y);
     }
+    // a tap just after take-off is remembered; landing on a rock gives the jump back; on the ground the shell tap still breaks
+    { const p=airborne('sparkle'); ball.gT=0.03; ball.vy=-300; pointer('pointerdown',p[0]+160,p[1]); pointer('pointerup',p[0]+160,p[1]); for(let i=0;i<24;i++) g.step(STEP); if(!ball.dashed) bad.push('early double jump tap was thrown away'); }
+    { airborne('sparkle'); ball.dashed=true; rocks.push({x:ball.x-200,y:ball.y+ball.r+4,w:400,h:40}); ball.vx=0; for(let i=0;i<60;i++) g.step(STEP); if(ball.dashed) bad.push('double jump not restored on a rock'); }
+    { g.startLevel('s12'); setComp('sparkle'); toShell(2000,2); for(let i=0;i<240;i++) g.step(STEP); cam.x=ball.x; cam.y=ball.y; const p=w2s(ball.x,ball.y); pointer('pointerdown',...p); pointer('pointerup',...p); for(let i=0;i<40;i++) g.step(STEP); if(!ball.crumb&&state==='shell') bad.push('ground shell tap no longer breaks'); }
     for(const direct of [true,false]){
       const [x,y]=airborne('wakppu'), px=direct?x:x+110;
       pointer('pointerdown',px,y);
@@ -783,7 +795,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       pointer('pointerup',px,y);
       if(!!ball.crumb!==direct) bad.push('moving shell reversed tap target '+direct);
     }
-    const [x,y]=airborne('sparkle');
+    const [x,y]=airborne('wakppu');
     pointer('pointerdown',x,y); pointer('pointercancel',x,y);
     if(press||ball.crumb||ball.dashed) bad.push('cancelled shell tap used an ability');
     pointer('pointerdown',x,y); pointer('pointermove',x+120,y); pointer('pointerup',x+120,y);

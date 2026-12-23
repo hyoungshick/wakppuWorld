@@ -5,7 +5,7 @@
 // 2) 같은 자리에서 또 쓰러지면 쓰러지는 연출을 절반으로 줄인다(왜 졌는지는 처음에 이미 봤다).
 // 3) 쓰러진 뒤 화면을 누르거나 A를 누르면 연출을 건너뛰고 바로 돌아간다.
 'use strict';
-const RETRY={cp:null,flagT:-9,g:0,x:-1e9,n:0,fast:false,skip:false};
+const RETRY={marks:[],cp:null,flagT:-9,g:0,x:-1e9,n:0,fast:false,skip:false};
 startLevel=(function(_s){ return function(){ Object.assign(RETRY,{cp:null,flagT:-9,g:0,x:-1e9,n:0,fast:false,skip:false}); return _s.apply(this,arguments); }; })(startLevel);
 function retrySafe(x){ const gy=gY(x);
   if(Math.abs(ball.y+ball.r-gy)>40||Math.abs(gY(x+40)-gY(x-40))>50) return false;                       // 평평한 진짜 땅 위
@@ -17,13 +17,22 @@ function retrySafe(x){ const gy=gY(x);
   for(const o of MECH.drips||[]) if(Math.abs(o.x-x)<220) return false;
   if(zoneType(x)||lockAt(x)) return false;
   return true; }
+// 되살아날 수 있는 자리 전부(샘과 치운 샘 자리). 적, 달리기 발판, 상자를 저절로 놓는 코드는 springs 대신 이것을 보고 비켜 놓는다
+function returnSpots(){ return RETRY.marks.length?springs.concat(RETRY.marks.map(x=>({x}))):springs; }
+loadLevel=(function(_l){ return function(){ RETRY.marks=[]; return _l.apply(this,arguments); }; })(loadLevel);
+// 치운 샘 자리(marks)를 지나면 그 자리에 깃발이 꽂힌다. 구덩이 사이나 추격 중에도 원래 샘이 있던 안전한 자리이므로 그대로 믿는다
+function plantFlag(x){ RETRY.cp=x; RETRY.flagT=T; if(AC){ const t=AC.currentTime; bell(9,t,0.05); bell(14,t+0.07,0.045); } }
+function stepMarks(){ if(!LV||LV.boss||titleOn||stage.cleared||(state!=='shell'&&state!=='flesh')) return; const f=focus();
+  for(const x of RETRY.marks){ if(Math.abs(f.x-x)>60||f.y>gY(x)+20||f.y<gY(x)-320) continue;
+    const c=MECH.chase; if(c&&c.active&&!c.done&&x>c.cp&&x<c.x1) c.cp=x;
+    if(x>Math.max(RETRY.cp==null?-1e9:RETRY.cp,retryBase())+60) plantFlag(x); } }
 function retryBase(){ return lastSp?lastSp.x:LV.start; }
-stepMech=(function(_s){ return function(dt){ _s(dt);
+stepMech=(function(_s){ return function(dt){ _s(dt); stepMarks();
   if(!LV||LV.boss||titleOn||stage.cleared||state!=='shell'){ RETRY.g=0; return; }
   const b=ball; if(!b.on||Math.abs(b.vy)>400){ RETRY.g=0; return; } RETRY.g+=dt; if(RETRY.g<0.25) return; RETRY.g=0.15;
   const x=b.x; if(x<Math.max(RETRY.cp==null?-1e9:RETRY.cp,retryBase())+1600||x>LV.exit-700) return;
   if(!retrySafe(x)) return;
-  RETRY.cp=x; RETRY.flagT=T; if(AC){ const t=AC.currentTime; bell(9,t,0.05); bell(14,t+0.07,0.045); } }; })(stepMech);
+  plantFlag(x); }; })(stepMech);
 // 같은 자리에서 거듭 쓰러졌는지 센다
 deathStart=(function(_d){ return function(c){ const r=_d.apply(this,arguments);
   // 쓰러진 뒤 연출 중에 틈에 도달한 파도는 복귀 시 기존처럼 다시 추격한다.
@@ -46,7 +55,7 @@ stepRespawn=(function(_s){ return function(dt){ const rs=respawn;
   if(rs&&!rs.moved){
     // 다시 시작할 자리: 추격 중이 아니고, 깃발이 마지막 샘보다 앞이며 쓰러진 곳보다 뒤일 때
     const c=MECH.chase, chasing=c&&c.active&&!c.done;
-    if(rs.to==null&&!rs.flagged&&RETRY.cp!=null&&!chasing&&RETRY.cp>retryBase()+200&&RETRY.cp<rs.x+150){ rs.to=RETRY.cp; rs.flagged=true; if(rs.keep==null) rs.keep=1; }
+    if(rs.to==null&&!rs.flagged&&RETRY.cp!=null&&!chasing&&RETRY.cp>retryBase()+60&&RETRY.cp<rs.x+150){ rs.to=RETRY.cp; rs.flagged=true; if(rs.keep==null) rs.keep=1; }
     const grab=!!DEATH.grab; let lim=RETRY.fast?(grab?0.95:0.45):9;
     if(RETRY.skip&&DEATH.t>(grab?0.8:0.25)) lim=Math.min(lim,DEATH.t);
     if(DEATH.hold>lim) DEATH.hold=lim;
@@ -70,7 +79,7 @@ gpGame=(function(_g){ return function(s,E,dt){
 }; })(gpGame);
 // 깃발: 마지막으로 꽂힌 하나만 보인다
 drawMechBack=(function(_d){ return function(x0,x1){ _d(x0,x1); const x=RETRY.cp; if(x==null||x<x0-60||x>x1+60) return;
-  if(x<=retryBase()+200) return;                                                                        // 더 앞의 샘을 지났으면 샘이 기준이다
+  if(x<=retryBase()+60) return;                                                                        // 더 앞의 샘을 지났으면 샘이 기준이다
   const y=gY(x), k=Math.min(1,(T-RETRY.flagT)*4), pop=1+Math.max(0,1-(T-RETRY.flagT)*3)*0.5, w=Math.sin(T*3+x)*3;
   ctx.save(); ctx.translate(x,y+2); ctx.scale(pop*k,pop*k); ctx.lineJoin='round'; ctx.lineCap='round';
   ctx.strokeStyle='#5b4a44'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-58); ctx.stroke();

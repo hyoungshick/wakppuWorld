@@ -104,6 +104,8 @@ const TOYS={
 const meadowFoe=o=>o.type==='soldier'&&!o.onHit&&!o.can&&!o.wick&&!o.boss&&!o.hidden&&!o.capture, meadowWax=o=>(o.type==='block'||o.type==='orb'||o.type==='thick')&&!o.onHit&&!o.hidden&&!o.capture&&!o.boss;
 const meadowHigh=o=>o.float&&gY(o.x)-o.y>330;
 function meadowClear(a,b){ const over=(p,q)=>p<b&&q>a; let n=0;
+  for(const sc of (LV.M&&LV.M.scenes)||[]) if(over(sc.x0,sc.x1)) n+=14;   // 손으로 짠 시험 장면은 되도록 건드리지 않는다
+  if(waxes.some(o=>o.alive&&o.type==='thick'&&over(o.x-60,o.x+60))) return -1;   // 두꺼운 왁스는 길목을 지키는 벽이므로 치우지 않는다
   if(rocks.some(k=>over(k.x-60,k.x+(k.w||0)+60)&&gY(k.x)-(k.y+k.h)<240)) return -1; if(PITS.some(p=>over(p.a-90,p.b+90))) return -1;
   for(const p of DASH) if(over(p.x-40,p.x+(p.w||0)+260)) n+=6; for(const s of springs) if(over(s.x-60,s.x+60)) n+=3;
   for(const k in MECH){ const L=Array.isArray(MECH[k])?MECH[k]:MECH[k]&&typeof MECH[k]==='object'?[MECH[k]]:[]; for(const m of L){ if(!m||m.type==='soldier') continue; const p=m.x0??m.a??m.x, q=m.x1??m.b??(m.x!=null?m.x+(m.w||0):null); if(p==null||q==null||!over(p-60,q+60)) continue; if(k==='zones'&&m.type!=='cold') n+=5; else return -1; } }
@@ -112,7 +114,7 @@ function meadowClear(a,b){ const over=(p,q)=>p<b&&q>a; let n=0;
   return n; }
 function placeMeadow(){ TOY.on=null; const D=LV&&TOYS[LV.id]; if(!D||LV.boss||!LV.exit) return;
   for(const w of [1240,1120,1000,880,780]){ let best=null; for(let a=LV.start+1100;a+w<LV.exit-280;a+=60){ const n=meadowClear(a,a+w); if(n<0) continue; const s=n*1.6+Math.abs((a+w/2)/LEN-0.5)*9+(a+w>LV.exit-1500?12:0); /* 도착점 바로 앞은 되도록 피한다 */ if(!best||s<best.s) best={a,s}; }
-    if(!best||(best.s>16&&w>880)) continue; const a=best.a, b=a+w;
+    if(!best||(best.s>16&&w>780)) continue; const a=best.a, b=a+w;
     for(const o of waxes.slice()) if(o.alive&&o.x>a-40&&o.x<b+40&&!meadowHigh(o)&&(meadowFoe(o)||meadowWax(o))) tidyRemove(o);
     SINGERS=SINGERS.filter(s=>s.x<a-40||s.x>b+40);
     const M=TOY.on={id:LV.id,x0:a,x1:b,c:(a+b)/2,sc:Math.min(1,w/1240),n:0,done:0,near:false,greet:0,pr:false,dir:0,cd:0,items:[]}; M.items=D.items(M.c); for(const o of M.items){ o.x=M.c+(o.x-M.c)*M.sc; o.gy=gY(o.x); }
@@ -129,6 +131,7 @@ startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); p
 function toyHit(M,o){ const D=TOYS[M.id]; if(!o.on){ o.on=1; if(D.mode!=='order'&&D.mode!=='count'&&D.mode!=='turn'&&D.mode!=='beat') M.n++; } if(D.mode==='count'||D.mode==='turn'||D.mode==='beat'){ if(M.done) return; M.n++; } sndAt(o.x,()=>D.hit(o,M)); vib(8); }
 function toyDone(M){ M.done=T; say('yahoo',true); vib([12,30,12]); [2,4,5,7,8].forEach((n,i)=>tuned('fx_glock',n,qt()+S16*i,0.2)); const f=focus();
   for(let b=0;b<5;b++) runLater(b*0.22,()=>{ const x=M.x0+(b+0.5)*(M.x1-M.x0)/5, y=gY(x)-300-(b%2)*70; bursts.push({x,y,t:0,r:120,ring:true,gold:true}); for(let k=0;k<22;k++){ const a=k/22*TAU; parts.push({x,y,vx:Math.cos(a)*rnd(170,330),vy:Math.sin(a)*rnd(170,330),life:1.1,max:1.1,col:toyC[(k+b)%6],size:rnd(5,9),star:k%2===0,g:200}); } sndAt(x,()=>sndPop(3)); });
+  if(state==='shell'&&!ball.cracks) giveOvercoat();
   if(state==='shell'&&ball.cracks>0){ ball.cracks--; ball.crk.pop(); sparkle(f.x,f.y,16); }   // 상으로 금 하나가 아문다
   PROG.toy=PROG.toy||{}; if(!PROG.toy[M.id]){ PROG.toy[M.id]=1; saveProg(); } }
 function stepToy(dt){ const M=TOY.on; if(!M||titleOn||stage.cleared||(state!=='shell'&&state!=='flesh')) return; const D=TOYS[M.id], f=focus(), fr=f.r||26, pr=!!press&&!SK.aim;

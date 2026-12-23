@@ -17,12 +17,14 @@ function assistSprings(){ if(!LV||LV.boss||!/^s\d\d$/.test(LV.id)) return 0; let
     for(let x=k.x+(k.w||0)+160;x<o.x-180;x+=40){ if(!busy(x)){ spring(x,{rescue:true}); n++; break; } } }
   return n; }
 // 샘 간격: 판 조각마다 제 샘을 하나씩 들고 와서 샘이 수백 걸음마다 늘어서던 것을 정리한다.
-// 샘은 다시 시작하는 자리이자 껍질을 고치는 곳이라 드물어야 반갑다. 보통 샘은 앞 샘과 SPRING_GAP 이상 떨어진 것만 남긴다.
+// 샘은 껍질을 고치는 곳이라 드물어야 반갑다. 하지만 다시 시작하는 자리까지 드물어지면 같은 구간을 되풀이하게 된다.
+// 그래서 치운 샘의 자리는 RETRY.marks에 남기고, 지나가면 깃발이 꽂힌다(retry.js). 고치는 일과 돌아오는 자리는 따로다. 보통 샘은 앞 샘과 SPRING_GAP 이상 떨어진 것만 남긴다.
 // 남기는 것: 판을 만든 사람이 일부러 둔 샘(구조 샘, 동료 샘, 높은 곳의 샘, keep 표시). 정리한 뒤 assistSprings가
 // 껍질 없이는 못 지나는 곳 앞에 꼭 필요한 구조 샘만 다시 채운다(그래서 막히는 곳은 생기지 않는다).
 const SPRING_GAP=2800;
-function thinSprings(){ if(!LV||LV.boss||!/^s\d\d$/.test(LV.id)) return 0; const fixed=s=>s.rescue||s.comp||s.keep||s.y!==undefined;
+function thinSprings(){ RETRY.marks=[]; if(!LV||LV.boss||!/^s\d\d$/.test(LV.id)) return 0; const fixed=s=>s.rescue||s.comp||s.keep||s.y!==undefined;
   const list=springs.slice().sort((a,b)=>a.x-b.x), keep=[]; let last=-1e9;
   for(const s of list){ if(fixed(s)||s.x-last>=SPRING_GAP||!keep.length){ keep.push(s); last=s.x; } }
+  RETRY.marks=list.filter(s=>!keep.includes(s)).map(s=>s.x);
   const cut=springs.length-keep.length; springs.length=0; springs.push(...keep); return cut; }
 { const _ll=loadLevel; loadLevel=function(id){ _ll(id); assistSprings(); }; }
