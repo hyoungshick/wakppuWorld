@@ -25,6 +25,11 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     // 4. on-beat judgement needs a real launch
     g.startLevel('s12'); for(let i=0;i<120;i++) g.step(1/120); ball.y-=400; ball.gT=1; ball.on=false; const p0=GSX.perfects; T=Math.round(T/BEAT)*BEAT; doRelease({depth:DMAX,wx:ball.x+100,hold:0.5}); if(GSX.perfects!==p0) F('on-beat counted without a launch');
     return out; });
+  // 4-1. every stage has its own meadow toy, standing clear of rocks, pits and foes; labels on screen never cover each other
+  const toys=await pg.evaluate(()=>{ const out=[], seen=new Set(); for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; const D=TOYS[id]; if(!D){ out.push('no toy defined for '+id); continue; } if(seen.has(D.t.en+'')) out.push('toy repeated in '+id); seen.add(D.t.en+'');
+      __g.startLevel(id); const M=TOY.on; if(!M){ out.push('no meadow in '+id); continue; } if(waxes.some(o=>o.alive&&o.type==='soldier'&&o.x>M.x0&&o.x<M.x1&&!(o.float&&gY(o.x)-o.y>330))) out.push('foe inside the meadow of '+id); if(PITS.some(p=>p.a<M.x1&&p.b>M.x0)) out.push('pit inside the meadow of '+id); }
+    TXR.r.length=0; const L=[]; for(let i=0;i<4;i++) L.push(textSpot(W/2+i*8,H*0.5,160,30)); for(let i=0;i<4;i++) for(let j=0;j<i;j++) if(Math.abs(L[i][0]-L[j][0])<159&&Math.abs(L[i][1]-L[j][1])<29) out.push('labels overlap'); TXR.r.length=0; return out; });
+  R.fail.push(...toys);
   // 5. boss: a clear timer from an earlier run must not clear a restarted fight
   const boss=await pg.evaluate(async()=>{ __g.startLevel('b1'); for(let i=0;i<60;i++) __g.step(1/120); bossDefeat(MECH.boss,null); __g.startLevel('b1'); await new Promise(r=>setTimeout(r,2600)); return {cleared:stage.cleared,alive:!MECH.boss.dead}; });
   if(boss.cleared||!boss.alive) R.fail.push('boss restart auto-clear '+JSON.stringify(boss));

@@ -8,3 +8,7 @@ One theme (Chorong's song, 16 bars in F major) arranged per world, all at 126 BP
 
 Needs `pip install pyfluidsynth soundfile numpy`, libfluidsynth, ffmpeg and the GeneralUser GS 2.0.3 SoundFont
 (https://github.com/mrbumpy409/GeneralUser-GS, licence allows commercial music) at the path in `engine.py`.
+
+## Sound effects and ambience
+
+`foley.py` builds `audio/fx_*.wav` and `audio/amb_w*.mp3` and writes their manifest entries. It layers recorded percussion and nature samples from the same soundfont (GeneralUser GS 2.0.3) with modelled wax and jelly partials. `sound.js` plays them, with the per-effect volume in `FXG`; if a file is missing the old synthesised effect plays instead.

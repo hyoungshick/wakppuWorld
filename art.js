@@ -97,17 +97,27 @@ let AW=ARTW[1];
 
 // ───────── 미리 그린 배경 타일
 const ARTC={key:'',layers:[],vig:null,vkey:''}; let ART_W=0;
+const HAZE=[0.32,0.15,0];
+function skyTint(){ return (AW.sky[2]&&AW.sky[2][1])||'#ffffff'; }
+function mixHex(a,b,t){ const p=parseInt(a.slice(1),16), q=parseInt(b.slice(1),16), f=s=>Math.round((p>>s&255)*(1-t)+(q>>s&255)*t); return 'rgb('+f(16)+','+f(8)+','+f(0)+')'; }
 function artPrep(){ const wi=ART_W||(LV&&LV.world)||1, R2=Math.min(2,DPR)*S, key=wi+':'+R2.toFixed(3);
-  AW=ARTW[wi]||ARTW[1]; if(ARTC.key===key) return; ARTC.key=key; ARTC.layers=[];
-  for(let i=0;i<AW.layers.length;i++){ const L=AW.layers[i], cv2=document.createElement('canvas'); cv2.width=Math.max(1,Math.round(L.w*R2)); cv2.height=Math.max(1,Math.round(L.h*R2)); const c=cv2.getContext('2d'); c.scale(R2,R2); L.draw(c,L.w,L.h,mul32(wi*100+i*7+3)); ARTC.layers.push(cv2); }
+  AW=ARTW[wi]||ARTW[1]; if(ARTC.key===key) return; ARTC.key=key; ARTC.layers=[]; ARTC.base=[]; ARTC.sky=null;
+  for(let i=0;i<AW.layers.length;i++){ const L=AW.layers[i], cv2=document.createElement('canvas'); cv2.width=Math.max(1,Math.round(L.w*R2)); cv2.height=Math.max(1,Math.round(L.h*R2)); const c=cv2.getContext('2d'); c.scale(R2,R2); L.draw(c,L.w,L.h,mul32(wi*100+i*7+3));
+    // 멀수록 하늘빛 안개에 옅어진다. 매 프레임 덮지 않고 미리 그린 그림에 한 번만 입힌다
+    const hz=HAZE[i]||0; if(hz){ c.globalCompositeOperation='source-atop'; c.globalAlpha=hz; c.fillStyle=skyTint(); c.fillRect(0,0,L.w,L.h); }
+    ARTC.layers.push(cv2); ARTC.base.push(hz?mixHex(L.base,skyTint(),hz):L.base); }
   ART.parts=[]; ART.clouds=null; ARTC.vkey=''; }
 const ART={parts:[],clouds:null,lastT:0};
 
 // ───────── 하늘
 function drawSkyArt(k,hz){ const A=AW;
-  ctx.fillStyle=vgrad(ctx,0,Math.max(H*0.7,hz+40),A.sky); ctx.fillRect(0,0,W,H);
-  if(A.glow){ const g=A.glow, gx=W*g.x, gy=H*g.y, gr=Math.max(W,H)*g.r; const gg=ctx.createRadialGradient(gx,gy,0,gx,gy,gr); gg.addColorStop(0,'rgba('+g.c+',.75)'); gg.addColorStop(0.35,'rgba('+g.c+',.28)'); gg.addColorStop(1,'rgba('+g.c+',0)'); ctx.fillStyle=gg; ctx.fillRect(0,0,W,H);
-    if(A.sun){ ctx.fillStyle=A.sun; ctx.globalAlpha=0.9; ctx.beginPath(); ctx.arc(gx,gy,Math.min(W,H)*0.07,0,TAU); ctx.fill(); ctx.globalAlpha=1; } }
+  // 하늘빛과 햇무리는 움직이지 않으므로 작은 그림에 한 번 그려 두고 늘려 쓴다
+  const sy=Math.round(Math.max(H*0.7,hz+40)/12)*12, sk=W+'x'+H+'|'+sy; if(!ARTC.sky||ARTC.skyK!==sk){ ARTC.skyK=sk; const cv=ARTC.sky||document.createElement('canvas'); cv.width=Math.ceil(W/3); cv.height=Math.ceil(H/3); const c=cv.getContext('2d'); c.scale(1/3,1/3);
+  c.fillStyle=vgrad(c,0,sy,A.sky); c.fillRect(0,0,W,H);
+    if(A.glow){ const g=A.glow, gx=W*g.x, gy=H*g.y, gr=Math.max(W,H)*g.r; const gg=c.createRadialGradient(gx,gy,0,gx,gy,gr); gg.addColorStop(0,'rgba('+g.c+',.75)'); gg.addColorStop(0.35,'rgba('+g.c+',.28)'); gg.addColorStop(1,'rgba('+g.c+',0)'); c.fillStyle=gg; c.fillRect(0,0,W,H);
+      if(A.sun){ c.fillStyle=A.sun; c.globalAlpha=0.9; c.beginPath(); c.arc(gx,gy,Math.min(W,H)*0.07,0,TAU); c.fill(); c.globalAlpha=1; } }
+    ARTC.sky=cv; }
+  ctx.drawImage(ARTC.sky,0,0,W,H);
   if(A.stars){ for(let i=0;i<A.stars;i++){ const x=hsh(i*3.1)*W, y=hsh(i*7.7)*H*0.62, tw=0.5+0.5*Math.sin(T*(1+hsh(i)*2)+i), s=(0.6+hsh(i*1.3)*1.4)*Math.max(1,S*1.6); ctx.globalAlpha=0.35+0.65*tw; ctx.fillStyle='#fffdf2'; if(hsh(i*5.3)>0.86){ star5(ctx,x,y,s*2.6,s*0.9); ctx.fill(); } else { ctx.beginPath(); ctx.arc(x,y,s*0.9,0,TAU); ctx.fill(); } } ctx.globalAlpha=1; }
   if(A.moon){ const mx=W*A.glow.x, my=H*A.glow.y, mr=Math.min(W,H)*0.075; ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,H); ctx.arc(mx+mr*0.45,my-mr*0.25,mr*0.88,0,TAU); ctx.clip('evenodd'); const mg=ctx.createRadialGradient(mx,my,mr*0.5,mx,my,mr*2.2); mg.addColorStop(0,'rgba(255,250,225,.5)'); mg.addColorStop(1,'rgba(255,250,225,0)'); ctx.fillStyle=mg; ctx.beginPath(); ctx.arc(mx,my,mr*2.2,0,TAU); ctx.fill(); ctx.fillStyle='#fffbea'; ctx.beginPath(); ctx.arc(mx,my,mr,0,TAU); ctx.fill(); ctx.restore(); }
   if(A.aurora){ ctx.save(); ctx.globalCompositeOperation='lighter'; for(let b=0;b<3;b++){ const cols=[['120,255,220'],['255,150,220'],['150,200,255']][b]; ctx.beginPath(); const y0=H*(0.12+b*0.08);
@@ -128,7 +138,9 @@ function drawSkyArt(k,hz){ const A=AW;
 // 아주 멀리 있으므로 하늘빛 안개에 묻혀 흐리게 보인다(가까운 분홍 초들과 색도 모양도 다르게: 금빛 몸, 흘러내린 촛농, 높은 후광).
 // 산 아래에서 왁스가 가는 줄기로 꼭대기를 향해 천천히 빨려 올라간다. GCB(0~1)는 1-1 첫 장면에서 비출 때 밝기.
 let GCB=0;
-function drawGreatCandle(k,hz){ const A=AW, s=(0.42+0.13*((LV&&LV.world)||1))*Math.min(1.2,Math.max(0.6,S*1.5)), tx=W*0.9-cam.x*0.012*k, by=hz+30*s, b=GCB;
+// 자리는 여기 한 곳에서만 정한다: 화면 오른쪽 끝. 판을 나아갈수록 아주 조금 가까워진다(해는 왼쪽이라 겹치지 않는다)
+function gcPos(hz){ const s=(0.42+0.13*((LV&&LV.world)||1))*Math.min(1.2,Math.max(0.6,S*1.5)); return {s,x:W*(0.88-0.07*clamp(LEN?cam.x/LEN:0,0,1)),y:Math.max(hz+30*s,H*0.2+330*s)}; }
+function drawGreatCandle(k,hz){ const A=AW, P=gcPos(hz), s=P.s, tx=P.x, by=P.y, b=GCB;
   ctx.save();
   // 산: 하늘에 가까운 흐린 색
   ctx.fillStyle=A.candle; ctx.globalAlpha=0.55; ctx.beginPath(); ctx.moveTo(tx-230*s,by+80*s); ctx.quadraticCurveTo(tx-50*s,by-150*s,tx,by-160*s); ctx.quadraticCurveTo(tx+50*s,by-150*s,tx+230*s,by+80*s); ctx.fill();
@@ -147,13 +159,13 @@ function drawGreatCandle(k,hz){ const A=AW, s=(0.42+0.13*((LV&&LV.world)||1))*Ma
   // 불꽃
   const fl=1+Math.sin(T*7)*0.08+0.25*b; ctx.globalAlpha=1; ctx.fillStyle='rgba(255,170,80,.95)'; ctx.beginPath(); ctx.ellipse(tx,fy,8*s*fl,15*s*fl,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff4cf'; ctx.beginPath(); ctx.ellipse(tx,fy+4*s,3.5*s,7*s,0,0,TAU); ctx.fill();
   // 아주 멀다: 하늘빛 안개를 한 겹 덮는다(비출 때는 걷힌다)
-  const sky=(A.sky&&A.sky[2]&&A.sky[2][1])||'#ffebd9'; ctx.globalAlpha=0.38*(1-0.7*b); ctx.fillStyle=sky; ctx.beginPath(); ctx.roundRect(tx-24*s,top-40*s,48*s,190*s,10*s); ctx.fill();
+  const sky=(A.sky&&A.sky[2]&&A.sky[2][1])||'#ffebd9'; ctx.globalAlpha=0.46*(1-0.7*b); ctx.fillStyle=sky; ctx.beginPath(); ctx.roundRect(tx-24*s,top-40*s,48*s,190*s,10*s); ctx.fill();
   ctx.restore(); }
 function drawLayersArt(k,hz){ const ze=cam.z;
   for(let i=0;i<AW.layers.length;i++){ const L=AW.layers[i], cv2=ARTC.layers[i]; if(!cv2) continue; const zl=1+(ze-1)*L.par*1.6, sc=S*zl, tw=L.w*sc, th=L.h*sc;
     const by=hz+L.y*sc, ty=by-th; let ox=-(((cam.x*L.par*k)%tw)+tw)%tw;
     for(let x=ox;x<W;x+=tw) ctx.drawImage(cv2,x,ty,tw+1,th);
-    if(by<H){ ctx.fillStyle=L.base; ctx.fillRect(0,by-1,W,H-by+1); }
+    if(by<H){ ctx.fillStyle=ARTC.base[i]; ctx.fillRect(0,by-1,W,H-by+1); }
     if(i===0) drawGreatCandle(k,hz); }
   // 지평선 안개: 겹 사이에 깊이를 준다
   const fg=ctx.createLinearGradient(0,hz-40*S,0,hz+160*S); fg.addColorStop(0,'rgba(255,255,255,0)'); fg.addColorStop(0.5,'rgba(255,255,255,.12)'); fg.addColorStop(1,'rgba(255,255,255,0)'); ctx.fillStyle=fg; ctx.fillRect(0,hz-40*S,W,200*S); }
@@ -189,11 +201,11 @@ function drawTerrainArt(x0,x1){
 // ───────── 소품: 땅 위에 피어 있는 작은 것들 (밟으면 살짝 눌린다)
 function drawPropsArt(x0,x1){ const kind=AW.prop, sp=96; const f=focus();
   for(let x=Math.floor(x0/sp)*sp;x<x1;x+=sp){ const h=hsh(x*0.173+((LV&&LV.world)||1)); if(h<0.42) continue; const px=x+hsh(x*1.31)*sp*0.8; if(px<(LV.start||0)-300) continue;
-    const i=Math.round(px/DX); if(i<1||i>=N-1) continue; const y=surf(i); if(base[i]>1400) continue; const near=Math.abs(f.x-px)<40&&Math.abs(f.y-y)<90; const sq=near?0.6:1, sw=Math.sin(T*1.6+px*0.01)*0.08, v=(h*1000|0)%4, s=0.8+hsh(px)*0.5;
+    const i=Math.round(px/DX); if(i<1||i>=N-1) continue; const y=surf(i); if(base[i]>1400) continue; const near=Math.abs(f.x-px)<40&&Math.abs(f.y-y)<90; const pd=px-f.x, pn=Math.max(0,1-Math.abs(pd)/150)*(Math.abs(f.y-y)<130?1:0), sq=near?0.78:1, sw=Math.sin(T*1.6+px*0.01)*0.08+(Math.sign(pd)||1)*pn*0.55, look=clamp((f.x-px)/220,-1,1), v=(h*1000|0)%4, s=0.8+hsh(px)*0.5;
     let blocked=false; for(const r of rocks){ if(px>r.x-10&&px<r.x+r.w+10&&y>r.y-10&&y<r.y+r.h+30){ blocked=true; break; } } if(blocked) continue;
     ctx.save(); ctx.translate(px,y+1); ctx.rotate(sw); ctx.scale(s,s*sq);
     if(kind==='candy'){ if(v===0){ ctx.fillStyle='#fff6ee'; ctx.beginPath(); ctx.roundRect(-5,-20,10,20,3); ctx.fill(); ctx.strokeStyle='#ff9fbf'; ctx.lineWidth=2; for(let q=0;q<3;q++){ ctx.beginPath(); ctx.moveTo(-5,-4-q*6); ctx.lineTo(5,-8-q*6); ctx.stroke(); } const fl=1+Math.sin(T*10+px)*0.15; ctx.fillStyle='rgba(255,190,110,.95)'; ctx.beginPath(); ctx.ellipse(0,-26,3.4*fl,6*fl,0,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,230,170,.35)'; ctx.beginPath(); ctx.arc(0,-26,11,0,TAU); ctx.fill(); }
-      else if(v===1){ flower(0,-14,['#ff9fbf','#ffd0e2','#ffe7a0'][(px|0)%3]); } else if(v===2){ ctx.fillStyle='#fff8f0'; ctx.beginPath(); blob(ctx,0,-8,9); blob(ctx,-7,-4,6); blob(ctx,7,-4,6); ctx.fill(); ctx.fillStyle='#ff6f8f'; ctx.beginPath(); ctx.arc(0,-18,4,0,TAU); ctx.fill(); }
+      else if(v===1){ flower(0,-14,['#ff9fbf','#ffd0e2','#ffe7a0'][(px|0)%3],look); } else if(v===2){ ctx.fillStyle='#fff8f0'; ctx.beginPath(); blob(ctx,0,-8,9); blob(ctx,-7,-4,6); blob(ctx,7,-4,6); ctx.fill(); ctx.fillStyle='#ff6f8f'; ctx.beginPath(); ctx.arc(0,-18,4,0,TAU); ctx.fill(); }
       else { ctx.strokeStyle='#e8a2a6'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-22); ctx.stroke(); ctx.fillStyle=['#8fd6ff','#b49cff','#ffd07a'][(px|0)%3]; ctx.beginPath(); ctx.arc(0,-26,7,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(-2,-28,2.2,0,TAU); ctx.fill(); } }
     else if(kind==='swamp'){ if(v===0||v===1){ ctx.fillStyle='#f2fffb'; ctx.beginPath(); ctx.roundRect(-3.5,-16,7,16,3); ctx.fill(); ctx.fillStyle=['#ffc3dc','#d9c6ff'][v]; ctx.beginPath(); ctx.ellipse(0,-16,13,9,0,Math.PI,TAU); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(-5,-20,2,0,TAU); ctx.arc(4,-21,1.6,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,220,240,.25)'; ctx.beginPath(); ctx.arc(0,-18,16,0,TAU); ctx.fill(); }
       else if(v===2){ ctx.strokeStyle='#7cc9a5'; ctx.lineWidth=2.5; for(const q of [-5,0,5]){ ctx.beginPath(); ctx.moveTo(q,0); ctx.quadraticCurveTo(q+2,-14,q*1.8,-26-Math.abs(q)); ctx.stroke(); } ctx.fillStyle='#c79a86'; ctx.beginPath(); ctx.roundRect(-3,-34,6,14,3); ctx.fill(); }
@@ -201,12 +213,13 @@ function drawPropsArt(x0,x1){ const kind=AW.prop, sp=96; const f=focus();
     else if(kind==='crystal'){ if(v<3){ const cols=['#e6f4ff','#f7dcff','#dff8ef']; for(let q=-1;q<=1;q++){ const L=(q?14:22)+v*3, wd=5; ctx.save(); ctx.rotate(q*0.35); ctx.fillStyle=cols[(v+q+3)%3]; ctx.beginPath(); ctx.moveTo(-wd,0); ctx.lineTo(-wd,-L*0.75); ctx.lineTo(0,-L); ctx.lineTo(wd,-L*0.75); ctx.lineTo(wd,0); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.moveTo(-wd,0); ctx.lineTo(-wd,-L*0.75); ctx.lineTo(0,-L); ctx.lineTo(0,0); ctx.fill(); ctx.restore(); } if(Math.sin(T*3+px)>0.92){ ctx.fillStyle='#fff'; star5(ctx,4,-22,5,1.5); ctx.fill(); } }
       else { const g=ctx.createRadialGradient(-2,-9,1,0,-7,7); g.addColorStop(0,'#fff'); g.addColorStop(1,['#ff9fc8','#8fd0ff','#ffe58a'][(px|0)%3]); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,-7,7,0,TAU); ctx.fill(); } }
     else if(kind==='forest'){ if(v===0){ ctx.fillStyle='#fff6ec'; ctx.beginPath(); ctx.roundRect(-4,-14,8,14,3); ctx.fill(); ctx.fillStyle=['#ff9fb8','#ffb27e','#c7a2ff'][(px|0)%3]; ctx.beginPath(); ctx.ellipse(0,-14,14,10,0,Math.PI,TAU); ctx.fill(); ctx.fillStyle='#fff'; for(const q of [-6,1,7]){ ctx.beginPath(); ctx.arc(q,-18+Math.abs(q)*0.3,2.2,0,TAU); ctx.fill(); } }
-      else if(v===1||v===2){ flower(0,-12,['#ffb7d0','#fff3a6','#d9c4ff'][(px|0)%3]); ctx.strokeStyle='#8fcf6e'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-8); ctx.stroke(); }
+      else if(v===1||v===2){ flower(0,-12,['#ffb7d0','#fff3a6','#d9c4ff'][(px|0)%3],look); ctx.strokeStyle='#8fcf6e'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-8); ctx.stroke(); }
       else { ctx.fillStyle='#b2df8c'; ctx.beginPath(); blob(ctx,0,-8,11); blob(ctx,-10,-4,8); blob(ctx,10,-4,8); ctx.fill(); ctx.fillStyle='#ffd1e3'; ctx.beginPath(); ctx.arc(-3,-12,2.4,0,TAU); ctx.arc(5,-8,2,0,TAU); ctx.fill(); } }
     else if(kind==='tower'){ if(v<2){ ctx.fillStyle=['#efe7ff','#ffe3f0'][v]; ctx.beginPath(); ctx.roundRect(-11,-18,22,18,5); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.roundRect(-8,-16,16,7,3); ctx.fill(); ctx.strokeStyle='rgba(120,100,180,.4)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.roundRect(-11,-18,22,18,5); ctx.stroke(); }
       else { ctx.strokeStyle='#9f8fd6'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-24); ctx.stroke(); const g=ctx.createRadialGradient(0,-28,0,0,-28,14); g.addColorStop(0,'rgba(255,230,170,.9)'); g.addColorStop(1,'rgba(255,230,170,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,-28,14,0,TAU); ctx.fill(); ctx.fillStyle='#fff1c4'; ctx.beginPath(); ctx.arc(0,-28,4,0,TAU); ctx.fill(); } }
     ctx.restore(); } }
-function flower(x,y,c){ ctx.fillStyle=c; ctx.beginPath(); for(let q=0;q<5;q++){ const a=q/5*TAU-Math.PI/2; blob(ctx,x+Math.cos(a)*5,y+Math.sin(a)*5,4.2); } ctx.fill(); ctx.fillStyle='#fff6c8'; ctx.beginPath(); ctx.arc(x,y,2.8,0,TAU); ctx.fill(); }
+// look(-1~1): 꽃 얼굴이 주인공 쪽을 본다
+function flower(x,y,c,look){ const lk=(look||0)*1.5; ctx.fillStyle=c; ctx.beginPath(); for(let q=0;q<5;q++){ const a=q/5*TAU-Math.PI/2; blob(ctx,x+Math.cos(a)*5,y+Math.sin(a)*5,4.2); } ctx.fill(); ctx.fillStyle='#fff6c8'; ctx.beginPath(); ctx.arc(x+lk*0.6,y,3.8,0,TAU); ctx.fill(); if(look!=null){ ctx.fillStyle='#4a3340'; ctx.beginPath(); ctx.arc(x+lk-1.3,y-0.4,0.75,0,TAU); ctx.arc(x+lk+1.3,y-0.4,0.75,0,TAU); ctx.fill(); } }
 
 // ───────── 바위(벽): 월드 재질
 function drawRocksArt(x0,x1){ const R=AW.rock;
@@ -247,7 +260,7 @@ function drawAtmosArt(dt){ const kind=AW.mote, P=ART.parts, n=kind==='petals'?26
   ctx.restore();
   // 가장자리를 살짝 눌러 시선을 가운데로
   const vk=W+'x'+H+AW.vig; if(ARTC.vkey!==vk){ ARTC.vkey=vk; const g=ctx.createRadialGradient(W/2,H*0.55,Math.min(W,H)*0.35,W/2,H*0.55,Math.max(W,H)*0.78); g.addColorStop(0,'rgba('+AW.vig+',0)'); g.addColorStop(1,'rgba('+AW.vig+',.2)'); ARTC.vig=g; }
-  ctx.fillStyle=ARTC.vig; ctx.fillRect(0,0,W,H); }
+  if(QL.lv>1){ ctx.fillStyle=ARTC.vig; ctx.fillRect(0,0,W,H); } }   // 보통 화질에서는 glow.js의 햇빛 그림에 함께 들어 있다
 
 // ───────── 엔진에 연결
 drawBackdrop=function(k,hz){ artPrep(); drawSkyArt(k,hz); drawLayersArt(k,hz); };

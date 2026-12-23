@@ -263,7 +263,7 @@ const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,S=1;
 const VIEW_H=720;
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,2); W=window.innerWidth; H=window.innerHeight;
+  DPR=Math.min(window.devicePixelRatio||1,window.QCAP||2); W=window.innerWidth; H=window.innerHeight;
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); S=Math.min(H/VIEW_H,W/900);
   if(H>W) showNote(tr('rotate'),4000,true);
   readSA();
@@ -1628,7 +1628,7 @@ function drawHUD(dt){
   if(stage.cleared){ const t=T-stage.clearT; if(t<1.9){ const sc=t<0.18?t/0.18*1.3:t<0.35?1.3-(t-0.18)/0.17*0.3:1, a=1-clamp((t-1.5)/0.35,0,1); ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2,H*0.44); ctx.scale(sc,sc); ctx.rotate(-0.05); otext(tr('goalT'),0,0,58*u,'#f0a02a','center','#fffaf0'); ctx.restore(); } }
   // ── 연속으로 부수면 커지는 숫자
   if(hud.pop){ const p=hud.pop; p.t+=dt; const n=p.n, sc=p.t<0.1?p.t/0.1*1.35:p.t<0.25?1.35-(p.t-0.1)/0.15*0.35:1, a=1-clamp((p.t-0.8)/0.3,0,1);
-    if(a<=0) hud.pop=null; else { ctx.save(); ctx.globalAlpha=a; ctx.translate(p.x,p.y-p.t*26*u); ctx.scale(sc,sc); const cols=['#ff8a5c','#ff9f3a','#f0b400','#7fcf6a','#5ab8e8','#a27ce6'];
+    if(a<=0) hud.pop=null; else { ctx.save(); ctx.globalAlpha=a; const fs=(22+Math.min(n,10)*1.8)*u, at=textSpot(p.x,p.y-p.t*26*u,fs*3.4,fs*1.3); ctx.translate(at[0],at[1]); ctx.scale(sc,sc); const cols=['#ff8a5c','#ff9f3a','#f0b400','#7fcf6a','#5ab8e8','#a27ce6'];
       otext(tr('combo',n),0,0,(22+Math.min(n,10)*1.8)*u,cols[Math.min(n-2,cols.length-1)],'center','#fffaf0'); ctx.restore(); } }
 }
 
@@ -1729,8 +1729,12 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="power.js"></script>
 <script src="bossflow.js"></script>
 <script src="fx.js"></script>
+<script src="quality.js"></script>
+<script src="glow.js"></script>
 <script src="clash.js"></script>
 <script src="practice.js"></script>
+<script src="sound.js"></script>
+<script src="meadow.js"></script>
 <script src="core.js"></script>
 <script>
 // 스테이지의 지형, 적, 아이템과 시작 처리가 모두 등록된 뒤 바로가기 주소를 연다.

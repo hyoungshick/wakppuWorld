@@ -1555,6 +1555,403 @@
    ],
    "gain": 1,
    "lazy": true
+  },
+  "fx_crack0": {
+   "files": [
+    "fx_crack0_1.wav",
+    "fx_crack0_2.wav",
+    "fx_crack0_3.wav",
+    "fx_crack0_4.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_crack1": {
+   "files": [
+    "fx_crack1_1.wav",
+    "fx_crack1_2.wav",
+    "fx_crack1_3.wav",
+    "fx_crack1_4.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_crack2": {
+   "files": [
+    "fx_crack2_1.wav",
+    "fx_crack2_2.wav",
+    "fx_crack2_3.wav",
+    "fx_crack2_4.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_thud": {
+   "files": [
+    "fx_thud_1.wav",
+    "fx_thud_2.wav",
+    "fx_thud_3.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_tock": {
+   "files": [
+    "fx_tock_1.wav",
+    "fx_tock_2.wav",
+    "fx_tock_3.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_tick": {
+   "files": [
+    "fx_tick_1.wav",
+    "fx_tick_2.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_squish": {
+   "files": [
+    "fx_squish_1.wav",
+    "fx_squish_2.wav",
+    "fx_squish_3.wav",
+    "fx_squish_4.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_goo": {
+   "files": [
+    "fx_goo_1.wav",
+    "fx_goo_2.wav",
+    "fx_goo_3.wav",
+    "fx_goo_4.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_pop": {
+   "files": [
+    "fx_pop_1.wav",
+    "fx_pop_2.wav",
+    "fx_pop_3.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_boing": {
+   "files": [
+    "fx_boing_1.wav",
+    "fx_boing_2.wav",
+    "fx_boing_3.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_snap": {
+   "files": [
+    "fx_snap_1.wav",
+    "fx_snap_2.wav",
+    "fx_snap_3.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_creak": {
+   "files": [
+    "fx_creak_1.wav",
+    "fx_creak_2.wav",
+    "fx_creak_3.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_tinkle": {
+   "files": [
+    "fx_tinkle_1.wav",
+    "fx_tinkle_2.wav",
+    "fx_tinkle_3.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_flake": {
+   "files": [
+    "fx_flake_1.wav",
+    "fx_flake_2.wav",
+    "fx_flake_3.wav",
+    "fx_flake_4.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_ouch": {
+   "files": [
+    "fx_ouch_1.wav",
+    "fx_ouch_2.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_gone": {
+   "files": [
+    "fx_gone_1.wav",
+    "fx_gone_2.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_wood": {
+   "files": [
+    "fx_wood_1.wav",
+    "fx_wood_2.wav",
+    "fx_wood_3.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_burst": {
+   "files": [
+    "fx_burst_1.wav",
+    "fx_burst_2.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_coat": {
+   "files": [
+    "fx_coat_1.wav",
+    "fx_coat_2.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_peel": {
+   "files": [
+    "fx_peel_1.wav",
+    "fx_peel_2.wav",
+    "fx_peel_3.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_stretch": {
+   "files": [
+    "fx_stretch_1.wav",
+    "fx_stretch_2.wav",
+    "fx_stretch_3.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_rustle": {
+   "files": [
+    "fx_rustle_1.wav",
+    "fx_rustle_2.wav",
+    "fx_rustle_3.wav",
+    "fx_rustle_4.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_dash": {
+   "files": [
+    "fx_dash_1.wav",
+    "fx_dash_2.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_drip": {
+   "files": [
+    "fx_drip_1.wav",
+    "fx_drip_2.wav",
+    "fx_drip_3.wav",
+    "fx_drip_4.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_bird": {
+   "files": [
+    "fx_bird_1.wav",
+    "fx_bird_2.wav",
+    "fx_bird_3.wav",
+    "fx_bird_4.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_grass": {
+   "files": [
+    "fx_grass_1.wav",
+    "fx_grass_2.wav",
+    "fx_grass_3.wav",
+    "fx_grass_4.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_marimba": {
+   "files": [
+    "fx_marimba_1.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)",
+   "hz": 522.2
+  },
+  "fx_glock": {
+   "files": [
+    "fx_glock_1.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)",
+   "hz": 1047.8
+  },
+  "fx_kalimba": {
+   "files": [
+    "fx_kalimba_1.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)",
+   "hz": 1046.5
+  },
+  "fx_conga": {
+   "files": [
+    "fx_conga_1.wav",
+    "fx_conga_2.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_tom": {
+   "files": [
+    "fx_tom_1.wav",
+    "fx_tom_2.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_shaker": {
+   "files": [
+    "fx_shaker_1.wav",
+    "fx_shaker_2.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_gear": {
+   "files": [
+    "fx_gear_1.wav",
+    "fx_gear_2.wav",
+    "fx_gear_3.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "fx_cuckoo": {
+   "files": [
+    "fx_cuckoo_1.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)",
+   "hz": 437.8
+  },
+  "fx_frog": {
+   "files": [
+    "fx_frog_1.wav",
+    "fx_frog_2.wav",
+    "fx_frog_3.wav"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "amb_w1": {
+   "files": [
+    "amb_w1.mp3"
+   ],
+   "gain": 1,
+   "lazy": true,
+   "loopStart": 0.3,
+   "loopEnd": 20.3,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "amb_w2": {
+   "files": [
+    "amb_w2.mp3"
+   ],
+   "gain": 1,
+   "lazy": true,
+   "loopStart": 0.3,
+   "loopEnd": 20.3,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "amb_w3": {
+   "files": [
+    "amb_w3.mp3"
+   ],
+   "gain": 1,
+   "lazy": true,
+   "loopStart": 0.3,
+   "loopEnd": 20.3,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "amb_w4": {
+   "files": [
+    "amb_w4.mp3"
+   ],
+   "gain": 1,
+   "lazy": true,
+   "loopStart": 0.3,
+   "loopEnd": 20.3,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "amb_w5": {
+   "files": [
+    "amb_w5.mp3"
+   ],
+   "gain": 1,
+   "lazy": true,
+   "loopStart": 0.3,
+   "loopEnd": 20.3,
+   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
   }
  }
 }

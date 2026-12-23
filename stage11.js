@@ -67,8 +67,7 @@ step=(function(_s){ return function(dt){ _s(dt); if(!GCS.on) return; if(titleOn|
 // 비추는 동안 누르면 껍질을 깨지 않고 장면만 끝낸다
 breakOut=(function(_b){ return function(){ if(GCS.on&&GCS.t>-0.2&&GCS.t<GCS.d-0.8){ gcEnd(); return; } return _b.apply(this,arguments); }; })(breakOut);
 // 큰 초는 그 자리 그대로(아주 멀리 있으니 커지지 않는다). 안개가 걷히고 후광이 밝아질 뿐이다
-drawGreatCandle=(function(_d){ return function(k,hz){ GCB=GCS.b; const s=(0.42+0.13*((LV&&LV.world)||1))*Math.min(1.2,Math.max(0.6,S*1.5)), tx=W*0.9-cam.x*0.012*k, by=hz+30*s;
-  GCS.p=GCS.b>0.001?{x:tx,y:by,s}:null; return _d(k,hz); }; })(drawGreatCandle);
+drawGreatCandle=(function(_d){ return function(k,hz){ GCB=GCS.b; GCS.p=GCS.b>0.001?gcPos(hz):null; return _d(k,hz); }; })(drawGreatCandle);
 drawMechScreen=(function(_d){ return function(){ _d.apply(this,arguments); const b=GCS.b, P=GCS.p; if(!GCS.on||b<=0.001||!P||titleOn) return;
   const cx=P.x, cy=P.y-170*P.s, R=Math.max(W,H)*0.5;
   ctx.save(); ctx.setTransform(DPR,0,0,DPR,0,0);

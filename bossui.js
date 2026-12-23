@@ -22,6 +22,7 @@ Object.assign(I18N.en,{b2Arms:'When a fist sticks in the ground, hit that fist!'
 drawBossHUD=(function(_h){ return function(u,Tp){ _h(u,Tp); const B=MECH.boss; if(!B||!B.hint||B.dead||stage.cleared) return; const k=B.hint(); if(!k) return; const txt=tr(k), go=k==='b2Hit'||k==='b2Core';
   ctx.save(); ctx.font='800 '+(13*u|0)+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; const w=ctx.measureText(txt).width+28*u, h=26*u, x=W/2-w/2; let y=Tp+44*u;
   try{ if(capEl&&+getComputedStyle(capEl).opacity>0.05){ const rc=capEl.getBoundingClientRect(); if(rc.height>0&&rc.bottom+6>y) y=rc.bottom+6; } }catch(_){ }   /* 이야기 자막이 떠 있으면 그 아래에 */
+  TXR.hint={x:x-4,y:y-4,w:w+8,h:h+8};
   ctx.fillStyle=go?'rgba(255,214,90,.95)':'rgba(255,252,246,.92)'; ctx.strokeStyle=go?'#c98a1c':'rgba(122,90,58,.35)'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(x,y,w,h,h/2); ctx.fill(); ctx.stroke();
   ctx.fillStyle=go?'#6a3a08':'#7a5a3a'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,W/2,y+h/2+1); ctx.restore(); }; })(drawBossHUD);
 
@@ -33,6 +34,6 @@ function bossWhy(p,b,h,verdict){ if(!LV||!LV.boss||T-WHY.t<0.7) return; let st=v
   if(st==='ok'||st==='hurt') return; WHY.t=T; WHY.list.push({x:b.x-h.nx*b.r,y:b.y-h.ny*b.r-30,t:0,k:st==='high'?'whyLow':st==='weak'?'whyHard':'whyWait'}); if(WHY.list.length>3) WHY.list.shift(); }
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); for(let i=WHY.list.length-1;i>=0;i--){ const w=WHY.list[i]; w.t+=1/60; if(w.t>1.3){ WHY.list.splice(i,1); continue; }
     const a=Math.min(1,(1.3-w.t)*3), y=w.y-w.t*40; ctx.save(); ctx.globalAlpha=a; ctx.font='800 26px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    const txt=tr(w.k), tw=ctx.measureText(txt).width+26; ctx.fillStyle=w.k==='whyHard'?'rgba(255,236,170,.95)':'rgba(255,255,255,.95)'; ctx.strokeStyle='rgba(120,90,60,.5)'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(w.x-tw/2,y-20,tw,40,20); ctx.fill(); ctx.stroke();
+    const txt=tr(w.k), tw=ctx.measureText(txt).width+26, at=textSpotW(w.x,y,tw,44); ctx.translate(at[0]-w.x,at[1]-y); ctx.fillStyle=w.k==='whyHard'?'rgba(255,236,170,.95)':'rgba(255,255,255,.95)'; ctx.strokeStyle='rgba(120,90,60,.5)'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(w.x-tw/2,y-20,tw,40,20); ctx.fill(); ctx.stroke();
     ctx.fillStyle='#6a4a2a'; ctx.fillText(txt,w.x,y+1); ctx.restore(); } }; })(drawMechFront);
 startLevel=(function(_s){ return function(){ WHY.list.length=0; WHY.t=-9; return _s.apply(this,arguments); }; })(startLevel);

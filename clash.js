@@ -40,7 +40,7 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d.apply(this,arguments); i
   // 3. 다친 이유
   for(let i=ATK.pops.length-1;i>=0;i--){ const p=ATK.pops[i]; p.t+=1/60; if(p.t>1.2){ ATK.pops.splice(i,1); continue; }
     const a=Math.min(1,(1.2-p.t)*3), y=p.y-p.t*46; ctx.save(); ctx.globalAlpha=a; ctx.font='900 24px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    const txt=tr(p.k), tw=ctx.measureText(txt).width+24; ctx.fillStyle='rgba(255,236,236,.95)'; ctx.strokeStyle='rgba(200,80,80,.6)'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(p.x-tw/2,y-18,tw,36,18); ctx.fill(); ctx.stroke();
+    const txt=tr(p.k), tw=ctx.measureText(txt).width+24, at=textSpotW(p.x,y,tw,40); ctx.translate(at[0]-p.x,at[1]-y); ctx.fillStyle='rgba(255,236,236,.95)'; ctx.strokeStyle='rgba(200,80,80,.6)'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(p.x-tw/2,y-18,tw,36,18); ctx.fill(); ctx.stroke();
     ctx.fillStyle='#b04040'; ctx.fillText(txt,p.x,y+1); ctx.restore(); } }; })(drawMechFront);
 hurtShell=(function(_h){ return function(nx,ix,iy){ const c0=ball.cracks, s0=state, inv=ball.inv; const r=_h.apply(this,arguments);
   if(inv<=0&&(ball.cracks>c0||state!==s0)&&T-ATK.last>0.6){
