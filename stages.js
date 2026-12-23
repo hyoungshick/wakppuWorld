@@ -52,7 +52,7 @@ const SCENES={
     for(const [a,L,ups] of P){ const by=gY(a-30); ups.forEach((u,i)=>orb(a+L*(i+1)/(ups.length+1),u,30,{float:true,y:by-u-12})); GA(a,a+L,3,220,60,by); }
     spring(x+1590); spring(x+2290); spiky(x+3080,{range:30}); orb(x+2770,330,30,{loot:2,float:true,y:gY(x+2600)-340}); }},
   // 구르는 언덕: 오르막 위에서 구슬이 굴러 내려오고 굴렁쇠가 기다린다
-  rollerhill:{tb:t=>{ t.flat(250).up(1500,230).flat(400).down(700,120); }, fill:(x,w)=>{ spring(x+120); chute(x+1700,1.5,8,90);
+  rollerhill:{tb:t=>{ t.flat(250).up(1500,230).flat(400).down(700,120); }, fill:(x,w)=>{ spring(x+120); chute(x+1700,2.8,5,90);
     roller(x+800); roller(x+1250); spiky(x+1900,{range:60}); orb(x+1100,260,30,{friend:1}); GL(x+300,x+2600,11,44); }},
   // 통통 골짜기: 골짜기 사이 땅이 통통 바닥. 튀어 오르는 박자를 맞춰 건넌다
   bouncepits:{tb:t=>{ t.flat(420); t.pit(240); t.flat(380); t.pit(300); t.flat(380); t.pit(360); t.flat(460); }, fill:(x,w)=>{ spring(x+120);

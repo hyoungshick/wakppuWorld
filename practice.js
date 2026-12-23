@@ -5,6 +5,7 @@
 //  나. 뛰어오르기: 앞쪽 땅을 눌렀다 떼면 튀어 오른다. 낮은 턱, 조금 더 높은 턱
 //  다. 부수기: 내리막에서 붙은 속도로 왁스 줄을 들이받는다. 깰수록 몸이 커진다
 //  라. 쏘아 부수기: 높이 뜬 왁스는 튀어 올라 들이받는다
+//  라-2. 박자: 고리에 맞춰 떼면 ♪ 게이지가 차고, 가득 차면 피버
 //  마. 두 번째 왁스 샘: 금 간 껍질이 낫고, 쓰러지면 여기서 다시 시작한다
 //  바. 왁스 병정과 피해: 내리막에서 몸이 금빛으로 반짝이는 것(공격 상태, clash.js)을 보여 주고, 반짝일 때 부딪히면 이기고 아니면 다친다는 것을 배운다.
 //     병정 머리 위 표시(초록 별: 깨진다, 빨간 느낌표: 다친다)도 함께. 금과 껍질 깨짐은 그때그때 설명한다
@@ -13,12 +14,12 @@
 // 배울 것 하나마다 자리를 따로 둔다: 안내가 나오고, 그것만 해 보고, 잠깐 쉬어 가는 평지(반짝이만 이어진다)를 지나 다음 것으로.
 // 쉬는 평지는 600~900 정도. 앞 것을 해 보는 동안 다음 것이 화면에 같이 보이지 않게 한다.
 const CPS_PRAC=[[0,560],[1400,560],[1600,566],[2800,570],[4900,576],
-  [5500,580],[5700,600],[6300,770],[6450,786],[7700,792],[8300,796],[10300,806],
-  [10600,810],[10800,830],[11400,960],[11550,968],[12700,972],[13300,990],[14400,1000]];
-const PRAC={exit:13900, sp:[1750,9950], skip:null};
-LEVELS.tut={name:{en:'Practice Path',ko:'연습 마당'},world:1,len:14400,cps:CPS_PRAC,start:300,respawn:true,burst:false,
+  [5500,580],[5700,600],[6300,770],[6450,786],[7700,792],[8300,796],[10300,802],[12100,806],
+  [12400,810],[12600,830],[13200,960],[13350,968],[14500,972],[15100,990],[16200,1000]];
+const PRAC={exit:15700, sp:[1750,11750], beat:[9500,11300], skip:null};
+LEVELS.tut={name:{en:'Practice Path',ko:'연습 마당'},world:1,len:16200,cps:CPS_PRAC,start:300,respawn:true,burst:false,
   lift:[2900,4900],tap:null,exit:PRAC.exit,
-  marks:[[330,'roll'],[1450,'shell'],[2900,'jump'],[5450,'smash'],[8150,'launch'],[9700,'spring'],[10500,'glow'],[11450,'soldier'],[13550,'done']],
+  marks:[[330,'roll'],[1450,'shell'],[2900,'jump'],[5450,'smash'],[8150,'launch'],[9500,'beat'],[11500,'spring'],[12300,'glow'],[13250,'soldier'],[15350,'done']],
   build(){
     // 가. 굴리기: 넓은 평지에 반짝이 길
     GA(480,1300,5,40,0);
@@ -36,15 +37,17 @@ LEVELS.tut={name:{en:'Practice Path',ko:'연습 마당'},world:1,len:14400,cps:C
     GA(7900,8100,2,46,10);
     // 라. 쏘아 부수기: 높이 뜬 왁스 둘. 굴러서는 닿지 않는다
     orb(8700,170,30,{loot:1}); orb(9050,210,30);
+    // 라-2. 박자와 음악 게이지: 넓은 평지에 뜬 왁스 셋. 고리가 몸에 닿는 순간 떼면 게이지가 차고, 가득 차면 피버(beat.js가 고리와 화살표를 그린다)
+    GA(9350,9700,3,46,10); orb(10050,150,30); orb(10450,170,30); orb(10850,190,30,{loot:1});
     // 마. 두 번째 왁스 샘
     springs.push({x:PRAC.sp[1]});
     // 바. 반짝임과 왁스 병정: 내리막에서 금빛으로 반짝인 채 평지의 병정에게
-    GA(10850,11350,5,46,10);
-    soldier(11900,{range:20});
+    GA(12650,13150,5,46,10);
+    soldier(13700,{range:20});
     // 사. 마무리: 왁스 덩이 사이의 병정 하나
-    GA(12300,12700,4,46,10);
-    block(12950,52,62); soldier(13250,{range:24}); block(13500,52,62);
-    GA(13600,13850,3,46,10);
+    GA(14100,14500,4,46,10);
+    block(14750,52,62); soldier(15050,{range:24}); block(15300,52,62);
+    GA(15400,15650,3,46,10);
   }};
 // 자막: 다른 판처럼 [영어, 한국어]. 문장을 고치면 narration/lines.json을 다시 만들고 녹음을 새로 받는다
 STORY_GAME.tut={
@@ -53,6 +56,8 @@ STORY_GAME.tut={
   jump:['A ledge! Press the ground in front, then let go. Hold longer to fly higher!','턱이 있어! 앞쪽 땅을 꾹 눌렀다가 떼 봐. 오래 누를수록 높이 떠!'],
   smash:['Ram the wax fast and it breaks! Wax blocks never hurt you.','왁스에 빠르게 부딪히면 깨져! 왁스 덩어리는 부딪혀도 아프지 않아.'],
   launch:['Wax up high? Launch yourself and crash into it!','높이 떠 있는 왁스는 튀어 올라서 들이받아!'],
+  beat:['Hear the beat? Hold, and let go when the ring touches you. The ♪ gauge fills up!','음악에 맞춰 볼까? 꾹 누르고 있다가 고리가 몸에 닿을 때 떼 봐. 왼쪽 위 ♪ 게이지가 차올라!'],
+  fever:['The gauge is full. Fever time! Even hard wax breaks in one hit.','게이지가 가득 찼어. 피버 타임! 단단한 왁스도 한 번에 깨져!'],
   spring:['Another spring! It mends cracks, and you start again here if you fall.','또 샘이야! 금 간 껍질을 고쳐 주고, 쓰러지면 여기서 다시 시작해.'],
   glow:['Roll fast and you glow gold! Glowing means you are strong enough to attack.','빠르게 구르면 몸이 금빛으로 반짝여! 반짝일 때가 공격할 수 있는 때야.'],
   soldier:['A wax soldier! Glowing, you smash it. Not glowing, it cracks your shell. Check the mark above it!','왁스 병정이야! 반짝일 때 부딪히면 이기고, 반짝이지 않을 때 부딪히면 내가 다쳐. 머리 위 표시를 봐!'],

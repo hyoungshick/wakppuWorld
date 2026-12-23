@@ -134,3 +134,5 @@ function drawPitDepth(P){ const M=MAT[matW()], y=P.low+4, w=P.b-P.a; const g=ctx
   for(let i=0;i<5;i++){ const ph=(T*0.16+i/5)%1; glowAt(P.a+w*((i*0.37+0.15)%1)+Math.sin(T+i)*9,y+400-ph*330,9,9,M.mist,Math.sin(ph*Math.PI)*0.9); } ctx.restore(); }
 drawMechBack=(function(_d){ return function(x0,x1){ _d.apply(this,arguments);   // 발판과 다리는 구덩이의 어둠 위에 그린다
   for(const k of PLATS) if(k.x+k.w>x0-80&&k.x<x1+80) drawPlat(k); for(const k of PLANKS) if(k.x+k.w>x0&&k.x<x1) drawPlank(k); }; })(drawMechBack);
+// 허공에 뜬 선반(숨은 자리)은 줄에 매달려 있다
+drawMechBack=(function(_d){ return function(x0,x1){ _d.apply(this,arguments); for(const k of rocks) if(k.nook&&k.w>k.h&&k.x+k.w>x0&&k.x<x1){ const sw=Math.sin(T*1.1+k.x*0.01)*4; fadeRope(k.x+26,k.y+2,320,sw); fadeRope(k.x+k.w-26,k.y+2,320,sw); } }; })(drawMechBack);

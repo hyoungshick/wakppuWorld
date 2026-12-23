@@ -17,7 +17,7 @@ function victoryConfirmed(){ return stage.cleared||!!stage.bossWin; }
 function damageImmune(body){ return victoryConfirmed()||body.inv>0||!!ITEM.act.star; }
 const FOE_DMG={spiky:2,stomper:2,ghost:2,bomber:2,guard:1,grunt:1,hopper:1,snail:1,roller:1,flyer:1,cannon:1,thrower:1};
 // 피해 처리 순서: 1 무적이면 끝 → 2 비눗방울 코팅이면 통째로 막고 끝 → 3 깨질 때 등불 수선 → 4 세기만큼 금 → 5 소리와 진동(원래 처리)
-hurtShell=(function(_h){ return function(nx,ix,iy){ const d=HITREST||((LV&&LV.boss&&DMG<2)?2:DMG); HITREST=0; DMG=1;   /* 보스의 공격은 모두 두 칸 */ const b=ball;
+hurtShell=(function(_h){ return function(nx,ix,iy){ let d=HITREST||((LV&&LV.boss&&DMG<2)?2:DMG); HITREST=0; DMG=1; if(state==='shell'&&ball.cracks===0&&d>shellMax()-1) d=shellMax()-1;   /* 금이 없는 껍질은 한 번에 깨지지 않는다 */   /* 보스의 공격은 모두 두 칸 */ const b=ball;
   if(damageImmune(b)) return;
   if(b.shield) return _h(nx,ix,iy);
   if(state==='shell'&&b.cracks+d>=shellMax()&&typeof lanternMend==='function'&&lanternMend('hit')){

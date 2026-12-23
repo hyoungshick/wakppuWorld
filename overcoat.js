@@ -7,13 +7,13 @@
 // 보스와 싸울 때는 heal과 regrow가 BOSS_SLOW배로 더디다(버티기만 해서는 이기지 못한다)
 // stat  고르는 화면의 막대: 튼튼함, 빠르기, 힘, 점프(1~5)
 'use strict';
-const BOSS_SLOW=2;
+const BOSS_SLOW=2, COMBO_MEND=10;
 const GUARD={
-  wakppu: {over:1,hp:3,heal:8,  spd:1,   stat:[3,3,2,3]},
-  sparkle:{over:1,hp:2,dodge:0.55,spd:1.3,pull:240,stat:[1,5,2,4]},
-  torr:   {over:2,hp:5,          spd:1,   stat:[5,2,5,1]},
-  chewy:  {over:1,hp:4,pit:true, spd:1,   stat:[4,3,2,5]},
-  rainbow:{over:1,hp:3,regrow:6, spd:1,   stat:[3,3,3,3]} };
+  wakppu: {over:1,hp:2,heal:10,  spd:1,   stat:[3,3,2,3]},
+  sparkle:{over:0,hp:2,dodge:0.55,spd:1.3,pull:240,stat:[1,5,2,4]},
+  torr:   {over:2,hp:3,          spd:1,   stat:[5,2,5,1]},
+  chewy:  {over:1,hp:3,pit:true, spd:1,   stat:[4,3,2,5]},
+  rainbow:{over:1,hp:2,regrow:9, spd:1,   stat:[3,3,3,3]} };
 function guardOf(id){ return GUARD[id||COMPID]||GUARD.wakppu; }
 function shellMax(){ return LV&&LV.id==='tut'?3:guardOf().hp; }   // 연습길은 '금이 세 번 가면 깨진다'고 가르친다
 Object.assign(I18N.ko,{overHit:'겉왁스가 막아 줬어!',stTough:'튼튼',stFast:'빠르기',stPow:'힘',stJump:'점프',pitPop:'쫀득! 다시 튀어 올라!',healed:'금이 아물었어!',comboMend:'신난다! 껍질이 단단해졌어!'});
@@ -49,8 +49,8 @@ hurtShell=(function(_h){ return function(nx,ix,iy){ const b=ball; if(!overN()||s
 hurtShell=(function(_h){ return function(nx){ const b=ball, k0=b.cracks+overN()*-1, s0=state, r=_h.apply(this,arguments); if(LV&&LV.boss&&(b.cracks-overN()!==k0||state!==s0)){ shake=Math.max(shake,16); stop(0.09); vib([30,20,50]); bursts.push({x:b.x,y:b.y,t:0,r:b.r*3,ring:true}); if(state==='shell'){ b.vx=nx*460; b.vy=-470; } if(AC) tone(AC.currentTime,0.28,'sine',150,46,0.28); } return r; }; })(hurtShell);
 // 도중에 친구가 바뀌면 새 친구의 껍질 두께에 맞춘다. 바뀌는 순간 깨지지는 않는다
 setComp=(function(_s){ return function(){ const r=_s.apply(this,arguments), b=ball, m=shellMax()-1; if(b.cracks>m){ b.cracks=m; b.crk=b.crk.slice(-m); } if(overN()) b.over=guardOf().over; return r; }; })(setComp);
-// 신나게 이어 깨면 껍질도 나아진다: 여섯 번 이을 때마다 한 칸
-shatter=(function(_s){ return function(){ const c0=combo, r=_s.apply(this,arguments); if(combo>c0&&combo>=6&&combo%6===0&&mendStep()) hintOnce('comboMend',tr('comboMend')); return r; }; })(shatter);
+// 신나게 이어 깨면 껍질도 나아진다: COMBO_MEND번 이을 때마다 한 칸
+shatter=(function(_s){ return function(){ const c0=combo, r=_s.apply(this,arguments); if(combo>c0&&combo>=COMBO_MEND&&combo%COMBO_MEND===0&&mendStep()) hintOnce('comboMend',tr('comboMend')); return r; }; })(shatter);
 // 반짝이: 이중 점프 순간에는 다치지 않는다
 sparkleDash=(function(_d){ return function(){ const r=_d.apply(this,arguments); if(r) ball.inv=Math.max(ball.inv,guardOf().dodge||0); return r; }; })(sparkleDash);
 // 쫀득이: 구덩이에 빠져도 구덩이마다 한 번은 바닥을 차고 튀어나온다

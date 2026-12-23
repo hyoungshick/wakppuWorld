@@ -40,9 +40,9 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     const hits=id=>{ set(id); MEND.used=true; ball.over=guardOf().over; let n=0; while(state==='shell'&&n<20){ ball.inv=0; DMG=1; hurtShell(1); n++; } return n; };
     const H=Object.fromEntries(COMP_ORDER.map(id=>[id,hits(id)])); if(!(H.sparkle<H.wakppu&&H.wakppu<H.chewy&&H.chewy<H.torr)) out.push('shell order '+JSON.stringify(H));
     { const bossHits=id=>{ loadLevel('b3'); setComp(id); toShell(1000,3); tick(5); MEND.used=true; ball.over=guardOf().over; let n=0; while(state==='shell'&&n<20){ ball.inv=0; DMG=1; hurtShell(1); n++; } return n; };
-      for(const id of COMP_ORDER){ const n=bossHits(id), want=1+Math.ceil(Math.max(0,guardOf(id).hp+guardOf(id).over-2)/2); if(n!==want||n>=H[id]) out.push('boss blows on '+id+' '+n+' want '+want); } }
-    set('wakppu'); toShell(1700,3); ball.vx=0; tick(20); ball.cracks=2; ball.crk=[mkCrack(0),mkCrack(1)]; hud.hurtT=T; tick(120*9); if(ball.cracks!==1) out.push('Wakppu crack did not heal '+ball.cracks);
-    set('rainbow'); ball.over=0; ball.cracks=1; hud.hurtT=T; ball.x=1500; tick(120*7); if(!ball.over) out.push('Rainbow outer wax did not grow back');
+      for(const id of COMP_ORDER){ const n=bossHits(id), want=(()=>{ let {over:o,hp}=guardOf(id), c=0, k=0; while(c<hp){ const t=Math.min(2,o); o-=t; let r=2-t; if(!c) r=Math.min(r,hp-1); c+=r; k++; } return k; })(); if(n!==want||n>H[id]) out.push('boss blows on '+id+' '+n+' want '+want); } }
+    set('wakppu'); toShell(1700,3); ball.vx=0; tick(20); ball.cracks=1; ball.crk=[mkCrack(0)]; hud.hurtT=T; tick(120*(GUARD.wakppu.heal+1)); if(ball.cracks!==0) out.push('Wakppu crack did not heal '+ball.cracks);
+    set('rainbow'); ball.over=0; ball.cracks=1; hud.hurtT=T; ball.x=1500; tick(120*(GUARD.rainbow.regrow+1)); if(!ball.over) out.push('Rainbow outer wax did not grow back');
     set('sparkle'); ball.y-=300; ball.on=false; ball.gT=0.4; ball.inv=0; sparkleDash(ball.x+100); if(!(ball.inv>0.4)) out.push('Sparkle not safe while jumping');
     g.startLevel('s33'); setComp('chewy'); const p=PITS[1]; toShell(p.a-200,3); ball.x=(p.a+p.b)/2; ball.y=p.top+500; ball.on=false; fallPit(); if(state!=='shell') out.push('Chewy did not bounce out'); let ok=false; for(let i=0;i<200;i++){ g.step(STEP); if(ball.on&&ball.x>p.b-20&&ball.y<p.top+60) { ok=true; break; } } if(!ok) out.push('Chewy bounce did not reach the far side '+Math.round(ball.x-p.b)+' '+state);
     return out; });
@@ -689,16 +689,16 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     const bad=[], g=__g;
     const setup=id=>{ g.startLevel('s12'); setComp(id); toShell(2000,1); ball.inv=0; };
     setup('wakppu');
-    ball.cracks=2; giveItem(ball.x,ball.y,'shield'); hurtShell(1);
-    if(ball.shield||MEND.used||ball.cracks!==2) bad.push('shield must absorb damage before lantern mend');
-    for(const damage of [2,3]){
-      setup('wakppu'); ball.cracks=shellMax()-damage; DMG=damage; hurtShell(1);
+    ball.cracks=1; giveItem(ball.x,ball.y,'shield'); hurtShell(1);
+    if(ball.shield||MEND.used||ball.cracks!==1) bad.push('shield must absorb damage before lantern mend');
+    for(const damage of [1,2]){
+      setup('wakppu'); ball.cracks=shellMax()-1; DMG=damage; hurtShell(1);
       if(state!=='shell'||ball.cracks||!MEND.used||DMG!==1) bad.push('lantern missed lethal hit of '+damage);
-      ball.inv=0; DMG=shellMax(); hurtShell(1);
+      for(let i=0;i<2;i++){ ball.inv=0; DMG=shellMax(); hurtShell(1); }   // 금이 없는 껍질은 한 번에 깨지지 않으므로 두 번
       if(state!=='flesh') bad.push('lantern prevented a second break');
     }
     setup('wakppu'); DMG=2; hurtShell(1);
-    if(ball.cracks!==2||MEND.used) bad.push('nonlethal hit spent lantern');
+    if(ball.cracks!==shellMax()-1||MEND.used) bad.push('nonlethal hit spent lantern');
     const air=id=>{
       setup(id); Object.assign(ball,{y:gY(ball.x)-480,vy:350,gT:0.5,on:false});
       g.hold(ball.x+100); pressStart(); g.step(STEP);
@@ -740,6 +740,11 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...powerEdges);
+  // 24-2. marbles never hold the player back; the beat gauge fills on the beat, starts fever when full and empties after it; the practice path teaches it
+  const beatMarb=await pg.evaluate(()=>{ const out=[], g=__g, bn=beatNow; beatNow=()=>T/BEAT; g.startLevel('s31'); setComp('torr'); toShell(3000,8); for(let i=0;i<60;i++) step(STEP); ball.on=true; ball.vx=400; const v0=ball.vx; for(let i=0;i<40;i++){ MECH.marbles.length=0; marbleMeet({x:ball.x+ball.r+8,y:ball.y,vx:-500,vy:0,r:12},ball); } if(v0-ball.vx>MARB.back+1) out.push('marbles pushed back '+Math.round(v0-ball.vx));
+    g.startLevel('tut'); if(!LV.marks.some(m=>m[1]==='beat')||!LV.story.beat) out.push('practice path lost the beat lesson'); toShell(PRAC.beat[0]+50,5); let on=false; for(let n=0;n<9&&!on;n++){ let k=0; while(!ball.on&&k++<600) step(STEP); ball.x=PRAC.beat[0]+50; ball.vx=0; g.hold(ball.x+60); for(let i=0;i<60;i++) step(STEP); k=0; while(Math.abs(beatErr())>0.06&&k++<300) step(STEP); g.up(); step(STEP); on=FV.on; for(let i=0;i<40;i++) step(STEP); } if(!on) out.push('full gauge did not start fever');
+    for(let i=0;i<120*8;i++) step(STEP); if(FV.on||fever>0.05) out.push('gauge did not empty after fever '+fever); beatNow=bn; return out; });
+  R.fail.push(...beatMarb);
   // 25. Only Torr can open a vault. Area damage must still work on regular hard wax.
   const vault=await pg.evaluate(()=>{
     const bad=[], g=__g;
@@ -1033,7 +1038,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   // Invulnerable contacts must not count as hits or reapply the boss jump impulse.
   const damageLog=await pg.evaluate(()=>{
     const bad=[];
-    startLevel('b2'); setComp('wakppu');
+    startLevel('b2'); setComp('torr');
     const B=MECH.boss,o=B.o;
     for(const a of B.arms) a.alive=false;
     B.ph='hop'; B.vy=80; o.y=gY(o.x)-420;
@@ -1049,7 +1054,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     startLevel('s12');
     const row=plogLoad().at(-1);
     if(row?.id!=='b2'||row.hurts!==1) bad.push('wrong saved boss damage');
-    setComp('wakppu'); toShell(800,2); ball.inv=0;
+    setComp('torr'); toShell(800,2); ball.inv=0;
     boom(ball.x,ball.y,100); boom(ball.x,ball.y,100);
     if(ball.cracks!==2||BPLOG.hurtsAll!==1) bad.push('overlapping explosions counted twice');
     startLevel('s12'); ball.inv=0;
