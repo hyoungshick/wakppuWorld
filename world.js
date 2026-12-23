@@ -195,7 +195,7 @@ function stepScales(dt){ for(const s of MECH.scales){ // 껍질이 벗겨진 속
     // 막힘 방지: 쓰러져 작아진 뒤에는 앞의 왁스 조각을 이미 다 먹어 무게를 채울 길이 없을 수 있다. 가벼워도 저울 위에서 7초를 버티면 저울이 내려간다
     if(on&&!heavy&&!s.open){ s.stay=(s.stay||0)+dt; if(s.stay>2.5&&typeof hintOnce==='function') hintOnce('scaleWait',tr('scaleWait')); if(s.stay>=7){ s.need=sz; } }
     if(heavy&&!s.open){ s.hold+=dt; if(s.hold>=0){ s.open=true; story('scale'); sndThud(1); sndCreak(); shake=Math.max(shake,10); vib([30,40,50]); sparkle(s.x,s.pan.y,14); } } else if(!heavy) s.hold=0;
-    const gt=s.open?s.gy0-620:s.gy0; s.gate.y+=(gt-s.gate.y)*Math.min(1,dt*3); } }
+    stepLink(s,on,sz,dt); } }   // 문이 언제 어떻게 올라가는지는 link.js: 눌린 힘이 뿌리를 타고 문에 닿은 다음이다
 
 // ───────── 구슬: 비탈을 구르고, 눌러 만든 구덩이로 모이며, 빠르게 부딪치면 왁스를 부순다
 function chute(x,every,n,spread){ MECH.chutes.push({x,every:every||3,n:n||6,spread:spread||60,next:0}); }
@@ -285,7 +285,7 @@ function drawMechBack(x0,x1){
 // ───────── 그리기: 땅 위, 왁스와 같은 층
 function drawMechFront(x0,x1){
   for(const z of MECH.zones){ if(z.x1<x0||z.x0>x1) continue; const a=Math.max(z.x0,x0), b=Math.min(z.x1,x1);
-    if(z.type==='slow'){ ctx.fillStyle='rgba(176,120,214,.55)'; ctx.beginPath(); ctx.moveTo(a,gY(a)+2); for(let x=a;x<=b;x+=16) ctx.lineTo(x,gY(x)-5-2*Math.sin(x*0.05+T*3)); for(let x=b;x>=a;x-=16) ctx.lineTo(x,gY(x)+6); ctx.closePath(); ctx.fill();
+    if(z.type==='slow'){ ctx.fillStyle='rgba(176,120,214,.72)'; ctx.beginPath(); ctx.moveTo(a,gY(a)+2); for(let x=a;x<=b;x+=10) ctx.lineTo(x,gY(x)-5-2*Math.sin(x*0.05+T*3)-gooAt(z,'T',x-z.x0)); for(let x=b;x>=a;x-=16) ctx.lineTo(x,gY(x)+6); ctx.closePath(); ctx.fill();
       ctx.fillStyle='rgba(255,255,255,.55)'; for(let x=Math.ceil(a/90)*90;x<b;x+=90){ ctx.beginPath(); ctx.ellipse(x+Math.sin(T+x)*6,gY(x)-5,9,2.5,0,0,TAU); ctx.fill(); } }
     else if(z.type==='bouncy'){ ctx.strokeStyle='rgba(246,140,180,.9)'; ctx.lineWidth=7; ctx.lineCap='round'; ctx.beginPath(); for(let x=a;x<=b;x+=12) ctx.lineTo(x,gY(x)+2+Math.sin(x*0.08-T*6)*1.5); ctx.stroke(); ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=2; ctx.beginPath(); for(let x=a;x<=b;x+=12) ctx.lineTo(x,gY(x)-1); ctx.stroke(); }
     else if(z.type==='ice'){ for(let x=Math.ceil(a/34)*34;x<b;x+=34){ const y=gY(x)+4, c=['#9ec4f2','#c4dcf9','#7fa6dc','#e7f1ff'][((x/34)|0)%4]; ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x,y,8,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(x-2.5,y-2.5,2.5,0,TAU); ctx.fill(); } }
@@ -293,7 +293,7 @@ function drawMechFront(x0,x1){
       ctx.fillStyle='rgba(255,255,255,'+(0.9*(1-w))+')'; for(let x=Math.ceil(a/60)*60;x<b;x+=60){ const y=gY(x)-2; ctx.beginPath(); ctx.moveTo(x,y-9); ctx.lineTo(x+3,y); ctx.lineTo(x,y+4); ctx.lineTo(x-3,y); ctx.closePath(); ctx.fill(); } } }
   // 생김새는 scenery.js가 월드 재질에 맞춰 그린다
   for(const k of MECH.sticky) if(k.x+k.w>x0-40&&k.x<x1+40) drawStickyWall(k);
-  for(const s of MECH.scales) if(s.x>x0-300&&s.gate.x<x1+900) drawScaleGate(s);
+  for(const s of MECH.scales) if(s.gate.x>x0-300&&s.x<x1+300) drawScaleGate(s);
   for(const L of MECH.launchers) if(L.x>x0-200&&L.x<x1+200) drawLauncherAt(L);
   for(const c of MECH.candles){ if(c.x<x0-200||c.x>x1+200) continue; const y=gY(c.x); drawStub(c.x,y,c.lit,c.big); }
   for(const k of MECH.keys) if(k.rock.x+k.rock.w>x0&&k.rock.x<x1) drawKeycapAt(k);

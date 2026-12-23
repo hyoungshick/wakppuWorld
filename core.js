@@ -31,7 +31,7 @@ wrapGlobal('openMap',f=>function(){ RUNQ.q.length=0; return f.apply(this,argumen
 // 판마다 새로 시작해야 하는 상태: 게임이 처음 실렸을 때의 값을 떠 두었다가 판을 시작할 때마다 그대로 되돌린다.
 // 새 기능이 판 단위 상태를 만들면 이 목록에 이름만 더하면 된다(tools/qa/sim/freshstate.js가 빠진 것을 찾아 준다).
 const RUN_STATE=['ball','stage','DEATH','SEAL','ML','POL','STUCK','FALLFX','JB','CLT','DANGER','BSG','MORPH'];
-const RUN_SCALARS={rustleT:-9,tockT:-9,landT:-9,healT:-9,relT:-9,combo:0,comboT:0,fever:0,feverT:-9,beatStreak:0,hitstop:0,shake:0,slowT:0};
+const RUN_SCALARS={BOSS_HIT:-9,rustleT:-9,tockT:-9,landT:-9,healT:-9,relT:-9,combo:0,comboT:0,fever:0,feverT:-9,beatStreak:0,hitstop:0,shake:0,slowT:0};
 const RUN_PRISTINE={};
 // DOM와 오디오처럼 값 복사만으로 되돌릴 수 없는 판 연출은 여기서 정리한다.
 // 판을 떠나거나 다시 시작할 때 같은 정리 규칙을 적용한다.

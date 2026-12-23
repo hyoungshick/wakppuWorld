@@ -39,6 +39,8 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   const guard=await pg.evaluate(()=>{ const out=[], g=__g, tick=n=>{ for(let i=0;i<n;i++) g.step(STEP); }, set=id=>{ g.startLevel('s12'); setComp(id); toShell(1000,3); ball.vx=0; tick(30); FOES.length=0; for(const o of waxes) if(o.type==='soldier') o.alive=false; };
     const hits=id=>{ set(id); MEND.used=true; ball.over=guardOf().over; let n=0; while(state==='shell'&&n<20){ ball.inv=0; DMG=1; hurtShell(1); n++; } return n; };
     const H=Object.fromEntries(COMP_ORDER.map(id=>[id,hits(id)])); if(!(H.sparkle<H.wakppu&&H.wakppu<H.chewy&&H.chewy<H.torr)) out.push('shell order '+JSON.stringify(H));
+    { const bossHits=id=>{ loadLevel('b3'); setComp(id); toShell(1000,3); tick(5); MEND.used=true; ball.over=guardOf().over; let n=0; while(state==='shell'&&n<20){ ball.inv=0; DMG=1; hurtShell(1); n++; } return n; };
+      for(const id of COMP_ORDER){ const n=bossHits(id), want=1+Math.ceil(Math.max(0,guardOf(id).hp+guardOf(id).over-2)/2); if(n!==want||n>=H[id]) out.push('boss blows on '+id+' '+n+' want '+want); } }
     set('wakppu'); toShell(1700,3); ball.vx=0; tick(20); ball.cracks=2; ball.crk=[mkCrack(0),mkCrack(1)]; hud.hurtT=T; tick(120*9); if(ball.cracks!==1) out.push('Wakppu crack did not heal '+ball.cracks);
     set('rainbow'); ball.over=0; ball.cracks=1; hud.hurtT=T; ball.x=1500; tick(120*7); if(!ball.over) out.push('Rainbow outer wax did not grow back');
     set('sparkle'); ball.y-=300; ball.on=false; ball.gT=0.4; ball.inv=0; sparkleDash(ball.x+100); if(!(ball.inv>0.4)) out.push('Sparkle not safe while jumping');
@@ -359,7 +361,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     const top=k.y0-k.ay, bottom=k.y0+k.ay;
     const board=x=>{ toShell(x,2); ball.y=k.y-ball.r; ball.vy=0; };
     board(k.x+k.w/2); ticks(20);
-    if(Math.abs(k.y-bottom)>1) bad.push('lift moved before boarding delay');
+    if(k.y<bottom-1||k.y>bottom+14) bad.push('lift moved before boarding delay');   // 밟으면 13까지 눌리는 예비 동작은 괜찮다
     ticks(190);
     if(Math.abs(k.y-top)>1||Math.abs(ball.y+ball.r-top)>5) bad.push('lift did not carry rider up');
     board(k.x+k.w+40); ticks(30);
@@ -1031,7 +1033,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   // Invulnerable contacts must not count as hits or reapply the boss jump impulse.
   const damageLog=await pg.evaluate(()=>{
     const bad=[];
-    startLevel('b2');
+    startLevel('b2'); setComp('wakppu');
     const B=MECH.boss,o=B.o;
     for(const a of B.arms) a.alive=false;
     B.ph='hop'; B.vy=80; o.y=gY(o.x)-420;
@@ -1047,7 +1049,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     startLevel('s12');
     const row=plogLoad().at(-1);
     if(row?.id!=='b2'||row.hurts!==1) bad.push('wrong saved boss damage');
-    toShell(800,2); ball.inv=0;
+    setComp('wakppu'); toShell(800,2); ball.inv=0;
     boom(ball.x,ball.y,100); boom(ball.x,ball.y,100);
     if(ball.cracks!==2||BPLOG.hurtsAll!==1) bad.push('overlapping explosions counted twice');
     startLevel('s12'); ball.inv=0;

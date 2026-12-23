@@ -1,17 +1,19 @@
 // ════════ 친구마다 다른 껍질: 얼마나 버티고, 어떻게 되살아나는가 ════════
-// over  겉왁스 겹 수. 맞으면 아무리 센 공격이라도 한 겹이 대신 떨어져 나가고 금이 가지 않는다
+// over  겉왁스 겹 수. 맞으면 한 겹이 대신 떨어져 나가고 금이 가지 않는다. 월드 2부터 보스의 공격(두 칸)은 한 겹이 한 칸만 막고 나머지는 껍질에 금을 낸다
 // hp    금이 몇 칸 가면 껍질이 깨지는가(약한 공격 한 칸, 센 공격 두 칸)
 // heal  이만큼(초) 안 맞으면 금이 한 칸 아문다     regrow 이만큼 안 맞으면 겉왁스가 다시 돋는다
 // pit   구덩이마다 한 번 튀어나온다               dodge  이중 점프 순간 다치지 않는 시간
 // spd   구르는 빠르기                              pull   반짝이를 끌어당기는 거리
+// 보스와 싸울 때는 heal과 regrow가 BOSS_SLOW배로 더디다(버티기만 해서는 이기지 못한다)
 // stat  고르는 화면의 막대: 튼튼함, 빠르기, 힘, 점프(1~5)
 'use strict';
+const BOSS_SLOW=2;
 const GUARD={
-  wakppu: {over:1,hp:4,heal:8,  spd:1,   stat:[3,3,2,3]},
-  sparkle:{over:1,hp:3,dodge:0.55,spd:1.3,pull:240,stat:[1,5,2,4]},
-  torr:   {over:2,hp:6,          spd:1,   stat:[5,2,5,1]},
-  chewy:  {over:1,hp:5,pit:true, spd:1,   stat:[4,3,2,5]},
-  rainbow:{over:1,hp:4,regrow:6, spd:1,   stat:[3,3,3,3]} };
+  wakppu: {over:1,hp:3,heal:8,  spd:1,   stat:[3,3,2,3]},
+  sparkle:{over:1,hp:2,dodge:0.55,spd:1.3,pull:240,stat:[1,5,2,4]},
+  torr:   {over:2,hp:5,          spd:1,   stat:[5,2,5,1]},
+  chewy:  {over:1,hp:4,pit:true, spd:1,   stat:[4,3,2,5]},
+  rainbow:{over:1,hp:3,regrow:6, spd:1,   stat:[3,3,3,3]} };
 function guardOf(id){ return GUARD[id||COMPID]||GUARD.wakppu; }
 function shellMax(){ return LV&&LV.id==='tut'?3:guardOf().hp; }   // 연습길은 '금이 세 번 가면 깨진다'고 가르친다
 Object.assign(I18N.ko,{overHit:'겉왁스가 막아 줬어!',stTough:'튼튼',stFast:'빠르기',stPow:'힘',stJump:'점프',pitPop:'쫀득! 다시 튀어 올라!',healed:'금이 아물었어!',comboMend:'신난다! 껍질이 단단해졌어!'});
@@ -31,16 +33,20 @@ function mendStep(){ return state==='shell'&&(healCrack()||giveOvercoat()); }
 step=(function(_s){ return function(dt){ _s(dt); const b=ball, was=b.overS, G1=guardOf(); b.overS=state;   /* step 밖에서 바뀌는 것(breakOut 등)도 잡도록 지난 상태를 몸에 적어 둔다 */
   if(state==='shell'&&was!=='shell'&&!b.cracks) giveOvercoat(true);
   if(state!=='shell') b.over=0;
-  else { const calm=T-Math.max(hud.hurtT,b.overT??-9,b.healAt??-9);
-    if(G1.heal&&b.cracks>0&&calm>G1.heal){ healCrack(); b.healAt=T; hintOnce('healed',tr('healed')); }
-    if(G1.regrow&&overcoatOn()&&!overN()&&calm>G1.regrow){ giveOvercoat(); b.healAt=T; }
+  else { const slow=LV&&LV.boss?BOSS_SLOW:1, calm=T-Math.max(hud.hurtT,b.overT??-9,b.healAt??-9);
+    if(G1.heal&&b.cracks>0&&calm>G1.heal*slow){ healCrack(); b.healAt=T; hintOnce('healed',tr('healed')); }
+    if(G1.regrow&&overcoatOn()&&!overN()&&calm>G1.regrow*slow){ giveOvercoat(); b.healAt=T; }
     if(G1.pull&&!titleOn) for(const p of pickups){ if(!p.alive||p.free) continue; const dx=b.x-p.x, dy=b.y-p.y, d=Math.hypot(dx,dy); if(d<G1.pull&&d>4){ const k=Math.min(1,dt*(3+9*(1-d/G1.pull))); p.x+=dx*k; p.y+=dy*k; } }
     if(G1.spd>1&&press&&b.on){ const v=Math.abs(b.vx), lim=760; if(v>90&&v<lim&&Math.sign(press.wx-b.x)===Math.sign(b.vx)) b.vx*=1+(G1.spd-1)*dt*3; } }
   const n=state==='shell'?overN():0; b.overK=(b.overK||0)+(n-(b.overK||0))*Math.min(1,dt*9); }; })(step);
 hurtShell=(function(_h){ return function(nx,ix,iy){ const b=ball; if(!overN()||state!=='shell'||b.shield||damageImmune(b)) return _h.apply(this,arguments);
-  DMG=1; b.over--; b.overT=T; b.inv=1; b.vx=nx*300; b.vy=-380; hudT=T; if(ix===undefined){ ix=b.x-nx*b.r; iy=b.y; }
+  const boss=!!(LV&&LV.boss), d=boss&&LV.world>1?Math.max(2,DMG):1, took=Math.min(d,b.over); DMG=1; b.over-=took; b.overT=T;
+  if(d>took){ shellChips(8,ix??b.x-nx*b.r,iy??b.y,nx,1.4); sndPeel(1); HITREST=d-took; const r=_h.apply(this,arguments); HITREST=0; return r; }
+  b.inv=1; b.vx=nx*300; b.vy=-380; hudT=T; if(ix===undefined){ ix=b.x-nx*b.r; iy=b.y; }
   shellChips(6,ix,iy,nx,1.2); puff(ix,iy,10,'rgba(255,226,160,.95)',220,0.45,7,300); bursts.push({x:b.x,y:b.y,t:0,r:b.r*2.2,ring:true,gold:true}); sndCrack(0,1); sndPeel(1); vib(20); stop(0.04); shake=Math.max(shake,5); setFace('shock',0.6);
   hintOnce('over',tr('overHit')); }; })(hurtShell);
+// 보스에게 맞은 느낌: 더 세게 날아가고, 화면이 크게 흔들리며 잠깐 멈춘다
+hurtShell=(function(_h){ return function(nx){ const b=ball, k0=b.cracks+overN()*-1, s0=state, r=_h.apply(this,arguments); if(LV&&LV.boss&&(b.cracks-overN()!==k0||state!==s0)){ shake=Math.max(shake,16); stop(0.09); vib([30,20,50]); bursts.push({x:b.x,y:b.y,t:0,r:b.r*3,ring:true}); if(state==='shell'){ b.vx=nx*460; b.vy=-470; } if(AC) tone(AC.currentTime,0.28,'sine',150,46,0.28); } return r; }; })(hurtShell);
 // 도중에 친구가 바뀌면 새 친구의 껍질 두께에 맞춘다. 바뀌는 순간 깨지지는 않는다
 setComp=(function(_s){ return function(){ const r=_s.apply(this,arguments), b=ball, m=shellMax()-1; if(b.cracks>m){ b.cracks=m; b.crk=b.crk.slice(-m); } if(overN()) b.over=guardOf().over; return r; }; })(setComp);
 // 신나게 이어 깨면 껍질도 나아진다: 여섯 번 이을 때마다 한 칸

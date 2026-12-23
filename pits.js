@@ -33,11 +33,13 @@ function stepPlats(dt){
       // 대기 시간은 아래층에서 처음 탈 때만 적용한다. 위층에서 다시 타도 발판을 내리지 않는다.
       const keepUp=k.wasUp&&(on||k.offT<1);
       const want=above||keepUp||(on&&k.onT>0.3)?hi:lo;
-      k.wasUp=want===hi; const v=250*dt;
-      nx=k.x0; ny=k.y+clamp(want-k.y,-v,v); }
+      k.wasUp=want===hi; nx=k.x0;
+      // 밟으면 먼저 무게에 눌려 내려앉고(예비 동작), 그다음 힘을 받아 솟는다. 출발과 도착은 부드럽게
+      if(want===lo&&on&&k.y>=lo-0.5){ k.vv=0; ny=lo+13*Math.sin(Math.min(1,k.onT/0.24)*Math.PI/2); }
+      else { const left=Math.abs(want-k.y), vm=Math.min(360,Math.sqrt(2*1300*left)+16); k.vv=Math.min(vm,Math.abs(k.vv||0)+1500*dt); ny=k.y+clamp(want-k.y,-k.vv*dt,k.vv*dt); } }
     else { const a=TAU*(T/k.per+k.ph); nx=k.x0+k.ax*Math.sin(a); ny=k.y0+k.ay*Math.sin(a); }
     const dx=nx-k.x, dy=ny-k.y;
-    for(const b of rd){ b.x+=dx; b.y+=dy; if(dy>0) b.vy=Math.max(b.vy,0); } k.dx=dx; k.dy=dy; k.x=nx; k.y=ny; }
+    for(const b of rd){ b.x+=dx; b.y+=dy; if(dy>0) b.vy=Math.max(b.vy,0); } k.dx=dx; k.dy=dy; k.x=nx; k.y=ny; if(k.call) liftFeel(k,rd,dt); }
   for(const k of PLANKS){ if(k.gone) { if(k.y<(k.y0??0)+3000){ k.vy+=G*0.8*dt; k.y+=k.vy*dt; } continue; }
     if(k.t<0){ if(riders(k).length) { k.t=0; plankCrack(k); } continue; }
     k.t+=dt; if(k.t>=k.wait){ k.gone=true; k.vy=40; const i=rocks.indexOf(k); if(i>=0) rocks.splice(i,1); plankDrop(k); } }
