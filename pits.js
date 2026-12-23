@@ -69,23 +69,9 @@ loseFlesh=(function(_f){ return function(q){ _f(q); loseLife(q.x,q.y); }; })(los
 
 // ───── 그리기
 drawRocks=(function(_d){ return function(x0,x1){ const hide=[]; for(const k of rocks) if(k.plat||k.plank){ hide.push([k,k.h]); k.h=99999; } _d(x0,x1); for(const [k,h] of hide) k.h=h;
-  for(const k of PLATS){ if(k.x+k.w<x0||k.x>x1) continue; drawPlat(k); }
-  for(const k of PLANKS){ if(k.x+k.w<x0||k.x>x1) continue; drawPlank(k); }
+  // 발판과 다리는 scenery.js가 구덩이 어둠 위에 그린다
   for(const h of HEARTS){ if(!h.alive||h.x<x0-60||h.x>x1+60) continue; drawHeart(h); } }; })(drawRocks);
-function drawPlat(k){ const x=k.x,y=k.y,w=k.w,h=k.h;
-  // 아래로 길게 늘어진 촛농 줄: 어디에 매달렸는지 보이게
-  ctx.strokeStyle='rgba(255,240,220,.55)'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x+14,y); ctx.lineTo(x+14,y-900); ctx.moveTo(x+w-14,y); ctx.lineTo(x+w-14,y-900); ctx.stroke();
-  ctx.fillStyle='rgba(80,40,60,.16)'; rr(x+4,y+8,w,h,12); ctx.fill();
-  ctx.fillStyle=k.col; rr(x,y,w,h,12); ctx.fill(); ctx.strokeStyle='#e8a86a'; ctx.lineWidth=3; ctx.stroke();
-  ctx.fillStyle='#fffaf0'; ctx.beginPath(); ctx.moveTo(x+6,y+4); for(let i=0;i<=6;i++){ const xx=x+6+(w-12)*i/6; ctx.quadraticCurveTo(xx-(w-12)/12,y+12+(i%2)*6,xx,y+5); } ctx.lineTo(x+w-6,y+2); ctx.lineTo(x+6,y+2); ctx.fill();
-  const e=Math.sin(T*3+k.x)*1.5; ctx.fillStyle='#5a3048'; ctx.beginPath(); ctx.arc(x+w/2-12,y+16+e*0,2.6,0,TAU); ctx.arc(x+w/2+12,y+16,2.6,0,TAU); ctx.fill(); }
-function drawPlank(k){ const x=k.x,y=k.y,w=k.w,h=k.h, sh=k.t>=0&&!k.gone?Math.sin(T*60)*2*Math.min(1,k.t/k.wait+0.3):0;
-  ctx.save(); ctx.translate(x+w/2+sh,y+h/2); if(k.gone) ctx.rotate((k.vy/900)*(k.i%2?1:-1));
-  ctx.fillStyle='rgba(80,40,60,.14)'; rr(-w/2+3,-h/2+5,w,h,6); ctx.fill();
-  ctx.fillStyle=k.col; rr(-w/2,-h/2,w,h,6); ctx.fill(); ctx.strokeStyle='#d9a467'; ctx.lineWidth=2.5; ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.55)'; rr(-w/2+5,-h/2+3,w-10,5,3); ctx.fill();
-  if(k.t>=0){ ctx.strokeStyle='#a8703a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-6,-h/2); ctx.lineTo(2,-2); ctx.lineTo(-4,4); ctx.lineTo(4,h/2); ctx.moveTo(2,-2); ctx.lineTo(14,2); ctx.stroke(); }
-  ctx.restore(); }
+let drawPlat=null, drawPlank=null;   // scenery.js
 function drawHeart(h){ const y=h.y+Math.sin(T*3+h.ph)*6, s=1+Math.sin(T*6+h.ph)*0.06;
   ctx.save(); ctx.translate(h.x,y); ctx.scale(s,s); ctx.fillStyle='rgba(255,120,150,.25)'; ctx.beginPath(); ctx.arc(0,0,34,0,TAU); ctx.fill();
   ctx.fillStyle='#ff6f91'; ctx.beginPath(); ctx.moveTo(0,16); ctx.bezierCurveTo(-30,-4,-16,-28,0,-12); ctx.bezierCurveTo(16,-28,30,-4,0,16); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke();
@@ -109,12 +95,10 @@ const PITS=[];
 function findPits(){ PITS.length=0; if(!LV||!LEN) return; let a=null, top=0;
   const near=x=>{ let m=1e9; for(let d=-2000;d<=2000;d+=100) m=Math.min(m,gY(clamp(x+d,0,LEN))); return m; };
   for(let x=0;x<=LEN;x+=8){ const deep=gY(x)-near(x)>1100;
-    if(deep&&a==null){ a=x; top=gY(Math.max(0,x-40)); } else if(!deep&&a!=null){ PITS.push({a:a-10,b:x+10,top:Math.min(top,gY(x+40))}); a=null; } } }
+    if(deep&&a==null){ a=x; top=gY(Math.max(0,x-40)); } else if(!deep&&a!=null){ PITS.push({a:a-10,b:x+10,top:Math.min(top,gY(x+40)),low:Math.max(top,gY(x+40))}); a=null; } } }
 startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ findPits(); }catch(_){ } return r; }; })(startLevel);
 drawMechBack=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const P of PITS){ if(P.b<x0||P.a>x1) continue;
-  const y=P.top+30, g=ctx.createLinearGradient(0,y,0,y+520); g.addColorStop(0,'rgba(90,40,80,0)'); g.addColorStop(0.45,'rgba(70,30,70,.55)'); g.addColorStop(1,'rgba(40,16,48,.92)');
-  ctx.fillStyle=g; ctx.fillRect(P.a,y,P.b-P.a,1600);
-  ctx.fillStyle='rgba(255,255,255,.18)'; for(let i=0;i<4;i++){ const ph=(T*0.35+i/4)%1, xx=P.a+(P.b-P.a)*((i*0.37+0.2)%1); ctx.globalAlpha=1-ph; ctx.beginPath(); ctx.arc(xx,y+420-ph*300,3+ph*3,0,TAU); ctx.fill(); } ctx.globalAlpha=1; } }; })(drawMechBack);
+  drawPitDepth(P); } }; })(drawMechBack);
 
 // ───── 뒤에서 무너지는 다리와 굴러오는 큰 사탕 바위
 const COLL=[];

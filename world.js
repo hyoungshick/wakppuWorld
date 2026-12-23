@@ -291,23 +291,13 @@ function drawMechFront(x0,x1){
     else if(z.type==='ice'){ for(let x=Math.ceil(a/34)*34;x<b;x+=34){ const y=gY(x)+4, c=['#9ec4f2','#c4dcf9','#7fa6dc','#e7f1ff'][((x/34)|0)%4]; ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x,y,8,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(x-2.5,y-2.5,2.5,0,TAU); ctx.fill(); } }
     else if(z.type==='cold'||z.type==='warm'){ const w=z.warm||0; if(w>=1) continue; ctx.strokeStyle='rgba(225,240,255,'+(0.95*(1-w))+')'; ctx.lineWidth=9; ctx.lineCap='round'; ctx.beginPath(); for(let x=a;x<=b;x+=14) ctx.lineTo(x,gY(x)+3); ctx.stroke();
       ctx.fillStyle='rgba(255,255,255,'+(0.9*(1-w))+')'; for(let x=Math.ceil(a/60)*60;x<b;x+=60){ const y=gY(x)-2; ctx.beginPath(); ctx.moveTo(x,y-9); ctx.lineTo(x+3,y); ctx.lineTo(x,y+4); ctx.lineTo(x-3,y); ctx.closePath(); ctx.fill(); } } }
-  // 끈적이 벽: 연두색 젤리 기둥. 표면이 출렁이고 거품이 올라온다(붙는 곳이라는 것을 한눈에)
-  for(const k of MECH.sticky){ if(k.x+k.w<x0-40||k.x>x1+40) continue; const g=ctx.createLinearGradient(k.x-12,0,k.x+k.w+12,0); g.addColorStop(0,'rgba(150,220,100,.95)'); g.addColorStop(0.5,'rgba(205,245,150,.95)'); g.addColorStop(1,'rgba(130,205,90,.95)'); ctx.fillStyle=g;
-    ctx.beginPath(); ctx.moveTo(k.x-6,k.y+10); for(let y=k.y+10;y<=k.y+k.h;y+=20) ctx.lineTo(k.x-8-4*Math.sin(y*0.06+T*2),y); for(let y=k.y+k.h;y>=k.y+10;y-=20) ctx.lineTo(k.x+k.w+8+4*Math.sin(y*0.06+T*2+1),y); ctx.quadraticCurveTo(k.x+k.w/2,k.y-14,k.x-6,k.y+10); ctx.fill();
-    ctx.strokeStyle='rgba(80,150,60,.7)'; ctx.lineWidth=2.5; ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.5)'; rr(k.x+k.w*0.2,k.y+16,6,Math.max(20,k.h-40),3); ctx.fill();
-    for(let i=0;i<4;i++){ const ph=((T*0.25+i*0.29)%1), yy=k.y+k.h-ph*(k.h-20); ctx.strokeStyle='rgba(255,255,255,'+(0.7*(1-ph))+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(k.x+k.w*(0.3+0.4*((i*37)%10)/10),yy,4+i,0,TAU); ctx.stroke(); } }
-  for(const s of MECH.scales){ if(s.x<x0-300||s.x>x1+300) continue; const p=s.pan; ctx.fillStyle='#c7a77d'; rr(p.x,p.y,p.w,p.h,8); ctx.fill(); ctx.strokeStyle='#8f7350'; ctx.lineWidth=2; ctx.stroke();
-    ctx.strokeStyle='rgba(143,115,80,.8)'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(s.x,p.y+p.h); ctx.lineTo(s.x,gY(s.x)+40); ctx.stroke();
-    for(let i=0;i<Math.min(s.need,12);i++){ const on=state==='shell'&&ball.size>i; glitMini(p.x+16+i*11,p.y+p.h/2,on); }
-    const g=s.gate; ctx.fillStyle='#b58f62'; rr(g.x,g.y,g.w,g.h,10); ctx.fill(); ctx.strokeStyle='#8a6a44'; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.35)'; for(let y=g.y+20;y<g.y+g.h-20;y+=36){ rr(g.x+8,y,g.w-16,6,3); ctx.fill(); } }
-  for(const L of MECH.launchers){ if(L.x<x0-200||L.x>x1+200) continue; ctx.save(); ctx.translate(L.x,L.y); ctx.rotate(L.ang+Math.PI/2); const s=1+L.sq*0.25;
-    ctx.fillStyle='#f6a9c5'; ctx.beginPath(); ctx.ellipse(0,10,40*s,30/s,0,0,TAU); ctx.fill(); ctx.fillStyle='#ffe2ee'; ctx.beginPath(); ctx.ellipse(0,-6,28*s,14/s,0,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(170,70,110,.5)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(0,10,40*s,30/s,0,0,TAU); ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.moveTo(0,-34-6*PULSE); ctx.lineTo(9,-22); ctx.lineTo(-9,-22); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  // 생김새는 scenery.js가 월드 재질에 맞춰 그린다
+  for(const k of MECH.sticky) if(k.x+k.w>x0-40&&k.x<x1+40) drawStickyWall(k);
+  for(const s of MECH.scales) if(s.x>x0-300&&s.gate.x<x1+900) drawScaleGate(s);
+  for(const L of MECH.launchers) if(L.x>x0-200&&L.x<x1+200) drawLauncherAt(L);
   for(const c of MECH.candles){ if(c.x<x0-200||c.x>x1+200) continue; const y=gY(c.x); drawStub(c.x,y,c.lit,c.big); }
-  for(const k of MECH.keys){ const r=k.rock; if(r.x+r.w<x0||r.x>x1) continue; ctx.fillStyle='rgba(90,70,120,.18)'; rr(r.x+3,r.y+6,r.w,k.h+20,12); ctx.fill(); ctx.fillStyle=r.col; rr(r.x,r.y,r.w,k.h+40,12); ctx.fill(); ctx.strokeStyle='rgba(120,100,150,.55)'; ctx.lineWidth=2; ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.9)'; rr(r.x+8,r.y+6,r.w-16,10,5); ctx.fill(); ctx.fillStyle='rgba(150,130,190,.35)'; rr(r.x+r.w/2-10,r.y+28,20,4,2); ctx.fill(); }
-  for(const g of MECH.gates){ const r=g.rock; if(r.x+r.w<x0||r.x>x1) continue; const on=g.state===0; ctx.fillStyle=on?'#cdbfe8':'#e6defa'; rr(r.x,r.y,r.w,r.h,10); ctx.fill(); ctx.strokeStyle='rgba(110,90,150,.55)'; ctx.lineWidth=2; ctx.stroke();
-    ctx.fillStyle=on?'#ff9f6a':'rgba(140,120,180,.5)'; ctx.beginPath(); ctx.arc(r.x+r.w/2,r.y+16,6+(on?2*PULSE:0),0,TAU); ctx.fill(); }
+  for(const k of MECH.keys) if(k.rock.x+k.rock.w>x0&&k.rock.x<x1) drawKeycapAt(k);
+  for(const g of MECH.gates) if(g.rock.x+g.rock.w>x0&&g.rock.x<x1) drawBeatPillar(g);
   for(const h of MECH.hot){ ctx.fillStyle='rgba(255,190,110,.35)'; ctx.beginPath(); ctx.arc(h.x,h.y,h.r+5,0,TAU); ctx.fill(); ctx.fillStyle='#ffb35c'; ctx.beginPath(); ctx.ellipse(h.x,h.y,h.r*0.8,h.r*1.15,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff1d6'; ctx.beginPath(); ctx.arc(h.x-2,h.y-3,2.6,0,TAU); ctx.fill(); }
   for(const m of MECH.marbles){ if(m.x<x0-30||m.x>x1+30) continue; ctx.fillStyle=m.col; ctx.beginPath(); ctx.arc(m.x,m.y,m.r,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(70,90,130,.35)'; ctx.lineWidth=1.2; ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(m.x-m.r*0.35,m.y-m.r*0.35,m.r*0.28,0,TAU); ctx.fill(); }
   // 떠는 촛농이

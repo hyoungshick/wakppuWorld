@@ -2,13 +2,23 @@
 // 빠르게 구르면 웬만한 적은 부서진다. 그래서 위에서 떨어지는 공격(박쥐 내리꽂기, 불똥, 쿵쿵이 내려찍기),
 // 날아오는 탄, 가까이 가면 터지는 폭탄을 길 위에 고르게 둔다. 피하려면 속도를 늦추거나 뛰어야 한다.
 'use strict';
-const DANGER_SET={1:['flyer','thrower','cannon'],2:['flyer','thrower','cannon'],3:['thrower','stomper','flyer','bomber'],
-  4:['cannon','stomper','flyer','thrower'],5:['stomper','cannon','bomber','flyer','thrower']};
+const DANGER_SET={1:['hopper','flyer','grunt'],2:['snail','flyer','hopper','thrower'],3:['stomper','roller','bomber','flyer','thrower'],
+  4:['stomper','flyer','snail','cannon','spiky'],5:['stomper','bomber','spiky','flyer','cannon']};
+// 총을 쏘는 적은 한 판에 몇 명만. 총알이 여기저기서 날아오면 굴러가는 재미가 끊긴다.
+// 어디서 온 적이든(판에 적어 둔 것, 섞어 넣은 것, 새로 깐 것) 이 규칙 하나를 지난다: 서로 SHOT_GAP 안에는 두지 않고, 판 길이에 맞춘 수를 넘지 않는다.
+const SHOOTS={cannon:1,thrower:1}, SHOT_GAP=4200, CALM={1:['grunt','hopper'],2:['snail','hopper'],3:['roller','grunt'],4:['snail','grunt'],5:['guard','grunt']};
+const shooters=()=>FOES.filter(o=>o.alive&&!o.gone&&SHOOTS[o.kind]);
+const shotRoom=x=>{ const S=shooters(); return S.length<Math.max(1,Math.round(LEN/8500))&&S.every(o=>Math.abs(o.fx-x)>=SHOT_GAP); };
+function thinShooters(w){ const all=shooters().sort((a,b)=>a.fx-b.fx), keep=[], max=Math.max(1,Math.round(LEN/8500)); let n=0;
+  for(const o of all){ const last=keep[keep.length-1]; if(o.keep||(keep.length<max&&(!last||o.fx-last.fx>=SHOT_GAP))){ keep.push(o); continue; }
+    const x=o.fx, c=CALM[w]||CALM[1]; o.alive=false; o.nodraw=true; o.gone=true; for(const A of [waxes,FOES]){ const i=A.indexOf(o); if(i>=0) A.splice(i,1); } makeFoe(c[n++%c.length],x); }
+  return n; }
 const DANGER_GAP={1:1150,2:1300,3:1220,4:1180,5:1120};   // 맞을 일은 있되 숨 돌릴 틈이 있게
-function placeDanger(id){ let kind=''; const m=/^s(\d)(\d)$/.exec(id||''); if(!m||!LV||!LEN) return 0; const w=+m[1], first=id==='s11', set=first?['flyer','thrower']:DANGER_SET[w], gap=first?1100:DANGER_GAP[w];   // 1-1은 처음 배우는 판이라 순하게 if(!set) return 0;
+function placeDanger(id){ let kind=''; const m=/^s(\d)(\d)$/.exec(id||''); if(!m||!LV||!LEN) return 0; const w=+m[1], first=id==='s11', set=first?['flyer','hopper']:DANGER_SET[w], gap=first?1100:DANGER_GAP[w];   // 1-1은 처음 배우는 판이라 순하게 if(!set) return 0;
   const ch=MECH.chase, busy=x=>{ if(ch&&x>ch.x0-200&&x<ch.x1+200) return true; if(rockNear(x,120,50)) return true;
     for(const p of PITS) if(x>p.a-260&&x<p.b+260) return true;
     for(const s of returnSpots()){ const d=x-s.x; if(d>-260&&d<(kind==='cannon'?1050:720)) return true; }   // 되살아난 자리 바로 앞은 비운다
+    if(LV.M&&LV.M.trap&&x>LV.M.trap-900&&x<LV.M.trap+900) return true;   // 갇히고 구하는 장면은 비워 둔다
     if(typeof DASH!=='undefined') for(const d of DASH) if(x>d.x-260&&x<d.x+d.w+260) return true;
     for(const k of rocks){ if(k.teach&&Math.abs(k.x-x)<500) return true;
       if(k.low&&x>k.x-200&&x<k.x+k.w+1100) return true;   // 낮은 틈을 막 빠져나온 말랑이 앞에는 공격수를 두지 않는다
@@ -18,12 +28,12 @@ function placeDanger(id){ let kind=''; const m=/^s(\d)(\d)$/.exec(id||''); if(!m
     for(const o of waxes) if(o.alive&&o.type==='soldier'&&o.kind&&Math.abs(o.x-x)<420) return true;   // 졸병 줄에 섞인 몬스터와도 겹치지 않게
     const g0=gY(x), g1=gY(x-70), g2=gY(x+70); return g0>1300||Math.abs(g1-g0)>40||Math.abs(g2-g0)>40; };
   let n=0, i=(w*7)%set.length;
-  for(let x=(LV.start||0)+2400;x<(LV.exit||LEN)-1900;x+=gap){ kind=set[i%set.length]; let at=-1; for(const d of [0,120,-120,240,-240]){ if(!busy(x+d)){ at=x+d; break; } } if(at<0) continue;
+  for(let x=(LV.start||0)+2400;x<(LV.exit||LEN)-1900;x+=gap){ while(SHOOTS[set[i%set.length]]&&!shotRoom(x)) i++; kind=set[i%set.length]; let at=-1; for(const d of [0,120,-120,240,-240]){ if(!busy(x+d)){ at=x+d; break; } } if(at<0) continue;
     const k=set[i++%set.length];
-    const o=k==='flyer'?flyer(at,200+((at*0.37)%60)):k==='stomper'?stomper(at,250):window[k](at); if(o) o.dz=true;
+    const o=k==='flyer'?flyer(at,200+((at*0.37)%60)):k==='stomper'?stomper(at,250):makeFoe(k,at); if(o) o.dz=true;
     n++; }
   return n; }
-startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ placeDanger(id); }catch(e){ console.warn('danger',e); } return r; }; })(startLevel);
+startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ const m=/^s(\d)\d$/.exec(id||''); if(m) thinShooters(+m[1]); placeDanger(id); }catch(e){ console.warn('danger',e); } return r; }; })(startLevel);
 
 // ───── 같은 자리에서 자꾸 지면 조금 도와준다 (마리오의 도움 블록처럼)
 // 같은 구덩이에 세 번 떨어지면 구덩이 위에 꿀 발판이 떠오르고, 여섯 번이면 더 촘촘해진다.
@@ -46,6 +56,7 @@ function mercySpot(x,w){ const k=Math.round(x/500), n=MERCY.spot[k]=(MERCY.spot[
   for(const o of FOES) if(o.dz&&o.alive&&Math.abs(o.fx-x)<800){ o.alive=false; o.gone=true; o.nodraw=true; puff(o.x,o.y,10,'rgba(255,255,255,.8)',200,0.5,6,100); }
   // 그래도 같은 자리에서 다섯 번 넘게 지면, 그 근처 졸병 줄에 섞인 몬스터도 물러난다
   if(n>=5) for(const o of waxes) if(o.alive&&o.type==='soldier'&&o.kind&&Math.abs(o.x-x)<600){ o.alive=false; puff(o.x,o.y,10,'rgba(255,255,255,.8)',200,0.5,6,100); } }
-loseFlesh=(function(_f){ return function(q){ const x=q&&q.x; const r=_f.apply(this,arguments); if(x!=null) mercySpot(x); return r; }; })(loseFlesh);
+const heldNow=()=>!!(MECH.captured&&MECH.captured.ph==='caught');   // 왁스에 갇혀 동료를 기다리는 동안은 어떤 공격에도 다치지 않는다
+loseFlesh=(function(_f){ return function(q){ if(heldNow()) return; const x=q&&q.x; const r=_f.apply(this,arguments); if(x!=null) mercySpot(x); return r; }; })(loseFlesh);
 // 실제로 금이 늘었거나 껍질이 깨졌을 때만 센다(무적 시간 중 닿은 것은 세지 않는다). 도움을 받은 판은 기록에 표시한다.
-hurtShell=(function(_h){ return function(){ const c0=ball.cracks, s0=state, x=ball.x; const r=_h.apply(this,arguments); if(s0==='shell'&&(ball.cracks>c0||state!==s0)) mercySpot(x,0.75); return r; }; })(hurtShell);
+hurtShell=(function(_h){ return function(){ if(heldNow()) return; const c0=ball.cracks, s0=state, x=ball.x; const r=_h.apply(this,arguments); if(s0==='shell'&&(ball.cracks>c0||state!==s0)) mercySpot(x,0.75); return r; }; })(hurtShell);

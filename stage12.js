@@ -10,17 +10,19 @@ drawMechBack=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const P of (w
   ctx.restore(); } }; })(drawMechBack);
 // 굴뚝 굴: 길게 이어진 마을 집들. 아래쪽 아치로 속살만 지나간다
 drawRocks=(function(_d){ return function(x0,x1){ const hs=rocks.filter(r=>r.house); for(const r of hs){ r._h=r.h; r.h=99999; } _d(x0,x1); for(const r of hs) r.h=r._h;
-  const cols=[['#ffd6e4','#f49ab8'],['#fff0c9','#f2c46a'],['#dff3e4','#8fcfa2'],['#e6defa','#a993e0']];
+  const cols=matW()===2?[['#e9f7dc','#ff9fb8'],['#fff3e2','#f5b98a'],['#dff4f0','#b7a2ea'],['#fdeef4','#7fcfae']]:[['#fff1ea','#ff9fb4'],['#fff6e0','#f5bd7c'],['#ffe9ee','#f58fa9'],['#fff3f7','#d9a5e0']];   // 늪은 버섯 갓 지붕, 언덕은 과자집
   for(const r of hs){ if(r.x+r.w<x0||r.x>x1) continue; const n=Math.max(1,Math.round(r.w/250)), hw=r.w/n, base=r.y+r.h;
     for(let i=0;i<n;i++){ const hx=r.x+i*hw, c=cols[i%4], top=r.y+((i*37)%3)*22, roofH=70+((i*53)%3)*14;
       ctx.fillStyle='rgba(80,50,90,.12)'; rr(hx+6,top+8,hw,base-top,10); ctx.fill();
       ctx.fillStyle=c[0]; rr(hx,top,hw,base-top,10); ctx.fill(); ctx.strokeStyle=c[1]; ctx.lineWidth=3; ctx.stroke();
-      ctx.fillStyle=c[1]; ctx.beginPath(); ctx.moveTo(hx-14,top+6); ctx.quadraticCurveTo(hx+hw/2,top-roofH*1.25,hx+hw+14,top+6); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='#fff'; ctx.globalAlpha=0.5; ctx.beginPath(); ctx.ellipse(hx+hw*0.32,top-roofH*0.35,hw*0.16,9,-0.3,0,TAU); ctx.fill(); ctx.globalAlpha=1;
       if(i%2===0){ ctx.fillStyle=c[1]; rr(hx+hw*0.7,top-roofH*0.9,26,48,5); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.6)'; for(let k=0;k<3;k++){ const ph=(T*0.4+k/3+i*0.13)%1; ctx.globalAlpha=0.6*(1-ph); ctx.beginPath(); ctx.arc(hx+hw*0.7+13+Math.sin(ph*6+k)*8,top-roofH*0.9-ph*90,8+ph*14,0,TAU); ctx.fill(); } ctx.globalAlpha=1; }
+      { const g=ctx.createLinearGradient(hx,0,hx+hw,0); g.addColorStop(0,'rgba(255,255,255,.4)'); g.addColorStop(0.4,'rgba(255,255,255,0)'); g.addColorStop(1,'rgba(110,60,100,.14)'); ctx.fillStyle=g; rr(hx,top,hw,base-top,10); ctx.fill(); }
+      ctx.fillStyle='rgba(90,50,90,.13)'; ctx.fillRect(hx+3,top+4,hw-6,16);
+      ctx.fillStyle=c[1]; ctx.beginPath(); ctx.moveTo(hx-16,top+4); ctx.quadraticCurveTo(hx+hw*0.04,top-roofH*0.86,hx+hw/2,top-roofH*0.9); ctx.quadraticCurveTo(hx+hw*0.96,top-roofH*0.86,hx+hw+16,top+4); ctx.quadraticCurveTo(hx+hw/2,top+20,hx-16,top+4); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.8)'; for(const [u,v,q] of [[0.2,0.3,9],[0.4,0.62,12],[0.62,0.34,10],[0.8,0.42,8],[0.5,0.14,6]]){ ctx.beginPath(); ctx.ellipse(hx+hw*u,top-roofH*v,q*1.25,q*0.8,0,0,TAU); ctx.fill(); }
       for(let w=0;w<2;w++){ const wx=hx+hw*(0.24+w*0.4), wy=top+40; const lit=0.5+0.5*Math.sin(T*2+i+w*2);
         ctx.fillStyle='rgba(255,226,140,'+(0.55+0.35*lit)+')'; rr(wx,wy,hw*0.2,44,8); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke(); ctx.beginPath(); ctx.moveTo(wx+hw*0.1,wy); ctx.lineTo(wx+hw*0.1,wy+44); ctx.stroke(); }
-      ctx.fillStyle='rgba(255,255,255,.55)'; for(let k=0;k<5;k++){ ctx.beginPath(); ctx.arc(hx+hw*(0.1+k*0.2),top+4,7,0,TAU); ctx.fill(); } }
+      ctx.fillStyle=MAT[matW()].pole[1]; for(let k=0;k<3;k++) leafAt(hx+hw*(0.2+k*0.3),base-24,22,8,-Math.PI/2+(k-1)*0.5,MAT[matW()].top); }
     // 아래쪽 통로: 집들 밑으로 뚫린 아치
     ctx.fillStyle='#8a5a7a'; ctx.globalAlpha=0.55; rr(r.x+6,base-26,r.w-12,26,10); ctx.fill(); ctx.globalAlpha=1;
     ctx.fillStyle='rgba(255,214,140,.5)'; for(let x=r.x+60;x<r.x+r.w-30;x+=140){ ctx.beginPath(); ctx.arc(x,base-14,4+Math.sin(T*3+x)*1.5,0,TAU); ctx.fill(); }

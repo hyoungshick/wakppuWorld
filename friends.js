@@ -90,17 +90,6 @@ step=(function(_s){ return function(dt){ _s(dt); stepAirTap(dt); }; })(step);
 // 반짝이 대시 안내: 처음 몇 번 공중에 높이 떴을 때
 { const _sb=stepBall; stepBall=function(dt){ _sb(dt); if(COMPID==='sparkle'&&state==='shell'&&!ball.on&&ball.gT>0.35&&!ball.dashed) hintOnce('dash',tr('dashHint')); }; }
 
-// ───────── 4. 끈적이 벽 모습: 덩굴 줄 대신 꿀처럼 흘러내리는 초록 젤리와 손바닥 자국
-drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); for(const k of MECH.sticky){ if(k.x+k.w<x0-60||k.x>x1+60) continue; ctx.save();
-    for(const s of [-1,1]){ const fx=s<0?k.x:k.x+k.w, top=k.y+6, bot=k.y+k.h-6;
-      const g=ctx.createLinearGradient(fx-s*2,0,fx+s*20,0); g.addColorStop(0,'rgba(120,200,95,.92)'); g.addColorStop(1,'rgba(170,230,120,.55)'); ctx.fillStyle=g;
-      ctx.beginPath(); ctx.moveTo(fx,top); for(let y=top;y<=bot;y+=18){ ctx.lineTo(fx+s*(12+5*Math.sin(y*0.05+T*1.5)),y); } ctx.lineTo(fx,bot); ctx.closePath(); ctx.fill();
-      // 흘러내리는 방울
-      for(let i=0;i<3;i++){ const ph=((T*0.35+i*0.37+k.x*0.001)%1), y=top+ph*(bot-top), xx=fx+s*(10+(i%2)*4); ctx.beginPath(); ctx.ellipse(xx,y,5,8+ph*4,0,0,TAU); ctx.fill(); }
-      ctx.fillStyle='rgba(255,255,255,.55)'; for(let y=top+30;y<bot-20;y+=70){ ctx.beginPath(); ctx.ellipse(fx+s*7,y,2.5,9,0,0,TAU); ctx.fill(); }
-      // 손바닥 자국: 여기 붙는다
-      if(k.h>200){ const hy=k.y+k.h*0.45, hx=fx+s*8; ctx.fillStyle='rgba(70,140,60,.55)'; ctx.beginPath(); ctx.ellipse(hx,hy,9,11,0,0,TAU); ctx.fill(); for(let j=0;j<4;j++){ ctx.beginPath(); ctx.ellipse(hx-7+j*4.6,hy-15-(j===1||j===2?3:0),2.4,5,0,0,TAU); ctx.fill(); } } }
-    ctx.restore(); } }; })(drawMechFront);
 // 공중에서 벽차기를 할 수 있을 때, 벽 쪽에 작은 화살표(반대쪽 위로)
 { const _db=drawBall; drawBall=function(dt){ _db(dt); const b=ball; if(state!=='shell') return; const W=b.cling||b.wk; ctx.save();
     if(W){ const s=W.s, a=0.6+0.4*Math.sin(T*18); ctx.strokeStyle='rgba(255,200,90,'+a+')'; ctx.lineWidth=5; ctx.lineCap='round'; const x=b.x+s*(b.r+18), y=b.y-b.r*0.2; ctx.beginPath(); ctx.moveTo(x-s*4,y+14); ctx.lineTo(x+s*16,y-10); ctx.moveTo(x+s*16,y-10); ctx.lineTo(x+s*2,y-12); ctx.moveTo(x+s*16,y-10); ctx.lineTo(x+s*14,y+4); ctx.stroke(); }
