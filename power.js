@@ -11,6 +11,12 @@ Object.assign(I18N.ko,{mendNow:'등불이 껍질을 고쳤어!',mendStuck:'등�
 Object.assign(I18N.en,{mendNow:'The lantern mended your shell!',mendStuck:'The lantern put your shell back on!',slamHint:'Tap in the air: ground pound!',diveHint:'Let go to dive!',nookTip:'Each friend has a different way to the treasure!',hardWax:'Only Torr can break a Torr box.'});
 
 // ───────── 2. 작은 말랑이: 등불 수선(판마다 한 번)
+// 친구마다 껍질을 지키는 방식이 다르다. 숫자는 overcoat.js의 GUARD에 있다
+Object.assign(TRAIT.wakppu.desc,{en:'Cracks heal by themselves while you stay unhurt. Once per stage the lantern saves the shell just before it breaks.',ko:'맞지 않고 버티면 금이 저절로 아문다. 판마다 한 번은 깨지기 직전에 등불이 껍질을 지켜 준다.'});
+Object.assign(TRAIT.sparkle.desc,{en:'Jumps once more in the air, and nothing can hurt it at that moment. Pulls glitter in and rolls fastest. Thinnest shell.',ko:'공중에서 한 번 더 뛰고, 뛰는 순간에는 다치지 않는다. 반짝이를 끌어모으고 가장 빠르다. 껍질은 가장 얇다.'});
+Object.assign(TRAIT.torr.desc,{en:'Tap in the air to slam down and smash hard wax. Thickest shell with two outer layers. Jumps low.',ko:'공중에서 누르면 내리꽂아 단단한 왁스도 깬다. 껍질이 가장 두껍고 겉왁스도 두 겹이다. 점프는 낮다.'});
+Object.assign(TRAIT.chewy.desc,{en:'Sticks to every wall and jumps highest. Bounces back out of each pit once. Tough shell.',ko:'모든 벽에 붙고 가장 높이 뛴다. 구덩이에 빠져도 구덩이마다 한 번은 튀어나온다. 껍질이 질기다.'});
+Object.assign(TRAIT.rainbow.desc,{en:'Hold to glide, let go to dive. The outer wax grows back again and again.',ko:'누르면 활공하고 떼면 내리꽂는다. 겉왁스가 벗겨져도 잠시 뒤 다시 돋아난다.'});
 const MEND={used:false};
 function mendFx(x,y){ bursts.push({x,y,t:0,r:130,ring:true,gold:true}); sparkle(x,y,16); confettiAt(x,y,'#9fe8cf'); sndCoat(); vib([12,30,18]); if(AC){ const q=AC.currentTime; [4,7,11].forEach((n,i)=>bell(n,q+i*0.07,0.12)); } setFace('proud',1.2); }
 // how: 'hit' 깨지기 직전, 'stuck' 껍질 없이 왁스 앞에 막힘
@@ -79,7 +85,7 @@ function shellRim(id,r,a,ang){ const c=COMPS[id]||COMPS.wakppu; ctx.save(); ctx.
   else { ctx.lineWidth=r*0.1; ctx.beginPath(); ctx.arc(0,0,r*0.89,0,TAU); ctx.stroke(); ctx.lineWidth=r*0.06; for(let i=0;i<4;i++){ const q=i/4*TAU+Math.PI/4; ctx.beginPath(); ctx.moveTo(Math.cos(q)*r*0.78,Math.sin(q)*r*0.78); ctx.lineTo(Math.cos(q)*r*0.99,Math.sin(q)*r*0.99); ctx.stroke(); } }
   ctx.restore(); }
 drawBall=(function(_db){ return function(dt){ const r0=_db.apply(this,arguments); const b=ball; if(state!=='shell'&&state!=='trapped') return r0;
-  const rimA=[1,0.6,0.25][Math.min(2,b.cracks)]*(b.coat==null?1:b.coat); const r=b.r;
+  const rimA=[1,0.6,0.25][Math.min(2,Math.round(b.cracks/Math.max(1,shellMax()-1)*2))]*(b.coat==null?1:b.coat); const r=b.r;
   ctx.save(); ctx.translate(b.x,b.y); if(typeof ballSquash==='function') ballSquash(r);
   // 껍질 전체에 친구 색을 얇게 입힌다
   const c=SKIN.ring||'#6fc6ab', g=ctx.createRadialGradient(0,0,r*0.55,0,0,r); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(1,c); ctx.globalAlpha=0.32*rimA+0.08; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill(); ctx.globalAlpha=1;

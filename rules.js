@@ -1,6 +1,6 @@
 // ════════ 몸과 죽음의 규칙 (2026-12-16 확정) ════════
 // 목숨과 하트는 없다. 떨어지거나 속살로 맞으면 바로 앞 샘에서 다시 한다.
-// 껍질은 기본 세 번 맞아야 깨진다. 센 공격은 한 번에 두 칸(가시, 창, 내려찍기, 폭발), 아주 센 공격은 한 번에 깨진다.
+// 껍질이 몇 번 버티는지는 친구마다 다르다(overcoat.js의 GUARD, shellMax). 기본은 세 번. 센 공격은 한 번에 두 칸(가시, 창, 내려찍기, 폭발), 아주 센 공격은 한 번에 깨진다.
 'use strict';
 // 1. 목숨과 하트 끄기
 livesOn=function(){ return false; };
@@ -20,13 +20,13 @@ const FOE_DMG={spiky:2,stomper:2,ghost:2,bomber:2,guard:1,grunt:1,hopper:1,snail
 hurtShell=(function(_h){ return function(nx,ix,iy){ const d=(LV&&LV.boss&&DMG<2)?2:DMG; DMG=1;   /* 보스의 공격은 모두 두 칸 */ const b=ball;
   if(damageImmune(b)) return;
   if(b.shield) return _h(nx,ix,iy);
-  if(state==='shell'&&b.cracks+d>=3&&typeof lanternMend==='function'&&lanternMend('hit')){
+  if(state==='shell'&&b.cracks+d>=shellMax()&&typeof lanternMend==='function'&&lanternMend('hit')){
     b.vx=nx*340; b.vy=-400; return;
   }
-  if(d>1){ const extra=Math.min(2-b.cracks,d-1); const a=ix!==undefined?Math.atan2(iy-b.y,ix-b.x)-b.ang:rnd(TAU);
+  if(d>1){ const extra=Math.min(shellMax()-1-b.cracks,d-1); const a=ix!==undefined?Math.atan2(iy-b.y,ix-b.x)-b.ang:rnd(TAU);
     for(let i=0;i<extra;i++){ b.crk.push(mkCrack(a+(i+1)*0.9,true)); } b.cracks+=Math.max(0,extra); }
   return _h(nx,ix,iy); }; })(hurtShell);
-foeHurt=(function(_f){ return function(o,b,h){ DMG=FOE_DMG[o.kind]||1; if(o.kind==='stomper'&&o.phs==='slam') DMG=3; const r=_f(o,b,h); DMG=1; return r; }; })(foeHurt);
+foeHurt=(function(_f){ return function(o,b,h){ DMG=FOE_DMG[o.kind]||1; if(o.kind==='stomper'&&o.phs==='slam') DMG=2; const r=_f(o,b,h); DMG=1; return r; }; })(foeHurt);
 plainHurt=(function(_f){ return function(o,b,h){ DMG=FOE_DMG[o.kind]||1; const r=_f(o,b,h); DMG=1; return r; }; })(plainHurt);
 boom=(function(_f){ return function(x,y,R){ DMG=2; const r=_f(x,y,R); DMG=1; return r; }; })(boom);
 { const _w=wick; wick=function(x,dir,extra){ const o=_w(x,dir,extra); const _o=o.onHit; o.onHit=(b,h,pw)=>{ DMG=2; const r=_o(b,h,pw); DMG=1; return r; }; return o; }; }

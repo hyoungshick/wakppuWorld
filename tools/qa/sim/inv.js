@@ -22,10 +22,10 @@ const seed0=+(process.argv[2]||1), secs=+(process.argv[3]||60);
   // fuzzing arbitrary combinations; a random run may never take two hits.
   for(const dest of ['pause','map','title','restart','next']){
     await pg.evaluate(()=>{
-      startLevel('s12'); ball.inv=0; hurtShell(1,ball.x,ball.y);
-      ball.inv=0; hurtShell(1,ball.x,ball.y);
+      startLevel('s12');
+      ball.over=0; ball.cracks=shellMax()-2; ball.inv=0; hurtShell(1,ball.x,ball.y);
     });
-    await pg.waitForFunction(()=>DANGER.on&&ball.cracks===2);
+    await pg.waitForFunction(()=>DANGER.on&&ball.cracks===shellMax()-1);
     await pg.evaluate(dest=>{
       if(dest==='pause') setPause(true);
       else if(dest==='map') openMap(1);

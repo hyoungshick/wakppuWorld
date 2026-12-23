@@ -915,9 +915,9 @@ function hurtShell(nx,ix,iy){
   // 껍질이 체력이다. 맞은 자리에서 금이 시작되고, 세 번째에 껍질이 깨져 속살이 드러난다
   const b=ball; if(b.inv>0)return; if(ix===undefined){ ix=b.x-nx*b.r; iy=b.y; }
   b.cracks++; b.inv=0.6; b.vx=nx*340; b.vy=-400; hudT=T; hud.hurtT=T; say('ouch',true); setFace('shock',0.8);
-  const big=b.cracks>=2; b.crk.push(mkCrack(Math.atan2(iy-b.y,ix-b.x)-b.ang,big)); b.crkT=0.3; b.ivx+=nx*b.r*2.5; b.ivy-=b.r*1.5;
+  const big=b.cracks>=shellMax()-1; b.crk.push(mkCrack(Math.atan2(iy-b.y,ix-b.x)-b.ang,big)); b.crkT=0.3; b.ivx+=nx*b.r*2.5; b.ivy-=b.r*1.5;
   shellChips(big?6:3,ix,iy,nx,big?1.25:1);
-  if(b.cracks>=3){ burstShell(true,ix,iy); return; }
+  if(b.cracks>=shellMax()){ burstShell(true,ix,iy); return; }
   puff(ix,iy,big?10:6,'rgba(255,252,244,.9)',180,0.4,5,300); bursts.push({x:ix,y:iy,t:0,r:big?64:46});
   if(big){ sndCrack(1,0.95); sndCreak(); vib([18,24,30]); stop(0.07); shake=Math.max(shake,8); }
   else { sndCrack(0,1); sndSnap(); vib(22); stop(0.05); shake=Math.max(shake,6); }
@@ -963,7 +963,7 @@ function stepBall(dt){
     const tx=-c.ny,ty=c.nx; const vt=b.vx*tx+(b.vy-c.gv)*ty; const f=1-Math.exp(-0.22*dt); b.vx-=vt*f*tx; b.vy-=vt*f*ty; b.va=vt/b.r; pitDamp(b,dt);
     if(c.vn<-230&&b.air>0.1){ landT=T; b.sq=Math.min(1,-c.vn/900); sndThud(Math.min(1,-c.vn/900)); vib(8); puff(b.x,b.y+b.r,4,'rgba(255,252,244,.7)',90,0.35,5,100);
       if(T-relT<0.13) perfect(c);
-      if(b.cracks>=2){ sndFlake(); puff(b.x+rnd(-8,8),b.y+b.r*0.6,2,'rgba(251,239,217,.95)',60,0.5,3,500); } }
+      if(b.cracks>=shellMax()-1){ sndFlake(); puff(b.x+rnd(-8,8),b.y+b.r*0.6,2,'rgba(251,239,217,.95)',60,0.5,3,500); } }
     b.air=0;
     // 왁스에 덮인 땅
     const sp=Math.hypot(b.vx,b.vy), pw=sp*(1+b.size*0.02);
@@ -1585,10 +1585,10 @@ function drawHUD(dt){
   { const fr=pr*0.62*(1+0.06*PULSE); ctx.beginPath(); ctx.arc(pcx,pcy+u,fr,0,TAU); ctx.fillStyle=SKIN.in; ctx.fill(); ctx.strokeStyle=SKIN.line; ctx.lineWidth=1.4*u; ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(pcx-fr*0.32,pcy-fr*0.36,fr*0.26,fr*0.14,-0.5,0,TAU); ctx.fill();
     const mode=T-hud.hurtT<0.7?'shock':(ball.face||(fever>0.75?'happy':danger?'shy':'')); PROTAG=true; eyes(pcx,pcy,fr*1.12,mode,0,0,((T*0.37)%1)>0.965); PROTAG=false; }
-  const left=state==='shell'?3-ball.cracks:state==='trapped'?3:0; ctx.lineCap='round';
-  for(let k=0;k<3;k++){ const a0=-Math.PI/2+k*TAU/3+0.16, a1=a0+TAU/3-0.32, on=k<left;
+  const SM=shellMax(), left=state==='shell'?SM-ball.cracks:state==='trapped'?SM:0; ctx.lineCap='round';
+  for(let k=0;k<SM;k++){ const gp=SM>3?0.13:0.16, a0=-Math.PI/2+k*TAU/SM+gp, a1=a0+TAU/SM-gp*2, on=k<left;
     ctx.beginPath(); ctx.arc(pcx,pcy,pr,a0,a1);
-    if(on){ ctx.strokeStyle='#8c7660'; ctx.lineWidth=12*u; ctx.stroke(); ctx.strokeStyle='#fbefd9'; ctx.lineWidth=8.5*u; ctx.stroke(); ctx.strokeStyle='#fffdf7'; ctx.lineWidth=2.4*u; ctx.beginPath(); ctx.arc(pcx,pcy,pr+1.4*u,a0+0.14,a0+0.6); ctx.stroke(); }
+    if(on){ ctx.strokeStyle='#8c7660'; ctx.lineWidth=12*u; ctx.stroke(); ctx.strokeStyle='#fbefd9'; ctx.lineWidth=8.5*u; ctx.stroke(); ctx.strokeStyle='#fffdf7'; ctx.lineWidth=2.4*u; ctx.beginPath(); ctx.arc(pcx,pcy,pr+1.4*u,a0+0.1,Math.min(a1-0.1,a0+0.5)); ctx.stroke(); }
     else { ctx.strokeStyle='rgba(140,118,92,.32)'; ctx.lineWidth=2*u; ctx.setLineDash([2*u,4*u]); ctx.stroke(); ctx.setLineDash([]); }
     if(state==='shell'&&hp<1&&k===left){ const am=(a0+a1)/2, dd=hp*16*u; ctx.globalAlpha=1-hp; ctx.strokeStyle='#fbefd9'; ctx.lineWidth=8.5*u; ctx.beginPath(); ctx.arc(pcx+Math.cos(am)*dd,pcy+Math.sin(am)*dd+hp*hp*14*u,pr,a0+hp*0.4,a1+hp*0.4); ctx.stroke(); ctx.globalAlpha=1; } }
   ctx.lineCap='butt'; drawOverHud(pcx,pcy,pr+8.5*u,u);

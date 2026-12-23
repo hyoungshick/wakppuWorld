@@ -41,8 +41,8 @@ function ambSet(k){ if(SPC.ambWant===k) return; SPC.ambWant=k; const old=SPC.amb
     g.gain.value=0; g.gain.setTargetAtTime(1,AC.currentTime,0.8); src.connect(g).connect(SPC.ambG); src.start(AC.currentTime,(it.loopStart||0)+Math.random()*10); SPC.amb={src,g}; SPC.ambK=k; }); }
 function foesNear(f,d){ for(const o of waxes) if(o.alive&&o.type==='soldier'&&Math.abs(o.x-f.x)<d&&Math.abs(o.y-f.y)<700) return true; return false; }
 // 지금 분위기: 2 신남, 1 보통, 0 쉼, -1 위험
-function musicMood(){ if(!LV||titleOn||stage.cleared) return 1; if(LV.boss) return ball.cracks>=2&&state==='shell'?-1:1;
-  if((state==='shell'&&ball.cracks>=2)||(state==='flesh'&&foesNear(focus(),650))||MECH.chase&&MECH.chase.active&&!MECH.chase.done) return -1; if(combo>=4||fever>0.75) return 2;
+function musicMood(){ if(!LV||titleOn||stage.cleared) return 1; if(LV.boss) return ball.cracks>=shellMax()-1&&state==='shell'?-1:1;
+  if((state==='shell'&&ball.cracks>=shellMax()-1)||(state==='flesh'&&foesNear(focus(),650))||MECH.chase&&MECH.chase.active&&!MECH.chase.done) return -1; if(combo>=4||fever>0.75) return 2;
   const f=focus(); return !foesNear(f,1100)&&Math.hypot(f.vx||0,f.vy||0)<420?0:1; }
 const MOOD={v:1,want:1,t:0};
 function stepSpace(){ if(!SPC.ready||!SPC.wet) return; const play=!titleOn&&!paused&&LV&&document.getElementById('map').hidden, w=(LV&&LV.world)||1, t=AC.currentTime;

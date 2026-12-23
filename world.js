@@ -142,7 +142,9 @@ function wallJump(q,dn){ const k=q.stick.k, s=q.stick.s, nearTop=q.y-k.y<110;
 function freeze(q){ if(q.frz>0.5) return; q.frz=2.4; puff(q.x,q.y,10,'rgba(210,235,255,.95)',160,0.6,6,120); sndSnap(); sndCrack(0,0.6); vib([8,30,8]); setFace('shock',1); }
 
 // ───────── 쫓기는 구간: 뒤에서 밀려오는 촛농 물결, 차오르는 늪, 어둠, 쏟아지는 촛농
-function chase(kind,x0,x1,opt){ MECH.chase=Object.assign({kind,x0,x1,active:false,done:false,front:0,t:0,v:430,acc:9,vmax:620,lag:1250,cp:x0},opt||{}); return MECH.chase; }
+// 추격은 쫓기는 맛이 있되 숨 막히지 않게: 차오르는 왁스는 0.78배, 나머지는 0.88배 빠르기로
+const CHASE_EASE={rise:0.78};
+function chase(kind,x0,x1,opt){ const q=CHASE_EASE[kind]||0.88; opt=Object.assign({v:430,vmax:620,acc:9},opt||{}); opt.v*=q; opt.vmax*=q; opt.acc*=q; MECH.chase=Object.assign({kind,x0,x1,active:false,done:false,front:0,t:0,v:430,acc:9,vmax:620,lag:1250,cp:x0},opt||{}); return MECH.chase; }
 function stepChase(dt){ const c=MECH.chase; if(!c||c.done||MECH.captured) return; const f=focus(); const alive=state==='shell'||state==='flesh';
   if(!c.active){ if(alive&&f.x>c.x0){ c.active=true; c.t=0; c.cp=c.x0; if(c.kind==='rise') c.front=gY(f.x)+520; else c.front=f.x-760; story('chase'); shake=Math.max(shake,8); sndCreak(); vib([30,30,30]); } return; }
   // 이미 탈출선을 넘었다면 같은 틱에 붙잡히지 않는다.

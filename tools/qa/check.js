@@ -35,6 +35,16 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     for(const id of ['s33','s44']){ g.startLevel(id); if(!RETRY.marks.length) out.push('no return marks in '+id); }
     g.startLevel('s33'); breakOut(); const m=RETRY.marks.find(x=>x>15000); toShell(m-30,6); ball.vx=300; for(let i=0;i<40;i++) g.step(STEP); if(RETRY.cp!==m) out.push('mark did not plant a flag '+RETRY.cp+' '+m); fallPit(); respawn.x=m+400; for(let i=0;i<500&&state!=='shell';i++) g.step(STEP); if(Math.abs(ball.x-m)>300) out.push('did not return to the flag '+Math.round(ball.x)+' '+m); return out; });
   R.fail.push(...over);
+  // 4-3. each friend guards the shell in its own way
+  const guard=await pg.evaluate(()=>{ const out=[], g=__g, tick=n=>{ for(let i=0;i<n;i++) g.step(STEP); }, set=id=>{ g.startLevel('s12'); setComp(id); toShell(1000,3); ball.vx=0; tick(30); FOES.length=0; for(const o of waxes) if(o.type==='soldier') o.alive=false; };
+    const hits=id=>{ set(id); MEND.used=true; ball.over=guardOf().over; let n=0; while(state==='shell'&&n<20){ ball.inv=0; DMG=1; hurtShell(1); n++; } return n; };
+    const H=Object.fromEntries(COMP_ORDER.map(id=>[id,hits(id)])); if(!(H.sparkle<H.wakppu&&H.wakppu<H.chewy&&H.chewy<H.torr)) out.push('shell order '+JSON.stringify(H));
+    set('wakppu'); toShell(1700,3); ball.vx=0; tick(20); ball.cracks=2; ball.crk=[mkCrack(0),mkCrack(1)]; hud.hurtT=T; tick(120*9); if(ball.cracks!==1) out.push('Wakppu crack did not heal '+ball.cracks);
+    set('rainbow'); ball.over=0; ball.cracks=1; hud.hurtT=T; ball.x=1500; tick(120*7); if(!ball.over) out.push('Rainbow outer wax did not grow back');
+    set('sparkle'); ball.y-=300; ball.on=false; ball.gT=0.4; ball.inv=0; sparkleDash(ball.x+100); if(!(ball.inv>0.4)) out.push('Sparkle not safe while jumping');
+    g.startLevel('s33'); setComp('chewy'); const p=PITS[1]; toShell(p.a-200,3); ball.x=(p.a+p.b)/2; ball.y=p.top+500; ball.on=false; fallPit(); if(state!=='shell') out.push('Chewy did not bounce out'); let ok=false; for(let i=0;i<200;i++){ g.step(STEP); if(ball.on&&ball.x>p.b-20&&ball.y<p.top+60) { ok=true; break; } } if(!ok) out.push('Chewy bounce did not reach the far side '+Math.round(ball.x-p.b)+' '+state);
+    return out; });
+  R.fail.push(...guard);
   // 5. boss: a clear timer from an earlier run must not clear a restarted fight
   const boss=await pg.evaluate(async()=>{ __g.startLevel('b1'); for(let i=0;i<60;i++) __g.step(1/120); bossDefeat(MECH.boss,null); __g.startLevel('b1'); await new Promise(r=>setTimeout(r,2600)); return {cleared:stage.cleared,alive:!MECH.boss.dead}; });
   if(boss.cleared||!boss.alive) R.fail.push('boss restart auto-clear '+JSON.stringify(boss));
@@ -296,12 +306,12 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     toShell(x,2); ticks(20); const again=fall();
     if(!(again<first-0.4)) bad.push('repeat fall not faster: '+first.toFixed(2)+' then '+again.toFixed(2));
     // prediction against the real flight on open ground
-    FOES.length=0; let n=0, sum=0;
+    FOES.length=0; DASH.length=0; const DBG=[]; let n=0, sum=0;
     for(const off of [-180,80,160,250]){ toShell(cp,2); ticks(160); if(state!=='shell'||!ball.on) continue;
       __g.hold(ball.x+off); ticks(120); const p=predict(); __g.up(); if(!p||!p.land) continue;
       let left=false, land=null; for(let i=0;i<500;i++){ step(STEP); if(state!=='shell') break; if(!ball.on&&ball.gT>0.05) left=true; if(left&&ball.on){ land=ball.x; break; } }
-      if(land!=null){ n++; sum+=Math.abs(land-p.land[0]); } }
-    if(!n||sum/n>45) bad.push('predicted landing off by '+(n?(sum/n).toFixed(0):'n/a')+' px');
+      if(land!=null){ n++; sum+=Math.abs(land-p.land[0]); DBG.push([off,Math.round(land),Math.round(p.land[0])]); } }
+    if(!n||sum/n>45) bad.push('predicted landing off by '+(n?(sum/n).toFixed(0):'n/a')+' px '+JSON.stringify([COMPID,cp,DBG]));
     return bad; });
   R.fail.push(...sight);
   // 16. Help after repeated falls also reaches narrow pits (a centred honey plate after the third fall).
@@ -633,7 +643,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     if(document.getElementById('skill')||typeof useSkill!=='undefined'||Object.values(COMPS).some(c=>c.skill)) bad.push('skill system still present');
     g.startLevel('s12'); setComp('torr'); toShell(2000,1); tick(60); ball.vy=-1300; tick(40); g.hold(ball.x); pressStart(); g.up(); if(!ball.slam||ball.vy<1500) bad.push('torr ground pound did not fire');
     g.startLevel('s12'); setComp('rainbow'); toShell(2000,1); tick(60); ball.vy=-1300; tick(80); g.hold(ball.x+300); tick(40); const gv=ball.vy; g.up(); tick(1); if(gv>260||ball.vy<900) bad.push('rainbow glide or dive failed');
-    g.startLevel('s12'); setComp('wakppu'); toShell(2000,1); tick(30); ball.over=false; for(let k=0;k<3;k++){ ball.inv=0; hurtShell(1); tick(10); } if(g.state!=='shell'||ball.cracks!==0||!MEND.used) bad.push('lantern mend did not save the shell once');
+    g.startLevel('s12'); setComp('wakppu'); toShell(2000,1); tick(30); ball.over=false; for(let k=0;k<shellMax();k++){ ball.inv=0; hurtShell(1); tick(10); } if(g.state!=='shell'||ball.cracks!==0||!MEND.used) bad.push('lantern mend did not save the shell once');
     const have=g.ORDER.flat().filter(i=>/^s\d\d$/.test(i)&&i!=='s11').filter(id=>{ g.startLevel(id); return NOOK.list.length>0; });
     if(have.length<10) bad.push('friend nooks placed in only '+have.length+' stages');
     for(const id of have){ g.startLevel(id); const n=NOOK.list[0]; if(PITS.some(p=>n.shelf.x+n.shelf.w>p.a-100&&n.up.a<p.b+100)) bad.push(id+' nook over a pit'); if(n.gy>1300) bad.push(id+' nook in a pit'); }
@@ -680,9 +690,9 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     ball.cracks=2; giveItem(ball.x,ball.y,'shield'); hurtShell(1);
     if(ball.shield||MEND.used||ball.cracks!==2) bad.push('shield must absorb damage before lantern mend');
     for(const damage of [2,3]){
-      setup('wakppu'); ball.cracks=3-damage; DMG=damage; hurtShell(1);
+      setup('wakppu'); ball.cracks=shellMax()-damage; DMG=damage; hurtShell(1);
       if(state!=='shell'||ball.cracks||!MEND.used||DMG!==1) bad.push('lantern missed lethal hit of '+damage);
-      ball.inv=0; DMG=3; hurtShell(1);
+      ball.inv=0; DMG=shellMax(); hurtShell(1);
       if(state!=='flesh') bad.push('lantern prevented a second break');
     }
     setup('wakppu'); DMG=2; hurtShell(1);

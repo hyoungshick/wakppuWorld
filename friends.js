@@ -138,7 +138,7 @@ const LOOK={sparkle:{en:'A small golden star with sequins and a star clip. Winks
   const ov=document.createElement('div'); ov.id='nfriend'; ov.hidden=true; document.body.appendChild(ov);
   window.showNewFriend=function(id){ const c=COMPS[id]; if(!c) return; ov.style.setProperty('--c',c.in);
     ov.innerHTML='<div class="box" style="--c:'+c.in+'"><div class="pic">'+compSVG(c,false,104)+'</div><div><h3>'+tr('nfTitle')+'</h3><h2>'+compName(c)+' <small>'+nm(c.title)+'</small></h2><p class="q">'+nm(c.line)+'</p>'
-      +'<dl><dt>'+tr('nfLook')+'</dt><dd>'+nm(LOOK[id])+'</dd><dt>'+tr('nfTrait')+'</dt><dd><b>'+nm(c.trait.name)+'</b>: '+nm(c.trait.desc)+'</dd></dl>'
+      +'<dl><dt>'+tr('nfLook')+'</dt><dd>'+nm(LOOK[id])+'</dd><dt>'+tr('nfTrait')+'</dt><dd><b>'+nm(c.trait.name)+'</b>: '+nm(c.trait.desc)+'</dd></dl>'+statHTML(id)
       +'<div class="row"><small>'+tr('nfTip')+'</small><span class="bts"><button class="keep">'+tr('nfKeep')+'</button><button class="go">'+tr('nfGo')+'</button></span></div></div></div>';
     ov.hidden=false; const o=SKIN; SKIN=c; say('hey',true); SKIN=o; if(AC){ const q=AC.currentTime; [0,4,7,12].forEach((n,i)=>bell(n+3,q+i*0.12,0.14)); }
     /* 새 친구로 바꿀지는 고르게 한다. 고르지 않으면 지금 친구 그대로다 */
