@@ -1104,7 +1104,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     const ids=[]; for(const id of Object.keys(LEVELS)){ startLevel(id); if(MECH.drips.length) ids.push(id); }
     if(ids.length<7) bad.push('dripper stage coverage shrank: '+ids.join(','));
     for(const id of ids) for(const suite of ['collision','physics']) for(const mode of modes){
-      startLevel(id); const o=MECH.drips[0]; setComp('chewy'); toShell(o.x+250,5);
+      startLevel(id); const o=MECH.drips[0]; setComp('chewy'); toShell(o.x+250,5); ball.over=0; ball.overS='shell'; for(const s of springs) s.oc=true;
       const emit=()=>{
         MECH.hot.length=0;
         o.lastB=Math.floor(beatNow()/o.every+o.bph)===1?2:1;
@@ -1136,16 +1136,16 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       if(mode.startsWith('expired')){ stepItems(ITEMDEF.star.t+STEP); ball.inv=0; }
       const protect=!['normal','expired'].includes(mode), spend=['shield','shieldTwice','expiredShield'].includes(mode);
       tick();
-      if(state!==(protect?'shell':'flesh')||(protect&&ball.cracks!==0)||ball.shield!==(shield&&!spend)||(spend&&ball.inv<.5)||(!spend&&protect&&BPLOG.hurtsAll))
+      if(state!=='shell'||ball.cracks!==(protect?0:1)||ball.shield!==(shield&&!spend)||(spend&&ball.inv<.5)||(!spend&&protect&&BPLOG.hurtsAll))
         bad.push(tag+' wrong shell/shield damage: '+state+' shield='+ball.shield+' inv='+ball.inv);
       if(mode==='shieldTwice'&&state==='shell'){
-        // A new drop during the post-shield invulnerability cannot melt the shell; after it ends, the original lethal effect returns.
+        // A new drop during the post-shield invulnerability cannot hurt the shell; after it ends, one drop costs one crack like any light hit.
         h=emit(); if(!h){ bad.push(tag+' second emission failed'); continue; }
         place(); tick(); if(state!=='shell') bad.push(tag+' melted during shield recovery');
         if(state==='shell'){
           if(!MECH.hot.includes(h)) h=emit();
           if(!h){ bad.push(tag+' third emission failed'); continue; }
-          place(); ball.inv=0; tick(); if(state!=='flesh') bad.push(tag+' unprotected hit did not melt shell');
+          place(); ball.inv=0; tick(); if(state!=='shell'||ball.cracks!==1) bad.push(tag+' unprotected hit did not crack the shell once');
         }
       }
     }
@@ -1155,14 +1155,14 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       const o=MECH.drips.find(o=>Math.abs(gY(o.x-80)-gY(o.x+80))<1);
       const box=waxes.find(o=>o.type==='ibox'&&o.alive);
       if(!o||!box){ bad.push('natural drip setup failed'); continue; }
-      toShell(o.x,5); Object.assign(ball,{x:o.x,y:gY(o.x)-ball.r-1,vx:0,vy:0,inv:0,gT:0,on:true});
+      toShell(o.x,5); Object.assign(ball,{x:o.x,y:gY(o.x)-ball.r-1,vx:0,vy:0,inv:0,gT:0,on:true}); ball.over=0; ball.overS='shell';
       if(shield){ box.ik='shield'; openItemBox(box,0); }
       let emitted=false;
       for(let i=0;i<360;i++){
         step(STEP); if(MECH.hot.some(h=>h.x===o.x)) emitted=true;
-        if(state!=='shell'||(shield&&!ball.shield)) break;
+        if(state!=='shell'||ball.cracks||(shield&&!ball.shield)) break;
       }
-      if(!emitted||(shield?(state!=='shell'||ball.shield||ball.cracks||ball.inv<.5):state!=='flesh'))
+      if(!emitted||(shield?(state!=='shell'||ball.shield||ball.cracks||ball.inv<.5):state!=='shell'||ball.cracks!==1))
         bad.push('natural drip '+(shield?'shield':'unprotected')+' did not react correctly');
     }
     startLevel('s12'); return bad;

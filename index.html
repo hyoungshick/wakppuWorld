@@ -1000,7 +1000,7 @@ function stepBall(dt){
     }
     if(state!=='shell')return;
   }
-  if(b.cracks>0){ for(const s of springs) if(!s.rescue&&!s.used&&Math.abs(b.x-s.x)<50&&b.y>springY(s)-320&&T-healT>1.5){ s.used=true; healT=T; b.cracks=0; b.crk=[]; hudT=T; sparkle(b.x,b.y,10); sndCoat(); vib(14); setFace('proud',1.2); } }
+  springShell(b);   // springs.js
   b.x=clamp(b.x,40,LEN-50);
   if(Math.abs(b.vx)>40||!b.on) b.idle=0; else b.idle+=dt;
   if(b.faceT>0){b.faceT-=dt; if(b.faceT<=0)b.face='';}
@@ -1037,7 +1037,7 @@ function stepDrops(dt){
     q.sq*=Math.exp(-7*dt); q.x=clamp(q.x,40,LEN-50);
   }
   // 왁스 샘
-  for(const s of springs){ if(s.used) continue; for(const q of drops){ if(Math.abs(q.x-s.x)<46&&(q.on||q.y>springY(s)-320)){ s.used=true; state='reshell'; reshell={sp:s,t:0}; return; } } }   // 샘은 한 번만: 쓴 샘으로 돌아가도 다시 입을 수 없다
+  if(springFlesh()) return;   // springs.js
 }
 function stepReshell(dt){
   reshell.t+=dt; const s=reshell.sp, ty=springY(s)-24; let m=0;
@@ -1738,6 +1738,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="sound.js"></script>
 <script src="meadow.js"></script>
 <script src="overcoat.js"></script>
+<script src="springs.js"></script>
 <script src="core.js"></script>
 <script>
 // 스테이지의 지형, 적, 아이템과 시작 처리가 모두 등록된 뒤 바로가기 주소를 연다.

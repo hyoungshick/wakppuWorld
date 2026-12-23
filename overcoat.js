@@ -32,7 +32,6 @@ step=(function(_s){ return function(dt){ _s(dt); const b=ball, was=b.overS, G1=g
   if(state==='shell'&&was!=='shell'&&!b.cracks) giveOvercoat(true);
   if(state!=='shell') b.over=0;
   else { const calm=T-Math.max(hud.hurtT,b.overT??-9,b.healAt??-9);
-    if(!overN()&&!b.cracks&&T-(b.overT??-9)>1.2) for(const s of springs) if(!s.rescue&&!s.used&&Math.abs(b.x-s.x)<50&&b.y>springY(s)-320){ giveOvercoat(); break; }
     if(G1.heal&&b.cracks>0&&calm>G1.heal){ healCrack(); b.healAt=T; hintOnce('healed',tr('healed')); }
     if(G1.regrow&&overcoatOn()&&!overN()&&calm>G1.regrow){ giveOvercoat(); b.healAt=T; }
     if(G1.pull&&!titleOn) for(const p of pickups){ if(!p.alive||p.free) continue; const dx=b.x-p.x, dy=b.y-p.y, d=Math.hypot(dx,dy); if(d<G1.pull&&d>4){ const k=Math.min(1,dt*(3+9*(1-d/G1.pull))); p.x+=dx*k; p.y+=dy*k; } }

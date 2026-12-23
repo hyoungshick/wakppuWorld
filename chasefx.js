@@ -22,7 +22,8 @@ function cuteFace(x,y,s,mood,look){ look=look||0; ctx.save(); ctx.translate(x,y)
   ctx.restore(); }
 
 // ───── 1. 쫓아오는 촛농: 잡히면 잠깐 멈추고 멀리서 다시 온다
-caught=(function(_c){ return function(){ _c.apply(this,arguments); const c=MECH.chase; if(!c) return; c.hold=2.4; if(c.kind==='rise') c.front=gY(c.cp)+900; else c.front=c.cp-1500; }; })(caught);
+caught=(function(_c){ return function(){ _c.apply(this,arguments); const c=MECH.chase; if(!c) return; c.hold=2.4; if(c.kind==='rise'){ c.front=gY(c.cp)+900; c.easy=Math.max(0.5,(c.easy||1)*0.82); }   /* 잠길 때마다 조금씩 천천히 차오른다 */
+   else c.front=c.cp-1500; }; })(caught);
 stepChase=(function(_s){ return function(dt){ const c=MECH.chase; if(c&&c.active&&!c.done&&c.hold>0){ c.hold-=dt; c.t=0; return; } return _s(dt); }; })(stepChase);
 
 // 거대한 촛농 덩어리: 앞쪽이 출렁이는 벽, 꼭대기에 화난 얼굴

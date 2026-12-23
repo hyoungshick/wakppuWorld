@@ -283,7 +283,7 @@ defStage('s24',{en:'Rising Swamp',ko:'차오르는 늪'},{
     t.mark('end').flat(500).mark('sp4').flat(1400); return t; },
   pitY:3400,
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,4);
-    chase('rise',M.ch,M.end,{v:46,acc:1,vmax:70,lag:800});
+    chase('rise',M.ch,M.end,{v:40,acc:0.8,vmax:58,lag:860});
     for(let i=1;i<=4;i++){ cliffWall(M['cliff'+i]); spring(M['top'+i]); GA(M['a'+i]-250,M['a'+i]+250,5,60,40); if(i%2) soldier(M['a'+i]+120,{range:16}); else dripper(M['a'+i]+150,260,2,0); orb(M['b'+i],220,28,{loot:1}); }
     hid(M.a2+60,330); hid(M.top3+260,0);
     spring(M.sp4); cluster(M.sp4+500); GL(M.sp4+200,M.sp4+1100,6); }

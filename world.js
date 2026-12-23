@@ -151,7 +151,7 @@ function stepChase(dt){ const c=MECH.chase; if(!c||c.done||MECH.captured) return
   if(alive&&f.x>c.x1){ c.done=true; story('safe'); return; }
   c.t+=dt;
   if(alive&&lastSp&&lastSp.x>c.cp&&lastSp.x<c.x1) c.cp=lastSp.x;
-  if(c.kind==='rise'){ const v=Math.min(c.vmax,c.v+c.t*c.acc); c.front-=v*dt; const low=gY(f.x)+c.lag; if(c.front>low) c.front=low;
+  if(c.kind==='rise'){ const v=Math.min(c.vmax,c.v+c.t*c.acc)*(c.easy||1); c.front-=v*dt; const low=gY(f.x)+c.lag; if(c.front>low) c.front=low;
     if(alive&&f.y>c.front-8) caught(); }
   else { const v=Math.min(c.vmax,c.v+c.t*c.acc); c.front+=v*dt; if(f.x-c.front>c.lag) c.front=f.x-c.lag;
     if(alive&&f.x<c.front+18) caught(); }
@@ -165,7 +165,10 @@ function fallPit(){ const f=focus(); puff(f.x,Math.min(f.y,MECH.pitY),10,'rgba(2
   drops=[]; state='respawn'; if(press){ press=null; pressStop(); } }
 
 // ───────── 촛농이: 천장에 매달려 박자마다 뜨거운 촛농을 떨어뜨린다. 아래에서 쏘아 맞히면 부서진다
-function dripper(x,up,every,phase){ const o=addWax({type:'drip',round:true,float:true,x,y:gY(x)-up,r:34,thr:230,friend:1,col:'#f3e3cf',fill:'#ffb35c',top:''}); o.every=every||2; o.bph=phase||0; o.lastB=-1; o.warn=0; MECH.drips.push(o); return o; }
+// 촛농비의 양은 여기서만 정한다: 촛농이 사이는 gap보다 넓게, 떨어지는 박자는 beats보다 뜸하게.
+// 촛농 한 방울도 다른 공격과 같은 피해 규칙(hurtShell)을 지난다: 겉왁스가 먼저 막고, 없으면 금이 한 칸 간다.
+const DRIP={gap:520,beats:4};
+function dripper(x,up,every,phase){ if(MECH.drips.some(o=>Math.abs(o.x-x)<DRIP.gap)) return null; const o=addWax({type:'drip',round:true,float:true,x,y:gY(x)-up,r:34,thr:230,friend:1,col:'#f3e3cf',fill:'#ffb35c',top:''}); o.every=Math.max(DRIP.beats,every||2); o.bph=phase||0; o.lastB=-1; o.warn=0; MECH.drips.push(o); return o; }
 function stepDrips(dt){ const bp=beatNow();
   for(const o of MECH.drips){ if(!o.alive) continue; const f=focus(); if(Math.abs(o.x-f.x)>1500) continue;
     const ph=bp/o.every+o.bph, bi=Math.floor(ph), fr=ph-bi; o.warn=fr>0.72?(fr-0.72)/0.28:0;
@@ -174,13 +177,11 @@ function stepDrips(dt){ const bp=beatNow();
     const gy=gY(h.x); let gone=h.life<=0;
     if(h.y>gy-4){ gone=true; splats.push({x:h.x,w:rnd(14,20),col:'rgba(255,170,80,.85)',life:1.6}); noise(AC?AC.currentTime:0,0.08,'highpass',3000,0.8,0.1); puff(h.x,gy,4,'rgba(255,240,220,.8)',80,0.4,4,-60); }
     if(state==='shell'){ const dx=ball.x-h.x, dy=ball.y-h.y; if(dx*dx+dy*dy<(ball.r+h.r)**2&&!damageImmune(ball)){
-        gone=true; // 뜨거운 촛농도 무적·클리어·비눗방울 코팅 규칙을 따른다. 보호막이 없을 때만 녹인다.
-        if(ball.shield) hurtShell(Math.sign(dx)||1,h.x,h.y); else melt(); } }
+        gone=true; window.LASTHIT={k:'drip',t:T}; scald(h); } }
     else if(state==='flesh'){ for(const q of drops){ const dx=q.x-h.x, dy=q.y-h.y; if(dx*dx+dy*dy<(q.r+h.r)**2){ gone=true; window.LASTHIT={k:'drip',t:T}; hurtFlesh(q,Math.sign(dx)||1); break; } } }
     if(gone) MECH.hot.splice(i,1); } }
-// 뜨거운 촛농에 맞으면 껍질이 녹아 속살이 된다
-function melt(){ puff(ball.x,ball.y-ball.r,14,'rgba(255,240,225,.9)',160,0.8,7,-120); for(let i=0;i<6;i++) parts.push({x:ball.x+rnd(-ball.r,ball.r),y:ball.y,vx:rnd(-60,60),vy:rnd(-40,40),life:0.9,max:0.9,col:'rgba(251,239,217,.95)',size:rnd(4,7),g:900,goo:true});
-  noise(AC?AC.currentTime:0,0.35,'bandpass',2400,0.8,0.18); burstShell(true,ball.x,ball.y-ball.r); }
+// 뜨거운 촛농을 맞은 자리에서 김이 오르고 껍질이 한 칸 상한다. 구르던 쪽으로 밀려나 흐름이 끊기지 않는다
+function scald(h){ puff(ball.x,ball.y-ball.r,10,'rgba(255,240,225,.9)',140,0.7,6,-120); noise(AC?AC.currentTime:0,0.3,'bandpass',2400,0.8,0.14); hurtShell(Math.sign(ball.vx)||1,h.x,h.y); }
 
 // ───────── 저울 발판: 큰 껍질의 무게로 누르면 저편의 문이 열린다
 function scale(x,need,gateX,gateH){ const gy=gY(x); const pan={x:x-80,y:gy-3,w:160,h:30,pan:true}; rocks.push(pan);
@@ -271,7 +272,6 @@ function stepMech(dt){
   if(MECH.boss&&MECH.boss.step) MECH.boss.step(dt);
   if(MECH.finale&&MECH.finale.step) MECH.finale.step(dt);
   // 동료 샘: 그 샘에서 껍질을 입거나 지나가면 함께 들어가는 동료가 바뀐다
-  if(state==='shell') for(const s of springs) if(s.comp&&s.comp!==COMPID&&Math.abs(ball.x-s.x)<60&&ball.y>springY(s)-320) setComp(s.comp,true);
   // 바닥 없는 골짜기
   if((state==='shell'||state==='flesh')){ const f=focus(); if(LV&&LV.pitY){ if(f.y>MECH.pitY) fallPit(); } else { let rim=1e9; for(let dx=-900;dx<=900;dx+=100) rim=Math.min(rim,gB(clamp(f.x+dx,0,LEN))); if(f.y>rim+560){ MECH.pitY=rim+560; fallPit(); } } }
   if(LV.dark) MECH.dark+=((MECH.chase&&MECH.chase.active&&!MECH.chase.done?1:0.35)-MECH.dark)*Math.min(1,dt*2);
@@ -301,7 +301,7 @@ function drawMechFront(x0,x1){
   for(const h of MECH.hot){ ctx.fillStyle='rgba(255,190,110,.35)'; ctx.beginPath(); ctx.arc(h.x,h.y,h.r+5,0,TAU); ctx.fill(); ctx.fillStyle='#ffb35c'; ctx.beginPath(); ctx.ellipse(h.x,h.y,h.r*0.8,h.r*1.15,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff1d6'; ctx.beginPath(); ctx.arc(h.x-2,h.y-3,2.6,0,TAU); ctx.fill(); }
   for(const m of MECH.marbles){ if(m.x<x0-30||m.x>x1+30) continue; ctx.fillStyle=m.col; ctx.beginPath(); ctx.arc(m.x,m.y,m.r,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(70,90,130,.35)'; ctx.lineWidth=1.2; ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(m.x-m.r*0.35,m.y-m.r*0.35,m.r*0.28,0,TAU); ctx.fill(); }
   // 떠는 촛농이
-  for(const o of MECH.drips){ if(!o.alive||!o.warn) continue; ctx.fillStyle='rgba(255,170,80,'+(0.6*o.warn)+')'; ctx.beginPath(); ctx.ellipse(o.x,o.y+o.r+6*o.warn,6+5*o.warn,8+8*o.warn,0,0,TAU); ctx.fill(); }
+  for(const o of MECH.drips){ if(!o.alive||!o.warn) continue; { const gy=gY(o.x), k=o.warn; ctx.fillStyle='rgba(255,120,50,'+(0.34*k)+')'; ctx.beginPath(); ctx.ellipse(o.x,gy-1,46-16*k,8,0,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(255,250,235,'+(0.9*k)+')'; ctx.lineWidth=2.5; ctx.stroke(); } ctx.fillStyle='rgba(255,170,80,'+(0.6*o.warn)+')'; ctx.beginPath(); ctx.ellipse(o.x,o.y+o.r+6*o.warn,6+5*o.warn,8+8*o.warn,0,0,TAU); ctx.fill(); }
   // 얼어 붙은 속살
   if(state==='flesh') for(const q of drops){ if(q.frz>0){ ctx.strokeStyle='rgba(200,230,255,'+Math.min(0.9,q.frz)+')'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(q.x,q.y,q.r+5,0,TAU); ctx.stroke(); ctx.fillStyle='rgba(225,242,255,'+Math.min(0.45,q.frz*0.3)+')'; ctx.fill(); } }
   // 쫓아오는 것
