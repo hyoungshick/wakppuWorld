@@ -1952,6 +1952,102 @@
    "loopStart": 0.3,
    "loopEnd": 20.3,
    "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+  },
+  "bgm_dash": {
+   "files": [
+    "bgm_dash.mp3"
+   ],
+   "gain": 0.68,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), surf-rock, own tune",
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "bpm": 126,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_bubble": {
+   "files": [
+    "bgm_bubble.mp3"
+   ],
+   "gain": 0.68,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), swung oom-pah, own tune",
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "bpm": 126,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_samba": {
+   "files": [
+    "bgm_samba.mp3"
+   ],
+   "gain": 0.68,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), steel drum samba, own tune",
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "bpm": 126,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_march": {
+   "files": [
+    "bgm_march.mp3"
+   ],
+   "gain": 0.68,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), toy march, own tune",
+   "loopStart": 0.3,
+   "loopEnd": 61.25238095238095,
+   "bpm": 126,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_chase": {
+   "files": [
+    "bgm_chase.mp3"
+   ],
+   "gain": 0.68,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), racing strings, own tune",
+   "loopStart": 0.3,
+   "loopEnd": 46.01428571428571,
+   "bpm": 126,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_boss2": {
+   "files": [
+    "bgm_boss2.mp3"
+   ],
+   "gain": 0.72,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), slime funk, own tune",
+   "loopStart": 0.3,
+   "loopEnd": 46.01428571428571,
+   "bpm": 126,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_boss3": {
+   "files": [
+    "bgm_boss3.mp3"
+   ],
+   "gain": 0.72,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), galloping harpsichord, own tune",
+   "loopStart": 0.3,
+   "loopEnd": 46.01428571428571,
+   "bpm": 126,
+   "downbeat": 0.3,
+   "lazy": true
+  },
+  "bgm_boss4": {
+   "files": [
+    "bgm_boss4.mp3"
+   ],
+   "gain": 0.72,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), taiko and pan pipes, own tune",
+   "loopStart": 0.3,
+   "loopEnd": 46.01428571428571,
+   "bpm": 126,
+   "downbeat": 0.3,
+   "lazy": true
   }
  }
 }

@@ -57,7 +57,7 @@ render=(function(_r){ return function(){ if(AC) stepSpace(); return _r.apply(thi
 // 박자에 맞춰 얹는 층
 const MLX={b:-1};
 stepMech=(function(_s){ return function(dt){ _s(dt); if(!AC||!LV||titleOn||paused||!hasS('fx_shaker')||(state!=='shell'&&state!=='flesh')) return;
-  const b8=Math.floor(beatNow()*2); if(b8===MLX.b) return; MLX.b=b8; const t=AC.currentTime+0.01, on=b8%2===0, bt=Math.floor(b8/2)%4, jz=LV.music==='bgm_jazz';
+  const b8=Math.floor(beatNow()*2); if(b8===MLX.b) return; MLX.b=b8; const t=AC.currentTime+0.01, on=b8%2===0, bt=Math.floor(b8/2)%4, jz=/^bgm_(jazz|bubble|boss3)$/.test(LV.music);
   if(MOOD.v===2){ if(!jz) playS('fx_shaker',{t,vol:on?0.2:0.12}); if(b8%8===3||b8%8===6||b8%8===7) playS('fx_conga',{t,vol:0.16}); }
   else if(MOOD.v===-1){ if(on) playS('fx_tom',{t,vol:bt===0?0.24:0.13,rate:bt%2?1.12:1}); if(b8%8===7) playS('fx_tom',{t,vol:0.1,rate:1.25}); }
   else if(MOOD.v===0&&b8%8===4) tuned('fx_kalimba',[4,7,9,5][Math.floor(b8/8)%4],t,0.1); }; })(stepMech);

@@ -68,7 +68,7 @@ function charStep(dt){ CHR.spin=Math.max(0,CHR.spin-dt/0.45); CHR.cover=Math.max
   // 시선: 초롱은 느긋하게 두리번, 쫀득이는 이쪽저쪽 눈치
   let tg=0; if(CHR.still>1.2){ if(id==='wakppu') tg=Math.sin(T*0.9)*0.9; else if(id==='chewy'){ const s=Math.sin(T*2.1); tg=s>0.3?0.9:s<-0.3?-0.9:0; } }
   CHR.look+=(tg-CHR.look)*Math.min(1,dt*(id==='chewy'?14:4));
-  if(CHR.still>2.5&&ball.faceT<=0){ if(id==='sparkle') setFace('proud',0.3); else if(id==='chewy') setFace('shy',0.3); else if(id==='rainbow'&&CHR.still>3.5) setFace('sleep',0.3); }
+  if(CHR.still>2.5&&ball.faceT<=0&&!(typeof IDL!=='undefined'&&IDL.act)){ if(id==='sparkle') setFace('proud',0.3); else if(id==='chewy') setFace('shy',0.3); else if(id==='rainbow'&&CHR.still>3.5) setFace('sleep',0.3); }
   // 초롱의 등불: 숨은 친구에게 가까워질수록 밝아진다
   if(id==='wakppu'){ let n=0; for(const o of waxes) if(o.alive&&o.hidden&&!o.found){ const d=Math.hypot(o.x-f.x,o.y-f.y); n=Math.max(n,clamp(1-(d-160)/560,0,1)); } CHR.glow+=(n-CHR.glow)*Math.min(1,dt*3); } else CHR.glow=0;
   if(id==='rainbow'&&sp>320) CHR.trail.push({x:f.x,y:f.y-hover(f.r),r:f.r,t:0}); if(CHR.trail.length>36) CHR.trail.splice(0,CHR.trail.length-36); }

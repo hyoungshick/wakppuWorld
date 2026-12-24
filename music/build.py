@@ -1,5 +1,5 @@
-import sys, json, subprocess, numpy as np, soundfile as sf
-sys.path.insert(0, '/home/claude/music')
+import os, sys, json, subprocess, numpy as np, soundfile as sf
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import score
 from engine import render, master, SR, SPB
 
@@ -10,6 +10,8 @@ TRACKS = {'bgm_w1': (score.w1, True, -19), 'bgm_w2': (score.w2, True, -19), 'bgm
           'bgm_w4': (score.w4, True, -19), 'bgm_w5': (score.w5, True, -19), 'bgm_boss': (score.boss, True, -18),
           'bgm_final': (score.final, True, -18), 'bgm_title': (score.title, True, -21),
           'bgm_ending': (score.ending, False, -20), 'bgm_true': (score.trueend, False, -19), 'sting_clear': (score.clear, False, -19), 'sting_name': (score.name, False, -21),
+          'bgm_dash': (score.dash, True, -18), 'bgm_bubble': (score.bubble, True, -18), 'bgm_samba': (score.samba, True, -18), 'bgm_march': (score.march, True, -18), 'bgm_chase': (score.chase, True, -18),
+          'bgm_boss2': (score.boss2, True, -17.5), 'bgm_boss3': (score.boss3, True, -17.5), 'bgm_boss4': (score.boss4, True, -17.5),
           'bgm_pop': (score.pop, True, -18), 'bgm_jazz': (score.jazz, True, -19), 'bgm_chip': (score.chip, True, -20), 'sting_clear2': (score.clear2, False, -17), 'sting_clear3': (score.clear3, False, -16)}
 which = sys.argv[1:] or list(TRACKS)
 info = {}

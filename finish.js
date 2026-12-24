@@ -1,16 +1,17 @@
 // ════════ 판의 끝과 통과의 쾌감, 판마다 다른 음악 ════════
 // 1) 종점: 원래의 파스텔 등불 아치 아래에 친구가 잠든 왁스 방울이 있다. 가까워지면 음이 차오르고 남은 거리가 오른쪽 끝에 뜬다.
 // 2) 통과: 방울이 꾹 눌리고, 박자에 맞춰 금이 세 번 가고, 팡 깨지며 친구가 튀어나온다(구한 친구 수에 더해진다). 짧은 마무리 가락과 파스텔 불꽃.
-// 3) 음악: 월드마다 자기 편곡을 쓰되, 판에 따라 신나는 팝, 스윙 재즈, 8비트 편곡이 섞여 나온다(모두 같은 가락, 같은 박자).
+// 3) 음악: 월드마다 자기 편곡을 쓰되, 판마다 제 가락이 있는 곡(질주, 통통, 삼바, 행진, 추격)과 주제가 편곡(월드, 팝, 재즈, 8비트)을 섞는다. 보스도 넷이 서로 다른 곡을 쓴다. 빠르기는 모두 126이라 박자 판정이 그대로 맞는다.
 'use strict';
-const STAGE_MUSIC={ s11:'bgm_w1', s12:'bgm_pop',  s13:'bgm_jazz', s14:'bgm_w1',
-  s21:'bgm_w2', s22:'bgm_jazz', s23:'bgm_chip', s24:'bgm_pop',
-  s31:'bgm_w3', s32:'bgm_chip', s33:'bgm_jazz', s34:'bgm_pop',
-  s41:'bgm_w4', s42:'bgm_jazz', s43:'bgm_pop',  s44:'bgm_w4',
-  s51:'bgm_w5', s52:'bgm_jazz', s53:'bgm_pop',  s54:'bgm_chip' };
+const STAGE_MUSIC={ s11:'bgm_w1', s12:'bgm_dash',  s13:'bgm_bubble', s14:'bgm_chase',
+  s21:'bgm_w2', s22:'bgm_bubble', s23:'bgm_jazz', s24:'bgm_chase',
+  s31:'bgm_samba', s32:'bgm_dash', s33:'bgm_w3', s34:'bgm_pop',
+  s41:'bgm_w4', s42:'bgm_samba', s43:'bgm_jazz',  s44:'bgm_chase',
+  s51:'bgm_w5', s52:'bgm_chip', s53:'bgm_march',  s54:'bgm_dash',
+  b2:'bgm_boss2', b3:'bgm_boss3', b4:'bgm_boss4' };
 for(const id in STAGE_MUSIC) if(LEVELS[id]) LEVELS[id].music=STAGE_MUSIC[id];
-// 재즈에서는 박자 층의 하이햇과 박수가 스윙과 부딪히므로 넣지 않는다
-if(typeof mlHat==='function'){ const _h=mlHat, _c=mlClap; mlHat=function(){ if(LV&&LV.music==='bgm_jazz') return; return _h.apply(this,arguments); }; mlClap=function(){ if(LV&&LV.music==='bgm_jazz') return; return _c.apply(this,arguments); }; }
+// 스윙과 셋잇단 곡에서는 박자 층의 하이햇과 박수가 스윙과 부딪히므로 넣지 않는다
+if(typeof mlHat==='function'){ const _h=mlHat, _c=mlClap; mlHat=function(){ if(LV&&/^bgm_(jazz|bubble|boss3)$/.test(LV.music)) return; return _h.apply(this,arguments); }; mlClap=function(){ if(LV&&/^bgm_(jazz|bubble|boss3)$/.test(LV.music)) return; return _c.apply(this,arguments); }; }
 
 const GOALFX={fw:[], flash:0, punch:0, near:0};
 startLevel=(function(_s){ return function(){ GOALFX.fw=[]; GOALFX.flash=0; GOALFX.punch=0; SEAL.t=-1; SEAL.out=null; return _s.apply(this,arguments); }; })(startLevel);

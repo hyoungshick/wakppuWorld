@@ -1004,7 +1004,7 @@ function stepBall(dt){
   b.x=clamp(b.x,40,LEN-50);
   if(Math.abs(b.vx)>40||!b.on) b.idle=0; else b.idle+=dt;
   if(b.faceT>0){b.faceT-=dt; if(b.faceT<=0)b.face='';}
-  if(b.idle>6&&Math.random()<dt/2.5) say('sleep');
+  if(b.idle>20&&Math.random()<dt/2.5) say('sleep');
 }
 function perfect(c){
   const b=state==='shell'?ball:null; if(!b)return; b.vx+=c.nx*230; b.vy+=c.ny*230;
@@ -1416,13 +1416,13 @@ function drawBall(dt){
     { if(typeof bodyPose==='function') bodyPose(ri); const ip=()=>{ ctx.beginPath(); for(let i=0;i<=36;i++){ const a=i/36*TAU, k=typeof bodyShape==='function'?bodyShape(a):1; i?ctx.lineTo(Math.cos(a)*ri*k,Math.sin(a)*ri*k):ctx.moveTo(Math.cos(a)*ri*k,Math.sin(a)*ri*k); } ctx.closePath(); };
       const ig=ctx.createRadialGradient(-ri*0.3,-ri*0.38,ri*0.1,0,0,ri*1.05); ig.addColorStop(0,SKIN.g[0]); ig.addColorStop(0.55,SKIN.g[1]); ig.addColorStop(1,SKIN.g[2]); ip(); ctx.fillStyle=ig; ctx.fill(); if(typeof bodyDeco==='function') bodyDeco(0,0,ri,ip,1); heroShade(ip,ri); ctx.strokeStyle=skinInk(0.5); ctx.lineWidth=1.8; ip(); ctx.stroke(); }
     ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-ri*0.3,-ri*0.38,ri*0.26,ri*0.14,-0.5,0,TAU); ctx.fill();
-    const mode=b.face||(b.dash?'happy':b.idle>6?'sleep':''); PROTAG=true; eyes(0,-ri*0.06-(typeof faceLift==='function'?faceLift(ri):0),ri*1.12,mode,clamp(b.vx/400,-1,1)+(typeof CHR!=='undefined'?CHR.look:0),clamp(b.vy/600,-1,1),!b.face&&(typeof charBlink==='function'?charBlink():((T*0.37)%1)>0.96)); PROTAG=false; ctx.restore(); }
-  if(b.idle>6){ ctx.fillStyle='rgba(110,98,86,.7)'; ctx.font='600 '+(r*0.4)+'px system-ui'; ctx.fillText('z',r*0.75,-r*0.85-Math.sin(T*2)*4); }
+    const mode=b.face||(b.dash?'happy':b.idle>20?'sleep':''); PROTAG=true; eyes(0,-ri*0.06-(typeof faceLift==='function'?faceLift(ri):0),ri*1.12,mode,clamp(b.vx/400,-1,1)+(typeof CHR!=='undefined'?CHR.look:0),clamp(b.vy/600,-1,1),!b.face&&(typeof charBlink==='function'?charBlink():((T*0.37)%1)>0.96)); PROTAG=false; ctx.restore(); }
+  if(b.idle>20){ ctx.fillStyle='rgba(110,98,86,.7)'; ctx.font='600 '+(r*0.4)+'px system-ui'; ctx.fillText('z',r*0.75,-r*0.85-Math.sin(T*2)*4); }
   // 왁스 껍질: 가운데는 비쳐 보이고 가장자리로 갈수록 두껍고 뿌옇다
   const bk=b.breakT>=0?b.breakT/BRK_T:0; if(bk>0) ctx.translate(Math.sin(T*95)*bk*2.2,Math.cos(T*83)*bk*1.6);
   const cs=(1+(1-b.coat)*0.22)*(1+bk*bk*0.1); ctx.save(); ctx.globalAlpha=b.coat; ctx.scale(cs,cs); ctx.rotate(b.ang);
   const g=ctx.createRadialGradient(0,0,r*0.3,0,0,r); g.addColorStop(0,'rgba(255,248,234,.05)'); g.addColorStop(0.52,'rgba(255,246,230,.07)'); g.addColorStop(1,'rgba(248,232,204,.98)');   /* 가운데는 맑게: 얼굴이 흐려지지 않는다 */
-  ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fillStyle=b.inv>0&&((T*20)|0)%2?'rgba(255,255,255,.85)':g; ctx.fill();
+  ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fillStyle=b.inv>0&&((T*14)|0)%2?'rgba(255,255,255,.42)':g; ctx.fill();
   ctx.strokeStyle='#fdf3e2'; ctx.lineWidth=r*0.13; ctx.beginPath(); ctx.arc(0,0,r*0.93,0,TAU); ctx.stroke();   // 도톰한 왁스 테
   // 흘러내리다 굳은 촛농
   ctx.fillStyle='#fbf0dc'; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=1.5;
@@ -1747,7 +1747,11 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="beat.js"></script>
 <script src="goo.js"></script>
 <script src="link.js"></script>
+<script src="tension.js"></script>
+<script src="joy.js"></script>
+<script src="learn.js"></script>
 <script src="hero.js"></script>
+<script src="charm.js"></script>
 <script src="jelly.js"></script>
 <script src="smooth.js"></script>
 <script src="core.js"></script>

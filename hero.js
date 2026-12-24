@@ -23,10 +23,10 @@ function heroFeet(b,r,on,y0){ const sp=Math.abs(b.vx||0), d=(b.vx||0)<0?-1:1, fw
   for(const s of [-1,1]){ const a=HERO.ph+(s>0?Math.PI:0), mv=Math.min(1,sp/60); heroNub(s*r*0.34+Math.cos(a)*d*r*0.2*mv,y0-Math.max(0,Math.sin(a))*r*0.2*mv,fw,fh,-Math.max(0,Math.sin(a))*0.4*d*mv); } }
 // 손발은 껍질보다 먼저 그려 뒤에서 나온 것처럼 보인다
 function heroBack(b,r){ if(titleOn) return; const on=b.on||b.gT<0.06, P=heroPose(b,on), o=1+0.06*Math.min(2,b.overK||0); if(typeof gearBack==='function') gearBack(0,0,r,b);
-  for(let i=0;i<2;i++){ { const e=1-Math.exp(-(HERO.dt||0.016)*17); HERO.hx[i]+=(P[i][0]-HERO.hx[i])*e; HERO.hy[i]+=(P[i][1]-HERO.hy[i])*e; } heroNub(HERO.hx[i]*r*1.02*o,HERO.hy[i]*r*o,r*0.17,r*0.15); }
+  for(let i=0;i<2;i++){ { const e=1-Math.exp(-(HERO.dt||0.016)*17); HERO.hx[i]+=(P[i][0]-HERO.hx[i])*e; HERO.hy[i]+=(P[i][1]-HERO.hy[i])*e; } heroNub(HERO.hx[i]*r*1.02*o,HERO.hy[i]*r*o,r*0.17*LIMB[COMPID][0],r*0.15*LIMB[COMPID][0]); }
   heroFeet(b,r,on,r*0.98*o); }
 function heroBackDrop(q,cx,cy,R){ if(titleOn) return; const on=q.gT<0.1; if(typeof gearBack==='function'&&q===drops[0]){ ctx.save(); ctx.translate(cx,cy); gearBack(0,0,R,q); ctx.restore(); }
-  const P=heroPose(q,on), wx=1+Math.max(0,1-q.flat)*0.5+(on?0.12:0); ctx.save(); ctx.translate(cx,cy); for(let i=0;i<2;i++) heroNub(P[i][0]*R*wx*0.98,P[i][1]*R*q.flat+R*0.05,R*0.17,R*0.15); ctx.translate(0,on?Math.min(R,gY(q.x)-cy)-R*0.98:0); heroFeet(q,R,on,R*0.96); ctx.restore(); }
+  const P=heroPose(q,on), wx=1+Math.max(0,1-q.flat)*0.5+(on?0.12:0); ctx.save(); ctx.translate(cx,cy); for(let i=0;i<2;i++) heroNub(P[i][0]*R*wx*0.98,P[i][1]*R*q.flat+R*0.05,R*0.17*LIMB[COMPID][0],R*0.15*LIMB[COMPID][0]); ctx.translate(0,on?Math.min(R,gY(q.x)-cy)-R*0.98:0); heroFeet(q,R,on,R*0.96); ctx.restore(); }
 // 젤리 몸의 깊이: 아래는 짙고 배에는 빛이 고인다
 function heroShade(path,R){ ctx.save(); path(); ctx.clip(); ctx.fillStyle=skinInk(0.16); ctx.beginPath(); ctx.ellipse(R*0.1,R*1.02,R*1.25,R*0.52,0,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.2)'; ctx.beginPath(); ctx.ellipse(0,R*0.72,R*0.5,R*0.14,0,0,TAU); ctx.fill(); ctx.restore(); }
 step=(function(_s){ return function(dt){ _s(dt); if(titleOn) return; const f=focus(); HERO.ph=(HERO.ph+Math.abs(f.vx||0)*dt/Math.max(9,(f.r||26)*0.42))%(TAU*50); }; })(step);

@@ -2,7 +2,7 @@
 
 One theme (Chorong's song, 16 bars in F major) arranged per world, all at 126 BPM so the beat judgement matches the music.
 
-- `score.py`: the notes and arrangements (title, five worlds, boss, final, ending, stings)
+- `score.py`: the notes and arrangements (title, five worlds, boss, final, ending, stings), plus eight songs with their own tunes (dash, bubble, samba, march, chase, boss2, boss3, boss4)
 - `engine.py`: small sequencer that renders with FluidSynth; loops are rendered three times and the middle pass is kept so reverb tails wrap seamlessly
 - `build.py`: renders, masters and encodes to `out/*.mp3`, prints loop points for `audio/manifest.json`
 

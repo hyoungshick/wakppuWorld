@@ -500,3 +500,190 @@ def clear3():   # stage clear, short and crisp like an 8-bit era course clear: q
     S.notes('bell', [(2.5, 2.5, 89), (2.5, 2.5, 84), (2.5, 2.5, 81)], 70)
     for (o, n, v) in [(1.5, 38, 96), (2.0, 38, 100), (2.5, 49, 120), (2.5, 36, 120), (0, 36, 90), (0.5, 42, 50), (1.0, 42, 60)]: S.drum(o, n, v)
     return S
+
+
+# ═════════════════════════════ new songs: each has its own tune (written in F major degrees, moved into the key given)
+def tri(text):   # triplet notation: every token is a third of a beat, '-' holds, 'r' rests
+    out = []
+    for tok in text.replace('|', ' ').split():
+        if tok == '-': out[-1][1] += 1
+        else: out.append([tok, 1])
+    return ' '.join(f'{n}:{d/3:.6f}' for n, d in out)
+
+def song(bars, seed, kit=0, dv=84, dr=30):
+    random.seed(seed); S = Song(bars * 4); S.kit = kit; S.drumvol = dv; S.drumrev = dr; return S
+
+def at(lst, bar): return [(b + bar * 4, d, n) for (b, d, n) in lst]
+def up(lst, k): return [(b, d, n + k) for (b, d, n) in lst]
+def thirds(lst):   # harmony a diatonic third below, still written in F major
+    sc = [0, 2, 4, 5, 7, 9, 11]; out = []
+    for (b, d, n) in lst:
+        o, r = divmod(n - 65, 12)
+        if r not in sc: continue
+        i = sc.index(r) - 2; oo, i = divmod(i, 7); out.append((b, d, 65 + 12 * (o + oo) + sc[i]))
+    return out
+def fills(S, bars, notes=(38, 38, 45, 47, 48, 50), start=2.5, vel=62):
+    for b in bars:
+        for i, n in enumerate(notes): S.drum(b * 4 + start + i * 0.25, n, vel + i * 4)
+def crash(S, bars, vel=88):
+    for b in bars: S.drum(b * 4, 49, vel)
+
+DASH_A = ("C5:.5 F5:.5 A5:.5 G5:1 F5:.5 D5:1 | C5:.5 F5:.5 A5:.5 C6:1 A5:.5 G5:1 | D5:.5 F5:.5 Bb5:.5 A5:1 G5:.5 F5:1 | G5:1.5 A5:.5 G5:1 r:1 | "
+          "C5:.5 F5:.5 A5:.5 G5:1 F5:.5 D5:1 | F5:.5 A5:.5 C6:.5 D6:1 C6:.5 A5:1 | Bb5:.5 A5:.5 G5:.5 F5:1 E5:.5 G5:1 | F5:3 r:1")
+DASH_AC = [[(0, 4)], [(5, 4)], [(3, 4)], [(4, 4)], [(0, 4)], [(5, 4)], [(1, 2, '7'), (4, 2)], [(0, 4)]]
+DASH_B = ("D6:1.5 C6:.5 A5:1 F5:1 | C6:1.5 Bb5:.5 G5:2 | Bb5:1.5 A5:.5 F5:1 D5:1 | E5:.5 G5:.5 C6:1 r:2 | "
+          "D6:1.5 C6:.5 A5:1 F5:1 | E6:1.5 D6:.5 C6:2 | D6:.5 C6:.5 Bb5:.5 A5:.5 G5:.5 A5:.5 Bb5:.5 D6:.5 | C6:1 G5:1 r:2")
+DASH_BC = [[(5, 4)], [(4, 4, '7')], [(3, 4)], [(4, 4)], [(5, 4)], [(2, 4)], [(3, 4)], [(4, 4)]]
+def dash():   # run! surf-rock drums, eighth-note bass, trumpet and overdriven organ
+    K = Key('E'); S = song(32, 101, 8, 90, 26)
+    S.inst('tpt', 56, 0, vol=122, pan=58, rev=40); S.inst('org', 16, 1, vol=78, pan=80, rev=35, cho=30); S.inst('bass', 33, 2, vol=112, pan=64, rev=10)
+    S.inst('gtr', 27, 3, vol=84, pan=40, rev=35, cho=30); S.inst('lead', 81, 4, vol=98, pan=70, rev=45); S.inst('pno', 2, 5, vol=80, pan=48, rev=35)
+    A, B = mel(DASH_A, 0), mel(DASH_B, 0); ac = lambda b: bars_chords(DASH_AC, b); bc = lambda b: bars_chords(DASH_BC, b)
+    intro = bars_chords([[(0, 4)], [(3, 4)], [(0, 4)], [(4, 4)]], 0); allc = intro + ac(4) + bc(12) + ac(20) + bars_chords([[(3, 4)], [(4, 4)], [(5, 4)], [(4, 4)]], 28)
+    bass(S, 'bass', K, allc, tuple((i * 0.5, 0.42, (0, 0, 4, 0, 2, 0, 4, 2)[i]) for i in range(8)), 33, 88)
+    strum(S, 'gtr', K, allc, [(0.5, 0.2, True), (1.5, 0.2, True), (2.5, 0.2, True), (3.5, 0.2, True)], 60, 66)
+    strum(S, 'pno', K, ac(20) + bc(12), [(0, 0.3, True), (0.75, 0.3, False), (1.5, 0.3, True), (2.75, 0.3, False), (3.5, 0.3, True)], 64, 54)
+    pad(S, 'org', K, bc(12), 62, 52)
+    S.notes('tpt', at(A, 4), 92, key=K, legato=0.82); S.notes('lead', at(B, 12), 88, key=K, legato=0.92); S.notes('tpt', up(at(B, 12), -12), 60, key=K, legato=0.85)
+    S.notes('tpt', at(A, 20), 96, key=K, legato=0.82); S.notes('org', at(thirds(A), 20), 70, key=K, legato=0.85); S.notes('lead', up(at(A, 20), 0), 50, key=K, legato=0.8)
+    S.notes('org', mel("F5:.5 r:.5 F5:.5 r:.5 A5:.5 G5:.5 F5:1 | Bb5:.5 r:.5 Bb5:.5 r:.5 D6:.5 C6:.5 Bb5:1 | F5:.5 r:.5 F5:.5 r:.5 A5:.5 G5:.5 F5:1 | G5:.5 A5:.5 Bb5:.5 B5:.5 C6:2", 0), 76, key=K)
+    S.notes('tpt', mel("D6:1 Bb5:1 F5:2 | E6:1 C6:1 G5:2 | F6:1 D6:1 A5:1 D6:1 | E6:.5 D6:.5 C6:.5 Bb5:.5 G5:2", 28), 80, key=K, legato=0.85)
+    for b in range(32): drumpat(S, b, 1, [(0, 36, 96), (1.5, 36, 78), (2, 36, 90), (1, 38, 92), (2.5, 38, 50), (3, 38, 96)] + [(o / 2, 51 if 12 <= b < 20 else 42, 50 + (12 if o % 2 == 0 else 0)) for o in range(8)])
+    fills(S, (3, 11, 19, 27, 31)); crash(S, (0, 4, 12, 20, 28)); return S
+
+BUB_A = ("F5:.5 r:.5 A5:.5 r:.5 C6:.5 A5:.5 F5:1 | G5:.5 r:.5 Bb5:.5 r:.5 D6:1 C6:1 | A5:.5 r:.5 C6:.5 A5:.5 G5:.5 F5:.5 E5:1 | F5:.5 G5:.5 A5:.5 F5:.5 D5:1 C5:1 | "
+         "F5:.5 r:.5 A5:.5 r:.5 C6:.5 A5:.5 F5:1 | G5:.5 r:.5 Bb5:.5 r:.5 D6:1 C6:1 | D6:.5 C6:.5 Bb5:.5 A5:.5 G5:.5 E5:.5 D5:.5 E5:.5 | F5:1 C6:1 F5:1 r:1")
+BUB_AC = [[(0, 4)], [(1, 4, '7')], [(0, 4)], [(3, 2), (4, 2)], [(0, 4)], [(1, 4, '7')], [(3, 2), (4, 2, '7')], [(0, 4)]]
+BUB_B = ("Bb5:1 D6:.5 Bb5:.5 A5:1 F5:1 | G5:1 Bb5:.5 G5:.5 F5:1 D5:1 | E5:.5 F5:.5 G5:.5 A5:.5 Bb5:1 G5:1 | A5:2 C6:2 | "
+         "Bb5:1 D6:.5 Bb5:.5 A5:1 F5:1 | D6:1 C6:.5 Bb5:.5 A5:1 D5:1 | G5:.5 A5:.5 Bb5:.5 B5:.5 C6:1 E5:1 | C5:.5 D5:.5 E5:.5 G5:.5 C6:2")
+BUB_BC = [[(3, 2), (0, 2)], [(1, 4, '7')], [(4, 4, '7')], [(5, 4)], [(3, 2), (0, 2)], [(3, 2), (5, 2)], [(1, 2, '7'), (4, 2, '7')], [(4, 4)]]
+def bubble():   # bouncy and silly: swung whistle and marimba, tuba oom-pah, claps
+    K = Key('D'); S = song(32, 102, 0, 84, 30); sw = lambda l: swing(l)
+    S.inst('whis', 78, 0, vol=96, pan=60, rev=50); S.inst('mar', 12, 1, vol=104, pan=48, rev=35); S.inst('tuba', 58, 2, vol=108, pan=64, rev=25)
+    S.inst('acc', 21, 3, vol=78, pan=82, rev=35); S.inst('xyl', 13, 4, vol=84, pan=76, rev=40); S.inst('clar', 71, 5, vol=92, pan=44, rev=45)
+    A, B = mel(BUB_A, 0), mel(BUB_B, 0); intro = bars_chords([[(0, 4)], [(4, 4)], [(0, 4)], [(4, 4)]], 0); ac = lambda b: bars_chords(BUB_AC, b); bc = lambda b: bars_chords(BUB_BC, b)
+    allc = intro + ac(4) + bc(12) + ac(20) + bars_chords([[(3, 4)], [(0, 4)], [(1, 4, '7')], [(4, 4, '7')]], 28)
+    bass(S, 'tuba', K, allc, ((0, 0.6, 0), (2, 0.6, 2)), 36, 92); strum(S, 'acc', K, allc, [(1, 0.3, True), (3, 0.3, True)], 63, 62)
+    S.notes('whis', sw(at(A, 4)), 90, key=K, legato=0.75); S.notes('mar', sw(at(A, 4)), 66, key=K, legato=0.6)
+    S.notes('clar', sw(up(at(B, 12), 0)), 88, key=K, legato=0.8); S.notes('xyl', sw(up(at(B, 12), 12)), 44, key=K, legato=0.6)
+    S.notes('whis', sw(up(at(A, 20), 12)), 72, key=K, legato=0.75); S.notes('mar', sw(at(A, 20)), 88, key=K, legato=0.6); S.notes('clar', sw(at(thirds(A), 20)), 64, key=K, legato=0.7)
+    S.notes('mar', sw(mel("F5:.5 F5:.5 r:1 C5:.5 C5:.5 r:1 | E5:.5 E5:.5 r:1 C5:.5 C5:.5 r:1 | F5:.5 F5:.5 r:1 C5:.5 C5:.5 r:1 | G5:.5 A5:.5 Bb5:.5 G5:.5 E5:1 C5:1", 0)), 86, key=K, legato=0.6)
+    S.notes('xyl', sw(mel("D6:.5 r:.5 Bb5:.5 r:.5 F5:1 r:1 | C6:.5 r:.5 A5:.5 r:.5 F5:1 r:1 | Bb5:.5 A5:.5 G5:.5 F5:.5 D5:1 G5:1 | C5:.5 E5:.5 G5:.5 Bb5:.5 C6:1 r:1", 28)), 84, key=K, legato=0.6)
+    for b in range(32): drumpat(S, b, 1, [(0, 36, 84), (2, 36, 78), (1, 39, 60), (3, 39, 66), (0.667, 42, 34), (1, 42, 48), (1.667, 42, 34), (2.667, 42, 34), (3, 42, 48), (3.667, 46 if b % 4 == 3 else 42, 40), (0, 76, 40), (2.667, 77, 36)])
+    crash(S, (4, 12, 20), 66); return S
+
+SAM_A = ("A5:.75 F5:.75 C5:.5 A5:.75 G5:.75 F5:.5 | G5:.75 F5:.75 D5:.5 F5:2 | Bb5:.75 G5:.75 D5:.5 Bb5:.75 A5:.75 G5:.5 | A5:.75 G5:.75 E5:.5 C5:2 | "
+         "A5:.75 F5:.75 C5:.5 A5:.75 G5:.75 F5:.5 | C6:.75 A5:.75 F5:.5 D5:2 | D5:.5 F5:.5 Bb5:.5 A5:.5 G5:.75 E5:.75 C5:.5 | F5:3 r:1")
+SAM_AC = [[(0, 4)], [(3, 4)], [(3, 4)], [(4, 4)], [(0, 4)], [(5, 4)], [(3, 2), (4, 2)], [(0, 4)]]
+SAM_B = ("C6:1.5 Bb5:.5 A5:1 F5:1 | Bb5:1.5 A5:.5 G5:2 | A5:1.5 G5:.5 F5:1 D5:1 | E5:.5 F5:.5 G5:1 C5:2 | "
+         "C6:1.5 Bb5:.5 A5:1 F5:1 | Bb5:1.5 A5:.5 G5:2 | A5:.5 Bb5:.5 A5:.5 G5:.5 F5:1 D5:1 | E5:.5 F5:.5 G5:.5 A5:.5 C6:2")
+SAM_BC = [[(5, 4)], [(6, 4)], [(5, 4)], [(4, 4)], [(5, 4)], [(6, 4)], [(3, 4)], [(4, 4)]]
+def samba():   # marbles rolling downhill: steel drums, nylon guitar, montuno piano, samba percussion
+    K = Key('A', 'minor'); S = song(32, 103, 0, 86, 34)
+    S.inst('steel', 114, 0, vol=108, pan=58, rev=45); S.inst('gtr', 24, 1, vol=92, pan=40, rev=35); S.inst('bass', 32, 2, vol=112, pan=64, rev=15)
+    S.inst('pno', 0, 3, vol=82, pan=80, rev=40); S.inst('fl', 73, 4, vol=96, pan=66, rev=55); S.inst('glk', 9, 5, vol=62, pan=84, rev=70)
+    A, B = mel(SAM_A, 0), mel(SAM_B, 0); intro = bars_chords([[(0, 4)], [(5, 4)], [(3, 4)], [(4, 4)]], 0); ac = lambda b: bars_chords(SAM_AC, b); bc = lambda b: bars_chords(SAM_BC, b)
+    allc = intro + ac(4) + bc(12) + ac(20) + bars_chords([[(5, 4)], [(6, 4)], [(0, 4)], [(4, 4)]], 28)
+    bass(S, 'bass', K, allc, ((0, 0.7, 0), (1.5, 0.4, 2), (2, 0.7, 2), (3.5, 0.4, 0)), 33, 90); strum(S, 'gtr', K, allc, [(0, 0.3, True), (0.75, 0.25, False), (1.5, 0.3, True), (2.5, 0.25, False), (3.25, 0.3, True)], 60, 64)
+    arp(S, 'pno', K, ac(20) + bc(12), [0, 2, 4, 2, 5, 4, 2, 4], 0.5, 72, 54, dur=0.35)
+    S.notes('steel', at(A, 4), 94, key=K, legato=0.95); S.notes('fl', at(B, 12), 90, key=K, legato=0.95); S.notes('steel', up(at(thirds(B), 12), 0), 56, key=K)
+    S.notes('steel', at(A, 20), 96, key=K); S.notes('fl', up(at(A, 20), 12), 60, key=K); S.notes('glk', [(b, d, n + 12) for (b, d, n) in at(A, 20) if d >= 2], 60, key=K)
+    S.notes('steel', mel("C6:.75 A5:.75 F5:.5 r:2 | D6:.75 A5:.75 F5:.5 r:2 | Bb5:.75 F5:.75 D5:.5 r:2 | C6:.75 G5:.75 E5:.5 G5:1 r:1", 0), 84, key=K)
+    S.notes('fl', mel("A5:.5 F5:.5 D5:.5 F5:.5 A5:2 | Bb5:.5 G5:.5 E5:.5 G5:.5 Bb5:2 | C6:.5 A5:.5 F5:.5 A5:.5 C6:2 | C6:.5 Bb5:.5 G5:.5 E5:.5 C5:2", 28), 82, key=K)
+    for b in range(32): drumpat(S, b, 1, [(0, 36, 70), (1.5, 36, 60), (2, 36, 84), (3.5, 36, 60)] + [(i / 4, 82, 30 + (16 if i % 4 in (0, 3) else 0)) for i in range(16)] + [(o, 76, 58) for o in ((0, .75, 1.5, 2.5, 3.25) if b % 2 == 0 else (0.5, 1.25, 2, 2.75, 3.5))] + ([(1, 63, 60), (1.75, 64, 54), (3, 63, 62), (3.5, 62, 50), (3.75, 64, 58)] if b >= 4 else []))
+    fills(S, (11, 19, 27, 31), (65, 66, 65, 65, 66, 66)); crash(S, (4, 12, 20), 70); return S
+
+MAR_A = ("C5:.75 C5:.25 F5:1 F5:.75 G5:.25 A5:1 | A5:.75 Bb5:.25 C6:1 A5:1 F5:1 | D5:.75 D5:.25 G5:1 G5:.75 A5:.25 Bb5:1 | A5:1 G5:1 C5:2 | "
+         "C5:.75 C5:.25 F5:1 F5:.75 G5:.25 A5:1 | C6:1 D6:1 C6:1 A5:1 | Bb5:.75 A5:.25 G5:1 E5:.75 D5:.25 E5:1 | F5:1 F5:.5 F5:.5 F5:1 r:1")
+MAR_AC = [[(0, 4)], [(0, 4)], [(1, 4)], [(4, 4)], [(0, 4)], [(0, 2), (5, 2)], [(1, 2), (4, 2)], [(0, 4)]]
+MAR_B = ("A5:2 F5:1 A5:1 | G5:3 D5:1 | Bb5:2 G5:1 Bb5:1 | A5:3 C5:1 | D5:1 F5:1 Bb5:1 D6:1 | C6:2 A5:1 F5:1 | G5:1 A5:1 G5:1 E5:1 | F5:3 r:1")
+MAR_BC = [[(0, 4)], [(1, 4)], [(4, 4, '7')], [(0, 4)], [(3, 4)], [(0, 4)], [(4, 4, '7')], [(0, 4)]]
+def march():   # toy army: piccolo, muted trumpets, tuba, rolling snare
+    K = Key('Bb'); S = song(32, 104, 48, 92, 45)
+    S.inst('picc', 72, 0, vol=96, pan=74, rev=50); S.inst('tpt', 56, 1, vol=104, pan=50, rev=50); S.inst('tuba', 58, 2, vol=110, pan=64, rev=35)
+    S.inst('horn', 60, 3, vol=88, pan=44, rev=55); S.inst('box', 10, 4, vol=80, pan=84, rev=60); S.inst('str', 48, 5, vol=84, pan=64, rev=60)
+    A, B = mel(MAR_A, 0), mel(MAR_B, 0); intro = bars_chords([[(0, 4)], [(0, 4)], [(4, 4)], [(4, 4)]], 0); ac = lambda b: bars_chords(MAR_AC, b); bc = lambda b: bars_chords(MAR_BC, b)
+    allc = intro + ac(4) + bc(12) + ac(20) + bars_chords([[(3, 4)], [(0, 4)], [(4, 4)], [(4, 4)]], 28)
+    bass(S, 'tuba', K, allc, ((0, 0.6, 0), (1, 0.4, 2), (2, 0.6, 0), (3, 0.4, 2)), 34, 92); strum(S, 'horn', K, allc, [(0.5, 0.25, True), (1.5, 0.25, True), (2.5, 0.25, True), (3.5, 0.25, True)], 58, 58)
+    S.notes('tpt', up(at(A, 4), 0), 92, key=K, legato=0.7); S.notes('str', at(B, 12), 84, key=K, legato=0.98); S.notes('box', up(at(B, 12), 12), 62, key=K); pad(S, 'horn', K, bc(12), 55, 48, 3)
+    S.notes('tpt', at(A, 20), 94, key=K, legato=0.7); S.notes('tpt', at(thirds(A), 20), 66, key=K, legato=0.7); S.notes('picc', up(at(A, 20), 12), 78, key=K, legato=0.75)
+    S.notes('tpt', mel("C5:.5 C5:.25 C5:.25 C5:.5 F5:.5 C5:2 | F5:.5 F5:.25 F5:.25 F5:.5 A5:.5 F5:2 | C5:.5 C5:.25 C5:.25 C5:.5 E5:.5 G5:2 | C6:1 G5:1 E5:1 C5:1", 0), 90, key=K, legato=0.8)
+    S.notes('picc', mel("D6:.5 C6:.5 Bb5:.5 A5:.5 Bb5:2 | C6:.5 Bb5:.5 A5:.5 G5:.5 A5:2 | G5:.5 A5:.5 Bb5:.5 C6:.5 D6:1 Bb5:1 | C6:1 G5:.5 E5:.5 C5:2", 28), 84, key=K)
+    for b in range(32):
+        soft = 12 <= b < 20; v = 0.7 if soft else 1
+        drumpat(S, b, 1, [(0, 36, int(92 * v)), (2, 36, int(86 * v))] + [(o, 38, int(x * v)) for (o, x) in ((0, 70), (0.5, 48), (0.75, 44), (1, 84), (1.5, 50), (1.75, 46), (2, 66), (2.25, 46), (2.5, 52), (2.75, 46), (3, 88), (3.5, 58))])
+    crash(S, (0, 4, 20, 28), 78); return S
+
+CHA_A = ("F5:.5 F5:.5 r:.5 A5:.5 G5:.5 F5:.5 C5:1 | F5:.5 F5:.5 r:.5 A5:.5 Bb5:.5 A5:.5 F5:1 | D5:.5 D5:.5 r:.5 F5:.5 G5:.5 A5:.5 Bb5:1 | C6:1.5 Bb5:.5 G5:2 | "
+         "F5:.5 F5:.5 r:.5 A5:.5 G5:.5 F5:.5 C5:1 | F5:.5 F5:.5 r:.5 A5:.5 Bb5:.5 A5:.5 F5:1 | D6:.5 D6:.5 r:.5 Bb5:.5 A5:.5 Bb5:.5 D6:1 | C6:.5 Bb5:.5 G5:.5 E5:.5 C5:2")
+CHA_AC = [[(0, 4)], [(5, 4)], [(3, 4)], [(4, 4)], [(0, 4)], [(5, 4)], [(3, 4)], [(4, 4)]]
+CHA_B = ("C6:3 A5:1 | Bb5:2 G5:2 | A5:3 F5:1 | G5:1 A5:1 Bb5:1 G5:1 | C6:3 A5:1 | D6:2 Bb5:2 | C6:1 Bb5:1 A5:1 F5:1 | G5:2 r:2")
+CHA_BC = [[(5, 4)], [(6, 4)], [(5, 4)], [(3, 4)], [(5, 4)], [(3, 4)], [(0, 4)], [(4, 4)]]
+def chase():   # something is right behind you: racing strings, toms, synth bass, horns
+    K = Key('D', 'minor'); S = song(24, 105, 16, 92, 34)
+    S.inst('str', 48, 0, vol=82, pan=52, rev=45); S.inst('horn', 61, 1, vol=124, pan=62, rev=45); S.inst('bass', 38, 2, vol=106, pan=64, rev=8)
+    S.inst('pizz', 45, 3, vol=92, pan=82, rev=40); S.inst('lead', 81, 4, vol=104, pan=70, rev=40); S.inst('timp', 47, 5, vol=96, pan=64, rev=50)
+    A, B = mel(CHA_A, 0), mel(CHA_B, 0); ac = lambda b: bars_chords(CHA_AC, b); bc = lambda b: bars_chords(CHA_BC, b); allc = ac(0) + bc(8) + ac(16)
+    for (t, d, c) in allc:
+        pcs = chord_pcs(K, c); r0 = 50 + ((pcs[0] - 50) % 12); r1 = 50 + ((pcs[2] - 50) % 12)
+        for i in range(int(d * 4)): S.n('str', t + i * 0.25, 0.2, (r0, r0 + 12, r1, r0 + 12)[i % 4], 56 + (18 if i % 4 == 0 else 0))
+    bass(S, 'bass', K, allc, tuple((i * 0.5, 0.36, 0 if i % 4 != 3 else 4) for i in range(8)), 33, 92)
+    S.notes('horn', at(A, 0), 90, key=K, legato=0.75); S.notes('lead', at(B, 8), 86, key=K, legato=0.95); S.notes('horn', up(at(B, 8), -12), 72, key=K); S.notes('horn', at(A, 16), 94, key=K, legato=0.75); S.notes('lead', up(at(A, 16), 0), 64, key=K, legato=0.8)
+    S.notes('pizz', up(at(A, 16), 12), 60, key=K, legato=0.5)
+    for b in range(24): drumpat(S, b, 1, [(0, 36, 98), (0.75, 36, 70), (2, 36, 90), (2.75, 36, 70), (1, 38, 94), (3, 38, 98)] + [(i / 4, 42, 34 + (18 if i % 4 == 0 else 0)) for i in range(16)] + [(0, 41, 60), (1.5, 43, 54), (3.5, 45, 58)])
+    for b in range(0, 24, 4): S.n('timp', b * 4, 1, 38, 88)
+    fills(S, (7, 15, 23)); crash(S, (0, 8, 16)); return S
+
+B2_A = ("C5:.5 F5:.25 F5:.25 r:.5 G5:.5 A5:.5 F5:.5 r:1 | D5:.5 F5:.25 F5:.25 r:.5 G5:.5 F5:.5 D5:.5 r:1 | C5:.5 F5:.25 F5:.25 r:.5 G5:.5 A5:.5 F5:.5 r:1 | Bb5:.5 A5:.5 G5:.5 F5:.5 E5:1 C5:1")
+B2_AC = [[(0, 4)], [(3, 4)], [(0, 4)], [(4, 4)]]
+B2_B = ("A5:1.5 G5:.5 F5:2 | Bb5:1.5 A5:.5 G5:2 | C6:1 A5:1 F5:1 A5:1 | G5:3 r:1")
+B2_BC = [[(5, 4)], [(3, 4)], [(0, 4)], [(4, 4)]]
+def boss2():   # slime boss: slithery funk, clavinet, bari sax, wah guitar
+    K = Key('C', 'dorian'); S = song(24, 106, 16, 90, 24)
+    S.inst('sax', 67, 0, vol=108, pan=56, rev=30); S.inst('clav', 7, 1, vol=96, pan=82, rev=20); S.inst('slap', 36, 2, vol=110, pan=64, rev=8); S.inst('brass', 61, 3, vol=98, pan=46, rev=35); S.inst('org', 17, 4, vol=70, pan=72, rev=40, cho=40)
+    A, B = mel(B2_A, 0), mel(B2_B, 0); allc = []
+    for b in (0, 4, 16, 20): allc += bars_chords(B2_AC, b)
+    bcs = bars_chords(B2_BC, 8) + bars_chords(B2_BC, 12)
+    bass(S, 'slap', K, allc + bcs, ((0, 0.4, 0), (0.75, 0.2, 0), (1.5, 0.3, 4), (2.25, 0.2, 0), (2.5, 0.4, 2), (3.25, 0.2, 4), (3.5, 0.4, 0)), 34, 94)
+    strum(S, 'clav', K, allc + bcs, [(0.25, 0.15, True), (0.75, 0.15, False), (1.25, 0.2, True), (2, 0.15, True), (2.75, 0.15, False), (3.25, 0.2, True)], 62, 66)
+    S.notes('sax', up(at(A, 0), -12), 94, key=K, legato=0.8); S.notes('sax', up(at(A, 4), -12), 96, key=K, legato=0.8); S.notes('brass', at(A, 4), 66, key=K, legato=0.7)
+    S.notes('brass', at(B, 8), 88, key=K, legato=0.9); S.notes('brass', at(B, 12), 92, key=K, legato=0.9); S.notes('brass', at(thirds(B), 12), 70, key=K, legato=0.9); pad(S, 'org', K, bcs, 60, 58)
+    for b in (16, 20): S.notes('sax', up(at(A, b), -12), 98, key=K, legato=0.8); S.notes('brass', at(A, b), 80, key=K, legato=0.7)
+    for b in range(24): drumpat(S, b, 1, [(0, 36, 100), (0.75, 36, 64), (2.5, 36, 92), (1, 38, 96), (3, 38, 98), (1.75, 38, 42), (2.25, 38, 42)] + [(i / 4, 42, 38 + (16 if i % 2 == 0 else 0)) for i in range(16)])
+    fills(S, (7, 15, 23)); crash(S, (0, 8, 16)); return S
+
+B3_A = tri("F5 G5 A5 C6 - A5 Bb5 - G5 A5 - F5 | D5 E5 F5 A5 - F5 G5 - E5 F5 - D5 | D5 F5 Bb5 D6 - Bb5 C6 - A5 Bb5 - G5 | A5 G5 F5 E5 - G5 C5 - - - - r | "
+           "F5 G5 A5 C6 - A5 Bb5 - G5 A5 - F5 | D5 E5 F5 A5 - F5 G5 - E5 F5 - D5 | Bb5 A5 G5 D6 - Bb5 C6 Bb5 A5 G5 F5 E5 | F5 - - C5 - - F5 - - - - r")
+B3_AC = [[(0, 4)], [(5, 4)], [(3, 4)], [(4, 4)], [(0, 4)], [(5, 4)], [(3, 2), (4, 2)], [(0, 4)]]
+B3_B = tri("C6 - - A5 - C6 D6 - C6 A5 - F5 | Bb5 - - G5 - Bb5 C6 - Bb5 G5 - E5 | A5 - - F5 - A5 Bb5 - A5 F5 - D5 | E5 F5 G5 A5 G5 A5 C6 - - - - r")
+B3_BC = [[(5, 4)], [(6, 4)], [(3, 4)], [(4, 4)]]
+def boss3():   # marble boss: galloping triplets, harpsichord, glittering celesta, organ
+    K = Key('E', 'minor'); S = song(24, 107, 0, 92, 40)
+    S.inst('hps', 6, 0, vol=108, pan=58, rev=45); S.inst('vln', 48, 1, vol=98, pan=70, rev=50); S.inst('cello', 43, 2, vol=108, pan=60, rev=30); S.inst('cel', 8, 3, vol=88, pan=84, rev=70); S.inst('org', 19, 4, vol=72, pan=48, rev=60); S.inst('timp', 47, 5, vol=100, pan=64, rev=55)
+    A, B = mel(B3_A, 0), mel(B3_B, 0); allc = bars_chords(B3_AC, 0) + bars_chords(B3_BC, 8) + bars_chords(B3_BC, 12) + bars_chords(B3_AC, 16); t3 = 1 / 3
+    bass(S, 'cello', K, allc, tuple((i + o, 0.28, x) for i in range(4) for (o, x) in ((0, 0 if i % 2 == 0 else 2), (2 * t3, 4))), 36, 88)
+    for (t, d, c) in allc:
+        v = voicing(chord_pcs(K, c), 62, 3)
+        for i in range(int(d)):
+            for m in v: S.n('vln', t + i + t3, 0.24, m, 54); S.n('vln', t + i + 2 * t3, 0.24, m, 60)
+    S.notes('hps', at(A, 0), 92, key=K, legato=0.9); S.notes('vln', at(B, 8), 90, key=K, legato=0.95); S.notes('cel', up(at(B, 8), 12), 60, key=K); S.notes('vln', at(B, 12), 92, key=K); S.notes('hps', at(thirds(B), 12), 78, key=K); S.notes('hps', at(A, 16), 96, key=K, legato=0.9); S.notes('cel', up(at(A, 16), 12), 70, key=K)
+    pad(S, 'org', K, bars_chords(B3_BC, 8) + bars_chords(B3_BC, 12), 57, 58, 4)
+    for b in range(24): drumpat(S, b, 1, [(0, 36, 96), (2, 36, 90), (1, 38, 74), (3, 38, 82), (2 * t3, 36, 54), (2 + 2 * t3, 36, 58)] + [(i * t3, 54 if i % 3 == 0 else 42, 36 + (16 if i % 3 == 0 else 0)) for i in range(12)])
+    for b in range(0, 24, 2): S.n('timp', b * 4, 0.6, 40, 86); S.n('timp', b * 4 + 7 + 2 * t3, 0.3, 35, 70)
+    crash(S, (0, 8, 16)); return S
+
+B4_A = ("C5:1 F5:.5 G5:.5 A5:1.5 G5:.5 | F5:.5 G5:.5 F5:.5 D5:.5 C5:2 | D5:1 F5:.5 A5:.5 Bb5:1.5 A5:.5 | G5:1 A5:.5 G5:.5 E5:2 | "
+        "C5:1 F5:.5 G5:.5 A5:1.5 C6:.5 | D6:.5 C6:.5 A5:.5 F5:.5 D5:2 | Bb5:.5 A5:.5 G5:.5 F5:.5 G5:.5 E5:.5 C5:.5 E5:.5 | F5:3 r:1")
+B4_AC = [[(0, 4)], [(0, 4)], [(3, 4)], [(4, 4)], [(0, 4)], [(5, 4)], [(3, 2), (4, 2)], [(0, 4)]]
+B4_B = ("C6:.5 C6:.5 A5:.5 C6:.5 D6:1 C6:1 | Bb5:.5 Bb5:.5 G5:.5 Bb5:.5 C6:1 Bb5:1 | A5:.5 A5:.5 F5:.5 A5:.5 Bb5:1 F5:1 | G5:1 E5:1 C5:2")
+B4_BC = [[(0, 4)], [(6, 4)], [(5, 2), (3, 2)], [(4, 4)]]
+def boss4():   # old forest: pan pipes over pounding taiko and toms, kalimba, low strings
+    K = Key('G', 'minor'); S = song(24, 108, 0, 100, 50)
+    S.inst('pan', 75, 0, vol=112, pan=60, rev=60); S.inst('kal', 108, 1, vol=98, pan=84, rev=45); S.inst('cello', 48, 2, vol=100, pan=56, rev=45); S.inst('taiko', 116, 3, vol=112, pan=64, rev=50); S.inst('horn', 60, 4, vol=98, pan=46, rev=60); S.inst('choir', 52, 5, vol=78, pan=64, rev=75)
+    A, B = mel(B4_A, 0), mel(B4_B, 0); bcs = bars_chords(B4_BC, 8) + bars_chords(B4_BC, 12); allc = bars_chords(B4_AC, 0) + bcs + bars_chords(B4_AC, 16)
+    bass(S, 'cello', K, allc, ((0, 0.4, 0), (0.5, 0.4, 0), (1.5, 0.4, 0), (2, 0.4, 4), (3, 0.4, 2), (3.5, 0.4, 0)), 38, 88); arp(S, 'kal', K, allc, [0, 3, 1, 4, 2, 4, 1, 3], 0.5, 72, 62, dur=0.4)
+    S.notes('pan', at(A, 0), 96, key=K, legato=0.92); S.notes('horn', at(B, 8), 92, key=K, legato=0.8); S.notes('horn', at(B, 12), 92, key=K, legato=0.8); S.notes('pan', up(at(B, 12), 12), 70, key=K, legato=0.8); S.notes('pan', at(A, 16), 98, key=K); S.notes('horn', up(at(A, 16), -12), 76, key=K); pad(S, 'choir', K, bcs, 60, 60, 3)
+    for b in range(24):
+        for (o, n, v) in ((0, 41, 112), (0.75, 45, 72), (1.5, 41, 92), (2, 45, 98), (2.5, 48, 66), (3, 41, 88), (3.5, 48, 84), (3.75, 48, 66)): S.n('taiko', b * 4 + o, 0.4, n, v)
+        drumpat(S, b, 1, [(1, 38, 78), (3, 38, 84), (0, 41, 74), (2, 43, 70), (3.25, 47, 50)] + [(i / 2, 70, 44 + (14 if i % 2 == 0 else 0)) for i in range(8)] + [(0.75, 76, 54), (2.25, 77, 54), (3.5, 76, 58)])
+    fills(S, (7, 15, 23), (41, 43, 45, 47, 48, 50)); crash(S, (0, 8, 16)); return S

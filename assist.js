@@ -1,8 +1,8 @@
 // ════════ 도움: 같은 곳에서 거듭 막히면 조금씩 너그러워진다 ════════
-// 추격 판: 붙잡힐 때마다 쫓아오는 것이 15%씩 느려진다(최대 55%까지). 새 샘을 지나면 원래 빠르기로 돌아간다.
+// 추격 판: 붙잡힐 때마다 쫓아오는 것이 15%씩 느려진다(최대 78%까지). 새 샘을 지나면 원래 빠르기로 돌아간다.
 { const _sc=stepChase; stepChase=function(dt){ const c=MECH.chase; if(!c||!c.mercy) return _sc(dt);
-    const k=Math.max(0.45,1-0.15*c.mercy), v=c.v, vm=c.vmax, a=c.acc, cp=c.cp; c.v*=k; c.vmax*=k; c.acc*=k;
-    try{ _sc(dt); } finally { c.v=v; c.vmax=vm; c.acc=a; } if(c.cp!==cp) c.mercy=0; }; }
+    const k=Math.max(0.22,1-0.15*c.mercy), v=c.v, vm=c.vmax, a=c.acc, cp=c.cp; c.v*=k; c.vmax*=k; c.acc*=k;
+    try{ _sc(dt); /* 여섯 번 넘게 붙잡혔으면, 다시 출발해 충분히 벗어날 때까지는 덮치지 않고 뒤에서 기다린다 */ if(c.mercy>=6&&c.kind!=='rise'&&focus().x<c.cp+900) c.front=Math.min(c.front,c.cp-420); } finally { c.v=v; c.vmax=vm; c.acc=a; } if(c.cp!==cp) c.mercy=0; }; }
 { const _ca=caught; caught=function(){ const c=MECH.chase; if(c) c.mercy=(c.mercy||0)+1; return _ca.apply(this,arguments); }; }
 // 껍질 없이는 못 지나는 두꺼운 왁스 앞에서 샘이 너무 멀면(2500 이상, 바로 앞에 촛농이나 몬스터가 있으면 1400 이상) 그 앞에 샘을 하나 둔다.
 // 맞아서 말랑이가 된 채 거기까지 가면, 수천 걸음을 되돌아가지 않고 바로 앞에서 다시 껍질을 쓸 수 있다.

@@ -11,6 +11,7 @@ ballSq=function(){ return JEL.k; };
 function stepJelly(dt){ const b=ball, J=JK[COMPID]||JK.wakppu; if(state!=='shell'){ JEL.k=JEL.v=0; JEL.vy=b.vy; JEL.sq=b.sq; return; }
   const w=Math.sqrt(J[0]), hit=b.sq-(JEL.sq||0); if(Math.abs(hit)>0.08) JEL.v+=clamp(hit,-1,1)*0.42*w; JEL.sq=b.sq;
   let tg=press&&press.depth?clamp(press.depth/40,0,1)*0.16:0; if(b.on&&!press&&Math.abs(b.vx)<60) tg=0.022*Math.sin(T*2.7);   // 가만히 있을 때의 숨
+  if(typeof IDL!=='undefined') tg+=IDL.k;
   const up=JEL.vy-b.vy; if(up>420&&b.vy<-200) JEL.v-=clamp(up/1000,0.4,1.5)*0.13*w;       // 튀어 오르는 순간 위로 길어진다
   JEL.vy=b.vy; JEL.v+=((tg-JEL.k)*J[0]-JEL.v*J[1])*dt; JEL.k=clamp(JEL.k+JEL.v*dt,-0.22,0.28); }
 

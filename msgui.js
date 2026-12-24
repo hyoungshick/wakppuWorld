@@ -34,7 +34,7 @@
 // 자막: 줄이 바뀔 때마다 살짝 튀어나오게
 capNext=(function(_c){ return function(){ _c.apply(this,arguments); const on=capEl.style.opacity==='1'; capEl.classList.toggle('on',on); if(on){ capEl.classList.remove('pop'); void capEl.offsetWidth; capEl.classList.add('pop'); } }; })(capNext);
 // 동료 말풍선: 다른 창과 같은 테두리와 그림자, 동료 색은 아래 띠로
-drawBubble=function(){ const B=SK.bub; if(!B||titleOn) return; const f=focus(), p=w2s(f.x,f.y-(state==='shell'?ball.r:40)-30), a=Math.min(1,B.t*5,(B.max-B.t)*8);
+drawBubble=function(){ const B=SK.bub; if(!B||titleOn) return; const f=focus(), p=w2s(f.x,f.y-(state==='shell'?ball.r:f.r||34)*(COMPID==='torr'?1.1:COMPID==='sparkle'?1.95:1.65)-18), a=Math.min(1,B.t*5,(B.max-B.t)*8);
   ctx.save(); ctx.globalAlpha=a; ctx.font='800 14px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; const w=ctx.measureText(B.text).width+26, h=30, at=textSpot(clamp(p[0],w/2+8,W-w/2-8),clamp(p[1]-h/2-(1-a)*10,60+h/2,H-h/2-8),w,h+10), x=at[0]-w/2, y=at[1]-h/2, tx=clamp(p[0],x+16,x+w-16);
   ctx.fillStyle='rgba(60,40,50,.14)'; ctx.beginPath(); ctx.roundRect(x,y+4,w,h,15); ctx.fill();
   ctx.fillStyle='#fffaf2'; ctx.beginPath(); ctx.roundRect(x,y,w,h,15); ctx.fill(); ctx.strokeStyle='rgba(93,74,64,.2)'; ctx.lineWidth=2; ctx.stroke();
