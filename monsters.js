@@ -11,7 +11,7 @@
 //  방패 형          박자 기사 (guard)       방패가 내려갔을 때나 뒤에서
 //  쏘는 형          촛대 포탑 (cannon)      정면으로 날아오는 촛농 탄. 빠르게 구르면 탄을 깨고, 아주 세게 부딪쳐야 포탑이 깨진다
 //  던지는 형        불똥 도깨비 (thrower)   포물선으로 불똥을 던진다. 떨어진 자리에 잠깐 불이 남는다
-//  터지는 형        심지 폭탄 (bomber)      가까이 가면 심지에 불. 쳐서 날리면 날아간 자리에서 터져 둘레 왁스를 깬다
+//  터지는 형        심지 폭탄 (bomber)      다가오면 불을 붙이고 갈 자리로 뛰어들어 터진다. 쳐서 날리면 부딪힌 곳에서 터져 둘레 왁스와 적을 깬다
 //  쫓는 형          그을음 유령 (ghost)     등을 보이면 지형을 뚫고 쫓아오고, 마주 달려가면 얼굴을 가리고 멈춘다. 그때 친다
 'use strict';
 Object.assign(FOEINFO,{
@@ -38,19 +38,47 @@ function cannon(x,extra){ const o=foe('cannon',x,Object.assign({r:34},extra||{})
   o.onHit=(b,h,pw)=>{ if(pw>SOLDIER_THR*1.15) return foeBreak(o,b,h); return plainHurt(o,b,h); }; return o; }
 function thrower(x,extra){ const o=foe('thrower',x,Object.assign({range:140},extra||{})); o.cd=1.5+rnd(0,1); o.hold=0;
   o.onHit=(b,h,pw)=>pw>SOLDIER_THR*0.6?foeBreak(o,b,h):'default'; return o; }
-function bomber(x,extra){ const o=foe('bomber',x,extra); o.fuse=-1;
-  o.onHit=(b,h,pw)=>{ if(o.phs==='fly') return 'done'; if(pw>SOLDIER_THR*0.4){ o.phs='fly'; o.vx=(b.vx||1)*0.9+Math.sign(b.vx||1)*120; o.vy=-520; if(o.fuse<0) o.fuse=1.4; solid(b,h,0.5); sndThud(0.4); return 'done'; }
-    if(o.fuse<0) o.fuse=1.4; return plainHurt(o,b,h); }; return o; }
+// 심지 폭탄: 플레이어가 다가오면 웅크려 불을 붙이고(crouch), 플레이어가 갈 자리로 뛰어올라(leap) 내려앉자마자 터진다(land).
+// 떨어질 자리에 터지는 범위가 미리 그려진다. 멈추거나 뛰어넘어 피하거나, 힘껏 쳐서 날리면(fly) 처음 부딪힌 곳에서 터져 둘레의 왁스와 적을 쓸어 준다. 되친 폭탄은 친 사람을 다치게 하지 않는다.
+const BOMB={see:420,high:260,crouch:0.42,leap:0.62,land:0.3,R:150,safe:false};
+function bomber(x,extra){ const o=foe('bomber',x,extra); o.fuse=-1; o.phs='walk';
+  o.onHit=(b,h,pw)=>{ if(o.phs==='fly') return 'done';
+    if(pw>SOLDIER_THR*0.9&&(b.inv<=0||ITEM.act.star)){ bombFly(o,(b.vx||o.dir)*0.9+Math.sign(b.vx||-o.dir)*220,-460); solid(b,h,0.5); sndThud(0.5); sparkle(o.x,o.y,8); return 'done'; }
+    if(o.phs==='leap'||o.phs==='land'){ o.fuse=0; solid(b,h,0.3); return 'done'; }   // 뛰어든 폭탄은 몸에 닿는 순간 터진다
+    if(o.phs==='walk') bombLight(o); return plainHurt(o,b,h); };
+  o.can=(J,h,b,pw)=>o.phs==='fly'?'move':(pw!=null?pw:J)>SOLDIER_THR*0.9?'ok':'hurt'; return o; }   // 다른 적과 같이 금빛으로 빠를 때만 쳐낸다
+function bombFly(o,vx,vy){ o.phs='fly'; o.bt=0; o.fuse=1.1; o.vx=vx; o.vy=vy; }
+function bombLight(o){ o.phs='crouch'; o.bt=0; o.alertT=T; o.fuse=BOMB.crouch+BOMB.leap+BOMB.land; }
+// 뛰어내릴 자리: 내려앉을 때 플레이어가 있을 곳보다 앞. 그대로 가면 걸리고, 보고 멈추면 안전하다. 낭떠러지나 벽 속이면 가까운 쪽으로 당긴다
+function bombAim(o){ const f=focus(), g0=gY(o.x), v=f.vx||0, lead=clamp(v*(BOMB.leap+BOMB.land*0.6),-420,420)+(Math.abs(v)>100?Math.sign(v)*Math.min(200,Math.abs(v)*0.45):0), want=clamp(f.x+lead,o.x-520,o.x+520);
+  const bad=x=>Math.abs(gY(x)-g0)>150||rocks.some(k=>!k.oneway&&x>k.x-o.r&&x<k.x+k.w+o.r&&k.y+k.h>gY(x)-60&&k.y<gY(x)-20);
+  for(let q=1;q>=0;q-=0.125){ const x=lerp(o.x,want,q); if(!bad(x)) return x; } return o.x; }
+function stepBomb(o,dt,f){ const dx=f.x-o.x;
+  if(o.phs==='walk'){ const ad=Math.abs(dx); if(ad<BOMB.see&&Math.abs(f.y-o.y)<BOMB.high&&(state==='shell'||state==='flesh')) bombLight(o); o.dir=dx<0?-1:1; if(ad<700){ const nx=o.x+o.dir*85*dt; if(Math.abs(gY(nx)-gY(o.x))<12) o.x=nx; } o.y=gY(o.x)-o.r; }
+  else if(o.phs==='crouch'){ o.bt+=dt; o.dir=dx<0?-1:1; o.y=gY(o.x)-o.r; if(o.bt>=BOMB.crouch){ o.phs='leap'; o.bt=0; o.sx=o.x; o.sy=o.y; o.tx=bombAim(o); o.dir=Math.sign(o.tx-o.x)||o.dir; sndBoing(0.7); puff(o.x,gY(o.x),6,'rgba(255,240,220,.9)',160,0.4,6,200); } }
+  else if(o.phs==='leap'){ o.bt+=dt; const u=Math.min(1,o.bt/BOMB.leap), ty=gY(o.tx)-o.r; o.x=lerp(o.sx,o.tx,u); o.y=lerp(o.sy,ty,u)-4*u*(1-u)*190; if(u>=1){ o.phs='land'; o.bt=0; o.y=ty; sndThud(0.5); puff(o.x,gY(o.x),8,'rgba(255,240,220,.9)',200,0.4,6,200); } }
+  else if(o.phs==='land'){ o.y=gY(o.x)-o.r; }
+  else if(o.phs==='fly'){ o.bt+=dt; o.vy+=1500*dt; o.x+=o.vx*dt; o.y+=o.vy*dt; const hit=waxes.some(w=>w!==o&&w.alive&&!(w.type==='orb')&&Math.hypot(w.x-o.x,w.y-o.y)<o.r+(w.r||Math.min(w.w||0,w.h||0)/2||20)); if(hit||(o.y>=gY(o.x)-o.r&&o.vy>0)){ o.y=Math.min(o.y,gY(o.x)-o.r); o.fuse=0; } }
+  if(o.fuse>=0){ const q=o.fuse; o.fuse-=dt; const hz=o.phs==='land'?22:o.phs==='leap'?14:8; if(AC&&((o.fuse*hz)|0)!==((q*hz)|0)) tone(AC.currentTime,0.03,'square',o.phs==='crouch'?1200:1700,1200,0.035);
+    if(o.fuse<=0){ const mine=o.phs==='fly'; o.alive=false; o.gone=true; o.nodraw=true; BOMB.safe=mine; try{ boom(o.x,o.y,BOMB.R); } finally{ BOMB.safe=false; } if(mine){ combo=(comboT>0?combo+1:1); comboT=2; } } } }
+// 폭발: 하얗게 번쩍인 뒤 노랑, 주황, 빨강으로 부풀었다가 뭉게뭉게 흩어진다
+const BLAST=[];
+drawMechFront=(function(_d){ return function(){ _d.apply(this,arguments); for(const q of BLAST){ const u=q.t/0.42, k=1-Math.pow(1-u,3), R=q.R*(0.35+0.7*k); ctx.save(); ctx.translate(q.x,q.y); ctx.globalAlpha=Math.max(0,1-u*u);
+  for(const [col,s,n] of [['#e8503a',1,11],['#ff9a3d',0.8,9],['#ffe07a',0.56,8],['#ffffff',0.36*(1-u),7]]){ ctx.fillStyle=col; ctx.beginPath(); for(let i=0;i<=n*2;i++){ const a=i/(n*2)*TAU+s*3, w=R*s*(i%2?0.8:1.04); i?ctx.lineTo(Math.cos(a)*w,Math.sin(a)*w):ctx.moveTo(Math.cos(a)*w,Math.sin(a)*w); } ctx.closePath(); ctx.fill(); } ctx.restore(); } }; })(drawMechFront);
+// 터지는 범위: 떨어질 자리에 그려져 터질 때까지 안쪽이 차오른다
+function drawBombZone(o){ if(o.kind!=='bomber'||!o.alive||(o.phs!=='leap'&&o.phs!=='land')) return; const x=o.phs==='leap'?o.tx:o.x, tot=BOMB.leap+BOMB.land, k=clamp(1-o.fuse/tot,0,1), y=gY(x), R=BOMB.R, fl=k>0.7&&((T*18)|0)%2;
+  ctx.save(); ctx.translate(x,y-2); ctx.fillStyle='rgba(255,90,70,'+(fl?0.34:0.16)+')'; ctx.beginPath(); ctx.ellipse(0,0,R,R*0.2,0,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,90,70,.34)'; ctx.beginPath(); ctx.ellipse(0,0,R*k,R*0.2*k,0,0,TAU); ctx.fill();
+  ctx.strokeStyle='rgba(235,60,50,.9)'; ctx.lineWidth=4; ctx.setLineDash([12,8]); ctx.lineDashOffset=-T*50; ctx.beginPath(); ctx.ellipse(0,0,R,R*0.2,0,0,TAU); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
 function ghost(x,up,extra){ const o=foe('ghost',x,Object.assign({r:30},extra||{})); o.float=true; o.up=up||140; o.gx=x; o.gy=gY(x)-o.up; o.shy=0;
   o.onHit=(b,h,pw)=>{ if(o.shy>0.6&&pw>SOLDIER_THR*0.5) return foeBreak(o,b,h); if(o.shy>0.6) return 'done'; return foeHurt(o,b,h); }; return o; }
 
 // ───────── 움직임
 function boom(x,y,R){ shake=Math.max(shake,12); vib([30,20,40]); sndThud(1); if(typeof sndCrack==='function') sndCrack(2,1);
-  bursts.push({x,y,t:0,r:R*1.2,ring:true}); puff(x,y,26,'rgba(255,220,160,.95)',420,0.6,10,120); puff(x,y,14,'rgba(90,80,100,.6)',260,0.9,14,-80);
-  for(const w of waxes){ if(!w.alive||w.boss||w.vault||w.type==='plate'||w.type==='cage') continue; const d=Math.hypot(w.x-x,w.y-y); if(d<R+(w.r||w.w/2||0)){ w.hp=0; shatter(w,w.x,w.y,(w.x-x)*3,-300); } }
-  const f=focus(); if(Math.hypot(f.x-x,f.y-y)<R){ window.LASTHIT={k:'bomb',t:T}; if(state==='shell') hurtShell(Math.sign(f.x-x)||1,f.x,f.y); else if(state==='flesh') for(const q of drops) hurtFlesh(q,Math.sign(q.x-x)||1); } }
+  BLAST.push({x,y,R,t:0}); bursts.push({x,y,t:0,r:R*1.2,ring:true}); puff(x,y,26,'rgba(255,220,160,.95)',420,0.6,10,120); puff(x,y,16,'#ff8a3d',560,0.5,9,300); sparkle(x,y,14); puff(x,y,14,'rgba(90,80,100,.6)',260,0.9,14,-80);
+  for(const w of waxes){ if(!w.alive||w.boss||w.vault||w.type==='plate'||w.type==='cage') continue; const d=Math.hypot(w.x-x,w.y-y); if(d<R+(w.r||w.w/2||0)){ if(w.kind==='bomber'){ if(w.phs!=='fly') bombFly(w,Math.sign(w.x-x||1)*260,-420); continue; }   /* 옆의 폭탄은 튕겨 나가 잇달아 터진다 */ w.hp=0; shatter(w,w.x,w.y,(w.x-x)*3,-300); } }
+  const f=focus(); if(!BOMB.safe&&Math.hypot(f.x-x,f.y-y)<R){ window.LASTHIT={k:'bomb',t:T}; if(state==='shell') hurtShell(Math.sign(f.x-x)||1,f.x,f.y); else if(state==='flesh') for(const q of drops) hurtFlesh(q,Math.sign(q.x-x)||1); } }
 function shoot(x,y,vx,vy,kind){ PROJ.push({x,y,vx,vy,kind,t:0,r:kind==='blob'?11:9}); if(AC){ const q=AC.currentTime; tone(q,0.12,'triangle',kind==='blob'?300:520,kind==='blob'?180:240,0.12); noise(q,0.08,'bandpass',900,1,0.06); } }
-function stepMonsters(dt){ const f=focus(), fx=f.x, fy=f.y;
+function stepMonsters(dt){ const f=focus(), fx=f.x, fy=f.y; for(let i=BLAST.length-1;i>=0;i--) if((BLAST[i].t+=dt)>0.42) BLAST.splice(i,1);
   for(const o of FOES){ if(!o.alive) continue; const gy=gY(o.x), dx=fx-o.x, far=Math.abs(dx)>900;
     if(o.kind==='grunt'){ if(o.px!=null&&Math.abs(o.x-o.px)>0.2) o.dir=Math.sign(o.x-o.px); o.px=o.x; continue; }
     if(o.kind==='spiky'){ o.x+=o.dir*34*dt; if(Math.abs(o.x-o.fx)>o.prange){ o.x=o.fx+Math.sign(o.x-o.fx)*o.prange; o.dir*=-1; } o.y=gY(o.x)-o.r*0.8; }
@@ -58,9 +86,7 @@ function stepMonsters(dt){ const f=focus(), fx=f.x, fy=f.y;
       o.cd-=dt; if(o.cd<0.55&&o.cd+dt>=0.55) o.pop=1.08; if(o.cd<=0){ o.cd=2.4+rnd(0,0.6); const mx=o.x+Math.cos(o.aim)*o.r*1.5, my=o.y-o.r*0.35+Math.sin(o.aim)*o.r*1.5; shoot(mx,my,Math.cos(o.aim)*430,Math.sin(o.aim)*430,'pellet'); o.pop=1.15; o.kick=1; puff(mx,my,6,'rgba(255,240,220,.9)',120,0.3,5,0); } o.kick=Math.max(0,(o.kick||0)-dt*5); }
     else if(o.kind==='thrower'){ o.dir=dx<0?-1:1; const hop=Math.max(0,Math.sin((o.t+o.ph)*3.2)); o.x=o.fx+Math.sin((o.t+o.ph)*0.7)*o.prange*0.5; o.yy=hop*26; o.y=gY(o.x)-o.r-o.yy; if(far) continue;
       o.cd-=dt; o.hold=clamp(1-o.cd/0.7,0,1); if(o.cd<=0&&Math.abs(dx)<720){ o.cd=2.6+rnd(0,0.7); const T0=0.95, vx=clamp(dx/T0,-520,520), vy=(fy-(o.y-o.r))/T0-0.5*900*T0; shoot(o.x+o.dir*o.r*0.6,o.y-o.r*1.1,vx,Math.max(-900,vy),'blob'); o.pop=1.12; } else if(o.cd<=0) o.cd=0.4; }
-    else if(o.kind==='bomber'){ if(o.phs==='fly'){ o.vy+=1500*dt; o.x+=o.vx*dt; o.y+=o.vy*dt; if(o.y>=gY(o.x)-o.r&&o.vy>0){ o.y=gY(o.x)-o.r; o.vy*=-0.3; o.vx*=0.5; if(Math.abs(o.vy)<80) o.fuse=Math.min(o.fuse,0.05); } }
-      else { if(o.fuse<0&&Math.abs(dx)<150&&Math.abs(fy-o.y)<120) { o.fuse=1.4; o.alertT=T; } const sp=o.fuse>=0?150:(Math.abs(dx)<520?60:0); o.dir=dx<0?-1:1; if(sp) o.x+=o.dir*sp*dt; o.y=gY(o.x)-o.r; }
-      if(o.fuse>=0){ o.fuse-=dt; if(AC&&((o.fuse*8)|0)!==((o.fuse*8+dt*8)|0)) tone(AC.currentTime,0.03,'square',1400,1200,0.03); if(o.fuse<=0){ o.alive=false; o.gone=true; o.nodraw=true; boom(o.x,o.y,150); } } }
+    else if(o.kind==='bomber') stepBomb(o,dt,f);
     else if(o.kind==='ghost'){ const facing=Math.sign(f.vx||0)===Math.sign(o.x-fx)&&Math.abs(f.vx||0)>120&&Math.abs(dx)<700;
       o.shy+=((facing?1:0)-o.shy)*Math.min(1,dt*6); if(o.shy<0.5&&Math.abs(dx)<760){ const a=Math.atan2(fy-30-o.gy,dx); o.gx+=Math.cos(a)*80*dt; o.gy+=Math.sin(a)*80*dt; }
       o.x=o.gx; o.y=o.gy+Math.sin(T*2+o.ph)*8; o.dir=dx<0?-1:1; } }
@@ -74,7 +100,7 @@ function stepMonsters(dt){ const f=focus(), fx=f.x, fy=f.y;
     if(gone) PROJ.splice(i,1); }
   for(let i=PUDDLE.length-1;i>=0;i--){ const q=PUDDLE[i]; q.t+=dt; if(q.t>1.3){ PUDDLE.splice(i,1); continue; } const f2=focus(); if(Math.abs(f2.x-q.x)<26&&f2.y>gY(q.x)-f2.r-12){ window.LASTHIT={k:'puddle',t:T}; if(state==='shell'&&ball.inv<=0) hurtShell(Math.sign(f2.x-q.x)||1,q.x,gY(q.x)); else if(state==='flesh') for(const d of drops) if(d.inv<=0) hurtFlesh(d,Math.sign(d.x-q.x)||1); } } }
 { const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepMonsters(dt); }; }
-{ const _ll=loadLevel; loadLevel=function(id){ PROJ.length=0; PUDDLE.length=0; _ll(id); }; }
+{ const _ll=loadLevel; loadLevel=function(id){ PROJ.length=0; PUDDLE.length=0; BLAST.length=0; _ll(id); }; }
 
 // ───────── 얼굴: 모두 화가 나 있다. 흰자 위로 굵은 눈썹이 가운데로 내려오고, 송곳니가 있다
 function mFace(o,x,y,s,opt){ opt=opt||{}; const f=focus(), lx=clamp((f.x-o.x)/260,-1,1), ly=clamp((f.y-o.y)/260,-1,1), hurt=o.pop>1.07, er=s*(opt.eye||0.2), sep=s*(opt.sep||0.36);
@@ -167,7 +193,8 @@ function drawMonster(o){ const r=o.r, d=o.dir<0?-1:1; ctx.save(); ctx.translate(
     body(()=>{ ctx.beginPath(); ctx.moveTo(-w,r*0.85); ctx.quadraticCurveTo(-w*1.15,-r*0.2,-w*0.55,-r*0.8); ctx.lineTo(-w*0.75,-r*1.35); ctx.lineTo(-w*0.2,-r*0.92); ctx.quadraticCurveTo(0,-r*0.98,w*0.2,-r*0.92); ctx.lineTo(w*0.75,-r*1.35); ctx.lineTo(w*0.55,-r*0.8); ctx.quadraticCurveTo(w*1.15,-r*0.2,w,r*0.85); ctx.closePath(); },'#ffe0cc',o.col,0,0,r);
     drawCracksOf(o); mFace(o,d*r*0.05,-r*0.15,r*0.85,{skin:'#ffe0cc',mouth:'grin'});
     const hx=d*w*1.05, hy=-r*0.5-o.hold*r*0.5; ctx.strokeStyle=M_INK; ctx.lineWidth=3.5; ctx.beginPath(); ctx.moveTo(d*w*0.8,0); ctx.lineTo(hx,hy+8); ctx.stroke(); if(o.hold>0.05){ const g=ctx.createRadialGradient(hx,hy,1,hx,hy,16); g.addColorStop(0,'#fff2b0'); g.addColorStop(0.5,'#ff9a3d'); g.addColorStop(1,'rgba(255,120,60,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(hx,hy,16*o.hold+4,0,TAU); ctx.fill(); } }
-  else if(k==='bomber'){ // 심지 폭탄: 동그란 몸이지만 굵은 심지와 발, 불붙으면 빨갛게 깜빡인다
+  else if(k==='bomber'){ // 심지 폭탄: 동그란 몸이지만 굵은 심지와 발, 불붙으면 빨갛게 깜빡인다. 뛰기 전에 납작 웅크리고, 뛰면 길쭉해지고, 터지기 직전에 부푼다
+    { const q=o.phs==='crouch'?clamp(o.bt/BOMB.crouch,0,1):0, sx=o.phs==='crouch'?1+0.28*q+Math.sin(T*50)*0.03*q:o.phs==='leap'?0.88:o.phs==='land'?1.12+Math.sin(T*60)*0.05:1, sy=o.phs==='crouch'?1-0.3*q:o.phs==='leap'?1.14:o.phs==='land'?1.08:1; ctx.translate(0,r*(1-sy)); if(o.phs==='fly') ctx.rotate(o.bt*14*(o.vx<0?-1:1)); ctx.scale(sx,sy); }
     const lit=o.fuse>=0, blink=lit&&((T*(o.fuse<0.6?18:8))|0)%2; ctx.fillStyle=M_INK; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(s*r*0.45,r*0.9+(Math.sin(T*9+s)>0&&o.phs!=='fly'?-3:0),r*0.25,r*0.14,0,0,TAU); ctx.fill(); }
     body(()=>{ ctx.beginPath(); ctx.arc(0,0,r*0.95,0,TAU); },blink?'#ff9a8a':'#8a7c90',blink?'#d0402e':'#4a3f52',0,0,r); ctx.fillStyle='rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(-r*0.35,-r*0.45,r*0.25,r*0.12,-0.6,0,TAU); ctx.fill();
     ctx.fillStyle='#a99db0'; rr(-r*0.25,-r*1.15,r*0.5,r*0.3,4); ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=2; ctx.stroke(); ctx.strokeStyle='#e8d6b8'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,-r*1.15); ctx.quadraticCurveTo(r*0.3,-r*1.5,r*0.1,-r*1.7); ctx.stroke();
@@ -178,7 +205,7 @@ function drawMonster(o){ const r=o.r, d=o.dir<0?-1:1; ctx.save(); ctx.translate(
     if(o.shy>0.5){ ctx.globalAlpha=1; mFace(o,0,-r*0.25,r*0.85,{skin:'#e7e1f1'}); ctx.fillStyle='#d9d1e8'; ctx.strokeStyle=M_INK; ctx.lineWidth=2.4; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(s*r*0.32,-r*0.28,r*0.3,r*0.24,s*0.3,0,TAU); ctx.fill(); ctx.stroke(); } }
     else { ctx.globalAlpha=1; mFace(o,d*r*0.1,-r*0.3,r*0.9,{skin:'#e7e1f1',mouth:'open',pupil:'#ff6b8a'}); } ctx.globalAlpha=1; }
   ctx.restore(); }
-drawFoe=function(o){ EYE_DULL=true; try{ drawMonster(o); } finally { EYE_DULL=false; } drawFoeHabit(o); };
+drawFoe=function(o){ drawBombZone(o); EYE_DULL=true; try{ drawMonster(o); } finally { EYE_DULL=false; } drawFoeHabit(o); };
 // 몬스터는 늘 화가 나 있다(맞은 직후만 질끈). '!'는 발견했을 때만
 foeMood=function(o){ const near=foeNear(o); if(near&&!o.saw){ o.saw=true; o.alertT=T; } if(!near&&o.saw&&Math.abs(focus().x-o.x)>520) o.saw=false; return o.pop>1.06?'squeeze':'angry'; };
 { const _h=drawFoeHabit; drawFoeHabit=function(o){ foeMood(o); if(o.kind==='snail'){ const s=o.alertT; if(!(s&&T-s<0.75)) return; } _h(o); }; }

@@ -29,7 +29,7 @@ const ITEMS=[
       ['guard','Hit it when the shield drops.','방패가 내려가면 쳐.'],
       ['cannon','Roll fast to break its shots.','빨리 구르면 탄이 깨져.'],
       ['thrower','Keep moving past the fire.','불을 피해 계속 가.'],
-      ['bomber','Knock it away. It blows up.','쳐서 날리면 터져.'],
+      ['bomber','Stay out of the red ring, or smash it back.','빨간 원을 피하거나, 쳐서 되날려.'],
       ['ghost','Face it, then hit it.','마주 보고 달려가서 쳐.']]
     .map(([kind,en,ko])=>({k:'m_'+kind,mon:true,n:IL2(FOEINFO[kind].name.en,FOEINFO[kind].name.ko),d:IL2(en,ko),f:()=>FOES.filter(o=>o.alive&&o.kind===kind).map(o=>({x:o.x,y:o.y,r:(o.r||30)+18,o}))}))];
 function zonesOf(t){ const f=focus(); return MECH.zones.filter(z=>z.type===t).map(z=>{ const x=clamp(f.x+160,z.x0+60,z.x1-60); return {x,y:gY(x)-10,r:80}; }); }
