@@ -18,6 +18,7 @@ function sketchRing(r,w,sx,sy){ const f=Math.floor(T*6); sx=sx||1; sy=sy||1;
   ctx.restore(); }
 // 얼굴: 콩알 눈, 작은 입, 큰 볼터치
 const _eyesOld=eyes;
+let LIDK=1;   // 눈꺼풀: 1이면 다 뜬 눈(jelly.js가 깜빡일 때 줄인다)
 eyes=function(x,y,r,mode,lookx,looky,blink){ if(!ART_STICKER) return _eyesOld.apply(this,arguments);
   if(mode==='dizzy'||mode==='manic') return _eyesOld.apply(this,arguments);
   const ex=r*0.36, ey=r*0.12, er=Math.max(1.8,r*0.075), lx=(lookx||0)*r*0.06, ly=(looky||0)*r*0.04;
@@ -30,7 +31,7 @@ eyes=function(x,y,r,mode,lookx,looky,blink){ if(!ART_STICKER) return _eyesOld.ap
     if(mode==='sleep'||blink){ ctx.beginPath(); ctx.moveTo(cx-er*1.4,cy); ctx.lineTo(cx+er*1.4,cy); ctx.stroke(); continue; }
     if(mode==='squeeze'){ ctx.beginPath(); ctx.moveTo(cx-s*er*1.3,cy-er*1.2); ctx.lineTo(cx+s*er*0.8,cy); ctx.lineTo(cx-s*er*1.3,cy+er*1.2); ctx.stroke(); continue; }
     if(mode==='wink'&&s>0){ ctx.beginPath(); ctx.arc(cx,cy+er,er*1.6,Math.PI*1.15,Math.PI*1.85); ctx.stroke(); continue; }
-    const k=mode==='shock'?1.5:1; ctx.beginPath(); ctx.ellipse(cx,cy,er*k,er*1.2*k,0,0,TAU); ctx.fill();
+    const k=mode==='shock'?1.5:1; ctx.beginPath(); ctx.ellipse(cx,cy,er*k*(PROTAG?2-LIDK*1:1),er*1.2*k*(PROTAG?Math.max(0.2,LIDK):1),0,0,TAU); ctx.fill();
     if(mode==='angry'){ ctx.lineWidth=Math.max(1.3,r*0.05); ctx.beginPath(); ctx.moveTo(cx-s*er*2.2,cy-er*3.2); ctx.lineTo(cx+s*er*0.9,cy-er*2.1); ctx.stroke(); ctx.lineWidth=Math.max(1.4,r*0.06); }
     if(mode==='worried'){ ctx.lineWidth=Math.max(1.3,r*0.05); ctx.beginPath(); ctx.moveTo(cx-s*er*0.8,cy-er*2.4); ctx.lineTo(cx+s*er*1.8,cy-er*3.1); ctx.stroke(); ctx.lineWidth=Math.max(1.4,r*0.06); } }
   // 입
@@ -67,7 +68,7 @@ startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); c
 
 // ───── 적의 얼굴과 몸: 콩알 눈, 기운 눈썹, 꼬불한 입, 볼터치. 광택은 빼고 선은 따뜻한 갈색으로
 const _mFace=mFace;
-mFace=function(o,x,y,s,opt){ if(!ART_STICKER) return _mFace.apply(this,arguments); opt=opt||{}; const f=focus(), lx=clamp((f.x-o.x)/260,-1,1)*s*0.03, hurt=o.pop>1.07, sep=s*(opt.sep||0.36), er=Math.max(1.8,s*0.07);
+mFace=function(o,x,y,s,opt){ if(!ART_STICKER) return _mFace.apply(this,arguments); opt=opt||{}; const f=focus(), lx=clamp((f.x-o.x)/260,-1,1)*s*0.03, hurt=o.pop>1.07, sep=s*(opt.sep||0.36), er=Math.max(2.2,s*0.095);
   ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.fillStyle='rgba(255,150,165,.35)';
   if(!opt.one) for(const sg of [-1,1]){ ctx.beginPath(); ctx.ellipse(x+sg*sep*1.25,y+s*0.2,s*0.13,s*0.075,0,0,TAU); ctx.fill(); }
   ctx.fillStyle=INK; ctx.strokeStyle=INK; ctx.lineWidth=Math.max(1.3,s*0.05);
@@ -80,7 +81,13 @@ mFace=function(o,x,y,s,opt){ if(!ART_STICKER) return _mFace.apply(this,arguments
   else { ctx.moveTo(x-m*1.8,my+m*0.6); ctx.quadraticCurveTo(x-m*0.9,my-m*0.5,x,my+m*0.3); ctx.quadraticCurveTo(x+m*0.9,my-m*0.5,x+m*1.8,my+m*0.6); ctx.stroke(); }
   ctx.restore(); };
 const _waxShine=waxShine; waxShine=function(){ if(!ART_STICKER) return _waxShine.apply(this,arguments); };
-const _body=body; body=function(path,c1,c2,x,y,r){ if(!ART_STICKER) return _body.apply(this,arguments); path(); ctx.fillStyle=c1; ctx.fill(); ctx.fillStyle='rgba(120,90,80,.08)'; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2.1; ctx.stroke(); };
+// 적마다 제 색이 있다(몸, 그다음 부분 순서). 주인공들의 맑은 색과 섞이지 않게 과일과 과자 색으로
+const FOE_COL={grunt:['#ff9d92'],hopper:['#ffb566'],spiky:['#a9cf6e'],cannon:['#8fa0dc','#a9b8ee'],snail:['#cfe58c'],thrower:['#ff9a6e'],roller:['#d79be0'],bomber:['#7d6f92'],stomper:['#b4a4f0'],ghost:['#ded3fb'],guard:['#f1ecff','#ffd98a'],flyer:['#e7a6d6'],soldier:['#ffc08f']};
+let FOEP=null;
+drawMonster=(function(_d){ return function(o){ const C=FOE_COL[o.kind]; FOEP=C?{C,i:0}:null; try{ return _d.apply(this,arguments); } finally { FOEP=null; } }; })(drawMonster);
+const _body=body; body=function(path,c1,c2,x,y,r){ if(!ART_STICKER) return _body.apply(this,arguments); if(FOEP&&c1!=='#ff9a8a') c1=FOEP.C[Math.min(FOEP.i++,FOEP.C.length-1)]; path(); ctx.fillStyle=c1; ctx.fill();
+  if(FOEP){ const R=r||30; ctx.save(); path(); ctx.clip(); ctx.fillStyle='rgba(110,40,90,.13)'; ctx.beginPath(); ctx.ellipse(R*0.25,R*1.05,R*1.7,R*0.75,0,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.4)'; ctx.beginPath(); ctx.ellipse(-R*0.42,-R*0.62,R*0.3,R*0.13,-0.6,0,TAU); ctx.fill(); ctx.restore(); }
+  else { ctx.fillStyle='rgba(120,90,80,.08)'; path(); ctx.fill(); } path(); ctx.strokeStyle=INK; ctx.lineWidth=2.1; ctx.stroke(); };
 // 캐릭터를 그리는 동안 아주 진한 선은 따뜻한 갈색으로
 (function(){ const P=CanvasRenderingContext2D.prototype, fs=Object.getOwnPropertyDescriptor(P,'fillStyle'), ss=Object.getOwnPropertyDescriptor(P,'strokeStyle');
   const map=v=>(STK>0&&ART_STICKER&&(v==='#3a2430'||v==='#3a2d36'||v===M_INK))?INK:v;

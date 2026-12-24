@@ -54,8 +54,9 @@ drawBackdrop=(function(_d){ return function(k,hz){ _d(k,hz); if(!LV) return; con
     ctx.restore(); }; })(drawBackdrop);
 
 // ───────── 3. 쫀득한 변형: 공중에서는 날아가는 쪽으로 늘어나고, 떨어지면 납작
-drawBall=(function(_db){ return function(dt){ const b=ball, sp=Math.hypot(b.vx,b.vy); if(b.on||sp<350) return _db(dt);
-    const a=Math.atan2(b.vy,b.vx), s=clamp((sp-350)/2200,0,0.16); ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(a); ctx.scale(1+s,1-s*0.8); ctx.rotate(-a); ctx.translate(-b.x,-b.y); try{ _db(dt); } finally{ ctx.restore(); } }; })(drawBall);
+drawBall=(function(_db){ return function(dt){ const b=ball, sp=Math.hypot(b.vx,b.vy), J=typeof JEL!=='undefined'?JEL:{st:0,sa:0}, fly=!b.on&&sp>=350, tg=fly?clamp((sp-350)/2200,0,0.16):0;
+    J.st+=(tg-J.st)*(1-Math.exp(-(dt||0.016)*(tg>J.st?16:24))); if(fly) J.sa=Math.atan2(b.vy,b.vx); const s=J.st, a=J.sa; if(s<0.004) return _db(dt);   // 뜨고 내릴 때 늘어난 몸이 뚝 바뀌지 않는다
+    ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(a); ctx.scale(1+s,1-s*0.8); ctx.rotate(-a); ctx.translate(-b.x,-b.y); try{ _db(dt); } finally{ ctx.restore(); } }; })(drawBall);
 
 // ───────── 4. 선명한 색: 화면 전체 채도를 조금 올린다(그래픽 카드가 처리해 부담이 거의 없다)
 { const cvs=document.querySelector('canvas'); if(cvs) cvs.style.filter='saturate(1.22) contrast(1.04)'; }

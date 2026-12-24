@@ -40,4 +40,4 @@ drawBubble=function(){ const B=SK.bub; if(!B||titleOn) return; const f=focus(), 
   ctx.fillStyle='#fffaf2'; ctx.beginPath(); ctx.roundRect(x,y,w,h,15); ctx.fill(); ctx.strokeStyle='rgba(93,74,64,.2)'; ctx.lineWidth=2; ctx.stroke();
   ctx.save(); ctx.beginPath(); ctx.roundRect(x,y,w,h,15); ctx.clip(); ctx.fillStyle=SKIN.ring||'#6fc6ab'; ctx.fillRect(x,y+h-4,w,4); ctx.restore();
   ctx.beginPath(); ctx.moveTo(tx-7,y+h-1); ctx.lineTo(tx,y+h+8); ctx.lineTo(tx+7,y+h-1); ctx.closePath(); ctx.fillStyle=SKIN.ring||'#6fc6ab'; ctx.fill();
-  ctx.fillStyle='#5d4a40'; ctx.textBaseline='middle'; ctx.fillText(B.text,x+13,y+h/2-1); ctx.restore(); };
+  ctx.fillStyle='#5d4a40'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(B.text,x+13,y+h/2-1); ctx.restore(); };

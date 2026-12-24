@@ -122,7 +122,7 @@ function drawMonster(o){ const r=o.r, d=o.dir<0?-1:1; ctx.save(); ctx.translate(
     const bob=Math.sin(T*3+o.ph)*2; ctx.save(); ctx.scale(-d,1);
     body(()=>{ ctx.beginPath(); ctx.moveTo(-r*1.5,r*0.95); ctx.quadraticCurveTo(-r*1.7,r*0.1,-r*1.05,-r*0.1+bob); ctx.quadraticCurveTo(-r*0.6,r*0.25,-r*0.2,r*0.6); ctx.lineTo(r*1.25,r*0.95); ctx.closePath(); },'#d6f2e4','#9fd8bd',0,0,r);
     for(const s of [-1,1]){ ctx.strokeStyle=M_INK; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-r*1.15+s*5,-r*0.05+bob); ctx.lineTo(-r*1.35+s*9,-r*0.7+bob); ctx.stroke(); }
-    ctx.translate(r*0.25,0); const g=ctx.createRadialGradient(-r*0.2,-r*0.3,2,0,0,r); g.addColorStop(0,'#fff6e6'); g.addColorStop(1,'#d9c19a'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r*0.95,0,TAU); ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=2.6; ctx.stroke();
+    ctx.translate(r*0.25,0); const g=ctx.createRadialGradient(-r*0.2,-r*0.3,2,0,0,r); g.addColorStop(0,'#fff6e6'); g.addColorStop(0.5,'#ffc99a'); g.addColorStop(1,'#d9c19a'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r*0.95,0,TAU); ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=2.6; ctx.stroke();
     ctx.strokeStyle='rgba(120,80,50,.6)'; ctx.lineWidth=3; ctx.beginPath(); for(let a=0;a<TAU*2.2;a+=0.2){ const rr2=r*0.8*(1-a/(TAU*2.4)); ctx.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2); } ctx.stroke();
     for(let i=0;i<4;i++){ const a=Math.PI*(1.15+i*0.23); ctx.save(); ctx.translate(Math.cos(a)*r*0.92,Math.sin(a)*r*0.92); ctx.rotate(a+Math.PI/2); ctx.beginPath(); ctx.moveTo(-6,2); ctx.lineTo(0,-r*0.45); ctx.lineTo(6,2); ctx.closePath(); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=2; ctx.stroke(); ctx.restore(); }
     drawCracksOf(o); ctx.restore();

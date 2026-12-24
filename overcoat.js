@@ -67,9 +67,9 @@ loseFlesh=(function(_l){ return function(){ const n=stage.lastSize||1; _l.apply(
 // 모습: 몸 둘레의 캐러멜빛 왁스 층(공격할 때의 금빛과 헷갈리지 않게). 두 겹이면 고리도 둘
 drawBall=(function(_d){ return function(){ const r=_d.apply(this,arguments), b=ball; let K=b.overK||0; if(K<0.03||state!=='shell') return r;
   ctx.save(); ctx.translate(b.x,b.y); ballSquash(b.r); const a0=ctx.globalAlpha;
-  for(let i=0;i<2&&K>0.03;i++,K-=1){ const R=b.r*(1.06+i*0.2+0.03*Math.sin(T*3+i)); ctx.globalAlpha=a0*Math.min(1,K); ctx.strokeStyle=i?'rgba(196,118,60,.75)':'rgba(226,150,82,.8)'; ctx.lineWidth=b.r*0.18; ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.stroke();
-    ctx.strokeStyle='rgba(255,250,225,.95)'; ctx.lineWidth=b.r*0.06; ctx.lineCap='round'; ctx.beginPath(); ctx.arc(0,0,R+b.r*0.03,-2.7,-1.5); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R+b.r*0.03,-1.25,-1.05); ctx.stroke();
-    ctx.fillStyle='rgba(226,150,82,.85)'; if(!i) for(const [a,s] of [[1.15,0.12],[1.75,0.16],[2.2,0.1]]){ ctx.beginPath(); ctx.ellipse(Math.cos(a)*R,Math.sin(a)*R+b.r*0.07,b.r*s*0.8,b.r*s*1.2,0,0,TAU); ctx.fill(); } }
+  for(let i=0;i<2&&K>0.03;i++,K-=1){ const R=b.r*(1.05+i*0.13+0.015*Math.sin(T*3+i)); ctx.globalAlpha=a0*Math.min(1,K); ctx.strokeStyle=i?'rgba(238,158,96,.82)':'rgba(250,186,124,.86)'; ctx.lineWidth=b.r*0.12; ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.stroke();
+    ctx.strokeStyle='rgba(255,250,225,.95)'; ctx.lineWidth=b.r*0.045; ctx.lineCap='round'; ctx.beginPath(); ctx.arc(0,0,R+b.r*0.02,-2.7,-1.8); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R+b.r*0.03,-1.25,-1.05); ctx.stroke();
+    ctx.fillStyle='rgba(250,186,124,.92)'; if(!i) for(const [a,s] of [[1.15,0.12],[1.75,0.16],[2.2,0.1]]){ ctx.beginPath(); ctx.ellipse(Math.cos(a)*R,Math.sin(a)*R+b.r*0.07,b.r*s*0.8,b.r*s*1.2,0,0,TAU); ctx.fill(); } }
   ctx.restore(); return r; }; })(drawBall);
 // 왼쪽 위 초상: 껍질 칸 바깥에 겉왁스 고리(겹 수만큼)
 function drawOverHud(x,y,r,u){ let K=ball.overK||0; if(K<0.03||state!=='shell') return; ctx.save(); const a0=ctx.globalAlpha; for(let i=0;i<2&&K>0.03;i++,K-=1){ const R=r+i*5*u; ctx.globalAlpha=a0*Math.min(1,K); ctx.strokeStyle='#9a5a2a'; ctx.lineWidth=5.4*u; ctx.beginPath(); ctx.arc(x,y,R,0,TAU); ctx.stroke(); ctx.strokeStyle=i?'#c97a3e':'#e29652'; ctx.lineWidth=3.6*u; ctx.stroke(); ctx.strokeStyle='#fff6d8'; ctx.lineWidth=1.2*u; ctx.beginPath(); ctx.arc(x,y,R,-2.7,-1.6); ctx.stroke(); } ctx.restore(); }

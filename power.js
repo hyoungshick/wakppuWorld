@@ -78,11 +78,11 @@ function drawEmblem(id,x,y,s,dim){ const c=COMPS[id]||COMPS.wakppu, kind=EMB[id]
   if(kind==='lantern'&&!dim){ ctx.fillStyle='rgba(255,236,170,'+(0.55+0.35*PULSE)+')'; ctx.beginPath(); ctx.ellipse(0,0,s*0.35,s*0.45,0,0,TAU); ctx.fill(); }
   ctx.restore(); }
 function shellRim(id,r,a,ang){ const c=COMPS[id]||COMPS.wakppu; ctx.save(); ctx.globalAlpha*=a; ctx.rotate(ang); ctx.strokeStyle=c.ring; ctx.fillStyle=c.ring; ctx.lineCap='round';
-  if(id==='sparkle'){ ctx.lineWidth=r*0.07; ctx.beginPath(); ctx.arc(0,0,r*0.9,0,TAU); ctx.stroke(); for(let i=0;i<6;i++){ const q=i/6*TAU; ctx.save(); ctx.translate(Math.cos(q)*r*0.9,Math.sin(q)*r*0.9); ctx.rotate(q); embPath('star',r*0.17); ctx.fill(); ctx.restore(); } }
-  else if(id==='torr'){ ctx.lineWidth=r*0.2; ctx.beginPath(); ctx.arc(0,0,r*0.86,0,TAU); ctx.stroke(); ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=r*0.05; ctx.beginPath(); ctx.arc(0,0,r*0.86,0,TAU); ctx.stroke(); }
-  else if(id==='chewy'){ ctx.lineWidth=r*0.09; ctx.beginPath(); for(let i=0;i<=48;i++){ const q=i/48*TAU, rr2=r*(0.88+0.05*Math.sin(q*8)); i?ctx.lineTo(Math.cos(q)*rr2,Math.sin(q)*rr2):ctx.moveTo(Math.cos(q)*rr2,Math.sin(q)*rr2); } ctx.closePath(); ctx.stroke(); }
-  else if(id==='rainbow'){ ['#ff9fb8','#ffd27a','#9fe0b5','#8fc6ff'].forEach((v,i)=>{ ctx.strokeStyle=v; ctx.lineWidth=r*0.05; ctx.beginPath(); ctx.arc(0,0,r*(0.95-i*0.055),0,TAU); ctx.stroke(); }); }
-  else { ctx.lineWidth=r*0.1; ctx.beginPath(); ctx.arc(0,0,r*0.89,0,TAU); ctx.stroke(); ctx.lineWidth=r*0.06; for(let i=0;i<4;i++){ const q=i/4*TAU+Math.PI/4; ctx.beginPath(); ctx.moveTo(Math.cos(q)*r*0.78,Math.sin(q)*r*0.78); ctx.lineTo(Math.cos(q)*r*0.99,Math.sin(q)*r*0.99); ctx.stroke(); } }
+  if(id==='sparkle'){ ctx.lineWidth=r*0.05; ctx.beginPath(); ctx.arc(0,0,r*0.94,0,TAU); ctx.stroke(); for(let i=0;i<6;i++){ const q=i/6*TAU; ctx.save(); ctx.translate(Math.cos(q)*r*0.94,Math.sin(q)*r*0.94); ctx.rotate(q); embPath('star',r*0.13); ctx.fill(); ctx.restore(); } }
+  else if(id==='torr'){ ctx.lineWidth=r*0.14; ctx.beginPath(); ctx.arc(0,0,r*0.92,0,TAU); ctx.stroke(); ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=r*0.035; ctx.beginPath(); ctx.arc(0,0,r*0.92,0,TAU); ctx.stroke(); }
+  else if(id==='chewy'){ ctx.lineWidth=r*0.07; ctx.beginPath(); for(let i=0;i<=48;i++){ const q=i/48*TAU, rr2=r*(0.93+0.035*Math.sin(q*8)); i?ctx.lineTo(Math.cos(q)*rr2,Math.sin(q)*rr2):ctx.moveTo(Math.cos(q)*rr2,Math.sin(q)*rr2); } ctx.closePath(); ctx.stroke(); }
+  else if(id==='rainbow'){ ['#ff9fb8','#ffd27a','#9fe0b5','#8fc6ff'].forEach((v,i)=>{ ctx.strokeStyle=v; ctx.lineWidth=r*0.036; ctx.beginPath(); ctx.arc(0,0,r*(0.975-i*0.036),0,TAU); ctx.stroke(); }); }
+  else { ctx.lineWidth=r*0.07; ctx.beginPath(); ctx.arc(0,0,r*0.94,0,TAU); ctx.stroke(); ctx.lineWidth=r*0.05; for(let i=0;i<4;i++){ const q=i/4*TAU+Math.PI/4; ctx.beginPath(); ctx.moveTo(Math.cos(q)*r*0.87,Math.sin(q)*r*0.87); ctx.lineTo(Math.cos(q)*r*0.99,Math.sin(q)*r*0.99); ctx.stroke(); } }
   ctx.restore(); }
 drawBall=(function(_db){ return function(dt){ const r0=_db.apply(this,arguments); const b=ball; if(state!=='shell'&&state!=='trapped') return r0;
   const rimA=[1,0.6,0.25][Math.min(2,Math.round(b.cracks/Math.max(1,shellMax()-1)*2))]*(b.coat==null?1:b.coat); const r=b.r;
@@ -91,7 +91,7 @@ drawBall=(function(_db){ return function(dt){ const r0=_db.apply(this,arguments)
   const c=SKIN.ring||'#6fc6ab', g=ctx.createRadialGradient(0,0,r*0.55,0,0,r); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(1,c); ctx.globalAlpha=0.32*rimA+0.08; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill(); ctx.globalAlpha=1;
   shellRim(COMPID,r,rimA,b.ang);
   // 굴러도 늘 위를 보는 표식
-  const k=ballSq?ballSq():0; drawEmblem(COMPID,0,-r*(1.02-k*0.5),r*0.34,COMPID==='wakppu'&&MEND.used);
+  const k=ballSq?ballSq():0; drawEmblem(COMPID,0,-r*(1.06-k*0.5),r*0.27,COMPID==='wakppu'&&MEND.used);
   ctx.restore(); return r0; }; })(drawBall);
 // 교체 샘은 받게 될 친구, 일반 샘은 지금 친구의 표식을 보여 준다.
 drawSpring=(function(_d){ return function(s){ _d(s); if(titleOn||s.rescue) return; const y=springY(s); ctx.save(); ctx.globalAlpha*=s.used?0.35:0.85; drawEmblem(s.comp||COMPID,s.x,y-72+Math.sin(T*2+s.x)*5,11); ctx.restore(); }; })(drawSpring);
