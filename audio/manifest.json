@@ -2048,6 +2048,34 @@
    "bpm": 126,
    "downbeat": 0.3,
    "lazy": true
+  },
+  "nar_en_c8d424ff": {
+   "files": [
+    "nar_en_c8d424ff.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_ko_6a5ef68d": {
+   "files": [
+    "nar_ko_6a5ef68d.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_en_980e4cf5": {
+   "files": [
+    "nar_en_980e4cf5.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_ko_857aba2f": {
+   "files": [
+    "nar_ko_857aba2f.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
   }
  }
 }

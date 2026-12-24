@@ -1,6 +1,6 @@
 # Task gemini-voice-08: two new Practice Path tips
 
-Status: open
+Status: done
 Assigned to: Gemini
 Branch: `gemini/voice-08` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-08-report.md`
