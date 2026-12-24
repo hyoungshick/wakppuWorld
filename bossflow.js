@@ -65,7 +65,7 @@ function rageWrap(B){ if(!B||B.__rage) return; B.__rage=true;
   const st=B.step; B.step=function(dt){ return st.call(this,RAGE.on&&!B.dead?dt*RAGE.speed:dt); };
   const dr=B.draw; B.draw=function(){ dr.apply(this,arguments); if(RAGE.k>0.01&&!B.dead) drawRageFace(B); }; }
 // 화난 얼굴을 그릴 곳: 보스마다 얼굴이 있는 부분(뱀은 머리, 왕말랑이는 왕관 아래 몸)
-function rageFace(B){ const id=LV&&LV.id; if(id==='b3'){ const h=(B.snakes&&B.snakes[0]&&B.snakes[0].segs||B.segs||[]).find(q=>q&&q.alive!==false); if(h) return h; } if(id==='b4'&&B.body) return B.body; return B.o; }
+function rageFace(B){ const id=LV&&LV.id; if(id==='b3'){ const h=(B.snakes&&B.snakes[0]&&B.snakes[0].segs||B.segs||[]).find(q=>q&&q.alive!==false); if(h) return h.y>gY(h.x)?null:h; } if(id==='b4'&&B.body) return B.body; return B.o; }
 function drawRageFace(B){ const o=rageFace(B); if(!o||o.alive===false) return; const r=o.r||Math.max(o.w||60,o.h||60)/2, k=RAGE.k, x=o.x, y=o.y;
   ctx.save();
   // 달아오른 얼굴: 붉은 기운이 숨 쉬듯 진해졌다 옅어진다

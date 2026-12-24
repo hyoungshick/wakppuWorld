@@ -202,30 +202,63 @@ bpRedef('b2',M=>{ spring(300); spring(3300); const gl=gY(560); stickyWall(560,gl
   MECH.boss=B; at(600,()=>story('tip')); });
 
 // ───────── 3. 구슬 뱀: 구슬 마디가 저마다 따로 따라오고, 매듭을 깨면 그 자리에서 두 마리로 갈라진다 ─────────
+// 뱀은 화면에서 그냥 사라지지 않는다. 늘 이 순서로만 보이고 감춰진다:
+//   run(땅 위) → dive(머리를 들었다가 땅에 처박고, 온몸이 그 구멍으로 빨려 들어간다) → under(흙 둔덕이 땅속 길을 따라 움직이다 한곳에서 부푼다. S.wait>0) → rise(그 자리를 뚫고 솟아 다시 run)
+// 땅속 마디는 땅 선 아래로 잘라 그리고, 부딪히지도 맞지도 않는다.
+const SNK={hop:-560,deep:46,travel:1.25,swell:0.95,lo:620,hi:2980,near:400,far:580};
+function snkSoil(x,n,sp){ const y=gY(x); puff(x,y-6,n,'#c9c4f6',sp,0.6,11,1100); puff(x,y-6,Math.ceil(n/2),'#8d8ad8',sp*0.9,0.7,9,1300); puff(x,y-4,Math.ceil(n/3),'rgba(255,255,255,.75)',sp*0.6,0.7,14,-60); }
+function snkRumble(v){ if(typeof fxPlay==='function'&&hasS('fx_thud')){ fxPlay('fx_thud',0.45*v,0.55); if(hasS('fx_creak')) fxPlay('fx_creak',0.25*v,0.6); } else sndThud(0.5*v); }
+// 어디로 나올지: 플레이어에게서 알맞게 떨어진, 되도록 화면 안의 자리. 다른 뱀과 겹치지 않는 쪽
+function snkExit(S,all){ const f=focus(), vw=bpView(), room=Math.min(f.x-vw[0],vw[1]-f.x)-150, d=clamp(room,SNK.near,SNK.far); let best=null, bs=-1e9;
+  for(const s of [-1,1]){ let x=clamp(f.x+s*d,SNK.lo,SNK.hi); x=x>f.x?Math.max(x,460+S.segs.length*46):Math.min(x,3240-S.segs.length*46);   /* 온몸이 나올 만큼 앞이 트인 자리 */ if(Math.sign(x-f.x)!==s&&Math.abs(x-f.x)<SNK.near) continue; let v=Math.abs(x-f.x); if(x>vw[0]+60&&x<vw[1]-60) v+=200; if(s===-S.dir) v+=40; for(const o of all) if(o!==S&&Math.abs((o.wait>0?o.ex:o.x)-x)<320) v-=300; if(v>bs){ bs=v; best=x; } } return best==null?clamp(f.x>1800?f.x-900:f.x+900,SNK.lo,SNK.hi):best; }
+function snkHole(x,w,open){ const y=gY(x); ctx.save(); ctx.translate(x,y); ctx.fillStyle='#4f4c96'; ctx.beginPath(); ctx.ellipse(0,1,w*open,w*0.24*open,0,0,TAU); ctx.fill(); ctx.restore(); }
+function snkLip(x,w,open){ const y=gY(x); ctx.save(); ctx.translate(x,y); ctx.lineWidth=2.5; ctx.strokeStyle=M_INK;
+  for(let i=0;i<7;i++){ const a=Math.PI*(0.04+0.92*i/6), px=Math.cos(a)*w*1.12*open, py=Math.sin(a)*w*0.26*open+2, q=(12+(i*7)%7)*open; ctx.fillStyle=i%2?'#948ee0':'#c3bdf8'; ctx.beginPath(); ctx.ellipse(px,py,q*1.25,q*0.85,0,0,TAU); ctx.fill(); ctx.stroke(); } ctx.restore(); }
+function snkMound(x,k,shake){ const jx=shake?Math.sin(T*46)*3*k:0, w=78+26*k, h=26+34*k; ctx.save(); ctx.translate(x+jx,gY(x)+3); const g=ctx.createLinearGradient(0,-h,0,0); g.addColorStop(0,'#a49df0'); g.addColorStop(1,'#5f58ba'); ctx.fillStyle=g; ctx.strokeStyle=M_INK; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-w,0); ctx.quadraticCurveTo(-w*0.45,-h*0.25,-w*0.3,-h*0.8); ctx.quadraticCurveTo(0,-h*1.3,w*0.3,-h*0.8); ctx.quadraticCurveTo(w*0.45,-h*0.25,w,0); ctx.fill(); ctx.stroke();
+  ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(-6,-h*0.98); ctx.lineTo(3,-h*0.6); ctx.lineTo(-5,-h*0.3); if(k>0.4){ ctx.moveTo(3,-h*0.6); ctx.lineTo(16,-h*0.38); ctx.moveTo(-w*0.35,-h*0.55); ctx.lineTo(-w*0.24,-h*0.25); } ctx.stroke(); ctx.restore(); }
 bpRedef('b3',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
   const KN=[5,10,15], segs=[]; for(let i=0;i<16;i++){ const knot=KN.includes(i); const p=bpPart({hp:1,r:i===0?34:knot?32:26,x:3800+i*44,y:gY(3600)-40,col:knot?'#efe2cf':['#9ec4f2','#c4dbf5','#b7a6f0','#e7f1ff'][i%4]}); p.knot=knot; p.harm=!knot; segs.push(p); }
-  const B={o:segs[15],segs,knots:3,snakes:[{segs:segs.slice(),trail:[],dir:-1,x:3800,speed:300,wait:1.2,t:0,leap:0,ly:0,lvy:0,spit:2.5,spitT:0}],shellCol:'#efe2cf',
+  const B={o:segs[15],segs,knots:3,snakes:[{segs:segs.slice(),trail:[],dir:-1,x:2600,mode:'under',ex:null,from:3300,holes:[],speed:265,wait:SNK.travel+SNK.swell+0.5,t:0,leap:0,ly:0,lvy:0,spit:2.5,spitT:0}],shellCol:'#efe2cf',
     left(){ return [B.segs.reduce((a,p)=>a+(p.knot&&p.alive?p.hp:0),0),3]; },
     step(dt){ if(B.dead) return; const f=focus();
       for(const S of B.snakes){ const H=S.segs[0];
-        if(S.wait>0){ S.wait-=dt; for(const p of S.segs) p.x=S.dir>0?-1200:LEN+1200; if(S.wait<=0){ S.trail=[]; for(const p of S.segs){ p.x=S.x; p.y=gY(S.x)-28; } } continue; } S.t+=dt;
+        for(const q of S.holes) q.t+=dt; S.holes=S.holes.filter(q=>q.live||q.t<q.end+0.5);
+        // 땅속: 둔덕이 나올 자리까지 간 뒤 부풀어 오르고(예고), 다 부풀면 뚫고 솟는다
+        // 한 번에 한 마리씩만 솟는다: 다른 뱀이 부풀거나 솟는 동안에는 땅속에서 차례를 기다린다
+        if(S.wait>0&&S.wait<=SNK.swell+0.05&&!S.go){ if(B.snakes.some(o=>o!==S&&(o.mode==='rise'||o.wait>0&&o.go))) S.wait=SNK.swell+0.05+dt; else { S.go=true; if(S.ex!=null&&Math.abs(S.ex-f.x)<SNK.near-60){ S.from=S.ex; S.ex=null; S.wait=SNK.swell+0.35; } } }
+        if(S.wait>0){ if(S.ex==null){ S.ex=snkExit(S,B.snakes); bpTele(SNK.swell); } S.wait-=dt; const u=clamp(1-(S.wait-SNK.swell)/SNK.travel,0,1), e=u*u*(3-2*u); S.mx=lerp(S.from,S.ex,e); S.mk=clamp(1-S.wait/SNK.swell,0,1);
+          for(const p of S.segs){ p.x=S.mx; p.y=gY(S.mx)+500; } S.dust=(S.dust||0)-dt; if(S.dust<=0&&S.wait<SNK.swell+SNK.travel){ S.dust=S.mk>0?0.09:0.07; snkSoil(S.mx+rnd(-24,24),2+S.mk*3,120+S.mk*160); if((S.rn=(S.rn||0)+1)%4===0) sndAt(S.mx,()=>snkRumble(0.5+S.mk*0.6)); }
+          if(S.wait<=0){ S.wait=0; S.go=false; S.mode='rise'; S.x=S.ex; S.dir=Math.sign(f.x-S.x)||S.dir; S.t=0; S.leap=2; S.lvy=-1000; S.ly=70; S.spitT=0; S.spit=Math.max(S.spit,1.6); const hy=gY(S.x)-28; S.trail=[]; for(let d=70;d<900;d+=6) S.trail.push([S.x,hy+d]);
+            S.segs.forEach((p,k)=>{ p.x=S.x; p.y=hy+70+k*44; }); S.holes.push({x:S.x,t:0,live:true,end:0,up:true}); snkSoil(S.x,16,420); shake=Math.max(shake,12); vib([20,30,20]); sndAt(S.x,()=>{ sndThud(1); snkRumble(1); },true); }
+          continue; }
+        S.t+=dt;
+        // 파고들기: 머리를 들었다가 땅에 처박는다. 땅에 닿은 뒤에는 곧장 아래로 끌고 내려가 온몸이 같은 구멍으로 들어간다
+        if(S.mode==='dive'){ if(S.hx==null){ S.dvy+=G*1.1*dt; S.dy+=S.dvy*dt; S.x+=S.dir*S.speed*0.75*dt; if(S.dy>=28){ S.hx=S.x; S.holes.push({x:S.x,t:0,live:true,end:0}); snkSoil(S.x,16,380); shake=Math.max(shake,9); sndAt(S.x,()=>{ sndThud(1); snkRumble(1); },true); } }
+          else { S.dy+=Math.max(S.speed*1.35,430)*dt; S.dust=(S.dust||0)-dt; if(S.dust<=0){ S.dust=0.1; snkSoil(S.hx+rnd(-18,18),3,210); if((S.rn=(S.rn||0)+1)%3===0) sndAt(S.hx,()=>snkRumble(0.6)); } } }
+        for(const q of S.holes) if(q.live&&!q.up&&S.segs.every(p=>p.y-p.r>gY(p.x))){ q.live=false; q.end=q.t; S.wait=SNK.travel+SNK.swell; S.mode='under'; S.from=S.hx; S.mx=S.hx; S.mk=0; S.ex=null; S.hx=null; S.dy=0; S.leap=0; S.ly=0; }
+        for(const q of S.holes) if(q.live&&q.up){ if(q.t>0.3&&S.segs.every(p=>p.y+p.r*0.3<gY(p.x))){ q.live=false; q.end=q.t; if(S.mode==='rise') S.mode='run'; } else if((S.dust=(S.dust||0)-dt)<=0){ S.dust=0.11; snkSoil(q.x+rnd(-18,18),3,230); } }
+        if(S.mode==='rise'&&!S.holes.some(q=>q.live&&q.up)) S.mode='run';   // 솟는 중인지는 열린 구멍이 정한다
+        if(S.wait>0) continue;
         // 머리: 땅을 따라 구르다가, 멈칫(예고)한 뒤 높이 뛰어올라 덮친다
         if(S.leap===1){ S.rear=(S.rear||0)+dt; if(S.rear>0.55){ S.leap=2; S.lvy=-980; S.ly=0; } }
-        else { S.x+=S.dir*S.speed*dt; }
-        if(S.leap===2){ S.lvy+=G*1.1*dt; S.ly+=S.lvy*dt; if(S.ly>=0){ S.ly=0; S.leap=0; shockwave(S.x,160); } }
-        if(!S.leap&&S.t>2.6&&Math.abs(f.x-S.x)<520&&Math.sign(f.x-S.x)===S.dir){ S.leap=1; S.rear=0; S.t=0; bpTele(0.55); }
-        const hy=gY(S.x)-28-Math.abs(Math.sin(S.t*5))*(S.leap?0:30)+S.ly-(S.leap===1?18+Math.sin(S.rear*40)*4:0);
+        else if(S.mode!=='dive'){ S.x+=S.dir*S.speed*(S.mode==='rise'&&S.leap?0.75:1)*dt; }
+        if(S.leap===2){ S.lvy+=G*1.1*dt; S.ly+=S.lvy*dt; if(S.ly>=0&&S.lvy>0){ S.ly=0; S.leap=0; if(S.mode==='rise'){ snkSoil(S.x,8,240); sndAt(S.x,()=>sndThud(0.7),true); } else shockwave(S.x,160); } }
+        if(S.mode==='run'&&!S.leap&&S.t>3.6&&Math.abs(f.x-S.x)<520&&Math.sign(f.x-S.x)===S.dir&&S.x+S.dir*560>300&&S.x+S.dir*560<3300){ S.leap=1; S.rear=0; S.t=0; bpTele(0.55); }
+        const hy=gY(S.x)-28-Math.abs(Math.sin(S.t*5))*(S.leap||S.mode==='dive'?0:30)+S.ly+(S.mode==='dive'?S.dy:0)-(S.leap===1?18+Math.sin(S.rear*40)*4:0);
         if(S.leap!==1) S.trail.unshift([S.x,hy]); else S.trail[0]=[S.x,hy]; if(S.trail.length>900) S.trail.pop();
         let acc=0,j=0; for(let s=0;s<S.segs.length;s++){ const want=s*44; while(j<S.trail.length-1&&acc<want){ acc+=Math.hypot(S.trail[j+1][0]-S.trail[j][0],S.trail[j+1][1]-S.trail[j][1]); j++; } const tp=S.trail[Math.min(j,S.trail.length-1)]||[S.x,hy]; const p=S.segs[s]; p.x+=(tp[0]-p.x)*Math.min(1,dt*30); p.y+=(tp[1]-p.y)*Math.min(1,dt*30); }
         // 침: 입이 빛난 뒤 구슬을 뱉는다
-        S.spit-=dt; if(S.spit<=0&&!S.spitT&&Math.sign(f.x-S.x)===S.dir&&!S.leap){ S.spitT=0.5; bpTele(0.5); }
+        S.spit-=dt; if(S.mode==='run'&&S.spit<=0&&!S.spitT&&Math.sign(f.x-S.x)===S.dir&&!S.leap){ S.spitT=0.5; bpTele(0.5); }
         if(S.spitT){ S.spitT-=dt; if(S.spitT<=0){ S.spitT=0; S.spit=3.2+Math.random(); shoot(H.x+S.dir*30,H.y-6,S.dir*520,-260,'pellet'); } }
-        // 방향 바꾸기: 꼬리까지 화면 밖으로 완전히 나간 뒤에 돌아서 같은 쪽에서 다시 들어온다(예전에는 화면 안에서 사라졌다가 반대쪽 화면 안에 갑자기 나타났다)
-        // 예전처럼 무대 끝(꼬리 250 / 3350)에서 돌되, 그때 몸이 화면에 보이면 다 빠져나갈 때까지 조금 더 간다. 다시 들어올 때도 화면 밖에서 들어온다
-        const tail=S.segs[S.segs.length-1], vw=bpView();
-        if((S.dir<0&&tail.x<250&&S.segs.every(p=>p.x+p.r<vw[0]-20))||(S.dir>0&&tail.x>3350&&S.segs.every(p=>p.x-p.r>vw[1]+20))){ S.dir*=-1; S.x=S.dir>0?Math.min(-300,vw[0]-140):Math.max(3900,vw[1]+140); S.trail=[]; S.wait=1.3; S.leap=0; S.ly=0; } }
-      B.o=B.segs.find(p=>p.knot&&p.alive)||B.segs[0]; },
+        // 파고들 때: 플레이어를 지나쳐 화면 가장자리에 다다랐거나 무대 끝에 왔을 때. 화면 밖으로 달아나지 않고 보이는 곳에서 파고든다
+        const vw=bpView(), past=Math.sign(f.x-S.x)!==S.dir&&Math.abs(f.x-S.x)>170;
+        if(S.mode==='run'&&!S.leap&&S.t>0.9&&(S.dir<0?S.x<460||past&&S.x<vw[0]+240:S.x>3240||past&&S.x>vw[1]-240)){ S.mode='dive'; S.hx=null; S.dy=0; S.dvy=SNK.hop; S.spitT=0; } }
+      { const up=p=>p.y-p.r*0.5<gY(p.x); B.o=B.segs.find(p=>p.knot&&p.alive&&up(p))||B.segs.find(p=>p.knot&&p.alive)||B.segs[0]; } },
     draw(){ if(B.dead) return; ctx.save();
+      for(const S of B.snakes) for(const q of S.holes) snkHole(q.x,72,q.live?Math.min(1,q.t/0.12):Math.max(0,1-(q.t-q.end)/0.5));
+      for(const S of B.snakes) if(S.wait>0&&S.ex!=null&&S.wait<SNK.swell+SNK.travel){ snkMound(S.mx,S.mk,S.mk>0); if(S.mk>0) bpGlow(S.ex,gY(S.ex)-20,64,S.mk); }
+      // 땅 선 위만 그린다: 땅속에 있는 마디는 흙에 가려진다
+      { const vw=bpView(), a=Math.max(-2000,vw[0]-200), b=Math.min(LEN+2000,vw[1]+200); ctx.beginPath(); ctx.moveTo(a,-9000); for(let x=a;x<=b;x+=40) ctx.lineTo(x,gY(x)+4); ctx.lineTo(b,gY(b)+4); ctx.lineTo(b,-9000); ctx.closePath(); ctx.save(); ctx.clip(); }
       for(const S of B.snakes){ if(S.wait>0) continue; const P=S.segs;
         ctx.strokeStyle='#f6a9c5'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(P[0].x,P[0].y); for(const p of P) ctx.lineTo(p.x,p.y); ctx.stroke();
         for(let s=P.length-1;s>=0;s--){ const p=P[s];
@@ -239,15 +272,21 @@ bpRedef('b3',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
         if(S.spitT){ ctx.fillStyle='rgba(255,140,90,'+(0.5+0.5*Math.sin(T*30))+')'; ctx.beginPath(); ctx.arc(Hd.x+d*30,Hd.y+8,10,0,TAU); ctx.fill(); }
         if(S.leap===1) bpGlow(Hd.x,Hd.y,Hd.r+16,S.rear/0.55);
         const tg=Math.max(0,Math.sin(T*5)); if(tg>0.2&&!S.spitT){ ctx.strokeStyle='#e0505a'; ctx.lineWidth=4; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(Hd.x+d*30,Hd.y+10); ctx.lineTo(Hd.x+d*(30+24*tg),Hd.y+12); ctx.lineTo(Hd.x+d*(38+28*tg),Hd.y+4); ctx.moveTo(Hd.x+d*(30+24*tg),Hd.y+12); ctx.lineTo(Hd.x+d*(38+28*tg),Hd.y+20); ctx.stroke(); } }
+      ctx.restore(); for(const S of B.snakes) for(const q of S.holes) snkLip(q.x,72,q.live?Math.min(1,q.t/0.12):Math.max(0,1-(q.t-q.end)/0.5));
       ctx.restore(); }};
+  const sunk=p=>p.y>gY(p.x)+p.r*0.2;   // 땅속 마디
   const stomp=(b,h)=>h.ny<-0.4&&b.vy>-100;
-  for(const p of segs) p.can=(J,h,b)=>{ const S=B.snakes.find(s=>s.segs.includes(p)); if(!S||S.wait>0) return 'move'; if(!p.knot) return stomp(b,h)?'bounce':'hurt'; return J>220?'ok':'weak'; };
-  for(const p of segs) p.onHit=(b,h)=>{ if(B.dead) return 'done'; const S=B.snakes.find(s=>s.segs.includes(p)); if(!S||S.wait>0) return 'done'; const J=bpJ(b,h);
-    if(p.knot){ if(J>220&&p.hp>1){ p.hp--; bpCrack(B,p,b,h); solid(b,h,0.6); b.vy=Math.min(b.vy,-560); S.speed+=25; return 'done'; } if(J>220){ B.knots--; bpBreak(B,p,B.knots<=0); solid(b,h,0.6); b.vy=Math.min(b.vy,-560);
+  for(const p of segs) p.can=(J,h,b)=>{ const S=B.snakes.find(s=>s.segs.includes(p)); if(!S||S.wait>0||sunk(p)) return 'move'; if(!p.knot) return stomp(b,h)?'bounce':'hurt'; return J>220?'ok':'weak'; };
+  for(const p of segs) p.onHit=(b,h)=>{ if(B.dead) return 'done'; const S=B.snakes.find(s=>s.segs.includes(p)); if(!S||S.wait>0||sunk(p)) return 'done'; const J=bpJ(b,h);
+    if(p.knot){ if(J>220&&p.hp>1){ p.hp--; bpCrack(B,p,b,h); solid(b,h,0.6); b.vy=Math.min(b.vy,-560); S.speed+=15; return 'done'; } if(J>220){ B.knots--; bpBreak(B,p,B.knots<=0); solid(b,h,0.6); b.vy=Math.min(b.vy,-560);
         if(B.knots<=0){ for(const q of B.segs) if(q.alive) shardsCircle(q.x,q.y,q.r,q.col,q.x,q.y,0,-300); bossDefeat(B,'chewy'); return 'done'; }
-        const i=S.segs.indexOf(p), rest=S.segs.slice(i+1); S.segs=S.segs.slice(0,i); S.speed+=50;
+        const i=S.segs.indexOf(p), rest=S.segs.slice(i+1); S.segs=S.segs.slice(0,i); S.speed+=30;
         if(rest.length){ const H=rest[0]; H.r=34; H.harm=true; const tr=[]; for(let k=0;k<rest.length-1;k++){ const a=rest[k], c=rest[k+1]; const n=Math.max(1,Math.round(Math.hypot(c.x-a.x,c.y-a.y)/6)); for(let m=0;m<n;m++) tr.push([lerp(a.x,c.x,m/n),lerp(a.y,c.y,m/n)]); }
-          B.snakes.push({segs:rest,trail:tr,dir:S.dir,x:H.x,speed:S.speed-90,wait:0,t:2.6,leap:1,rear:0,ly:0,lvy:0,spit:1.5,spitT:0}); bpTele(0.55); story('split'); }
+          // 갈라진 뒤쪽이 아직 땅속이면 땅속에서 따로 자리를 잡고 솟는다. 파고드는 중이었으면 뒤쪽은 땅 위에 남아 제 갈 길을 간다
+          const under=sunk(H); for(const q of S.holes) if(q.live&&q.up&&!under&&rest.some(sunk)){ q.live=false; q.end=q.t; }
+          const hs=!under&&rest.some(sunk)?[{x:rest[rest.length-1].x,t:0.2,live:true,end:0,up:true}]:[];
+          const air=under?0:H.y-(gY(H.x)-28), fall=air<-50;   // 공중에서 갈라졌으면 그 높이에서 떨어진다
+          B.snakes.push({segs:rest,trail:tr,mode:under?'under':hs.length?'rise':'run',ex:null,from:H.x,holes:hs,hx:null,dy:0,dvy:0,dir:S.dir,x:H.x,speed:S.speed-60,wait:under?SNK.travel+SNK.swell:0,t:2.6,leap:under?0:fall?2:1,rear:0,ly:fall?air:0,lvy:0,spit:1.5,spitT:0}); bpTele(0.55); story('split'); }
         return 'done'; } return bpNope(p,b,h); }
     if(stomp(b,h)){ solid(b,h,0.2); b.vy=-760; sndPong(1); p.flash=0.6; return 'done'; }
     return bpOuch(b,h); };

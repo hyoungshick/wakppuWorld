@@ -2334,7 +2334,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   });
   R.fail.push(...narration);
   await boot.close();
-  // 쫓아오는 촛농 파도는 틈에서 자연스럽게 떨어지고 다시 나타나지 않는다. 구슬 뱀은 화면 안에서 사라지지 않는다.
+  // 쫓아오는 촛농 파도는 틈에서 자연스럽게 떨어지고 다시 나타나지 않는다. 구슬 뱀은 땅을 파고 들어가고 뚫고 나온다.
   // 보스전 말랑이는 바닥 부스러기로 껍질이 생기지 않고 빛나는 샘에서만 다시 입는다. 질주 구간의 아이템은 보스 무대로 이어진다.
   {
     const pg2=await b.newPage({viewport:{width:844,height:390}}); pg2.on('pageerror',e=>errs.push(e.message));
@@ -2347,11 +2347,15 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
         if(fellAt==null||Math.abs(fellAt-G.a)>1) bad.push(id+' wave did not fall at the edge '+fellAt+' vs '+G.a);
         if(!c.done||!c.gone) bad.push(id+' wave still chasing after falling');
         for(let i=0;i<120*5;i++){ ball.x+=5; ball.y=gY(ball.x)-ball.r; ball.vy=0; tick(1); if(!c.gone||!c.done){ bad.push(id+' wave came back'); break; } } }
-      for(const px of [300,1900,3300,4500]){ g.startLevel('b3'); const B=MECH.boss, pw=new Map(), pv=new Map(); let turns=0;
+      // 뱀은 온몸이 땅속으로 들어간 뒤에만 감춰지고, 땅속에서만 다시 나온다. 무대 밖으로 달아나지 않는다.
+      for(const px of [300,1900,3300,4500]){ g.startLevel('b3'); const B=MECH.boss, pw=new Map(), py=new Map(); let turns=0;
         for(let i=0;i<120*45;i++){ ball.x=px; ball.vx=0; ball.inv=5; tick(1);
-          for(const S of B.snakes){ const vis=S.segs.some(p=>{ const q=w2s(p.x,p.y)[0]; return q>-p.r*0.5&&q<W+p.r*0.5; }), w=pw.get(S)||0;
-            if(S.wait>0&&w<=0){ turns++; if(pv.get(S)) bad.push('serpent vanished on screen (player '+px+')'); } pw.set(S,S.wait); pv.set(S,S.wait<=0&&vis); } }
-        if(turns<2) bad.push('serpent turned only '+turns+' times (player '+px+')'); }
+          for(const S of B.snakes){ const w=pw.has(S)?pw.get(S):S.wait, top=Math.max(...S.segs.map(p=>gY(p.x)-p.y+p.r));
+            if(S.wait>0&&w<=0){ turns++; if((py.get(S)||0)>12) bad.push('serpent vanished above ground (player '+px+')'); }
+            if(S.wait<=0&&w>0&&top>12) bad.push('serpent popped up above ground (player '+px+')');
+            if(S.segs.some(p=>!isFinite(p.x)||!isFinite(p.y)||p.x<120||p.x>3560)) { bad.push('serpent left the arena (player '+px+') '+S.x); i=1e9; break; }
+            pw.set(S,S.wait); py.set(S,top); } }
+        if(turns<2) bad.push('serpent burrowed only '+turns+' times (player '+px+')'); }
       g.startLevel('b3'); tick(60); for(const s of springs) s.used=true; burstShell(true,ball.x,ball.y); tick(120);
       if(g.state!=='flesh') bad.push('boss shell did not break: '+g.state);
       // 샘은 보스전에서도 한 번만: 다 쓴 샘은 말랑이가 되어도 다시 켜지지 않고, 쓰지 않은 샘에서는 껍질을 다시 입는다
