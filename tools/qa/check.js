@@ -827,10 +827,20 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...taps);
+  // 26b. 발판 끝과 벽 사이가 몸보다 좁으면 끼인다. 낮은 틈 안에는 속살이 깰 수 없는 것을 두지 않는다.
+  R.fail.push(...await pg.evaluate(()=>{
+    const bad=[], g=__g;
+    for(const id of g.ORDER.flat().filter(i=>i[0]==='s')){
+      g.startLevel(id);
+      for(const k of rocks.filter(k=>k.oneway)) for(const w of rocks){ if(w.plat||w.h<60||k.y<=w.y+20||k.y>=w.y+w.h) continue; const gap=w.x>k.x?w.x-k.x-k.w:k.x-w.x-w.w; if(gap>-5&&gap<125) bad.push(id+' platform at '+Math.round(k.x)+' leaves a '+Math.round(gap)+' px trap beside a wall'); }
+      for(const w of rocks.filter(w=>w.low&&w.house)) for(const o of waxes) if(o.alive&&o.type==='cage'&&o.x>w.x&&o.x<w.x+w.w&&o.y>w.y+w.h-20) bad.push(id+' cage under a low house at '+Math.round(o.x));
+    }
+    return bad;
+  }));
   // 27. Returning to a spring during a launcher wind-up must detach the old shell.
   const launchers=await pg.evaluate(()=>{
     const bad=[], g=__g;
-    for(const id of ['s12','s31','s33','b5']){
+    for(const id of ['s13','s42','s33','b5']){
       g.startLevel(id);
       const l=MECH.launchers[0];
       if(!l){ bad.push(id+' missing launcher'); continue; }
@@ -921,7 +931,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
         }
       }
     }
-    if(count<8) bad.push('expected eight skyline routes');
+    if(count!==1) bad.push('skyline belongs to one stage now, found '+count);   // 나머지 일곱 판은 저마다의 장면(twists.js)을 쓴다
     return bad;
   });
   R.fail.push(...skyline);
@@ -1566,7 +1576,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     const tick=n=>{ for(let i=0;i<n;i++) step(STEP); };
     const before=x=>springs.filter(s=>!s.rescue&&s.x<x).sort((a,b)=>b.x-a.x)[0];
     const shellAt=sp=>{ toShell(sp.x,5,springY(sp)); lastSp=sp; };
-    for(const id of ['s22','s31','s53']){
+    for(const id of ['s31','s53']){
       startLevel(id);
       const C=COLL[0], sp=before(C.a);
       shellAt(sp);
@@ -1583,7 +1593,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       ball.x=C.a+150; ball.y=C.planks[1].y-ball.r-8; ball.vx=200; ball.vy=0; tick(24);
       if(!C.active||C.done||C.drop<=0||C.drop>=BDROP) bad.push(id+' collapse bridge cannot restart');
     }
-    for(const id of ['s12','s14','s34','s43','s44','s51','s53']){
+    for(const id of ['s12','s14','s34','s43','s44']){
       startLevel(id);
       const k=PLANKS.find(k=>!k.coll), sp=before(k.x);
       shellAt(sp); ball.x=k.x+k.w/2; ball.y=k.y-ball.r; ball.vx=ball.vy=0;

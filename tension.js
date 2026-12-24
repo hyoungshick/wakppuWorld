@@ -4,6 +4,7 @@
 //  - 한 무리는 하나나 둘. 앞의 것이 신호를 보내고(쿵쿵이는 흔들리고, 굴림이는 뒤로 감는다) 뛰거나 멈춰서 넘는다
 //  - 되살아나는 자리, 구덩이, 높은 벽, 낮은 틈, 추격 구간, 달리기 발판 앞은 비워 둔다
 'use strict';
+installTwists();   // twists.js: 판 전용 장면의 움직임과 그림을 이어 붙인다
 const QUIET={2:1900,3:1250,4:1300,5:2200}, DUO={2:[['spiky'],['hopper'],['snail'],['flyer']],3:[['stomper'],['spiky'],['hopper'],['roller']],4:[['stomper'],['spiky'],['flyer'],['hopper']],5:[['stomper'],['guard'],['spiky'],['guard']]};
 const inToy=x=>typeof TOY!=='undefined'&&TOY.on&&x>TOY.on.x0-140&&x<TOY.on.x1+140;   // 길가 놀이터는 쉬는 곳이다
 function calmSpot(x){ if(inToy(x)) return false; const ch=MECH.chase; if(ch&&x>ch.x0-300&&x<ch.x1+400) return false; if(rockNear(x,130,60)||zoneType(x)==='slow') return false;

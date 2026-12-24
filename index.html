@@ -950,7 +950,7 @@ function hitTest(b,o){
   if(dd>=b.r*b.r)return null; if(dd<1e-6){ return {nx:0,ny:-1,pen:b.r+(b.y-(o.y-o.h/2))}; } const dist=Math.sqrt(dd); return {nx:dx/dist,ny:dy/dist,pen:b.r-dist};
 }
 function solid(b,h,e){ b.x+=h.nx*h.pen; b.y+=h.ny*h.pen; const vn=b.vx*h.nx+b.vy*h.ny; if(vn<0){b.vx-=(1+e)*vn*h.nx;b.vy-=(1+e)*vn*h.ny;} return vn; }
-function rockCollide(b,e){ for(const k of rocks){ if(k.low&&b===ball){ const gy=gY(clamp(b.x,k.x,k.x+k.w)); if(b.y>gy-b.r*1.4) continue; } const kh=k.h; const cx=clamp(b.x,k.x,k.x+k.w), cy=clamp(b.y,k.y,k.y+kh); const dx=b.x-cx,dy=b.y-cy,dd=dx*dx+dy*dy; if(dd>=b.r*b.r)continue; let nx,ny,pen; if(dd<1e-6){nx=b.x<k.x+k.w/2?-1:1;ny=0;pen=b.r;}else{const dist=Math.sqrt(dd);nx=dx/dist;ny=dy/dist;pen=b.r-dist;} if(ny<-0.6){ b.gT=0; b.rockT=T; if(k.vy) b.y+=0; } const vn=solid(b,{nx,ny,pen},e); if(vn<-160&&b===ball)sndTock(Math.min(1,-vn/500)); } }
+function rockCollide(b,e){ for(const k of rocks){ if(k.oneway&&(b.vy<-60||b.y>k.y-b.r*0.3)) continue; /* 통과 발판: 아래에서는 지나간다 */ if(k.low&&b===ball){ const gy=gY(clamp(b.x,k.x,k.x+k.w)); if(b.y>gy-b.r*1.4) continue; } const kh=k.h; const cx=clamp(b.x,k.x,k.x+k.w), cy=clamp(b.y,k.y,k.y+kh); const dx=b.x-cx,dy=b.y-cy,dd=dx*dx+dy*dy; if(dd>=b.r*b.r)continue; let nx,ny,pen; if(dd<1e-6){nx=b.x<k.x+k.w/2?-1:1;ny=0;pen=b.r;}else{const dist=Math.sqrt(dd);nx=dx/dist;ny=dy/dist;pen=b.r-dist;} if(ny<-0.6){ b.gT=0; b.rockT=T; if(k.vy) b.y+=0; } const vn=solid(b,{nx,ny,pen},e); if(vn<-160&&b===ball)sndTock(Math.min(1,-vn/500)); } }
 
 function pitDamp(b,dt){ if(!press||!b.on)return; const dx=b.x-press.wx, w=Math.exp(-dx*dx/(2.4*SIG*SIG)), f=1-Math.exp(-3.6*w*(press.depth/DMAX)*dt); b.vx+=(press.pv-b.vx)*f; }
 function stepBall(dt){
@@ -1680,6 +1680,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 </script>
 <script src="world.js"></script>
 <script src="setpieces.js"></script>
+<script src="twists.js"></script>
 <script src="stages.js"></script>
 <script src="comps.js"></script>
 <script src="crumble.js"></script>
