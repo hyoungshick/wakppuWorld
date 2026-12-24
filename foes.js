@@ -56,8 +56,10 @@ function stepFoes(dt){ const f=focus(), fx=f.x;
       else if(o.phs==='slam'){ o.vy2=(o.vy2||0)+3600*dt; o.yy-=o.vy2*dt; if(o.yy<=0){ o.yy=0; o.phs='down'; o.t=0; o.pop=1.25; shake=Math.max(shake,6); sndThud(0.9); vib(18); puff(o.x,gy,10,'rgba(245,240,255,.85)',220,0.4,6,200); } }
       else if(o.phs==='down'){ if(o.t>1.3){ o.phs='up'; o.t=0; } }
       o.x=o.fx; o.y=gy-o.r-o.yy; }
-    else if(o.kind==='guard'){ o.dir=Math.sign(fx-o.x)||-1; const bp=beatNow(), up=Math.floor(bp)%2===0; o.shield+=((up?1:0)-o.shield)*Math.min(1,dt*14); o.y=gy-o.r; }
-    if(o.kind!=='grunt') o.x0=o.x; } }   // 굳덩이는 stepWax가 제자리(x0) 둘레로 순찰시킨다. x0을 건드리면 이동이 쌓여 멀리 달아난다
+    else if(o.kind==='guard'){ o.dir=Math.sign(fx-o.x)||-1; const bp=beatNow(), up=Math.floor(bp)%2===0; o.shield+=((up?1:0)-o.shield)*Math.min(1,dt*14); o.y=gy-o.r; } } }
+// 스스로 움직이는 적은 한 프레임의 움직임이 모두 끝난 자리를 제자리(x0)로 삼는다. 움직이는 단계를 더 붙이면 반드시 그 뒤에 불러야 한다(먼저 부르면 매 프레임 제자리로 되돌려져 걷지 못한다).
+// 굳덩이는 stepWax가 x0 둘레로 순찰시킨다. x0을 건드리면 이동이 쌓여 멀리 달아난다
+function foeSettle(){ for(const o of FOES) if(o.alive&&o.kind!=='grunt') o.x0=o.x; }
 
 { const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepFoes(dt); }; }
 

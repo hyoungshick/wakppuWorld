@@ -11,7 +11,7 @@
 //  방패 형          박자 기사 (guard)       방패가 내려갔을 때나 뒤에서
 //  쏘는 형          촛대 포탑 (cannon)      정면으로 날아오는 촛농 탄. 빠르게 구르면 탄을 깨고, 아주 세게 부딪쳐야 포탑이 깨진다
 //  던지는 형        불똥 도깨비 (thrower)   포물선으로 불똥을 던진다. 떨어진 자리에 잠깐 불이 남는다
-//  터지는 형        심지 폭탄 (bomber)      다가오면 불을 붙이고 갈 자리로 뛰어들어 터진다. 쳐서 날리면 부딪힌 곳에서 터져 둘레 왁스와 적을 깬다
+//  터지는 형        심지 폭탄 (bomber)      불을 붙이고 달려와 덮치며 터진다. 쳐서 날리면 부딪힌 곳에서 터져 둘레 왁스와 적을 깬다
 //  쫓는 형          그을음 유령 (ghost)     등을 보이면 지형을 뚫고 쫓아오고, 마주 달려가면 얼굴을 가리고 멈춘다. 그때 친다
 'use strict';
 Object.assign(FOEINFO,{
@@ -38,29 +38,47 @@ function cannon(x,extra){ const o=foe('cannon',x,Object.assign({r:34},extra||{})
   o.onHit=(b,h,pw)=>{ if(pw>SOLDIER_THR*1.15) return foeBreak(o,b,h); return plainHurt(o,b,h); }; return o; }
 function thrower(x,extra){ const o=foe('thrower',x,Object.assign({range:140},extra||{})); o.cd=1.5+rnd(0,1); o.hold=0;
   o.onHit=(b,h,pw)=>pw>SOLDIER_THR*0.6?foeBreak(o,b,h):'default'; return o; }
-// 심지 폭탄: 플레이어가 다가오면 웅크려 불을 붙이고(crouch), 플레이어가 갈 자리로 뛰어올라(leap) 내려앉자마자 터진다(land).
-// 떨어질 자리에 터지는 범위가 미리 그려진다. 멈추거나 뛰어넘어 피하거나, 힘껏 쳐서 날리면(fly) 처음 부딪힌 곳에서 터져 둘레의 왁스와 적을 쓸어 준다. 되친 폭탄은 친 사람을 다치게 하지 않는다.
-const BOMB={see:420,high:260,crouch:0.42,leap:0.62,land:0.3,R:150,safe:false};
-function bomber(x,extra){ const o=foe('bomber',x,extra); o.fuse=-1; o.phs='walk';
+// 심지 폭탄: 플레이어를 보면 웅크려 불을 붙이고(crouch), 플레이어에게 달려와(run) 바로 앞에서 덮치듯 뛰어(leap) 내려앉자마자 터진다(land).
+// 규칙은 하나다. 폭탄은 언제나 플레이어 쪽으로만 움직이고, 닿을 거리에 왔을 때만 터진다. 멀어지면 불을 끄고 돌아다니므로 엉뚱한 곳에서 혼자 터져 없어지지 않는다.
+// 떨어질 자리에 터지는 범위가 미리 그려진다. 물러서거나 뛰어넘어 피하거나, 힘껏 쳐서 날리면(fly) 처음 부딪힌 곳에서 터져 둘레의 왁스와 적을 쓸어 준다. 되친 폭탄은 친 사람을 다치게 하지 않는다.
+const BOMB={see:480,lose:900,high:260,crouch:0.36,run:330,acc:900,near:190,low:200,leap:0.46,land:0.3,R:150,safe:false};
+function bomber(x,extra){ const o=foe('bomber',x,extra); o.fuse=-1; o.phs='walk'; o.v=0;
   o.onHit=(b,h,pw)=>{ if(o.phs==='fly') return 'done';
     if(pw>SOLDIER_THR*0.9&&(b.inv<=0||ITEM.act.star)){ bombFly(o,(b.vx||o.dir)*0.9+Math.sign(b.vx||-o.dir)*220,-460); solid(b,h,0.5); sndThud(0.5); sparkle(o.x,o.y,8); return 'done'; }
-    if(o.phs==='leap'||o.phs==='land'){ o.fuse=0; solid(b,h,0.3); return 'done'; }   // 뛰어든 폭탄은 몸에 닿는 순간 터진다
+    if(o.phs==='run'||o.phs==='leap'||o.phs==='land'){ o.fuse=0; solid(b,h,0.3); return 'done'; }   // 달려든 폭탄은 몸에 닿는 순간 터진다
     if(o.phs==='walk') bombLight(o); return plainHurt(o,b,h); };
   o.can=(J,h,b,pw)=>o.phs==='fly'?'move':(pw!=null?pw:J)>SOLDIER_THR*0.9?'ok':'hurt'; return o; }   // 다른 적과 같이 금빛으로 빠를 때만 쳐낸다
 function bombFly(o,vx,vy){ o.phs='fly'; o.bt=0; o.fuse=1.1; o.vx=vx; o.vy=vy; }
-function bombLight(o){ o.phs='crouch'; o.bt=0; o.alertT=T; o.fuse=BOMB.crouch+BOMB.leap+BOMB.land; }
-// 뛰어내릴 자리: 내려앉을 때 플레이어가 있을 곳보다 앞. 그대로 가면 걸리고, 보고 멈추면 안전하다. 낭떠러지나 벽 속이면 가까운 쪽으로 당긴다
-function bombAim(o){ const f=focus(), g0=gY(o.x), v=f.vx||0, lead=clamp(v*(BOMB.leap+BOMB.land*0.6),-420,420)+(Math.abs(v)>100?Math.sign(v)*Math.min(200,Math.abs(v)*0.45):0), want=clamp(f.x+lead,o.x-520,o.x+520);
-  const bad=x=>Math.abs(gY(x)-g0)>150||rocks.some(k=>!k.oneway&&x>k.x-o.r&&x<k.x+k.w+o.r&&k.y+k.h>gY(x)-60&&k.y<gY(x)-20);
-  for(let q=1;q>=0;q-=0.125){ const x=lerp(o.x,want,q); if(!bad(x)) return x; } return o.x; }
-function stepBomb(o,dt,f){ const dx=f.x-o.x;
-  if(o.phs==='walk'){ const ad=Math.abs(dx); if(ad<BOMB.see&&Math.abs(f.y-o.y)<BOMB.high&&(state==='shell'||state==='flesh')) bombLight(o); o.dir=dx<0?-1:1; if(ad<700){ const nx=o.x+o.dir*85*dt; if(Math.abs(gY(nx)-gY(o.x))<12) o.x=nx; } o.y=gY(o.x)-o.r; }
-  else if(o.phs==='crouch'){ o.bt+=dt; o.dir=dx<0?-1:1; o.y=gY(o.x)-o.r; if(o.bt>=BOMB.crouch){ o.phs='leap'; o.bt=0; o.sx=o.x; o.sy=o.y; o.tx=bombAim(o); o.dir=Math.sign(o.tx-o.x)||o.dir; sndBoing(0.7); puff(o.x,gY(o.x),6,'rgba(255,240,220,.9)',160,0.4,6,200); } }
-  else if(o.phs==='leap'){ o.bt+=dt; const u=Math.min(1,o.bt/BOMB.leap), ty=gY(o.tx)-o.r; o.x=lerp(o.sx,o.tx,u); o.y=lerp(o.sy,ty,u)-4*u*(1-u)*190; if(u>=1){ o.phs='land'; o.bt=0; o.y=ty; sndThud(0.5); puff(o.x,gY(o.x),8,'rgba(255,240,220,.9)',200,0.4,6,200); } }
+function bombLight(o){ o.phs='crouch'; o.bt=0; o.alertT=T; o.v=0; }
+function bombCalm(o){ o.phs='walk'; o.bt=0; o.fuse=-1; o.v=0; }
+function bombLeap(o,tx){ o.phs='leap'; o.bt=0; o.fuse=BOMB.leap+BOMB.land; o.sx=o.x; o.sy=o.y; o.tx=tx; sndBoing(0.7); puff(o.x,gY(o.x),6,'rgba(255,240,220,.9)',160,0.4,6,200); }
+// 그 자리에 설 수 있나: 낭떠러지나 벽 속이 아니어야 한다
+function foeStand(o,x,g0){ return Math.abs(gY(x)-g0)<150&&!rocks.some(k=>!k.oneway&&x>k.x-o.r&&x<k.x+k.w+o.r&&k.y+k.h>gY(x)-60&&k.y<gY(x)-20); }
+// 뛰어내릴 자리: 플레이어가 있는 곳, 달아나는 중이면 조금 더 앞. 마주 오는 플레이어를 넘어가거나 뒤로 물러나는 자리는 고르지 않는다
+function bombAim(o,f){ const s=Math.sign(f.x-o.x)||o.dir, lead=clamp((f.vx||0)*BOMB.leap*0.8,-260,260), want=o.x+s*clamp(Math.abs(f.x-o.x)+lead*s,0,440), g0=gY(o.x);
+  for(let q=1;q>0;q-=0.125){ const x=lerp(o.x,want,q); if(foeStand(o,x,g0)&&!rocks.some(k=>!k.oneway&&k.y<g0-150&&k.y+k.h>g0-150&&k.x<Math.max(x,o.x)&&k.x+k.w>Math.min(x,o.x))) return x; } return o.x; }   // 높은 벽은 뚫고 넘지 않는다
+// 싸울 만한 자리인가: 바위에 쫓기는 중이거나 낭떠러지 바로 옆이면 달려들지 않는다(밀려 떨어지는 억울한 죽음을 막는다)
+function bombFair(f){ if(MECH.chase&&MECH.chase.active) return false; const g0=gY(f.x); for(const d of [-280,-190,-100,100,190,280]) if(gY(f.x+d)-g0>170) return false; return true; }
+function bombWalk(o,v,dt){ const nx=o.x+o.dir*v*dt, ok=Math.abs(gY(nx)-gY(o.x))<Math.max(12,v*dt*2.5)&&foeStand(o,nx,gY(o.x)); if(ok) o.x=nx; o.y=gY(o.x)-o.r; return ok; }
+function stepBomb(o,dt,f){ const dx=f.x-o.x, ad=Math.abs(dx), dy=Math.abs(f.y-o.y), live=(state==='shell'||state==='flesh')&&(o.phs==='leap'||o.phs==='land'||o.phs==='fly'||bombFair(f));
+  if(o.phs==='idle') bombCalm(o);
+  if(o.phs==='walk'){ o.dir=dx<0?-1:1; if(ad<BOMB.see&&dy<BOMB.high&&live) bombLight(o); if(ad<900&&ad>20) bombWalk(o,85,dt); else o.y=gY(o.x)-o.r; }
+  else if(o.phs==='crouch'){ o.bt+=dt; o.dir=dx<0?-1:1; o.y=gY(o.x)-o.r; if(o.bt>=BOMB.crouch){ o.phs='run'; o.bt=0; o.v=120; } }
+  else if(o.phs==='run'){ o.bt+=dt; const d=dx<0?-1:1; if(d!==o.dir&&ad>30){ o.dir=d; o.v=Math.min(o.v,120); } o.v=Math.min(BOMB.run,o.v+BOMB.acc*dt);
+    if(!live||ad>BOMB.lose) bombCalm(o);
+    else { const closing=Math.max(0,-(f.vx||0)*o.dir), near=BOMB.near+Math.min(130,closing*0.25), moved=ad>20&&bombWalk(o,o.v,dt); if(ad<=20) o.y=gY(o.x)-o.r;
+      if(dy<BOMB.low&&ad<near) bombLeap(o,bombAim(o,f));
+      else if(!moved&&ad>20){ o.v=120; const x=bombAim(o,f); if(dy<BOMB.low&&ad<440&&Math.abs(x-f.x)<BOMB.R) bombLeap(o,x); } } }   // 길이 막히면 뛰어서 닿을 때만 뛴다
+  else if(o.phs==='leap'){ o.bt+=dt; const u=Math.min(1,o.bt/BOMB.leap), ty=gY(o.tx)-o.r; o.x=lerp(o.sx,o.tx,u); o.y=lerp(o.sy,ty,u)-4*u*(1-u)*130; if(u>=1){ o.phs='land'; o.bt=0; o.y=ty; sndThud(0.5); puff(o.x,gY(o.x),8,'rgba(255,240,220,.9)',200,0.4,6,200); } }
   else if(o.phs==='land'){ o.y=gY(o.x)-o.r; }
   else if(o.phs==='fly'){ o.bt+=dt; o.vy+=1500*dt; o.x+=o.vx*dt; o.y+=o.vy*dt; const hit=waxes.some(w=>w!==o&&w.alive&&!(w.type==='orb')&&Math.hypot(w.x-o.x,w.y-o.y)<o.r+(w.r||Math.min(w.w||0,w.h||0)/2||20)); if(hit||(o.y>=gY(o.x)-o.r&&o.vy>0)){ o.y=Math.min(o.y,gY(o.x)-o.r); o.fuse=0; } }
-  if(o.fuse>=0){ const q=o.fuse; o.fuse-=dt; const hz=o.phs==='land'?22:o.phs==='leap'?14:8; if(AC&&((o.fuse*hz)|0)!==((q*hz)|0)) tone(AC.currentTime,0.03,'square',o.phs==='crouch'?1200:1700,1200,0.035);
+  if(o.phs==='crouch'||o.phs==='run'){ const hz=o.phs==='run'?11:7; if(AC&&((o.bt*hz)|0)!==(((o.bt-dt)*hz)|0)) tone(AC.currentTime,0.03,'square',o.phs==='run'?1450:1200,1200,0.03); }
+  if(o.fuse>=0){ const q=o.fuse; o.fuse-=dt; const hz=o.phs==='land'?22:14; if(AC&&((o.fuse*hz)|0)!==((q*hz)|0)) tone(AC.currentTime,0.03,'square',1700,1200,0.035);
     if(o.fuse<=0){ const mine=o.phs==='fly'; o.alive=false; o.gone=true; o.nodraw=true; BOMB.safe=mine; try{ boom(o.x,o.y,BOMB.R); } finally{ BOMB.safe=false; } if(mine){ combo=(comboT>0?combo+1:1); comboT=2; } } } }
+const bombLit=o=>o.fuse>=0||o.phs==='crouch'||o.phs==='run';
+// 무엇에 깨지든(구슬, 충격파, 친구의 공격) 폭탄은 조용히 사라지지 않고 튕겨 날아가 터진다
+shatter=(function(_s){ return function(o,x,y,vx,vy){ if(!o||o.kind!=='bomber'||!o.alive) return _s.apply(this,arguments);
+  o.hp=1; if(o.phs==='fly') o.fuse=0; else bombFly(o,clamp(vx||0,-420,420)||(Math.sign(o.x-focus().x)||1)*200,-380); }; })(shatter);
 // 폭발: 하얗게 번쩍인 뒤 노랑, 주황, 빨강으로 부풀었다가 뭉게뭉게 흩어진다
 const BLAST=[];
 drawMechFront=(function(_d){ return function(){ _d.apply(this,arguments); for(const q of BLAST){ const u=q.t/0.42, k=1-Math.pow(1-u,3), R=q.R*(0.35+0.7*k); ctx.save(); ctx.translate(q.x,q.y); ctx.globalAlpha=Math.max(0,1-u*u);
@@ -81,7 +99,7 @@ function shoot(x,y,vx,vy,kind){ PROJ.push({x,y,vx,vy,kind,t:0,r:kind==='blob'?11
 function stepMonsters(dt){ const f=focus(), fx=f.x, fy=f.y; for(let i=BLAST.length-1;i>=0;i--) if((BLAST[i].t+=dt)>0.42) BLAST.splice(i,1);
   for(const o of FOES){ if(!o.alive) continue; const gy=gY(o.x), dx=fx-o.x, far=Math.abs(dx)>900;
     if(o.kind==='grunt'){ if(o.px!=null&&Math.abs(o.x-o.px)>0.2) o.dir=Math.sign(o.x-o.px); o.px=o.x; continue; }
-    if(o.kind==='spiky'){ o.x+=o.dir*34*dt; if(Math.abs(o.x-o.fx)>o.prange){ o.x=o.fx+Math.sign(o.x-o.fx)*o.prange; o.dir*=-1; } o.y=gY(o.x)-o.r*0.8; }
+    if(o.kind==='spiky'){ const nx=o.x+o.dir*34*dt; if(foeStand(o,nx,gY(o.x))&&Math.abs(gY(nx)-gY(o.x))<6) o.x=nx; else o.dir*=-1; if(Math.abs(o.x-o.fx)>o.prange){ o.x=o.fx+Math.sign(o.x-o.fx)*o.prange; o.dir*=-1; } o.y=gY(o.x)-o.r*0.8; }
     else if(o.kind==='cannon'){ o.y=gy-o.r; o.x=o.fx; if(far) continue; const want=Math.atan2(fy-(o.y-o.r*0.4),dx); const lim=want>0?(dx<0?Math.PI:0):want; o.aim+=(clamp(lim,-Math.PI,0)-o.aim)*Math.min(1,dt*3); o.dir=dx<0?-1:1;
       o.cd-=dt; if(o.cd<0.55&&o.cd+dt>=0.55) o.pop=1.08; if(o.cd<=0){ o.cd=2.4+rnd(0,0.6); const mx=o.x+Math.cos(o.aim)*o.r*1.5, my=o.y-o.r*0.35+Math.sin(o.aim)*o.r*1.5; shoot(mx,my,Math.cos(o.aim)*430,Math.sin(o.aim)*430,'pellet'); o.pop=1.15; o.kick=1; puff(mx,my,6,'rgba(255,240,220,.9)',120,0.3,5,0); } o.kick=Math.max(0,(o.kick||0)-dt*5); }
     else if(o.kind==='thrower'){ o.dir=dx<0?-1:1; const hop=Math.max(0,Math.sin((o.t+o.ph)*3.2)); o.x=o.fx+Math.sin((o.t+o.ph)*0.7)*o.prange*0.5; o.yy=hop*26; o.y=gY(o.x)-o.r-o.yy; if(far) continue;
@@ -99,7 +117,7 @@ function stepMonsters(dt){ const f=focus(), fx=f.x, fy=f.y; for(let i=BLAST.leng
         else { window.LASTHIT={k:p.kind,t:T}; if(state==='shell') hurtShell(Math.sign(b.x-p.x)||1,p.x,p.y); else hurtFlesh(b,Math.sign(b.x-p.x)||1); } break; } }
     if(gone) PROJ.splice(i,1); }
   for(let i=PUDDLE.length-1;i>=0;i--){ const q=PUDDLE[i]; q.t+=dt; if(q.t>1.3){ PUDDLE.splice(i,1); continue; } const f2=focus(); if(Math.abs(f2.x-q.x)<26&&f2.y>gY(q.x)-f2.r-12){ window.LASTHIT={k:'puddle',t:T}; if(state==='shell'&&ball.inv<=0) hurtShell(Math.sign(f2.x-q.x)||1,q.x,gY(q.x)); else if(state==='flesh') for(const d of drops) if(d.inv<=0) hurtFlesh(d,Math.sign(d.x-q.x)||1); } } }
-{ const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepMonsters(dt); }; }
+{ const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepMonsters(dt); foeSettle(); }; }
 { const _ll=loadLevel; loadLevel=function(id){ PROJ.length=0; PUDDLE.length=0; BLAST.length=0; _ll(id); }; }
 
 // ───────── 얼굴: 모두 화가 나 있다. 흰자 위로 굵은 눈썹이 가운데로 내려오고, 송곳니가 있다
@@ -194,8 +212,8 @@ function drawMonster(o){ const r=o.r, d=o.dir<0?-1:1; ctx.save(); ctx.translate(
     drawCracksOf(o); mFace(o,d*r*0.05,-r*0.15,r*0.85,{skin:'#ffe0cc',mouth:'grin'});
     const hx=d*w*1.05, hy=-r*0.5-o.hold*r*0.5; ctx.strokeStyle=M_INK; ctx.lineWidth=3.5; ctx.beginPath(); ctx.moveTo(d*w*0.8,0); ctx.lineTo(hx,hy+8); ctx.stroke(); if(o.hold>0.05){ const g=ctx.createRadialGradient(hx,hy,1,hx,hy,16); g.addColorStop(0,'#fff2b0'); g.addColorStop(0.5,'#ff9a3d'); g.addColorStop(1,'rgba(255,120,60,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(hx,hy,16*o.hold+4,0,TAU); ctx.fill(); } }
   else if(k==='bomber'){ // 심지 폭탄: 동그란 몸이지만 굵은 심지와 발, 불붙으면 빨갛게 깜빡인다. 뛰기 전에 납작 웅크리고, 뛰면 길쭉해지고, 터지기 직전에 부푼다
-    { const q=o.phs==='crouch'?clamp(o.bt/BOMB.crouch,0,1):0, sx=o.phs==='crouch'?1+0.28*q+Math.sin(T*50)*0.03*q:o.phs==='leap'?0.88:o.phs==='land'?1.12+Math.sin(T*60)*0.05:1, sy=o.phs==='crouch'?1-0.3*q:o.phs==='leap'?1.14:o.phs==='land'?1.08:1; ctx.translate(0,r*(1-sy)); if(o.phs==='fly') ctx.rotate(o.bt*14*(o.vx<0?-1:1)); ctx.scale(sx,sy); }
-    const lit=o.fuse>=0, blink=lit&&((T*(o.fuse<0.6?18:8))|0)%2; ctx.fillStyle=M_INK; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(s*r*0.45,r*0.9+(Math.sin(T*9+s)>0&&o.phs!=='fly'?-3:0),r*0.25,r*0.14,0,0,TAU); ctx.fill(); }
+    { const q=o.phs==='crouch'?clamp(o.bt/BOMB.crouch,0,1):0, sx=o.phs==='crouch'?1+0.28*q+Math.sin(T*50)*0.03*q:o.phs==='leap'?0.88:o.phs==='land'?1.12+Math.sin(T*60)*0.05:1, sy=o.phs==='crouch'?1-0.3*q:o.phs==='leap'?1.14:o.phs==='land'?1.08:1; ctx.translate(0,r*(1-sy)); if(o.phs==='fly') ctx.rotate(o.bt*14*(o.vx<0?-1:1)); if(o.phs==='run'){ ctx.translate(0,-Math.abs(Math.sin(T*13))*r*0.16); ctx.rotate(d*0.16+Math.sin(T*13)*0.06); } ctx.scale(sx,sy); }
+    const lit=bombLit(o), blink=lit&&((T*(o.fuse>=0?18:8))|0)%2; ctx.fillStyle=M_INK; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(s*r*0.45,r*0.9+(Math.sin(T*(o.phs==='run'?26:9)+s*1.57)>0&&o.phs!=='fly'?(o.phs==='run'?-7:-3):0),r*0.25,r*0.14,0,0,TAU); ctx.fill(); }
     body(()=>{ ctx.beginPath(); ctx.arc(0,0,r*0.95,0,TAU); },blink?'#ff9a8a':'#8a7c90',blink?'#d0402e':'#4a3f52',0,0,r); ctx.fillStyle='rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(-r*0.35,-r*0.45,r*0.25,r*0.12,-0.6,0,TAU); ctx.fill();
     ctx.fillStyle='#a99db0'; rr(-r*0.25,-r*1.15,r*0.5,r*0.3,4); ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=2; ctx.stroke(); ctx.strokeStyle='#e8d6b8'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,-r*1.15); ctx.quadraticCurveTo(r*0.3,-r*1.5,r*0.1,-r*1.7); ctx.stroke();
     if(lit){ for(let i=0;i<4;i++){ const a=T*20+i*1.6; ctx.fillStyle=i%2?'#ffe07a':'#ff8a3d'; ctx.beginPath(); ctx.arc(r*0.1+Math.cos(a)*6,-r*1.72+Math.sin(a)*6,2.5,0,TAU); ctx.fill(); } }
