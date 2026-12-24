@@ -15,7 +15,7 @@ SMO.save=function(){ const M=SMO; let n=0; const add=o=>{ if(o&&typeof o.x==='nu
 SMO.on=function(a){ const M=SMO; M.put=false; if(!M.d||a>=1||a<0) return; M.put=true; const b=1-a;
   for(let i=0;i<M.n;i++){ const o=M.o[i], x=o.x, y=o.y, dx=M.x[i]-x, dy=M.y[i]-y; M.rx[i]=x; M.ry[i]=y; if(Math.abs(dx)<SMO_JUMP&&Math.abs(dy)<SMO_JUMP){ o.x=x+dx*b; o.y=y+dy*b; } M.sx[i]=o.x; M.sy[i]=o.y; }
   M.S.forEach((e,i)=>{ const v=e[0][e[1]], q=e[2]-v; e[3]=v; if(Math.abs(q)<(e[1]==='front'?SMO_JUMP:2)) e[0][e[1]]=v+q*b; e[4]=e[0][e[1]]; });
-  M.t0=T; if(T>M.T&&T-M.T<STEP*1.5) T=T-(T-M.T)*b; M.t1=T;
+  M.t0=T; if(T>M.T&&T-M.T<STEP*1.5) T=T+(T-M.T)*a; M.t1=T;   // 시계는 앞으로만 민다: 뒤로 돌리면 방금 일어난 일의 '지난 시간'이 음수가 된다
   M.dd=M.d===d; if(M.dd){ const m=M.i1-M.i0+1; if(!M.R||M.R.length<m) M.R=new Float32Array(M.D.length); for(let i=0;i<m;i++){ const v=d[M.i0+i]; M.R[i]=v; const q=M.D[i]-v; if(q) d[M.i0+i]=v+q*b; } } };
 // 그리는 동안 누군가 값을 바꿨다면 바뀐 만큼은 살린다
 SMO.off=function(){ const M=SMO; if(!M.put) return; M.put=false;

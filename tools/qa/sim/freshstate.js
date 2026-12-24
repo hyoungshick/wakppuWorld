@@ -21,7 +21,7 @@ function topNames(){
 // titleSrc는 비동기 로딩 후 세션 내내 유지되며 mixBgm으로만 음량을 바꾸는 타이틀 음악이다.
 const KEEP=new Set(('PROG LANG LANG_SAVED sndOn vibOn NARR AC master mus bgm titleSrc SMP LAZY MANI smpLoad VOICES DEV GP AIM GPFLY T last acc RUN W H S DPR SA cam '+
   'PLOG_CUR PLOG_KEY BPLOG GSX BEST best ghost GHOST LIFE MAPW capGeneration goalTok noteTimer capTimer persistentNote SCR RUNQ hud INTRO BOOK RES TL '+
-  'COMPS ARTW AW stats frameN DMG COMPID SKIN SK lastSay lastAny talk fxLast PULSE ART ARTC LA WM WIN1 LEVELS GLC QL SPC SMO ROLL').split(' '));
+  'COMPS ARTW AW stats frameN DMG COMPID SKIN SK lastSay lastAny talk fxLast PULSE ART ARTC LA WM WIN1 LEVELS GLC QL SPC SMO ROLL FAULT').split(' '));
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
   const names=topNames();

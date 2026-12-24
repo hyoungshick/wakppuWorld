@@ -202,7 +202,7 @@ function chute(x,every,n,spread){ MECH.chutes.push({x,every:every||3,n:n||6,spre
 function marble(x,y,vx,vy){ if(MECH.marbles.length>70) MECH.marbles.shift(); MECH.marbles.push({x,y,vx:vx||0,vy:vy||0,r:rnd(10,14),col:pick(['#9ec4f2','#c4dcf9','#7fa6dc','#e7f1ff','#b7a6f0']),on:false,t:0,ang:0}); }
 // 구슬과 몸이 만날 때: 구슬은 가볍다. 굴러가는 몸이 구슬을 튕겨 내며 지나가고, 몸이 뒤로 밀리는 양은 아무리 많이 와도 1초에 MARB.back을 넘지 않는다
 const MARB={back:70,pop:230};
-function marbleMeet(m,q){ const dx=m.x-q.x, dy=m.y-q.y, rr=m.r+q.r, dd=dx*dx+dy*dy; if(dd>=rr*rr) return; const dist=Math.sqrt(dd)||1, nx=dx/dist, ny=dy/dist; m.x=q.x+nx*rr; m.y=q.y+ny*rr;
+function marbleMeet(m,q){ const dx=m.x-q.x, dy=m.y-q.y, rr=m.r+q.r, dd=dx*dx+dy*dy; if(!(dd<rr*rr)) return; const dist=Math.sqrt(dd)||1, nx=dx/dist, ny=dy/dist; m.x=q.x+nx*rr; m.y=q.y+ny*rr;
   const rv=(m.vx-q.vx)*nx+(m.vy-q.vy)*ny; if(rv>=0) return; m.vx-=1.6*rv*nx; m.vy-=1.6*rv*ny;
   const go=Math.abs(q.vx)>40?Math.sign(q.vx):press?Math.sign(press.wx-q.x):0; let push=rv*0.12*nx;
   if(go&&push*go<0){ const left=Math.max(0,(q.mbT===undefined||T-q.mbT>1?MARB.back:q.mb)); if(q.mbT===undefined||T-q.mbT>1) q.mbT=T; push=-go*Math.min(Math.abs(push),left); q.mb=left-Math.abs(push); }
@@ -221,7 +221,7 @@ function stepMarbles(dt){ const f=focus();
     for(const q of state==='shell'?[ball]:state==='flesh'?drops:[]) marbleMeet(m,q);
     // 골에 고여 멈춘 구슬은 잠시 뒤 작아지며 사라진다(길을 메우지 않게)
     m.idle=m.on&&sp<70?(m.idle||0)+dt:0; if(m.idle>4){ m.r-=16*dt; if(m.r<3){ MECH.marbles.splice(i,1); continue; } }
-    if(m.y>MECH.pitY||Math.abs(m.x-f.x)>2600||m.t>40) MECH.marbles.splice(i,1); } }
+    if(m.x<20||m.x>(N-1)*DX-20||m.y>MECH.pitY||Math.abs(m.x-f.x)>2600||m.t>40) MECH.marbles.splice(i,1); } }
 
 // ───────── 심지 병사: 뾰족한 심지 창이 향한 쪽에서 들이받으면 내 껍질에 금이 간다. 옆이나 위, 뒤에서 맞혀야 한다
 function wick(x,dir,extra){ const o=soldier(x,Object.assign({range:30,col:'#ece2d3'},extra||{})); o.wick=dir||-1;
