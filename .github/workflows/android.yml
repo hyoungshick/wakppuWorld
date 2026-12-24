@@ -5,7 +5,7 @@ name: Android APK
 on:
   push:
     branches: [main]
-    paths: ['index.html', '*.js', 'audio/**', 'icons/**', 'android/**', 'scripts/**', 'capacitor.config.json', 'package.json', 'package-lock.json', '.github/workflows/android.yml']
+    paths: ['index.html', '*.js', 'audio/**', 'vfx/**', 'icons/**', 'android/**', 'scripts/**', 'capacitor.config.json', 'package.json', 'package-lock.json', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:

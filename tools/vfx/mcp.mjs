@@ -1,0 +1,4 @@
+import {spawn} from 'node:child_process';import {createInterface} from 'node:readline';
+export function client(){const p=spawn('node',['mcp/server.mjs'],{cwd:'/home/claude/sunnev/eteru-threejs-vfx',env:{...process.env,VFX_WORKSPACE:'/home/claude/vfxws'},stdio:['pipe','pipe','inherit']});const w=new Map();let id=0;createInterface({input:p.stdout}).on('line',l=>{try{const m=JSON.parse(l);w.get(m.id)?.(m)}catch{}});
+const rpc=(method,params)=>new Promise(r=>{const i=++id;w.set(i,r);p.stdin.write(JSON.stringify({jsonrpc:'2.0',id:i,method,params})+'\n')});
+return {async init(){await rpc('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'t',version:'1'}})},async call(name,args){const m=await rpc('tools/call',{name,arguments:args});return m.result||m},close(){p.kill()}}}
