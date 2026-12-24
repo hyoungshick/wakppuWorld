@@ -1,7 +1,8 @@
 // ════════ 소리: 녹음된 재질 소리, 좌우와 울림, 월드마다 다른 주변 소리, 상황 따라 바뀌는 음악 ════════
 //  1. 효과음은 녹음된 재질 소리(audio/fx_*.wav, music/foley.py로 만든다)를 쓴다. 파일이 없으면 예전 합성음이 그대로 난다.
 //  2. 일이 벌어진 자리에서 소리가 난다. 화면 왼쪽 일은 왼쪽에서, 오른쪽 일은 오른쪽에서. sndAt(x,함수)로 감싸면 된다.
-//  3. 월드마다 울림이 다르다. 언덕은 탁 트이고, 골짜기는 동굴처럼 길게 울린다.
+//  3. 월드마다 아주 옅은 공간감이 있다. 깨짐, 폭발처럼 세상에서 나는 큰 소리에만 걸고, 구르기, 발소리, 목소리, 버튼은 울리지 않는다.
+//     울림은 원래 소리보다 13dB 이상 작고 0.5초 안에 사라져야 한다(tools/qa/sim/reverb.js가 잰다). 되풀이되는 메아리는 쓰지 않는다.
 //  4. 월드마다 주변 소리가 깔린다. 목소리 해설이 나올 때, 쉬는 중, 타이틀에서는 물러난다.
 //  5. 음악은 쉴 때 부드러워지고, 위험할 때 북이 조여 오고, 신날 때 타악기가 두꺼워진다.
 'use strict';
@@ -11,26 +12,27 @@ const PANS=[-0.75,-0.4,0,0.4,0.75];
 // ───────── 배선
 audioInit=(function(_a){ return function(){ const r=_a.apply(this,arguments); if(!AC||SPC.ready||!sfx||!mus) return r; SPC.ready=true;
   try{
-    SPC.dry=sfx; SPC.pan=PANS.map(p=>{ if(!p||!AC.createStereoPanner) return sfx; const n=AC.createStereoPanner(); n.pan.value=p; n.connect(sfx); return n; });
-    SPC.conv=AC.createConvolver(); SPC.wet=AC.createGain(); SPC.wet.gain.value=0; const pre=AC.createBiquadFilter(); pre.type='highpass'; pre.frequency.value=260; sfx.connect(pre).connect(SPC.conv).connect(SPC.wet).connect(master);
+    SPC.dry=sfx; SPC.send=AC.createBiquadFilter(); SPC.send.type='highpass'; SPC.send.frequency.value=260;
+    const bus=p=>{ const n=p&&AC.createStereoPanner?AC.createStereoPanner():AC.createGain(); if(n.pan) n.pan.value=p; n.connect(sfx); return n; };
+    SPC.pan=PANS.map(bus); SPC.room=PANS.map(p=>{ const n=bus(p); n.connect(SPC.send); return n; });
+    SPC.conv=AC.createConvolver(); SPC.wet=AC.createGain(); SPC.wet.gain.value=0; SPC.send.connect(SPC.conv).connect(SPC.wet).connect(master);
     SPC.mf=AC.createBiquadFilter(); SPC.mf.type='lowpass'; SPC.mf.frequency.value=20000; SPC.mf.Q.value=0.4; mus.disconnect(); mus.connect(SPC.mf).connect(master);
     SPC.ambG=AC.createGain(); SPC.ambG.gain.value=0; SPC.ambG.connect(master);
   }catch(e){ console.warn('space',e); }
   return r; }; })(audioInit);
-// 월드 좌표 x에서 난 소리로 들리게 fn을 실행한다
-function sndAt(x,fn){ if(!SPC.dry||x==null) return fn(); const k=clamp((x-cam.x)*S*cam.z/(W*0.5),-1.1,1.1), i=k<-0.6?0:k<-0.22?1:k<=0.22?2:k<=0.6?3:4, was=sfx; sfx=SPC.pan[i]; try{ return fn(); } finally{ sfx=was; } }
-shatter=(function(_f){ return function(o){ const a=arguments; return sndAt(o&&o.x,()=>_f.apply(this,a)); }; })(shatter);
+// 월드 좌표 x에서 난 소리로 들리게 fn을 실행한다. big이면 그 월드의 공간감도 옅게 얹는다
+function sndAt(x,fn,big){ if(!SPC.dry||x==null) return fn(); const k=clamp((x-cam.x)*S*cam.z/(W*0.5),-1.1,1.1), i=k<-0.6?0:k<-0.22?1:k<=0.22?2:k<=0.6?3:4, was=sfx; sfx=(big||SPC.room.includes(was)?SPC.room:SPC.pan)[i]; try{ return fn(); } finally{ sfx=was; } }
+shatter=(function(_f){ return function(o){ const a=arguments; return sndAt(o&&o.x,()=>_f.apply(this,a),true); }; })(shatter);
 crackStage=(function(_f){ return function(o){ const a=arguments; return sndAt(o&&o.x,()=>_f.apply(this,a)); }; })(crackStage);
-boom=(function(_f){ return function(x){ const a=arguments; return sndAt(x,()=>_f.apply(this,a)); }; })(boom);
+boom=(function(_f){ return function(x){ const a=arguments; return sndAt(x,()=>_f.apply(this,a),true); }; })(boom);
 spawnFriend=(function(_f){ return function(x){ const a=arguments; return sndAt(x,()=>_f.apply(this,a)); }; })(spawnFriend);
-bossHit=(function(_f){ return function(B,x){ const a=arguments; return sndAt(x,()=>_f.apply(this,a)); }; })(bossHit);
-bpBreak=(function(_f){ return function(B,p){ const a=arguments; return sndAt(p&&p.x,()=>_f.apply(this,a)); }; })(bpBreak);
+bossHit=(function(_f){ return function(B,x){ const a=arguments; return sndAt(x,()=>_f.apply(this,a),true); }; })(bossHit);
+bpBreak=(function(_f){ return function(B,p){ const a=arguments; return sndAt(p&&p.x,()=>_f.apply(this,a),true); }; })(bpBreak);
 
-// ───────── 울림: 월드마다 [길이(초), 젖은 정도, 어두움, 튀는 벽 메아리 간격]
-const ROOM={1:[0.7,0.2,0.5,0],2:[1.1,0.28,0.75,0],3:[2.4,0.3,0.45,0.17],4:[0.9,0.28,0.6,0.05],5:[1.7,0.26,0.3,0.09]};
-function roomIR(w){ if(SPC.ir[w]) return SPC.ir[w]; const [L,,dk,ec]=ROOM[w], n=Math.floor(AC.sampleRate*L), b=AC.createBuffer(2,n,AC.sampleRate);
-  for(let c=0;c<2;c++){ const d=b.getChannelData(c); let lp=0; for(let i=0;i<n;i++){ const t=i/AC.sampleRate, k=Math.pow(1-i/n,2)*Math.exp(-t*3.2/L), a=dk+(0.97-dk)*Math.min(1,t/L*1.6); lp=lp*a+(Math.random()*2-1)*(1-a); d[i]=lp*k*Math.min(1,t/0.008); }
-    if(ec) for(let q=1;q<5;q++){ const i=Math.floor((ec*q+c*0.011)*AC.sampleRate); if(i<n) d[i]+=0.5*Math.pow(0.5,q); } }
+// ───────── 공간감: 월드마다 [길이(초), 양, 어두움]
+const ROOM={1:[0.3,0.3,0.5],2:[0.4,0.2,0.75],3:[0.55,0.3,0.5],4:[0.35,0.3,0.6],5:[0.45,0.3,0.4]};
+function roomIR(w){ if(SPC.ir[w]) return SPC.ir[w]; const [L,,dk]=ROOM[w], n=Math.floor(AC.sampleRate*L), b=AC.createBuffer(2,n,AC.sampleRate);
+  for(let c=0;c<2;c++){ const d=b.getChannelData(c); let lp=0; for(let i=0;i<n;i++){ const t=i/AC.sampleRate, k=Math.pow(1-i/n,2)*Math.exp(-t*3.2/L), a=dk+(0.97-dk)*Math.min(1,t/L*1.6); lp=lp*a+(Math.random()*2-1)*(1-a); d[i]=lp*k*Math.min(1,t/0.008); } }
   return SPC.ir[w]=b; }
 
 // ───────── 주변 소리와 음악의 분위기
@@ -47,7 +49,7 @@ function musicMood(){ if(!LV||titleOn||stage.cleared) return 1; if(LV.boss) retu
 const MOOD={v:1,want:1,t:0};
 function stepSpace(){ if(!SPC.ready||!SPC.wet) return; const play=!titleOn&&!paused&&LV&&document.getElementById('map').hidden, w=(LV&&LV.world)||1, t=AC.currentTime;
   if(play&&SPC.w!==w&&QL.lv<2){ SPC.w=w; SPC.conv.buffer=roomIR(w); }
-  const wet=play&&QL.lv<2?ROOM[w][1]*3.2:0; if(SPC.wetV!==wet){ SPC.wetV=wet; SPC.wet.gain.setTargetAtTime(wet,t,0.4); }
+  const wet=play&&QL.lv<2?ROOM[w][1]:0; if(SPC.wetV!==wet){ SPC.wetV=wet; SPC.wet.gain.setTargetAtTime(wet,t,0.4); }
   ambSet(titleOn?'':'amb_w'+w);
   const av=!play||stage.cleared?0:(NARR.cur?0.45:1)*AMBV[w]*(LV.boss?0.5:1)*(MOOD.v===0?1.7:1); if(SPC.ambV!==av){ SPC.ambV=av; SPC.ambG.gain.setTargetAtTime(av,t,0.7); }
   // 분위기는 1.2초 이상 이어질 때만 바꾼다(위험은 바로)

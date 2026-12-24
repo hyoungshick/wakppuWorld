@@ -40,6 +40,7 @@ test('timer lint', __filename, ['--lint-timers'], 1, () => {
 test('fresh restart state', path.join(SIM, 'freshstate.js'), [quick ? 'tut,s12,b2,s44' : 'tut,s11,s12,s14,s23,s34,b2,s44,b5,x2'], 20, o => [/FRESH OK/.test(o), lines(o).filter(l => !/^FRESH/.test(l)).slice(0, 6).join(' | ') || 'same']);
 test('smooth frames', path.join(SIM, 'smooth.js'), [], 3, o => [/SMOOTH OK/.test(o), lines(o).filter(l => /^\{/.test(l)).join(' ')]);
 test('never stops', path.join(SIM, 'guard.js'), [], 3, o => [/GUARD OK/.test(o), o.slice(0,200)]);
+test('room sound', path.join(SIM, 'reverb.js'), [], 4, o => [/REVERB OK/.test(o), (o.match(/REVERB.*/) || ['no result'])[0].slice(0, 240)]);
 // 1-3. 불변 조건: 무작위 터치, 키, 화면 전환, 창 가림을 섞어도 규칙이 깨지지 않는지
 for (const seed of quick ? [3] : [3, 11, 29]) test('invariants seed ' + seed, path.join(SIM, 'inv.js'), [String(seed), quick ? '40' : '75'], 6, o => [/INV OK/.test(o), (o.match(/\{"seed".*\}/) || ['no result'])[0].slice(0, 240)]);
 // 2. 보스 1~4: 모든 판을 이겨야 한다
