@@ -1,6 +1,6 @@
 // ════════ 제한 시간 (마리오처럼) ════════
-// 오른쪽 위 시계는 이제 남은 시간을 거꾸로 센다. 30초가 남으면 시계가 빨개지며 서두르라는 소리가 나고,
-// 마지막 10초는 1초마다 째깍거린다. 0이 되면 시간이 다 됐다는 이유와 함께 샘으로 돌아가고, 시간은 처음부터 다시 센다.
+// 오른쪽 위 시계는 이제 남은 시간을 거꾸로 센다. 60초, 30초, 10초에 점점 강하게 알린다(timewarn.js).
+// 0이 되면 시간이 다 됐다는 이유와 함께 샘으로 돌아가고, 시간은 처음부터 다시 센다.
 // 번개 기록(목표 시간 안에 깨기)은 그대로이고, 목표 시간 안일 때는 시계 앞에 번개가 붙는다.
 // 제한 시간은 봇이 깬 시간(중앙값)의 세 배쯤으로, 2분 30초에서 6분 사이로 정했다. 1-1과 보스 판에는 없다.
 'use strict';
@@ -12,8 +12,7 @@ startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); T
 clearStage=(function(_c){ return function(){ if(!stage.cleared&&TL.frozen==null){ const l=tlLeft(); if(l!=null) TL.frozen=Math.max(0,l); } return _c.apply(this,arguments); }; })(clearStage);
 function tlLeft(){ const lim=LV&&TIME_LIMIT[LV.id]; if(!lim) return null; return tickSeconds(lim-(T-TL.start)); }
 stepMech=(function(_s){ return function(dt){ _s(dt); const left=tlLeft(); if(left==null||stage.cleared||titleOn) return;
-  if(!TL.hurry&&left<=30&&left>0){ TL.hurry=true; if(AC){ const q=AC.currentTime; [0,4,7,12,7,12].forEach((n,i)=>bell(n+5,q+i*0.09,0.11)); } if(typeof showNote==='function') showNote(LANG==='ko'?'서둘러!':'Hurry up!',1600); }
-  if(left<=10&&left>0){ const s=Math.ceil(left); if(s!==TL.lastTick){ TL.lastTick=s; if(AC) tone(AC.currentTime,0.05,'square',1200,1200,0.04); } }
+  if(!TL.hurry&&left<=30&&left>0) TL.hurry=true;   // 경고 소리와 그림은 timewarn.js가 맡는다
   if(left<=0&&(state==='shell'||state==='flesh')){ window.DEATH_NEXT='time'; fallPit(); } }; })(stepMech);
 // 시간 초과와 부활이 겹치면 같은 쓰러짐으로 처리한다. 연출을 건너뛰어도 조작이 돌아온 순간부터 다시 센다.
 stepRespawn=(function(_s){ return function(dt){

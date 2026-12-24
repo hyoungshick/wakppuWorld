@@ -969,6 +969,12 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...retryClock);
+  // 32b. 시간이 끝나기 전에 60초, 30초, 10초 경고가 차례로 나오고, 0초에는 '시간 끝' 연출이 뜬다. 다시 시작하면 경고도 처음부터다.
+  R.fail.push(...await pg.evaluate(()=>{ const bad=[]; startLevel('s12'); toShell(LV.start,5); const seen=[]; let prev=-1;
+    for(const l of [61,31,11]){ TL.start=T-TIME_LIMIT.s12+l; ball.inv=9; for(let i=0;i<(l===11?1150:240);i++){ step(STEP); if(TW.lv!==prev){ prev=TW.lv; seen.push(prev); } } }
+    if(seen.join()!=='0,1,2,3') bad.push('time warnings came as '+seen); if(TW.num>2) bad.push('countdown stopped at '+TW.num);
+    TL.start=T-TIME_LIMIT.s12; step(STEP); if(TW.end>0.1||DEATH.cause!=='time') bad.push('no time-up scene'); for(let i=0;i<300;i++) step(STEP); if(state==='respawn'||TW.lv!==0) bad.push('warning stayed after retry '+TW.lv);
+    startLevel('b1'); toShell(LV.start,5); RAGE.t0=T-RAGE_AT.b1+5; step(STEP); step(STEP); if(!timeUrgency().soft||TW.k>0.05) bad.push('rage clock warned like a loss'); return bad; }));
   // 33. A non-chase death must also give the player space at the spring.
   const chaseReturn=await pg.evaluate(()=>{
     const bad=[];
@@ -981,7 +987,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       toShell(sp.x+650,6);
       Object.assign(c,{active:true,cp:sp.x,intro:4,t:4,spd:340,front:c.kind==='rise'?gY(ball.x)+100:ball.x-290});
       TL.start=T-TIME_LIMIT[id];
-      for(let i=0;i<200;i++) step(STEP);
+      for(let i=0;i<300;i++) step(STEP);
       if(PLOG_CUR.falls!==1||state==='respawn'||DEATH.cause!=='time') bad.push(id+' caught again on respawn');
       if(!c.active||c.done||c.cp!==sp.x) bad.push(id+' lost chase checkpoint');
       const front=c.front;

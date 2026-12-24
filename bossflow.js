@@ -84,8 +84,6 @@ stepMech=(function(_s){ return function(dt){ _s(dt); const B=MECH.boss; if(!B||!
   if(RAGE.on&&left<=-RAGE.lose&&(state==='shell'||state==='flesh')){ RAGE.over=true; window.DEATH_NEXT='time'; fallPit(); return; }
   if(!RAGE.on&&left<=0){ RAGE.on=true; shake=Math.max(shake,10); if(typeof showNote==='function') showNote(LANG==='ko'?'보스가 화났다! '+RAGE.lose+'초 안에 이겨!':'The boss is furious! Win within '+RAGE.lose+' s!',2200); if(AC){ const q=AC.currentTime; [0,-1,-2,-3].forEach((n,i)=>tone(q+i*0.12,0.14,'sawtooth',220*Math.pow(2,n/12),180*Math.pow(2,n/12),0.08)); } }
   RAGE.k+=((RAGE.on?1:0)-RAGE.k)*Math.min(1,dt*3);
-  // 질 때까지 마지막 10초는 1초마다 째깍
-  if(RAGE.on){ const r=left+RAGE.lose; if(r<=10&&r>0){ const q=Math.ceil(r); if(q!==RAGE.tick){ RAGE.tick=q; if(AC) tone(AC.currentTime,0.05,'square',1200,1200,0.04); } } }
   // 음악: 곡이 바뀌어 새로 틀어도 같은 빠르기를 유지한다
   if(bgm&&bgm.src&&AC){ const want=RAGE.on?RAGE.rate:1; if(Math.abs(bgm.src.playbackRate.value-want)>0.004) bgm.src.playbackRate.setTargetAtTime(want,AC.currentTime,0.4); } }; })(stepMech);
 // 탄: 화가 나면 한 발 쏠 때 양옆으로 조금 벌어진 탄이 하나씩 더 나간다
