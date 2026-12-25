@@ -495,12 +495,11 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     __g.startLevel('s14'); caught();
     if(PLOG_CUR.falls!==1) bad.push('missed chase defeat');
 
-    // Last ring requires a burst. A second burst must still be possible with no fresh spring.
+    // The last tap must still be possible as the soft body with no fresh spring.
     __g.startLevel('b5'); delete PROG.st.b5; PROG.ended=false;
-    const B=MECH.boss, ring=B.rings.find(o=>o.need==='rainbow');
-    for(const o of B.rings) o.alive=o===ring;
+    const B=MECH.boss;
     for(const sp of springs) sp.used=true;
-    setComp('rainbow'); ball.x=ring.x-215; ball.y=ring.y; burstShell(false); ticks(1400);
+    setComp('rainbow'); burstShell(false); kingToWait(); ticks(240);
     if(B.phase!=='wait'||state!=='shell'||!FIN.on) bad.push('missing final shell after burst');
     gpGame({x:0,y:0},{x2:true},1/60); ticks(840);
     if(!saved().ended||!(saved().st.b5?.b&1)||!stage.cleared) bad.push('final victory not persisted');
@@ -727,9 +726,11 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       let symbol; drawEmblem=id=>{ symbol=id; };
       setComp('chewy'); drawSpring(springs[0]);
       if(symbol!=='chewy') bad.push('ordinary spring should keep friend');
-      g.startLevel('b5'); setComp('wakppu');
+      // The final boss is won with the press alone: no friend springs, no launchers.
+      g.startLevel('b5'); if(springs.some(s=>s.comp)||MECH.launchers.length) bad.push('final boss should not need friend springs or launchers');
+      if(springs.length<4) bad.push('final boss needs plain springs');
+      springs.length=0; ['sparkle','torr','chewy','rainbow'].forEach((c,i)=>spring(700+i*500,{comp:c})); setComp('wakppu');
       const swaps=springs.filter(s=>s.comp);
-      if(swaps.length!==5) bad.push('expected five final boss springs');
       for(const s of swaps){
         setComp('wakppu'); symbol=null; drawSpring(s);
         if(symbol!==s.comp) bad.push('spring '+s.comp+' showed '+symbol);
@@ -840,7 +841,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   // 27. Returning to a spring during a launcher wind-up must detach the old shell.
   const launchers=await pg.evaluate(()=>{
     const bad=[], g=__g;
-    for(const id of ['s13','s42','s33','b5']){
+    for(const id of ['s13','s42','s33']){
       g.startLevel(id);
       const l=MECH.launchers[0];
       if(!l){ bad.push(id+' missing launcher'); continue; }
@@ -1400,9 +1401,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     const bad=[];
     const waitForTap=()=>{
       startLevel('b5');
-      const B=MECH.boss;
-      for(const ring of B.rings) ring.alive=false;
-      step(STEP); B.t=9; step(STEP);
+      kingToWait(); step(STEP); step(STEP);
       if(!FIN.on||!finaleWait()) bad.push('missing final tap prompt');
     };
     PROG.ended=false; delete PROG.st.b5;

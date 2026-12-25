@@ -64,4 +64,4 @@ function placeBoxes(){ if(!LV||LV.boss||LV.bonus||(LV.id==='play'||LV.id==='tut'
 startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ placeBoxes(); }catch(e){ console.log(e); } return r; }; })(startLevel);
 // 날개를 단 동안에는 공을 톡 쳐도 껍질이 터지지 않는다(날아가려고 누른 손이 공 근처일 수 있다)
 startSelfBurst=(function(_f){ return function(){ if(ITEM.act&&ITEM.act.wing) return; return _f.apply(this,arguments); }; })(startSelfBurst);
-ITEMS.push({k:'ibox',n:IL2('Mystery wax','물음표 상자'),d:IL2('Hit it!','부딪쳐 봐!'),f:()=>waxes.filter(o=>o.alive&&o.type==='ibox').map(o=>({x:o.x,y:o.y,r:52}))});
+ITEMS.push({k:'ibox',n:IL2('Gift Wakppu Ball','선물 왁뿌볼'),d:IL2('Crack it open!','톡 깨면 선물이 나와!'),f:()=>waxes.filter(o=>o.alive&&o.type==='ibox').map(o=>({x:o.x,y:o.y,r:52}))});

@@ -19,7 +19,7 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); if(!LV||!LV.boss
 // 보스 체력바 아래: 지금 할 일 한 줄(보스가 hint를 주면)
 Object.assign(I18N.ko,{b2Arms:'주먹이 땅에 박히면 그 주먹을 쳐!',b2Hit:'지금! 박힌 주먹을 세게 쳐!',b2Dodge:'뛰어오르면 피해! 내려앉으면 입이 열려',b2Core:'입이 열렸어! 배 속 핵을 쳐!'});
 Object.assign(I18N.en,{b2Arms:'When a fist sticks in the ground, hit that fist!',b2Hit:'Now! Hit the stuck fist hard!',b2Dodge:'Dodge the jump! It opens its mouth when it lands',b2Core:'Mouth open! Hit the core inside!'});
-drawBossHUD=(function(_h){ return function(u,Tp){ _h(u,Tp); const B=MECH.boss; if(!B||!B.hint||B.dead||stage.cleared) return; const k=B.hint(); if(!k) return; const txt=tr(k), go=k==='b2Hit'||k==='b2Core';
+drawBossHUD=(function(_h){ return function(u,Tp){ _h(u,Tp); const B=MECH.boss; if(!B||!B.hint||B.dead||stage.cleared) return; const k=B.hint(); if(!k) return; const txt=tr(k), go=GOHINT.includes(k);
   ctx.save(); ctx.font='800 '+(13*u|0)+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; const w=ctx.measureText(txt).width+28*u, h=26*u, x=W/2-w/2; let y=Tp+44*u;
   try{ if(capEl&&+getComputedStyle(capEl).opacity>0.05){ const rc=capEl.getBoundingClientRect(); if(rc.height>0&&rc.bottom+6>y) y=rc.bottom+6; } }catch(_){ }   /* 이야기 자막이 떠 있으면 그 아래에 */
   TXR.hint={x:x-4,y:y-4,w:w+8,h:h+8};

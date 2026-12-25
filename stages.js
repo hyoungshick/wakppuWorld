@@ -506,7 +506,7 @@ defStage('s54',{en:'Wax Falls',ko:'촛농 폭포'},{
 
 // ════════ 보스 ════════
 function arenaTB(){ const t=TB(640); t.flat(500).mark('l').down(300,40).flat(2400).mark('r').up(300,40).flat(500); return t; }
-const BOSSNAME={b1:{en:'Balloon General',ko:'풍선 대장'},b2:{en:'Great Slurp',ko:'큰 슬랑이'},b3:{en:'Marble Serpent',ko:'구슬 뱀'},b4:{en:'King Mallang',ko:'왕말랑이'},b5:{en:'The Great Candle',ko:'큰 초'}};
+const BOSSNAME={b1:{en:'Balloon General',ko:'풍선 대장'},b2:{en:'Great Slurp',ko:'큰 슬랑이'},b3:{en:'Marble Serpent',ko:'구슬 뱀'},b4:{en:'King Mallang',ko:'왕말랑이'},b5:{en:'The Great Candle King',ko:'큰 초 대왕'}};
 function defBoss(id,o){ defStage(id,BOSSNAME[id],Object.assign({boss:true,terrain:arenaTB,start:420},o)); }
 function bossBase(o){ o.boss=true; o.nodraw=true; return o; }
 function shockwave(x,R){ bursts.push({x,y:gY(x),t:0,r:R,ring:true}); puff(x,gY(x),14,'rgba(255,252,244,.9)',300,0.6,8,200); shake=Math.max(shake,12); sndThud(1); vib([20,30,20]);
@@ -638,53 +638,15 @@ defBoss('b4',{music:'bgm_boss',
     crown.onHit=(b,h,pw)=>{ if(B.dead) return 'done'; const vn=b.vx*h.nx+b.vy*h.ny; if(pw>220&&vn<-40){ B.hp--; addCrack(crown,b.x-h.nx*b.r,b.y-h.ny*b.r); solid(b,h,0.6); b.vy=Math.min(b.vy,-500); bossHit(B,crown.x,crown.y,B.hp<=0); if(B.hp<=0) bossDefeat(B,'rainbow'); } else solid(b,h,0.5); return 'done'; };
     MECH.boss=B; at(600,()=>story('tip')); }});
 
-// 5. 큰 초: 다섯 동료를 번갈아 써서 왁스 겹을 부수고, 심지를 드러낸 뒤 이름이 든 마지막 덩이를 부순다
+// 5. 큰 초 대왕: 싸움은 kingboss.js가 채운다. 여기서는 무대만 만든다
 defBoss('b5',{music:'bgm_final',
   terrain(){ const t=TB(660); t.flat(500).mark('l').down(300,40).flat(3200).mark('r').up(300,40).flat(500); return t; },
-  build(M){ const cx=2350, gy=gY(cx);
-    for(const [x,c] of [[360,'wakppu'],[1000,'torr'],[1600,'sparkle'],[3100,'chewy'],[3700,'rainbow']]) if(PROG.comps.includes(c)||c==='wakppu'||UNLOCK_ALL) spring(x,{comp:c});
-    launcher(1250,60,-62,1450); launcher(3450,60,-118,1450); GL(700,1000,3); GL(3300,3600,3);
-    const body={x:cx-110,y:gy-980,w:220,h:1040,candle:true}; rocks.push(body);
-    const ring=(y,need,hp,col)=>{ const o=addWax(bossBase({type:'boss',x:cx,w:340,h:84,thr:1e9,col,hp})); o.y=gy-y; o.need=need; o.cr=[]; o.ring=true; return o; };
-    const rings=[ring(60,'torr',1,'#e7dcc9'),ring(240,'sparkle',1,'#efe3cf'),ring(470,'chewy',1,'#f3e8d6'),ring(700,'rainbow',1,'#f6ecdc'),ring(900,'wakppu',1,'#f9f1e4')];   /* 겹마다 한 번 */
-    const B={o:rings[0],rings,body,cx,phase:'rings',t:0,drop:2,lump:null,shard:null,shellCol:'#efe3cf',
-      step(dt){ B.t+=dt; const f=focus();
-        if(B.phase==='rings'){ B.drop-=dt; if(B.drop<=0){ B.drop=1.3; const x=f.x+rnd(-260,260); MECH.hot.push({x,y:gy-1100,vy:200,r:12,life:4}); }
-          if(rings.every(o=>!o.alive)){ B.phase='wick'; B.t=0; story('wick'); } }
-        if(B.phase==='wick'){ if(B.t>4.2&&!B.why){ B.why=true; story('why'); } if(B.t>9){ B.phase='wait'; story('tap'); LV.tap=[0,1e9]; stats.scattered=false; } }
-        // 마지막 겹을 터뜨려 깼다면 이미 쓴 샘에 의존하지 않고 마지막 입력을 준비한다.
-        if(B.phase==='wait'&&state==='flesh') toShell(f.x,curSize());
-        if(B.phase==='name'){ B.nameT=(B.nameT||0)+dt; if(B.nameT>4.0) startEnding(B); }
-        if(B.shard){ const s=B.shard; s.t+=dt; const k=Math.min(1,s.t/0.9), e=k*k*(3-2*k); s.x=lerp(s.x0,cx,e); s.y=lerp(s.y0,gy-1030,e)-Math.sin(k*Math.PI)*260;
-          if(k>=1){ B.shard=null; finaleName(B); } } },
-      draw(){ const sh=MECH.ending?clamp((MECH.ending.t-12)/3,0,0.88):0, top=gy-980*(1-sh); ctx.save();
-        const g=ctx.createLinearGradient(cx-110,0,cx+110,0); g.addColorStop(0,'#efe3cf'); g.addColorStop(0.5,'#fff8ec'); g.addColorStop(1,'#e2d3bb'); ctx.fillStyle=g; rr(cx-110,top,220,gy+60-top,30); ctx.fill(); ctx.strokeStyle='rgba(160,130,100,.5)'; ctx.lineWidth=3; ctx.stroke();
-        for(let i=0;i<5;i++){ ctx.fillStyle='rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(cx-60+i*30,top+20+Math.sin(i)*10,10,30+i*6,0,0,TAU); ctx.fill(); }
-        ctx.strokeStyle='#5d554b'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(cx,top); ctx.lineTo(cx,top-40); ctx.stroke();
-        const lit=B.phase==='ending'||B.phase==='name'; const fs=lit?1+Math.min(1,B.t/2)*3:(B.phase==='rings'?0.35:0.25), fl=1+Math.sin(T*13)*0.15;
-        if(lit){ const gg=ctx.createRadialGradient(cx,top-60,5,cx,top-60,300*fs); gg.addColorStop(0,'rgba(255,200,110,.6)'); gg.addColorStop(1,'rgba(255,200,110,0)'); ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(cx,top-60,300*fs,0,TAU); ctx.fill(); }
-        ctx.fillStyle='#ffb74d'; ctx.beginPath(); ctx.ellipse(cx,top-52*fs,9*fs*fl,18*fs*fl,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff1b8'; ctx.beginPath(); ctx.ellipse(cx,top-46*fs,4*fs,8*fs,0,0,TAU); ctx.fill();
-        if(B.lump){ ctx.fillStyle='#f3e6d4'; ctx.beginPath(); ctx.arc(cx+22,top-30,26,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=3; ctx.stroke(); ctx.strokeStyle='rgba(255,200,90,'+(0.4+0.5*PULSE)+')'; ctx.setLineDash([5,6]); ctx.beginPath(); ctx.arc(cx+22,top-30,36,0,TAU); ctx.stroke(); ctx.setLineDash([]); }
-        if(B.phase==='rings') eyes(cx,top+300,120,'sleep',0,0,false); else if(sh<0.6) eyes(cx,top+Math.min(300,(gy-top)*0.4),120,B.phase==='ending'?'happy':bossHurtFace()?'squeeze':'worried',0,0,false);
-        for(const o of rings){ if(!o.alive) continue; ctx.save(); ctx.translate(o.x,o.y); const c=COMPS[o.need]; ctx.fillStyle=o.col; rr(-o.w/2,-o.h/2,o.w,o.h,30); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=4; ctx.stroke();
-          ctx.fillStyle=c.in; ctx.globalAlpha=0.85; for(let i=-2;i<=2;i++){ if(!i) continue; ctx.beginPath(); ctx.arc(i*60,0,13,0,TAU); ctx.fill(); } ctx.globalAlpha=1; if(typeof drawEmblem==='function') drawEmblem(o.need,0,0,30); /* 이 겹을 깰 수 있는 친구의 표식 */
-          if(o.flash>0){ ctx.strokeStyle='rgba(255,255,255,'+o.flash+')'; ctx.lineWidth=8; rr(-o.w/2-6,-o.h/2-6,o.w+12,o.h+12,34); ctx.stroke(); o.flash-=0.04; }
-          ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; for(const l of o.cr){ ctx.beginPath(); ctx.moveTo(l[0][0],l[0][1]); for(let i=1;i<l.length;i++) ctx.lineTo(l[i][0],l[i][1]); ctx.stroke(); } ctx.restore(); }
-        if(B.shard){ ctx.fillStyle='#fbefd9'; ctx.save(); ctx.translate(B.shard.x,B.shard.y); ctx.rotate(T*12); ctx.beginPath(); ctx.moveTo(-10,-6); ctx.lineTo(12,-4); ctx.lineTo(4,10); ctx.closePath(); ctx.fill(); ctx.restore(); }
-        ctx.restore(); }};
-    // 조준 예측과 약점 표시가 쓰는 판정(onHit와 같은 조건: 힘, 부딪는 방향, 토르는 돌진): 맞는 친구일 때만 열린다(반짝이와 무지개는 터뜨려서 깬다)
-    for(const o of rings) o.can=(J,h,b,pw)=>{ if(COMPID!==o.need) return 'guard'; if(o.need==='sparkle'||o.need==='rainbow') return 'bounce'; const vn=b.vx*h.nx+b.vy*h.ny; return (o.need!=='torr'||b.dash)&&(pw==null||pw>230)&&vn<-40?'ok':'weak'; };
-    for(const o of rings){ o.onHit=(b,h,pw)=>{ const vn=b.vx*h.nx+b.vy*h.ny; const ok=COMPID===o.need&&o.need!=='sparkle'&&o.need!=='rainbow'&&pw>230&&vn<-40&&(o.need!=='torr'||b.dash);
-        if(ok){ o.hp--; addCrack(o,b.x-h.nx*b.r,b.y-h.ny*b.r); solid(b,h,0.6); b.vy=Math.min(b.vy,-480); bossHit(B,b.x,b.y,o.hp<=0); if(o.hp<=0) ringBreak(B,o); }
-        else { nope(b,h); o.flash=1; } return 'done'; };
-      o.onBurst=(dist)=>{ if((o.need==='sparkle'&&COMPID==='sparkle')||(o.need==='rainbow'&&COMPID==='rainbow')){ o.hp-=o.need==='rainbow'?2:1; addCrack(o,o.x+rnd(-80,80),o.y); bossHit(B,o.x,o.y,o.hp<=0); if(o.hp<=0) ringBreak(B,o); } else o.flash=1; }; }
-    B.lump=true; MECH.boss=B; at(500,()=>story('tip')); }});
-function ringBreak(B,o){ o.alive=false; shardsRect(o,o.x,o.y,0,-200); confetti(16); sndCrack(2,1.1); sndTinkle(); }
+  build(){}});
 // 마지막 입력: 스스로 껍질을 터뜨리면 튄 조각이 이름이 든 마지막 왁스 덩이에 가 닿는다
 function finaleBurst(){ const B=MECH.boss; if(!B||B.phase!=='wait') return false; B.phase='shard';
   // 마지막 입력과 엔딩 사이에 앱을 닫아도 도장과 엔딩이 같은 저장에 남도록 한다.
   PROG.ended=true; recordBossWin(); B.shard={x0:ball.x,y0:ball.y,x:ball.x,y:ball.y,t:0}; return true; }
-function finaleName(B){ B.lump=false; B.phase='name'; B.t=0; const cx=B.cx, y=gY(cx)-1010;
+function finaleName(B){ B.lump=false; B.phase='name'; B.t=0; const cx=B.cx, y=candleTip(B).y;
   bursts.push({x:cx,y,t:0,r:200,ring:true,gold:true}); sparkle(cx,y,40); sndCrack(1,1); stop(0.25); shake=Math.max(shake,14); vib([30,40,30,40,120]);
   // 이름의 노래: 처음 듣는데도 한 번도 잊은 적이 없는 노래
   if(AC){ if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.3); playSting('sting_name'); ensureS('bgm_ending'); }
@@ -736,7 +698,7 @@ function startEnding(B){ B.phase='ending'; B.t=0; PROG.ended=true; saveProg(); i
   E.screen=()=>{ const k=clamp((E.t-18)/4,0,1); if(k<=0) return; ctx.fillStyle='rgba(40,28,60,'+(0.35*k)+')'; ctx.fillRect(0,0,W,H);
     for(const l of E.lights){ const x=W/2+l.x*W*0.48, y=H*l.y+Math.sin(l.t*2+l.x*9)*3, a=Math.min(1,l.t*2); const g=ctx.createRadialGradient(x,y,1,x,y,26); g.addColorStop(0,'rgba(255,200,110,'+(0.9*a)+')'); g.addColorStop(1,'rgba(255,200,110,0)'); ctx.fillStyle=g; ctx.fillRect(x-26,y-26,52,52); ctx.fillStyle='rgba(255,236,190,'+a+')'; ctx.beginPath(); ctx.arc(x,y,2.4,0,TAU); ctx.fill(); } };
   MECH.finale={step:E.step,draw:E.draw}; }
-function endFocus(){ const B=MECH.boss; const t=MECH.ending.t; return {x:B.cx,y:gY(B.cx)-lerp(700,420,clamp((t-14)/6,0,1)),vx:0,vy:0}; }
+function endFocus(){ const B=MECH.boss; return {x:B.cx,y:gY(B.cx)-170,vx:0,vy:0}; }
 function showEndCard(){ capQ=[]; capNext(true); const el=document.getElementById('endcard'); el.hidden=false; document.getElementById('endT').textContent=tr('theEnd'); document.getElementById('endS').textContent=tr('thanks'); }
 
 // ════════ 진행, 결과, 다음 스테이지 ════════
@@ -865,7 +827,7 @@ Object.defineProperties(window.__g,Object.getOwnPropertyDescriptors({get step(){
 // ════════ 보스 체력 표시: 가운데 위, 이름과 남은 겹 ════════
 function bossLeft(){ const B=MECH.boss; if(!B) return [0,1];
   if(LV.id==='b1') return [Math.max(0,6-(B.layer*2+B.hits)),6]; if(LV.id==='b2') return [B.core,3]; if(LV.id==='b3') return [B.knots,3]; if(LV.id==='b4') return [B.hp,3];
-  if(LV.id==='b5'){ const n=B.rings.reduce((a,o)=>a+(o.alive?Math.max(0,o.hp):0),0); return [n+(B.lump?1:0),6]; } return [0,1]; }
+  return [0,1]; }
 function drawBossHUD(u,Tp){ const [l,mx]=bossLeft(); const tw=clamp(W*0.32,180,340*u), tx=W/2-tw/2, ty=Tp+12*u, th=14*u;
   otext(nm(BOSSNAME[LV.id]),W/2,ty-1*u,13*u,'#7a5a3a','center');
   panel(tx,ty+8*u,tw,th); const k=l/mx; ctx.fillStyle=k>0.34?'#f08a5c':'#e8605a'; rr(tx+2,ty+8*u+2,Math.max(0,(tw-4)*k),th-4,(th-4)/2); ctx.fill();

@@ -65,12 +65,31 @@ const ITEMDEF={
   shield:{w:3,col:'#8fc6ff',t:0,name:{en:'Bubble Coat',ko:'비눗방울 코팅'},desc:{en:'Blocks one hit',ko:'한 번 막아 줘'}},
   boom:{w:2,col:'#ff9a5a',t:0,name:{en:'Pop Firework',ko:'팡 폭죽'},desc:{en:'Cracks all wax around you',ko:'둘레 왁스를 한꺼번에 깨'}} };
 const ITEM={act:{},fx:[]};
-// 물음표 상자: 벌집 모양 꿀 왁스에 커다란 물음표. 무엇이 나올지는 깨 봐야 안다
+// 선물 왁뿌볼: 반투명한 왁스 껍질 속에 아이템이 갇혀 안에서 톡톡 두드린다. 다가가면 껍질에 금이 가고 빛이 새어 나온다
 // 낮게 뜬 상자(up이 110 아래)는 구르며 스치기만 해도 열리고, 높은 상자는 뛰어올라 친다. 어느 쪽이든 달리던 빠르기를 잃지 않는다
 function itemBox(x,up){ const low=up<110, o=addWax({type:'ibox',float:true,x,y:gY(x)-up,w:58,h:58,thr:160,nodraw:true,col:'#ffd98a'}); o.ik=pickItem(); o.low=low;
   o.onHit=(b,h,pw)=>{ if(!low&&pw<160) return 'default'; if(!low){ const vx=b.vx; solid(b,h,0.4); if(Math.sign(b.vx)!==Math.sign(vx)||Math.abs(b.vx)<Math.abs(vx)*0.8) b.vx=vx*0.9; b.vy=Math.min(b.vy,-420); } openItemBox(o,b.vx); return 'done'; }; return o; }
 // 꿀 왁스 방울을 연다. 껍질로 세게 치거나, 껍질이 없는 속살로 닿기만 해도 열린다(속살은 왁스를 못 깨므로 길을 막지 않게)
-function openItemBox(o,vx){ if(!o.alive) return; o.alive=false; shardsRect(o,o.x,o.y,(vx||0)*0.2,-300); if(AC){ const t=AC.currentTime; noise(t,0.05,'bandpass',2200,1,0.16); bell(9,t,0.1); } puff(o.x,o.y,10,'rgba(255,214,120,.9)',260,0.5,7,300); giveItem(o.x,o.y,o.ik); }
+function openItemBox(o,vx){ if(!o.alive) return; o.alive=false; const D=ITEMDEF[o.ik]; shardsCircle(o.x,o.y,38,'#fff1d2',o.x,o.y,(vx||0)*0.2,-300); shardsCircle(o.x,o.y,26,D?D.col:'#ffd98a',o.x,o.y,(vx||0)*0.3,-180); if(AC){ const t=AC.currentTime; noise(t,0.05,'bandpass',2200,1,0.16); bell(9,t,0.1); } puff(o.x,o.y,10,'rgba(255,214,120,.9)',260,0.5,7,300); giveItem(o.x,o.y,o.ik); }
+// 선물 왁뿌볼 그리기: 껍질의 빛깔은 속에 든 아이템의 빛깔이다(여러 번 보면 무엇이 들었는지 알아챈다)
+function drawGiftBall(o){ const D=ITEMDEF[o.ik]||{col:'#ffd98a'}, f=focus(), near=clamp(1-Math.hypot(f.x-o.x,f.y-o.y)/460,0,1), r=37, ph=(T*(0.9+near*0.9)+o.x*0.013)%1, knock=ph<0.3?Math.sin(ph/0.3*Math.PI*3)*(1-ph/0.3):0;
+  ctx.save(); ctx.translate(o.x,o.y+Math.sin(T*2.2+o.x)*4);
+  const hg=ctx.createRadialGradient(0,0,r*0.7,0,0,r*(1.9+0.3*near)); hg.addColorStop(0,'rgba(255,232,150,'+(0.42+0.3*near)+')'); hg.addColorStop(1,'rgba(255,232,150,0)'); ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(0,0,r*2.2,0,TAU); ctx.fill();
+  ctx.rotate(Math.sin(T*1.6+o.x)*0.1+knock*0.05); ctx.scale(1+knock*(0.05+0.06*near),1-knock*(0.05+0.06*near));
+  // 심지 리본: 위로 묶은 왁스 매듭
+  ctx.strokeStyle=M_INK; ctx.lineWidth=2.8; ctx.fillStyle=D.col; for(const q of [-1,1]){ ctx.beginPath(); ctx.moveTo(0,-r+3); ctx.bezierCurveTo(q*10,-r-22,q*32,-r-20,q*24,-r-3); ctx.bezierCurveTo(q*18,-r+7,q*8,-r+5,0,-r+3); ctx.fill(); ctx.stroke(); }
+  ctx.beginPath(); ctx.arc(0,0,r,0,TAU); const g=ctx.createRadialGradient(-r*0.35,-r*0.4,3,0,0,r*1.05); g.addColorStop(0,'#fffdf4'); g.addColorStop(0.45,'#ffeec4'); g.addColorStop(1,'#f0b878'); ctx.fillStyle=g; ctx.fill();
+  ctx.save(); ctx.clip();
+  // 껍질에 섞인 빛깔 소용돌이
+  ctx.globalAlpha=0.5; ctx.strokeStyle=D.col; ctx.lineWidth=11; ctx.lineCap='round'; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(-r*0.9+i*5,r*0.9,r*(0.75+i*0.52),-1.5,0.1); ctx.stroke(); }
+  // 속에 비치는 아이템
+  ctx.globalAlpha=0.5+0.3*near; ctx.fillStyle='rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(knock*5,2,r*0.56,0,TAU); ctx.fill(); ctx.fillStyle=D.col; ctx.font='900 '+(r*0.95|0)+'px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(D.glyph||{magnet:'U',star:'★',shield:'◯',boom:'✸'}[o.ik]||'★',knock*5,4); ctx.restore();
+  ctx.strokeStyle=M_INK; ctx.lineWidth=3.2; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.stroke();
+  // 금: 다가갈수록 길어지고 빛이 샌다
+  const n=2+Math.round(near*4), C=[[r*0.2,-r*0.98],[r*0.02,-r*0.66],[r*0.34,-r*0.46],[r*0.12,-r*0.2],[r*0.46,r*0.02],[r*0.24,r*0.34],[r*0.62,r*0.62]]; for(const [c,w] of [['rgba(255,214,90,'+(0.5+0.5*near)+')',7],['#7a4630',2.6]]){ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.beginPath(); C.slice(0,n+1).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); }
+  ctx.fillStyle='rgba(255,255,255,.95)'; ctx.beginPath(); ctx.ellipse(-r*0.42,-r*0.48,r*0.24,r*0.12,-0.7,0,TAU); ctx.fill(); ctx.beginPath(); ctx.arc(-r*0.66,-r*0.12,r*0.07,0,TAU); ctx.fill();
+  if(near>0.35&&knock>0.4){ ctx.strokeStyle='rgba(122,70,48,.8)'; ctx.lineWidth=3; for(const q of [-1,1]) for(let i=0;i<2;i++){ ctx.beginPath(); ctx.arc(0,0,r+9+i*7,q<0?Math.PI-0.35:-0.35,q<0?Math.PI+0.35:0.35); ctx.stroke(); } }
+  ctx.restore(); }
 function pickItem(){ const ks=Object.keys(ITEMDEF), tot=ks.reduce((a,k)=>a+ITEMDEF[k].w,0); let r=Math.random()*tot, k=ks[0]; for(const q of ks){ r-=ITEMDEF[q].w; if(r<=0){ k=q; break; } } return k; }
 function giveItem(x,y,fixed){ const k=fixed||pickItem();
   const D=ITEMDEF[k]; ITEM.fx.push({k,x,y,t:0}); sparkle(x,y,20); bursts.push({x,y,t:0,r:120,ring:true,gold:true}); vib([12,20,30]);
@@ -131,13 +150,7 @@ function stepWind(){ if(!AC||!noiseBuf) return; if(!WIND.src){ const s=AC.create
 step=(function(_s){ return function(dt){ _s(dt); if(titleOn||!LV) return; stepItems(dt); stepRings(dt); stepNear(dt); stepDanger(dt);
   for(let i=NEAR.length-1;i>=0;i--){ NEAR[i].t+=dt; if(NEAR[i].t>0.8) NEAR.splice(i,1); } }; })(step);
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); ctx.save();
-    // 물음표 상자: 뒤에서 도는 햇살, 통통 튀는 벌집 왁스, 커다란 물음표, 스치는 광택
-    for(const o of waxes){ if(!o.alive||o.type!=='ibox'||o.x<x0-120||o.x>x1+120) continue; const near=clamp(1-Math.hypot(focus().x-o.x,focus().y-o.y)/420,0,1), ph=(T*(1.1+near)+o.x*0.01)%1, hop=ph<0.5?Math.sin(ph*2*Math.PI):0, sq=ph>0.5&&ph<0.62?0.1:0; ctx.save(); ctx.translate(o.x,o.y-hop*(8+8*near));
-      ctx.save(); ctx.rotate(T*0.7); ctx.fillStyle='rgba(255,236,150,'+(0.3+0.2*Math.sin(T*4))+')'; for(let i=0;i<8;i++){ ctx.rotate(TAU/8); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-12,-76-near*14); ctx.lineTo(12,-76-near*14); ctx.fill(); } ctx.restore();
-      ctx.scale(1.22*(1+sq),1.22*(1-sq)); ctx.rotate(Math.sin(T*2+o.x)*0.07); const hex=r=>{ ctx.beginPath(); for(let i=0;i<6;i++){ const a=-Math.PI/2+i*TAU/6, b=a+TAU/6, x=Math.cos(a)*r, y=Math.sin(a)*r, X=Math.cos(b)*r, Y=Math.sin(b)*r; if(!i) ctx.moveTo(lerp(x,X,0.18),lerp(y,Y,0.18)); ctx.lineTo(lerp(x,X,0.82),lerp(y,Y,0.82)); const c=b+TAU/6; ctx.quadraticCurveTo(X,Y,lerp(X,Math.cos(c)*r,0.18),lerp(Y,Math.sin(c)*r,0.18)); } ctx.closePath(); };
-      hex(37); ctx.fillStyle='#b9641f'; ctx.fill(); hex(33); const g=ctx.createLinearGradient(0,-32,0,32); g.addColorStop(0,'#ffe98a'); g.addColorStop(0.55,'#ffbe3d'); g.addColorStop(1,'#f0912a'); ctx.fillStyle=g; ctx.fill();
-      ctx.save(); hex(33); ctx.clip(); const sh=((T*0.55+o.x*0.003)%1.6)*110-60; ctx.fillStyle='rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(sh,-40); ctx.lineTo(sh+16,-40); ctx.lineTo(sh-8,40); ctx.lineTo(sh-24,40); ctx.fill(); ctx.restore();
-      hex(27); ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=2.5; ctx.stroke(); ctx.font='900 44px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round'; ctx.strokeStyle='#8a4312'; ctx.lineWidth=9; ctx.strokeText('?',0,3); ctx.fillStyle='#fffdf2'; ctx.fillText('?',0,3); ctx.restore(); }
+    for(const o of waxes) if(o.alive&&o.type==='ibox'&&o.x>x0-120&&o.x<x1+120) drawGiftBall(o);
     // 부스트 고리
     for(const g of RINGS){ if(g.x<x0-80||g.x>x1+80) continue; const a=g.hit?Math.max(0,1-g.t*3):1; if(a<=0) continue; const s=g.hit?1+g.t*2:1; ctx.save(); ctx.globalAlpha=a; ctx.translate(g.x,g.y); ctx.scale(s*0.55,s);
       ctx.strokeStyle='#ffd23f'; ctx.lineWidth=12; ctx.beginPath(); ctx.arc(0,0,46,0,TAU); ctx.stroke(); ctx.strokeStyle='#fff6c8'; ctx.lineWidth=4; ctx.stroke(); ctx.restore();

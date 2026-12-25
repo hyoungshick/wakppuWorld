@@ -52,7 +52,7 @@ test('bosses', path.join(SIM, 'bb.js'), [quick ? 'casual' : 'casual,novice', '1'
   return [rs.length >= (quick ? 4 : 8) && !lose.length, rs.length + ' runs' + (lose.length ? ', lost: ' + lose.join(', ') : '')];
 });
 // 3. 최종 보스 고리가 깨진다
-test('final boss rings', path.join(SIM, 'b5r2.js'), [], 5, o => { const m = o.match(/hp (\d+)->(-?\d+)/); return [!!m && +m[2] <= 0, m ? m[0] : 'no result']; });
+test('final boss by press only', path.join(SIM, 'king.js'), [quick ? 'casual,novice' : 'skilled,casual,novice,never', quick ? '1' : '3'], 8, o => [/KING OK/.test(o), lines(o).slice(-1)[0] || 'no result']);
 // 4. 2 보스가 입구 벽을 막지 않는다
 test('boss 2 entry walls', path.join(SIM, 'b2gate.js'), [], 5, o => {
   const L = o.match(/^L (\{.*\})/m), R = o.match(/^R (\{.*\})/m);

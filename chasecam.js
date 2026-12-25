@@ -170,7 +170,7 @@ function chaseGaps(){ const a=[], c=MECH.chase; if(typeof COLL!=='undefined') fo
 chaseCam=(function(_c){ return function(dt,f){ _c(dt,f); const on=finaleCamOn(); FCAM.k+=((on?1:0)-FCAM.k)*Math.min(1,dt*(on?2.2:1.2));
   if(uiEl){ const hide=on; if(hide!==!!FCAM.hid){ FCAM.hid=hide; uiEl.style.visibility=hide?'hidden':''; } }
   if(FCAM.k<0.002) return; const B=MECH.boss; if(!B) return;
-  const fx=B.cx, fy=gY(B.cx)-1030, p=B.phase==='shard'&&B.shard?B.shard:ball, px=p.x, py=p.y;
+  const fx=candleTip(B).x, fy=candleTip(B).y, p=B.phase==='shard'&&B.shard?B.shard:ball, px=p.x, py=p.y;
   const dx=Math.abs(px-fx)+520, dy=Math.abs(py-fy)+420, z=clamp(Math.min(W/(S*dx),H/(S*dy)),0.28,1);
   FCAM.z=FCAM.z==null?cam.z:FCAM.z+(z-FCAM.z)*Math.min(1,dt*2.5);
   const mx=(px+fx)/2, my=(py+fy)/2;

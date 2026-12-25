@@ -24,7 +24,7 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); if(!FIN.on||titl
   ctx.beginPath(); ctx.moveTo(b.r*0.2,-b.r*0.98); ctx.lineTo(b.r*0.05,-b.r*0.6); ctx.lineTo(b.r*0.3,-b.r*0.4); ctx.lineTo(b.r*0.1,-b.r*0.1); ctx.stroke(); ctx.restore(); }; })(drawMechFront);
 // 화면: 어두운 막과 두 개의 빛(왁뿌볼, 불꽃), 그리고 장치에 맞는 버튼
 drawMechScreen=(function(_d){ return function(){ _d(); if(!FIN.on||titleOn||!finaleWait()) return; const k=Math.min(1,FIN.t/2.5), B=MECH.boss;
-  const [bx,by]=w2s(ball.x,ball.y), [fx,fy]=w2s(B.cx,gY(B.cx)-1030);
+  const [bx,by]=w2s(ball.x,ball.y), [fx,fy]=w2s(candleTip(B).x,candleTip(B).y);
   // 어두운 막에 구멍 두 개: 따로 그린 다음 한 번에 얹는다(본 캔버스에서 바로 지우면 바탕이 하얗게 비친다)
   const oc=FIN.oc||(FIN.oc=document.createElement('canvas')); if(oc.width!==Math.ceil(W)||oc.height!==Math.ceil(H)){ oc.width=Math.ceil(W); oc.height=Math.ceil(H); }
   const c2=oc.getContext('2d'); c2.globalCompositeOperation='source-over'; c2.clearRect(0,0,oc.width,oc.height); c2.fillStyle='rgba(30,18,40,'+(0.6*k)+')'; c2.fillRect(0,0,oc.width,oc.height); c2.globalCompositeOperation='destination-out';

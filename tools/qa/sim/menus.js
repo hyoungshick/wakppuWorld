@@ -19,7 +19,7 @@ const GAME='file://'+require('path').resolve(__dirname,'../../../index.html')+'?
   cur='village'; await pg.evaluate(()=>{ if(typeof openVillage==='function') openVillage(); }); await pg.waitForTimeout(600); await pg.mouse.click(300,250); await pg.waitForTimeout(300); await pg.mouse.click(500,250); await pg.waitForTimeout(300); await pg.evaluate(()=>{ if(typeof closeVillage==='function') closeVillage(); });
   cur='lang'; await pg.evaluate(()=>{ for(const l of ['ko','en','ko']){ if(typeof setLang==='function') setLang(l); else LANG=l; if(typeof renderMap==='function') renderMap(); } });
   cur='book'; for(const k of ['intro','outro']){ await pg.evaluate((k)=>{ playBook(k,()=>{}); },k); for(let i=0;i<6;i++){ await pg.waitForTimeout(350); await pg.evaluate(()=>{ if(BOOK.on) bookPage(BOOK.i+1); }); } }
-  cur='ending'; await pg.evaluate(()=>{ window.__qaDirectBoss=1; __g.startLevel('b5'); for(let i=0;i<120;i++) __g.step(1/60); const B=MECH.boss; for(const o of B.rings) o.alive=false; B.phase='wait'; B.t=0; }); await pg.waitForTimeout(3200);
+  cur='ending'; await pg.evaluate(()=>{ window.__qaDirectBoss=1; __g.startLevel('b5'); for(let i=0;i<120;i++) __g.step(1/60); kingToWait(); }); await pg.waitForTimeout(3200);
   await pg.evaluate(()=>{ if(typeof startSelfBurst==='function') startSelfBurst(); }); 
   for(let i=0;i<14;i++){ await pg.waitForTimeout(1000); await pg.evaluate(()=>{ for(let k=0;k<240;k++) __g.step(1/60); }); }
   const end=await pg.evaluate(()=>({phase:MECH.boss&&MECH.boss.phase,ending:!!MECH.ending,et:MECH.ending&&MECH.ending.t|0,endcard:!(document.getElementById('endcard')||{hidden:true}).hidden,book:BOOK.on,state})); console.log('ending',JSON.stringify(end)); await pg.screenshot({path:require('path').join(OUT,'ending.png')});
