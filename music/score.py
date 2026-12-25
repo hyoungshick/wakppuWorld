@@ -356,37 +356,108 @@ def trueend():   # true ending, not looped: Chorong's music box alone, then the 
     S.notes('box', mel("C6:1 A5:1 F5:1 A5:1 | C6:1 F6:3 | r:4 | F6:4", 30), 66); S.n('bell', 31 * 4 + 1, 8, 89, 46)
     return S
 
-def credits():   # end credits, not looped: a sunny parade through the five worlds. Every eight bars another friend's instrument leads, then everybody plays the theme together
-    random.seed(77); K = Key('F'); S = Song(38 * 4)
-    S.inst('uke', 24, 0, vol=88, pan=44, rev=45); S.inst('whis', 78, 1, vol=80, pan=68, rev=70); S.inst('box', 10, 2, vol=92, pan=74, rev=75)
-    S.inst('mar', 12, 3, vol=94, pan=40, rev=55); S.inst('pno', 0, 4, vol=88, pan=58, rev=60); S.inst('str', 48, 5, vol=88, pan=64, rev=80)
-    S.inst('flute', 73, 6, vol=96, pan=72, rev=70); S.inst('tuba', 32, 7, vol=98, pan=62, rev=35); S.inst('horn', 60, 8, vol=84, pan=50, rev=75)
-    S.inst('acc', 21, 10, vol=70, pan=82, rev=55); S.inst('choir', 52, 11, vol=80, pan=64, rev=88); S.inst('glo', 9, 12, vol=78, pan=80, rev=75); S.inst('cel', 8, 13, vol=84, pan=86, rev=75)
-    ST = [(0, 0.5, True), (1, 0.45, True), (1.5, 0.45, False), (2.5, 0.45, False), (3, 0.45, True), (3.5, 0.45, False)]
-    SOFT = [(0, 36, 50), (2, 36, 46), (1, 82, 34), (2, 82, 28), (3, 82, 34), (3.5, 82, 24), (1, 39, 34), (3, 39, 38)]
-    FULL = [(0, 36, 66), (2, 36, 60), (2.5, 36, 44), (1, 39, 58), (3, 39, 62), (0.5, 82, 32), (1.5, 82, 34), (2.5, 82, 32), (3.5, 82, 34), (1, 54, 42), (3, 54, 44)]
-    in2 = bars_chords([[(0, 4)], [(4, 4, '7')]], 0)                                                   # bars 0-1: ukulele strolls in
-    strum(S, 'uke', K, in2, ST, 57, 64); S.notes('box', mel("C6:.5 A5:.5 F5:1 A5:1 C6:1 | Bb5:.5 G5:.5 E5:1 G5:1 C6:1", 0), 62)
-    m, ch = theme_bars(K, 2); ph = lambda lo, hi: [x for x in m if lo * 4 <= x[0] < hi * 4]; cs = lambda lo, hi: [c for c in ch if lo * 4 <= c[0] < hi * 4]
-    BB = ((0, 1, 0), (1.5, 0.5, 2), (2, 1, 2), (3.5, 0.5, 4))
-    strum(S, 'uke', K, ch, ST, 57, 62); bass(S, 'tuba', K, ch, BB, 41, 80); drumpat(S, 2, 8, SOFT); drumpat(S, 10, 8, FULL)
-    S.notes('box', [(b, d, n + 12) for (b, d, n) in ph(2, 6)], 72); S.notes('whis', ph(2, 6), 66, legato=0.95)      # Wax Hills
-    S.notes('mar', ph(6, 10), 86); S.notes('flute', [(b, d, n + 12) for (b, d, n) in ph(6, 10)], 62, legato=0.95)    # Slime Swamp
-    arp(S, 'glo', K, cs(2, 6), [0, 2, 1, 2], 1.0, 79, 38); arp(S, 'pno', K, cs(6, 10), [0, 2, 1, 2], 0.5, 60, 46)
-    S.notes('cel', [(b, d, n + 12) for (b, d, n) in ph(10, 14)], 80); S.notes('str', ph(10, 14), 74, legato=0.97)    # Marble Valley
-    S.notes('acc', ph(14, 18), 80); S.notes('whis', [(b, d, n + 12) for (b, d, n) in ph(14, 18)], 60, legato=0.95)   # Mallang Forest
-    pad(S, 'str', K, cs(10, 18), 57, 44); arp(S, 'mar', K, cs(10, 18), [0, 2, 1, 3], 0.5, 60, 48)
-    em, ec = EPI[4]; e = mel(em, 18); ch2 = bars_chords(ec, 18)                                       # bars 18-25: call and answer, clapping along
-    S.notes('pno', [(b, d, n + 12) for (b, d, n) in e], 78); S.notes('mar', e, 70); S.notes('flute', [(b, d, n + 12) for (b, d, n) in e], 66); S.notes('horn', [(b, d, n - 12) for (b, d, n) in e], 60)
-    strum(S, 'uke', K, ch2, ST, 57, 64); bass(S, 'tuba', K, ch2, BB, 41, 82); pad(S, 'str', K, ch2, 57, 48); drumpat(S, 18, 8, FULL)
-    m4, c4 = theme_bars(K, 26); m4 = [x for x in m4 if x[0] < 34 * 4]; c4 = [x for x in c4 if x[0] < 34 * 4]   # bars 26-33: everybody
-    S.drum(26 * 4, 49, 70); S.notes('str', [(b, d, n + 12) for (b, d, n) in m4], 86); S.notes('choir', m4, 82); S.notes('flute', [(b, d, n + 12) for (b, d, n) in m4], 74); S.notes('box', [(b, d, n + 12) for (b, d, n) in m4], 62)
-    S.notes('horn', [(b, d, n - 12) for (b, d, n) in m4], 64); strum(S, 'uke', K, c4, ST, 57, 64); bass(S, 'tuba', K, c4, BB, 41, 86); arp(S, 'pno', K, c4, [0, 2, 4, 6, 5, 4, 2, 1], 0.5, 62, 56); arp(S, 'glo', K, c4, [4, 2, 5, 2], 0.5, 84, 36); drumpat(S, 26, 8, FULL)
-    m5 = mel("A5:1 C6:1 F6:1.5 E6:.5 | D6:1 C6:1 Bb5:1 G5:1 | F6:4 | F6:4", 34)                         # bars 34-37: home
-    fin = bars_chords([[(0, 4)], [(1, 2, '7'), (4, 2, '7')], [(0, 8)]], 34)
-    for nm, up_, v in (('str', 0, 84), ('choir', -12, 78), ('box', 0, 70), ('flute', 0, 72)): S.notes(nm, [(b, d, n + up_) for (b, d, n) in m5[:-1]], v)
-    pad(S, 'str', K, fin, 57, 52, 5); roll(S, 'pno', K, fin, 48, 62, 8); bass(S, 'tuba', K, fin, ((0, 4, 0),), 41, 78); drumpat(S, 34, 2, FULL); S.drum(36 * 4, 49, 76); S.drum(36 * 4, 36, 70)
-    S.notes('glo', mel("F6:.5 A6:.5 C7:1 r:2 | r:1 F6:.5 C7:.5 F7:2", 36), 60)
+def credits():   # end credits, not looped: the whole soundtrack as one orchestral suite. The theme, then a tune from each world handed round the orchestra, then the theme again with everybody
+    random.seed(77); S = Song(70 * 4); S.kit = 48; S.drumvol = 88; S.drumrev = 70; S.hall = (0.82, 0.28, 0.95, 0.62)
+    F, Bb, Gm, G, C = Key('F'), Key('Bb'), Key('G', 'minor'), Key('G'), Key('C')
+    S.tempo = [(0, 126), (43 * 4, 126), (44 * 4, 116), (59 * 4, 112), (60 * 4, 100), (63 * 4, 84), (64 * 4, 92), (70 * 4, 74)]
+    # seating: high strings left, low strings right, winds in the middle, brass and percussion behind
+    seat = dict(vln1=(48, 88, 40, 72), vln2=(49, 80, 50, 78), vla=(49, 78, 66, 75), vc=(48, 88, 84, 68), cb=(43, 92, 92, 60), solo=(40, 70, 46, 82), cello=(42, 92, 80, 74), pizz=(45, 96, 62, 62), trem=(44, 76, 60, 78),
+                harp=(46, 92, 28, 74), fl=(73, 92, 56, 76), picc=(72, 66, 60, 78), ob=(68, 80, 70, 74), eh=(69, 90, 72, 76), cl=(71, 86, 52, 72), bn=(70, 90, 76, 64), hn=(60, 92, 38, 84), tpt=(56, 84, 72, 78), tbn=(57, 80, 88, 76), tba=(58, 82, 94, 66),
+                choir=(52, 84, 64, 92), cel=(8, 82, 26, 82), glk=(9, 70, 32, 82), bell=(14, 78, 96, 90), timp=(47, 92, 60, 74), box=(10, 127, 64, 80))
+    chs = [c for c in range(60) if c % 16 != 9]
+    for (nm, (pr, vol, pan, rev)), c in zip(seat.items(), chs): S.inst(nm, pr, c, vol=vol, pan=pan, rev=rev)
+    def tune(names, lst, key):   # [(player, octave shift, velocity, legato)]
+        for (nm, k, v, lg) in names: S.notes(nm, up(lst, k), v, key=key, legato=lg)
+    def bed(key, cs, v=50, low=True, hi=False):   # sustained string choir, voiced across the sections
+        for (t, d, c) in cs:
+            pc = chord_pcs(key, c); a = voicing(pc, 62, 3); b = voicing(pc, 53, 2); root = 36 + ((pc[0] - 36) % 12)
+            S.n('vln2', t, d * 0.99, a[2] + (12 if hi else 0), v, hum=False); S.n('vln2', t, d * 0.99, a[1] + (12 if hi else 0), v - 4, hum=False)
+            S.n('vla', t, d * 0.99, a[0], v, hum=False); S.n('vla', t, d * 0.99, b[1], v - 4, hum=False)
+            if low: S.n('vc', t, d * 0.99, root + 12, v + 6, hum=False); S.n('cb', t, d * 0.99, root if root >= 38 else root + 12, v + 8, hum=False)
+    def brass(key, cs, v=60):   # chorale: horns, trombones, tuba
+        for (t, d, c) in cs:
+            pc = chord_pcs(key, c); a = voicing(pc, 58, 3); root = 36 + ((pc[0] - 36) % 12)
+            for m in a: S.n('hn', t, d * 0.96, m, v, hum=False)
+            S.n('tbn', t, d * 0.96, a[0] - 12 if a[0] - 12 >= 42 else a[0], v, hum=False); S.n('tbn', t, d * 0.96, a[1] - 12 if a[1] - 12 >= 42 else a[1], v - 4, hum=False); S.n('tba', t, d * 0.96, root, v + 4, hum=False)
+    def gliss(b, key, deg=0, v=52, down=False):   # one beat of harp sweeping into the bar line
+        ns = [key.deg(deg + q, 3) for q in range(0, 21)]
+        for q, m in enumerate(ns[::-1] if down else ns): S.n('harp', b + q * 0.05, 1.5, m, v + q)
+    def timproll(b0, b1, n, v0, v1):
+        k = int((b1 - b0) * 8)
+        for q in range(k): S.n('timp', b0 + q / 8, 0.2, n, int(v0 + (v1 - v0) * q / k))
+    def cymroll(b0, b1, v):   # suspended cymbal growing into the downbeat, then the crash
+        k = int((b1 - b0) * 6)
+        for q in range(k): S.drum(b0 + q / 6, 59, int(12 + (v - 12) * (q / k) ** 2))
+    def hit(b, v): S.drum(b, 49, v); S.drum(b, 57, v - 14); S.drum(b, 36, v - 6)
+
+    # bars 0-1: the hall wakes up. Strings shimmer, horn remembers the first three notes
+    in2 = bars_chords([[(0, 4)], [(4, 4, 's')]], 0); bed(F, in2, 48, hi=True)
+    for m in (77, 81, 84): S.n('trem', 0, 8, m, 44)
+    S.swell('trem', 0, 7.5, 40, 110); S.swell('vln2', 0, 7.5, 60, 120); S.swell('vla', 0, 7.5, 60, 120)
+    S.notes('hn', mel("C4:1 F4:1 A4:1 C5:1 | C5:3 r:1", 0), 78); S.notes('glk', mel("r:2 C6:1 F6:1 | G6:2 r:2", 0), 46); gliss(6.9, F, 4); timproll(6, 8, 41, 24, 62); cymroll(5, 8, 52)
+    # bars 2-9 Wax Hills: Chorong's theme, first violins and flute, harp underneath, cellos sing the counter line
+    m, ch = theme_bars(F, 2); a8 = [x for x in m if x[0] < 40]; c8 = [x for x in ch if x[0] < 40]
+    S.drum(8, 49, 48); tune([('vln1', 12, 84, 1.0), ('solo', 0, 60, 0.98), ('fl', 12, 66, 0.97)], a8, F); tune([('ob', 0, 62, 0.97)], [x for x in a8 if x[0] >= 24], F)
+    arp(S, 'harp', F, c8, [0, 2, 4, 6, 5, 4, 3, 1], 0.5, 58, 58); bed(F, c8, 46); S.notes('cello', [x for x in mel(COUNTER, 2) if x[0] < 40], 66)
+    for b in range(2, 10, 2): S.swell('vln1', b * 4, b * 4 + 4, 88, 122); S.swell('vln1', b * 4 + 4, b * 4 + 8, 122, 92)
+    for b in (2, 4, 6, 8): S.n('timp', b * 4, 1.5, 41, 48)
+    # bars 10-17 Slime Swamp: plucked strings tiptoe, clarinet and bassoon joke with each other
+    gliss(39, Bb, 4, 44); A = at(mel(BUB_A, 0), 10); ac = bars_chords(BUB_AC, 10); h1 = [x for x in A if x[0] < 56]; h2 = [x for x in A if x[0] >= 56]
+    tune([('cl', -12, 88, 0.72)], h1, Bb); tune([('bn', -24, 88, 0.72), ('picc', 0, 62, 0.7), ('ob', -12, 74, 0.72)], h2, Bb); tune([('glk', 0, 40, 0.6)], [x for x in h2 if x[1] >= 1], Bb)
+    bass(S, 'pizz', Bb, ac, ((0, 0.5, 0), (2, 0.5, 2)), 41, 88); bass(S, 'cb', Bb, ac, ((0, 0.4, 0), (2, 0.4, 2)), 38, 66)
+    for (t, d, c) in ac:
+        for o in ((1, 3) if d == 4 else (1,)):
+            for n in voicing(chord_pcs(Bb, c), 62, 3): S.n('pizz', t + o, 0.4, n, 68); S.n('hn', t + o, 0.3, n, 34)
+    drumpat(S, 10, 8, [(1, 81, 30), (3, 81, 34)]); S.notes('fl', mel("r:3 F6:.25 G6:.25 A6:.25 Bb6:.25 | C7:.5 r:3.5", 13), 66); bed(Bb, bars_chords(BUB_AC[4:], 14), 34, low=False)
+    # bars 18-25 Marble Valley: the lonely tune in minor. English horn first, then a solo cello with the violins above
+    e = mel(EPI[3][0], 18); ec = bars_chords(EPI[3][1], 18); S.swell('vln2', 72, 73, 70, 92); S.swell('vla', 72, 73, 70, 92)
+    tune([('eh', -12, 86, 0.99)], [x for x in e if x[0] < 88], Gm); tune([('cello', -12, 92, 0.99), ('vln1', 0, 74, 1.0), ('fl', 0, 54, 0.98)], [x for x in e if x[0] >= 88], Gm)
+    bed(Gm, ec, 46); arp(S, 'cel', Gm, ec, [4, 2, 5, 3], 0.5, 76, 42); arp(S, 'harp', Gm, ec, [0, 2, 4, 2], 1, 52, 50); S.swell('vln1', 88, 100, 70, 122); S.swell('vln1', 100, 104, 122, 100)
+    gliss(103, G, 4, 50); cymroll(100, 104, 40); timproll(102, 104, 38, 24, 56)
+    # bars 26-33 Mallang Forest: warm major again. Woodwinds in thirds, violins answer
+    e = mel(EPI[4][0], 26); ec = bars_chords(EPI[4][1], 26); p1 = [x for x in e if x[0] < 120]; p2 = [x for x in e if x[0] >= 120]
+    tune([('fl', 0, 84, 0.86), ('ob', 0, 62, 0.86)], p1, G); tune([('cl', 0, 64, 0.86)], thirds(p1), G); tune([('vln1', 0, 88, 0.96), ('vln2', 0, 60, 0.96), ('hn', -12, 70, 0.94), ('fl', 12, 62, 0.9)], p2, G); tune([('cl', 0, 60, 0.9)], thirds(p2), G)
+    bass(S, 'pizz', G, ec, ((0, 0.6, 0), (2, 0.6, 2)), 40, 82); bass(S, 'vc', G, ec, ((0, 1.9, 0), (2, 1.9, 2)), 43, 60); bass(S, 'cb', G, ec, ((0, 1.6, 0), (2, 1.6, 2)), 38, 60); bed(G, ec, 44, low=False)
+    arp(S, 'harp', G, ec, [0, 2, 4, 5, 4, 2, 3, 1], 0.5, 60, 52); drumpat(S, 26, 8, [(0, 36, 34), (2, 36, 28), (1, 81, 24), (3, 81, 28)])
+    # bars 34-41 Click Tower: the toy march grows up. Trumpets, side drum, then the whole brass
+    M = at(mel(MAR_A, 0), 34); mc = bars_chords(MAR_AC, 34); p1 = [x for x in M if x[0] < 152]; p2 = [x for x in M if x[0] >= 152]
+    cymroll(134, 136, 56); hit(136, 74); tune([('tpt', 0, 88, 0.76)], p1, C); tune([('tpt', 0, 94, 0.8), ('vln1', 12, 86, 0.9), ('picc', 12, 66, 0.76), ('hn', -12, 76, 0.86)], p2, C); tune([('tpt', 0, 68, 0.76), ('ob', 0, 60, 0.8)], thirds(M), C)
+    bass(S, 'tba', C, mc, ((0, 0.6, 0), (1, 0.4, 2), (2, 0.6, 0), (3, 0.4, 2)), 36, 76); bass(S, 'cb', C, mc, ((0, 0.6, 0), (1, 0.4, 2), (2, 0.6, 0), (3, 0.4, 2)), 38, 82); bass(S, 'vc', C, mc, tuple((q / 2, 0.4, (0, 4, 2, 4)[q % 4]) for q in range(8)), 43, 66)
+    for (t, d, c) in mc:
+        for q in range(int(d)):
+            for n in voicing(chord_pcs(C, c), 60, 3): S.n('vla', t + q + 0.5, 0.35, n, 58); S.n('tbn', t + q + 0.5, 0.3, n, 46)
+    SN = [(0, 38, 54), (0.5, 38, 34), (0.75, 38, 32), (1, 38, 58), (1.5, 38, 34), (1.75, 38, 34), (2, 38, 50), (2.25, 38, 32), (2.5, 38, 38), (2.75, 38, 34), (3, 38, 62), (3.5, 38, 42)]
+    drumpat(S, 34, 8, SN); drumpat(S, 34, 8, [(0, 36, 58), (2, 36, 50)]); S.drum(152, 49, 66)
+    for b in range(34, 42): S.n('timp', b * 4, 0.6, 36, 62); S.n('timp', b * 4 + 2, 0.6, 43, 54)
+    # bars 42-43: hold your breath
+    bc = bars_chords([[(1, 4, '7')], [(4, 4, '7')]], 42); bed(G, bc, 62, hi=True); brass(G, bc, 58); S.notes('vln1', mel("G5:.5 A5:.5 Bb5:.5 C6:.5 D6:1 F6:1 | E6:.5 F6:.5 G6:.5 A6:.5 Bb6:1 C7:1", 42), 84, key=G)
+    for nm in ('vln1', 'vln2', 'vla', 'hn', 'tbn'): S.swell(nm, 168, 176, 72, 127)
+    timproll(172, 176, 38, 34, 92); cymroll(171, 176, 84); gliss(174.9, G, 4, 66)
+    # bars 44-59: the theme, a whole step higher, everybody. First half sweeps along, second half opens out
+    m, ch = theme_bars(G, 44); hit(176, 92)
+    for nm in ('vln1', 'vln2', 'vla', 'hn', 'tbn'): S.swell(nm, 176, 177, 127, 120)
+    a1 = [x for x in m if x[0] < 208]; a2 = [x for x in m if x[0] >= 208]; k1 = [x for x in ch if x[0] < 208]; k2 = [x for x in ch if x[0] >= 208]
+    tune([('vln1', 12, 98, 1.0), ('solo', 12, 58, 1.0), ('fl', 12, 74, 0.98), ('ob', 0, 66, 0.98), ('hn', -12, 78, 0.97), ('choir', 0, 74, 1.0)], a1, G); S.notes('cello', [x for x in mel(COUNTER, 44) if x[0] < 208], 78, key=G)
+    bed(G, k1, 60); arp(S, 'harp', G, k1, [0, 2, 4, 6, 7, 6, 4, 2], 0.5, 58, 62); arp(S, 'cel', G, k1, [4, 2, 5, 2], 0.5, 84, 40)
+    for (t, d, c) in k1: S.n('timp', t, 1.5, 43 if c[0] in (0, 3, 5) else 38, 66)
+    drumpat(S, 44, 8, [(0, 36, 48), (2, 36, 38), (2, 81, 30)])
+    cymroll(204, 208, 80); timproll(206, 208, 38, 40, 86); gliss(207, G, 0, 62); hit(208, 96)     # bar 52: the night sky, first fireworks
+    tune([('vln1', 12, 104, 1.0), ('vln2', 0, 78, 1.0), ('fl', 12, 78, 0.98), ('picc', 12, 52, 0.96), ('tpt', 0, 82, 0.95), ('hn', -12, 86, 0.97), ('choir', 0, 90, 1.0), ('choir', -12, 78, 1.0), ('glk', 12, 44, 0.9)], a2, G); S.notes('cello', [x for x in mel(COUNTER, 44) if x[0] >= 208], 86, key=G)
+    bed(G, k2, 70); brass(G, k2, 60); arp(S, 'harp', G, k2, [0, 2, 4, 6, 8, 6, 4, 2], 0.5, 58, 66)
+    for (t, d, c) in k2:
+        S.n('timp', t, 1.2, 43 if c[0] in (0, 3, 5) else 38, 78)
+        for q in range(int(d * 4)): S.n('vla', t + q / 4, 0.24, voicing(chord_pcs(G, c), 64, 3)[q % 3], 50)
+    drumpat(S, 52, 8, [(0, 36, 62), (2, 36, 48), (1, 81, 34), (3, 81, 34)]); S.drum(56 * 4, 49, 78); S.n('bell', 208, 4, 67, 70); S.n('bell', 224, 4, 71, 62)
+    # bars 60-63: the last line once more, broad
+    timproll(238, 240, 38, 40, 90); cymroll(236, 240, 86); hit(240, 98); m3 = mel("A5:1 C6:1 F6:1.5 E6:.5 | D6:2 C6:1 A5:1 | Bb5:1 D6:1 E6:1 G6:1 | F6:4", 60); k3 = bars_chords([[(0, 4)], [(5, 4)], [(1, 2, '7'), (4, 2, '7')], [(0, 4)]], 60)
+    tune([('vln1', 0, 108, 1.0), ('vln2', -12, 84, 1.0), ('fl', 0, 80, 0.98), ('tpt', -12, 92, 0.96), ('hn', -24, 96, 0.97), ('choir', -12, 98, 1.0), ('bell', -12, 58, 1.0)], m3, G); bed(G, k3, 76); brass(G, k3, 68); arp(S, 'harp', G, k3[:-1], [0, 2, 4, 6, 8, 6, 4, 2], 0.5, 58, 66)
+    for (t, d, c) in k3: S.n('timp', t, 1.2, 43 if c[0] in (0, 3, 5) else 38, 84)
+    timproll(250, 252, 38, 46, 98); cymroll(248, 252, 92); hit(252, 104); S.n('timp', 252, 3, 43, 104)
+    # bars 64-69: the sound settles and the music box has the last word
+    en = bars_chords([[(3, 4)], [(0, 4)], [(3, 4)], [(0, 12)]], 64); en = en[:3] + [(67 * 4, 12, (0, 12))]; bed(G, en, 50, hi=True); pad(S, 'choir', G, en, 62, 46, 3)
+    for nm in ('vln2', 'vla', 'vc', 'cb', 'choir'): S.swell(nm, 256, 266, 118, 98); S.swell(nm, 268, 279, 98, 40)
+    S.notes('hn', mel("D4:2 F4:2 | A4:4", 64), 60, key=G); arp(S, 'harp', G, en[:3], [0, 2, 4, 6], 1, 58, 48); S.notes('fl', mel("F5:2 Bb5:2 | A5:4", 64), 58, key=G)
+    S.notes('box', mel("r:4 | r:2 C5:1 F5:1 | A5:1.5 G5:.5 F5:1 D5:1 | F5:2 C6:1 A5:1 | F6:4", 65), 112, key=G); S.n('glk', 278, 3, 91, 34); S.n('pizz', 278, 1, 43, 54)
     return S
 
 def clear():   # stage clear: short bright flourish

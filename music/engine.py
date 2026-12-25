@@ -48,7 +48,7 @@ def parse(mel, start=0.0):
 
 class Song:
     def __init__(s, beats):
-        s.beats = beats; s.ev = []; s.ch = {}; s.drum_ch = 9
+        s.beats = beats; s.ev = []; s.ch = {}; s.drum_ch = 9; s.cc = []; s.tempo = [(0, BPM)]   # tempo: (beat, bpm) points, linear in between
     def inst(s, name, prog, ch, vol=100, pan=64, rev=60, cho=0, bank=0):
         s.ch[name] = dict(prog=prog, ch=ch, vol=vol, pan=pan, rev=rev, cho=cho, bank=bank)
     def n(s, name, beat, dur, note, vel=80, hum=True):
@@ -58,6 +58,22 @@ class Song:
         for (b, d, m) in lst:
             mm = to_key(m, key) if key else m
             s.n(name, b, d * legato, mm + tr, int(np.clip(vel + random.randint(-vrand, vrand), 1, 127)))
+    def swell(s, name, b0, b1, v0, v1):
+        """expression pedal from v0 to v1 between two beats: crescendo, diminuendo, bow swells"""
+        n = max(1, int((b1 - b0) * 4))
+        for i in range(n + 1): s.cc.append((b0 + (b1 - b0) * i / n, name, 11, int(np.clip(v0 + (v1 - v0) * i / n, 1, 127))))
+    def when(s, beat):
+        """beat -> samples, following the tempo points"""
+        t = 0.0; P = s.tempo
+        for i, (b, q) in enumerate(P):
+            nb, nq = P[i + 1] if i + 1 < len(P) else (float('inf'), q)
+            e = min(beat, nb)
+            if e <= b: break
+            if nq == q: t += (e - b) * 60 / q
+            else:
+                k = (nq - q) / (nb - b); t += 60 / k * math.log((q + k * (e - b)) / q)
+            if beat <= nb: break
+        return t * SR
     def drum(s, beat, note, vel=70):
         s.ev.append((beat, 0.25, note, vel, '_drum', True))
 
@@ -84,16 +100,18 @@ def render(song, loops=1, tail=4.0, seed=1, reverb=(0.62, 0.35, 0.72, 0.55), gai
     for nm, c in song.ch.items():
         fs.program_select(c['ch'], sfid, c['bank'], c['prog'])
         fs.cc(c['ch'], 7, c['vol']); fs.cc(c['ch'], 10, c['pan']); fs.cc(c['ch'], 91, c['rev']); fs.cc(c['ch'], 93, c['cho'])
+    if hasattr(song, 'hall'): fs.set_reverb(*song.hall)
     fs.program_select(9, sfid, 128, getattr(song, 'kit', 0)); fs.cc(9, 91, getattr(song, 'drumrev', 50)); fs.cc(9, 7, getattr(song, 'drumvol', 72))
     passes = 3 if out_loop else 1
-    L = song.beats * SPB
+    warp = len(song.tempo) > 1; L = int(song.when(song.beats)) if warp else song.beats * SPB; at = song.when if warp else (lambda b: b * SPB)
     evs = []
     for p in range(passes):
         for (b, d, note, vel, nm, hum) in song.ev:
             ch = 9 if nm == '_drum' else song.ch[nm]['ch']
             j = random.gauss(0, 0.006) * SR if hum else 0
-            t0 = int(p * L + b * SPB + j); t1 = int(p * L + (b + d) * SPB + j * 0.5)
+            t0 = int(p * L + at(b) + j); t1 = int(p * L + at(b + d) + j * 0.5)
             evs.append((max(0, t0), 1, ch, note, vel)); evs.append((max(t0 + 50, t1), 0, ch, note, 0))
+        for (b, nm, num, val) in song.cc: evs.append((int(p * L + at(b)), 2, song.ch[nm]['ch'], num, val))
     evs.sort(key=lambda e: (e[0], e[1]))
     total = passes * L + int(tail * SR)
     buf = np.zeros((total, 2), np.float32); pos = 0
@@ -104,7 +122,8 @@ def render(song, loops=1, tail=4.0, seed=1, reverb=(0.62, 0.35, 0.72, 0.55), gai
         buf[pos:pos + n] = a; pos += n
     for (t, on, ch, note, vel) in evs:
         if t > pos: pull(min(t, total) - pos)
-        if on: fs.noteon(ch, note, vel)
+        if on == 2: fs.cc(ch, note, vel)
+        elif on: fs.noteon(ch, note, vel)
         else: fs.noteoff(ch, note)
     pull(total - pos)
     fs.delete()

@@ -1406,7 +1406,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   R.fail.push(...await pg.evaluate(()=>{ const bad=[]; for(const c of COMP_ORDER) for(const sh of [true,false]){ const m=heroArt(c,'happy',sh); if(!m){ bad.push('no picture of '+c); continue; } }
     renderMap(); fillHart(document.body); if([...document.querySelectorAll('#mComps svg circle[r="21"]')].length) bad.push('old hero drawing on the map');
     if(document.querySelectorAll('canvas.hart').length<1) bad.push('hero cards are empty');
-    let done=0; playTour(()=>{ done=1; }); let k=0; const seen=new Set(); while(TOUR.on&&k++<2400){ render(1/30); seen.add(TOUR.i); } if(!done||seen.size!==5) bad.push('ending tour stopped early '+seen.size+' '+TOUR.t); if(TOUR.on) tourEnd(); titleOn=false; return bad; }));
+    let done=0; playTour(()=>{ done=1; }); { const tok={qa:1}; stingSrc=tok; tourLoad(1); if(stingSrc!==tok) bad.push('credits song stops when the world changes'); stingSrc=null; TOUR.i=-1; } let k=0; const seen=new Set(); while(TOUR.on&&k++<5200){ render(1/30); seen.add(TOUR.i); } if(!done||seen.size!==TOURS.length||TOUR.fw!==TOURFW.length) bad.push('ending tour stopped early '+seen.size+' '+TOUR.t); if(TOUR.on) tourEnd(); titleOn=false; return bad; }));
   // A fast restart can render before the first physics tick of the new level.
   const finaleExit=await pg.evaluate(()=>{
     const bad=[];

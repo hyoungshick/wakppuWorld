@@ -2250,7 +2250,27 @@
     "bgm_credits.mp3"
    ],
    "gain": 0.9,
-   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), orchestral suite of the soundtrack",
+   "lazy": true
+  },
+  "fx_firework": {
+   "files": [
+    "fx_firework_1.mp3",
+    "fx_firework_2.mp3",
+    "fx_firework_3.mp3"
+   ],
+   "gain": 1,
+   "pitchVar": 0.03,
+   "source": "GlobeRun's own firework recipe (life_boom), rendered by music/firework.py",
+   "lazy": true
+  },
+  "fx_fwrise": {
+   "files": [
+    "fx_fwrise_1.mp3"
+   ],
+   "gain": 1,
+   "pitchVar": 0.05,
+   "source": "modelled whistle (music/firework.py)",
    "lazy": true
   }
  }
