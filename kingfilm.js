@@ -10,6 +10,9 @@ function kfSparks(n,t,c,up){ for(let i=0;i<n;i++){ const p=(t*(0.12+0.14*hsh(i*3
 function kfHero(x,y,r,o){ bkMallang(x,y,r,'#8fdcc5',Object.assign({shell:true,crack:true,glow:true},o||{})); }
 function kfRays(x,y,t,c,n){ ctx.save(); ctx.translate(x,y); ctx.rotate(t*0.12); ctx.fillStyle=c; const R=Math.hypot(W,H); for(let i=0;i<(n||14);i++){ ctx.rotate(TAU/(n||14)); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-R*0.075,-R); ctx.lineTo(R*0.075,-R); ctx.fill(); } ctx.restore(); }
 
+// 그 장의 목소리 길이(초). 목소리가 길면 장면의 결정적인 순간도 말끝에 맞춘다
+function kfVoice(p){ const k=narrKey(LANG,p[LANG]||p.en), b=SMP[k]&&SMP[k].bufs[0]; return b?b.duration:0; }
+function kfLoad(kind){ if(!AC||!MANI) return; for(const p of BOOKS[kind]){ const k=narrKey(LANG,p[LANG]||p.en); if(MANI.sounds[k]) ensureS(k); } }
 BOOKS.final=[
  {quick:1,floor:'#1d0d28',dur:4200,cam:[1.0,1.14,0.4,-0.6],en:'The very top of the Click Tower. The Great Candle took all the wax up here.',ko:'딸깍 탑 꼭대기. 온 나라의 왁스를 빼앗아 간 큰 초가 여기 있어.',snd:()=>{ kingWhoosh(1.6); },
   draw:t=>{ const u=H/300; bkSky('#241338','#6a2f63','#e8794f'); teStars(40,t,0.5);
@@ -31,8 +34,8 @@ BOOKS.final=[
     for(let i=0;i<8;i++){ const p=(t*0.35+hsh(i*5))%1, dx=(hsh(i*3)-0.5)*300*u; ctx.fillStyle='#ffe6b8'; ctx.beginPath(); ctx.ellipse(x+dx,H*0.02+p*H*0.7,4*u,8*u,0,0,TAU); ctx.fill(); }
     // 꼭대기의 작은 불씨. 숨을 쉴 때마다 왁스가 눌러 덮는다
     ctx.save(); ctx.translate(x,H*0.47); kingFlame(0,0,(0.16+0.03*Math.sin(t*3))*u,{glow:0.7}); ctx.restore();
-    const e=kfEase(t,3.1,3.7); if(e>0){ ctx.fillStyle='rgba(20,6,18,'+(0.55*e)+')'; ctx.fillRect(-W*0.2,-H*0.2,W*1.4,H*1.7); for(const q of [-1,1]){ ctx.save(); ctx.translate(x+q*46*u,H*0.62); ctx.scale(1,e); const eg=ctx.createRadialGradient(0,0,1,0,0,30*u); eg.addColorStop(0,'#fffbd6'); eg.addColorStop(0.4,'#ffb03a'); eg.addColorStop(1,'rgba(255,70,40,0)'); ctx.fillStyle=eg; ctx.beginPath(); ctx.moveTo(-q*30*u,6*u); ctx.quadraticCurveTo(0,-8*u,q*32*u,-20*u); ctx.quadraticCurveTo(q*30*u,18*u,0,18*u); ctx.closePath(); ctx.fill(); ctx.restore(); } } }},
- {quick:1,floor:'#ff8a3c',dur:4200,cam:[1.22,1.02,0,0.5],en:'"MY wax! Nobody takes it from me!"',ko:'"내 왁스다! 아무도 못 가져간다!"',snd:()=>{ runLaterFilm(0.35,()=>{ kingRoar(1); sndBurst(); sndThud(1); vib([60,30,120]); }); runLaterFilm(1.5,()=>{ kingRoar(0.8); if(AC){ const q=AC.currentTime; [0,0.12,0.24].forEach((a,i)=>tone(q+a,0.5,'sawtooth',[98,130.8,196][i],[98,130.8,196][i]*0.99,0.09)); } }); },
+    const at=Math.max(3.1,kfVoice(BOOKS.final[1])-1.7), e=kfEase(t,at,at+0.6); if(e>0){ ctx.fillStyle='rgba(20,6,18,'+(0.55*e)+')'; ctx.fillRect(-W*0.2,-H*0.2,W*1.4,H*1.7); for(const q of [-1,1]){ ctx.save(); ctx.translate(x+q*46*u,H*0.62); ctx.scale(1,e); const eg=ctx.createRadialGradient(0,0,1,0,0,30*u); eg.addColorStop(0,'#fffbd6'); eg.addColorStop(0.4,'#ffb03a'); eg.addColorStop(1,'rgba(255,70,40,0)'); ctx.fillStyle=eg; ctx.beginPath(); ctx.moveTo(-q*30*u,6*u); ctx.quadraticCurveTo(0,-8*u,q*32*u,-20*u); ctx.quadraticCurveTo(q*30*u,18*u,0,18*u); ctx.closePath(); ctx.fill(); ctx.restore(); } } }},
+ {quick:1,floor:'#ff8a3c',dur:4200,cam:[1.22,1.02,0,0.5],en:'"MY wax! Nobody takes it from me!"',ko:'"내 왁스다! 아무도 못 가져간다!"',snd:()=>{ runLaterFilm(0.35,()=>{ kingRoar(kfVoice(BOOKS.final[2])?0.55:1); sndBurst(); sndThud(1); vib([60,30,120]); }); runLaterFilm(1.5,()=>{ if(!kfVoice(BOOKS.final[2])) kingRoar(0.8); if(AC){ const q=AC.currentTime; [0,0.12,0.24].forEach((a,i)=>tone(q+a,0.5,'sawtooth',[98,130.8,196][i],[98,130.8,196][i]*0.99,0.09)); } }); },
   draw:t=>{ const u=H/300, k=kfEase(t,0.2,0.75), sh=(t>0.35&&t<1.5?1:0.25)*5*u; ctx.save(); ctx.translate(Math.sin(t*61)*sh,Math.cos(t*53)*sh); ctx.fillStyle=vgrad(ctx,0,H,[[0,'#3a0f2e'],[0.5,'#a32f3a'],[1,'#ff8a3c']]); ctx.fillRect(-20,-20,W+40,H+40); kfRays(W/2,H*0.62,t*2,'rgba(255,206,90,.17)',16);
     // 왁스 산을 뚫고 솟는다
     drawKing({x:W/2,y:H*(1.75-0.6*k),s:1.02*u,armor:2,mood:'roar',mouth:0.55+0.45*Math.abs(Math.sin(t*9)),fl:0.7+0.9*k,lean:Math.sin(t*1.6)*0.03,lx:0,ly:0.7,hl:{x:-205,y:-210-50*k+Math.sin(t*30)*3,rot:-0.35},hr:{x:205,y:-210-50*k+Math.cos(t*30)*3,rot:0.35}});
@@ -40,14 +43,14 @@ BOOKS.final=[
     kfSparks(44,t*2.2,'#ffe08a',true); ctx.restore(); if(t<0.55&&t>0.32){ ctx.fillStyle='rgba(255,250,230,'+(1-(t-0.32)/0.23)+')'; ctx.fillRect(0,0,W,H); }
     // 이름이 쾅 찍힌다
     const n=clamp((t-1.45)/0.22,0,1); if(n>0){ ctx.save(); ctx.translate(W*0.5,H*0.8); ctx.rotate(-0.05); const s=1+(1-n)*1.6; ctx.scale(s,s); ctx.globalAlpha=n; ctx.fillStyle='rgba(30,8,28,.82)'; ctx.beginPath(); ctx.moveTo(-W*0.7,-26*u); ctx.lineTo(W*0.7,-34*u); ctx.lineTo(W*0.7,24*u); ctx.lineTo(-W*0.7,32*u); ctx.fill(); ctx.font='900 '+(42*u)+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round'; ctx.lineWidth=10*u; ctx.strokeStyle='#7a1c26'; const nm5=nm(BOSSNAME.b5); ctx.strokeText(nm5,0,0); ctx.fillStyle='#ffe07a'; ctx.fillText(nm5,0,0); ctx.restore(); } }},
- {quick:1,floor:'#3c1a40',dur:3800,cam:[1.0,1.13,0,0.2],en:'"Give our friends their names back!"',ko:'"친구들의 이름을 돌려줘!"',snd:()=>{ runLaterFilm(0.5,()=>{ say('hey',true); if(AC){ const q=AC.currentTime; [0,4,7,12,16].forEach((n,i)=>bell(n+3,q+i*0.09,0.13)); } }); },
+ {quick:1,floor:'#3c1a40',dur:3800,cam:[1.0,1.13,0,0.2],en:'"Give our friends their names back!"',ko:'"친구들의 이름을 돌려줘!"',snd:()=>{ runLaterFilm(0.5,()=>{ if(!kfVoice(BOOKS.final[3])) say('hey',true); if(AC){ const q=AC.currentTime; [0,4,7,12,16].forEach((n,i)=>bell(n+3,q+i*0.09,0.13)); } }); },
   draw:t=>{ const u=H/300; ctx.fillStyle=vgrad(ctx,0,H,[[0,'#2a1240'],[0.55,'#7d3560'],[1,'#ffac62']]); ctx.fillRect(0,0,W,H); kfRays(W*0.36,H*0.6,t,'rgba(255,240,190,.13)',12);
     // 뒤로 우뚝 선 대왕의 그림자
     ctx.save(); ctx.globalAlpha=0.9; drawKing({x:W*0.82,y:H*1.2,s:0.86*u,armor:2,mood:'angry',mouth:0.3,fl:1.1,lx:-1,ly:0.6,hl:{x:-190,y:-130+Math.sin(t*2)*8,rot:0},hr:{x:190,y:-130,rot:0}}); ctx.restore(); const g=ctx.createLinearGradient(W*0.45,0,W,0); g.addColorStop(0,'rgba(60,16,56,0)'); g.addColorStop(1,'rgba(60,16,56,.45)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#3c1a40'; ctx.beginPath(); ctx.moveTo(0,H*0.86); ctx.quadraticCurveTo(W*0.4,H*0.78,W,H*0.92); ctx.lineTo(W,H*1.4); ctx.lineTo(0,H*1.4); ctx.fill();
     for(let i=1;i<5;i++){ const k=kfEase(t,0.1*i,0.1*i+0.5), x=W*(0.36+(i<3?-1:1)*(0.09+0.075*(i%2)))-(1-k)*W*0.4, y=H*0.74-Math.abs(Math.sin(t*4+i))*5*u; bkMallang(x,y,25*u,KFC[i],{shell:true,face:''}); }
     const j=kfEase(t,0.4,0.9), y=H*0.62-Math.sin(clamp((t-0.5)/0.5,0,1)*Math.PI)*36*u; const hg=ctx.createRadialGradient(W*0.36,y,5,W*0.36,y,110*u); hg.addColorStop(0,'rgba(255,232,150,'+(0.7*j)+')'); hg.addColorStop(1,'rgba(255,232,150,0)'); ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(W*0.36,y,110*u,0,TAU); ctx.fill(); kfHero(W*0.36,y,46*u,{face:'',lx:0.8});
-    kfSparks(28,t,'#ffd98a',true); const f=clamp((t-3.45)/0.35,0,1); if(f>0){ ctx.fillStyle='rgba(255,250,232,'+f+')'; ctx.fillRect(0,0,W,H); } }} ];
+    kfSparks(28,t,'#ffd98a',true); const fa=Math.max(3.45,kfVoice(BOOKS.final[3])), f=clamp((t-fa)/0.35,0,1); if(f>0){ ctx.fillStyle='rgba(255,250,232,'+f+')'; ctx.fillRect(0,0,W,H); } }} ];
 // 장마다 어울리는 소리. 건너뛰면 아직 울리지 않은 소리도 함께 취소된다
 function runLaterFilm(sec,fn){ const q=BOOK.fx||(BOOK.fx=[]); q.push({t:sec,i:BOOK.i,tok:BOOK.tok,fn}); }
 bookPage=(function(_p){ return function(i){ BOOK.fx=[]; const r=_p.apply(this,arguments), p=BOOK.on&&BOOK.i===i&&BOOK.pages[i]; if(p&&p.snd) try{ p.snd(); }catch(_){ } return r; }; })(bookPage);
@@ -55,7 +58,7 @@ render=(function(_r){ return function(dt){ if(BOOK.on&&BOOK.fx) for(const e of B
 // 영상이 도는 동안 결전은 시작하지 않는다
 step=(function(_s){ return function(dt){ if(BOOK.on&&BOOK.kind==='final') return; return _s(dt); }; })(step);
 // 결전에 처음 들어설 때 한 번 튼다. 지고 다시 할 때는 바로 싸움으로, 지도에 나갔다 오면 다시(건너뛰기 가능)
-startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); if(!LV||LV.id!=='b5'||bookEl.dataset.final||(navigator.webdriver&&!window.__filmTest)) return r; bookEl.dataset.final='1'; const run=RUN;
+startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); if(!LV||LV.id!=='b5'||bookEl.dataset.final||(navigator.webdriver&&!window.__filmTest)) return r; bookEl.dataset.final='1'; const run=RUN; kfLoad('final');
   if(mus&&AC) mus.gain.setTargetAtTime(0.4,AC.currentTime,0.3);
   playBook('final',()=>{ if(RUN!==run||titleOn||!LV||LV.id!=='b5') return; uiEl.hidden=false; if(mus&&AC) mus.gain.setTargetAtTime(0.55,AC.currentTime,0.3); }); return r; }; })(startLevel);
 // 그림이 나오는 동안 시계는 감춘다
@@ -93,3 +96,5 @@ BOOKS.outro=[QK(BOOKS.end[0],'Chorong! The lost name is back.','초롱! 잃어�
     const g=ctx.createRadialGradient(W/2,H*0.56,8,W/2,H*0.56,H*0.62); g.addColorStop(0,'rgba(255,222,140,.75)'); g.addColorStop(1,'rgba(255,210,130,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); kfSmallKing(W/2,H*0.87,0.42*u,{mood:'happy',fl:0.75,glow:0.6,crown:true,lean:Math.sin(t*2.6)*0.07,sq:Math.sin(t*5.2)*0.02});
     for(let i=0;i<12;i++){ const a=Math.PI*(0.04+0.92*i/11), x=W/2+Math.cos(a)*W*0.4, y=H*0.84+Math.sin(a)*H*0.07, j=Math.abs(Math.sin(t*3.9+i*0.8))*12*u; if(Math.abs(x-W/2)<W*0.1) continue; bkMallang(x,y-j,14*u,FRIENDC[i%7],{face:'happy'}); }
     for(let i=1;i<5;i++){ const x=W*(0.5+(i<3?-1:1)*(0.115+0.075*(i%2))); bkMallang(x,H*0.88-Math.abs(Math.sin(t*3.9+i))*10*u,20*u,KFC[i],{face:'happy'}); bkNote(x,H*0.72-((t*0.5+i*0.23)%1)*50*u,17*u,1-((t*0.5+i*0.23)%1),KFC[i]); } kfHero(W*0.5-80*u,H*0.92-Math.abs(Math.sin(t*3.9))*13*u,25*u,{face:'happy'}); }}];
+// 엔딩의 목소리는 결판이 시작될 때 미리 받아 둔다
+kingToClash=(function(_k){ return function(){ kfLoad('outro'); return _k.apply(this,arguments); }; })(kingToClash);

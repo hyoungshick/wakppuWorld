@@ -1,6 +1,6 @@
 # Task gemini-voice-09: the final battle film, the fight and the ending
 
-Status: open
+Status: done
 Assigned to: Gemini
 Branch: `gemini/voice-09` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-09-report.md`
