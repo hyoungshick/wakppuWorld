@@ -21,6 +21,10 @@ function kingHand(h,s,side){ ctx.save(); ctx.translate(h.x,h.y); ctx.rotate(h.ro
   // 손목에서 늘어지는 촛농
   ctx.fillStyle='#ffe9c0'; for(let i=-1;i<=1;i++){ const l=16+8*Math.sin(T*2+i*2); ctx.beginPath(); ctx.moveTo(i*22-8,R*0.62); ctx.quadraticCurveTo(i*22-7,R*0.62+l,i*22,R*0.66+l); ctx.quadraticCurveTo(i*22+7,R*0.62+l,i*22+8,R*0.62); ctx.fill(); }
   ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(-R*0.36,-R*0.42,R*0.22,R*0.11,-0.6,0,TAU); ctx.fill(); ctx.restore(); }
+// 팔: 어깨 갑옷 밑에서 나와 팔꿈치를 거쳐 손목으로 이어지는 촛농 줄기. 몸이 기울면 어깨도 함께 간다
+function kingArm(K,h,q){ const a=K.lean||0, c=Math.cos(a), s=Math.sin(a), sq=K.sq||0, X=q*92*(1+sq), Y=-196*(1-sq), x=X*c-Y*s, y=X*s+Y*c+(K.lift||0), w=h.fist?0:0.3; if(K.flip) return; const d=Math.hypot(h.x-x,h.y-y), by=h.y>y+90?-1:1; h.bend=h.bend==null?q*by:h.bend+(q*by-h.bend)*0.16; rgLimb(x,y,h.x-Math.sin(h.rot||0)*-14,h.y+(h.fist?-10:26),58,40,Math.max(150,d*1.05),h.bend,'#efc48f',{bulge:0.1}); }
+// 다리: 옷자락 밑으로 나온 두 발이 번갈아 땅을 딛는다. 떠 있을 때는 발이 늘어져 버둥거린다
+function kingFeet(K){ const W=K.feet; for(let i=0;i<2;i++){ const q=i?1:-1, f=W[i]; ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.r||0); rgLimb(q*8-f.x*0.25,-46-f.y,0,-18,60,52,60,q,'#c98a63'); const g=ctx.createLinearGradient(0,-44,0,4); g.addColorStop(0,'#e8955a'); g.addColorStop(1,'#7a3444'); ctx.fillStyle=g; ctx.strokeStyle=M_INK; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(-46,2); ctx.quadraticCurveTo(-52,-42,0,-44); ctx.quadraticCurveTo(52,-42,46,2); ctx.quadraticCurveTo(0,10,-46,2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle='#fff3d6'; ctx.lineWidth=3.5; for(const e of [-24,0,24]){ ctx.beginPath(); ctx.arc(e,-4,9,Math.PI,0); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); } }
 function kingBodyPath(){ ctx.beginPath(); ctx.moveTo(-168,2); ctx.quadraticCurveTo(-160,-30,-134,-46); ctx.quadraticCurveTo(-112,-90,-106,-160); ctx.quadraticCurveTo(-120,-228,-104,-270); ctx.quadraticCurveTo(-104,-316,-88,-326);
   ctx.quadraticCurveTo(-66,-344,-46,-328); ctx.quadraticCurveTo(-20,-314,4,-330); ctx.quadraticCurveTo(34,-346,56,-328); ctx.quadraticCurveTo(82,-338,94,-318); ctx.quadraticCurveTo(108,-300,104,-268); ctx.quadraticCurveTo(120,-226,106,-160); ctx.quadraticCurveTo(112,-90,134,-46); ctx.quadraticCurveTo(160,-30,168,2); ctx.quadraticCurveTo(0,16,-168,2); ctx.closePath(); }
 // 얼굴: 큰 몸에 콩알만 한 눈, 짧고 굵은 눈썹, 볼터치, 작은 입과 송곳니 하나. 제 딴에는 비장하다
@@ -45,8 +49,10 @@ function kingFace(K){ const m=K.mood||'angry', open=K.mouth||0, lx=(K.lx||0)*5, 
   else { const w=17+open*15, h=12+open*32, y0=my-8; const P=()=>{ ctx.beginPath(); ctx.moveTo(-w,y0+5); ctx.quadraticCurveTo(0,y0-7,w,y0+5); ctx.quadraticCurveTo(w*1.05,y0+h,0,y0+h+3); ctx.quadraticCurveTo(-w*1.05,y0+h,-w,y0+5); ctx.closePath(); };
     P(); ctx.save(); const g=ctx.createRadialGradient(0,y0+h,2,0,y0+h*0.8,w*1.5); g.addColorStop(0,'#ffe58a'); g.addColorStop(0.45,'#ff8f4a'); g.addColorStop(1,'#a52f42'); ctx.fillStyle=g; ctx.fill(); ctx.clip(); ctx.fillStyle='#ff9aa2'; ctx.beginPath(); ctx.ellipse(0,y0+h+1,w*0.55,h*0.26,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff'; for(const q of [-1,1]){ ctx.beginPath(); ctx.moveTo(q*w*0.74,y0-2); ctx.lineTo(q*w*0.3,y0-4); ctx.lineTo(q*w*0.5,y0+13); ctx.closePath(); ctx.fill(); } ctx.restore(); P(); ctx.stroke(); } }
 function drawKing(K){ const s=K.s||1, sq=K.sq||0, A=K.armor==null?2:K.armor, calm=K.mood==='sad'||K.mood==='happy'||K.mood==='sleep', br=Math.sin(T*2.2)*0.012; ctx.save(); ctx.translate(K.x,K.y); ctx.scale(s,s);
-  if(K.hl) kingHand(K.hl,1,-1);
-  ctx.save(); if(K.flip){ ctx.translate(0,-KH*0.5); ctx.rotate(K.flip); ctx.translate(0,KH*0.5); } ctx.rotate(K.lean||0); ctx.scale(1+sq-br,1-sq+br);
+  if(K.feet) kingFeet(K);
+  if(K.hl){ kingArm(K,K.hl,-1); kingHand(K.hl,1,-1); }
+  if(K.hr) kingArm(K,K.hr,1);
+  ctx.save(); if(K.flip){ ctx.translate(0,-KH*0.5); ctx.rotate(K.flip); ctx.translate(0,KH*0.5); } ctx.translate(0,K.lift||0); ctx.rotate(K.lean||0); ctx.scale(1+sq-br,1-sq+br);
   // 머리 위 불꽃: 몸이 기울면 뒤로 쏠린다
   ctx.save(); ctx.translate(0,-316); ctx.rotate(-(K.lean||0)*0.8+(K.wind||0)); kingFlame(0,0,K.fl==null?1:K.fl,{glow:K.glow}); ctx.restore();
   ctx.lineJoin='round';

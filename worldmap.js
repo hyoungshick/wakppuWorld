@@ -83,7 +83,7 @@ function drawWorldMap(dt){ WM.t+=dt; const P=WM.n; if(P.length<2) return; const 
   for(let i=0;i<P.length-1;i++){ const a=P[i], b=P[i+1], x=(a.x+b.x)/2, y=(a.y+b.y)/2-H*0.045-(i%2)*H*0.01; wmLandmark(w,x,y,(0.8+(i%2)*0.2)*u,i); }
   wmLandmark(w,P[0].x-W*0.085,P[0].y-H*0.03,0.8*u,3); 
   // 길 끝의 보스
-  const B=P[P.length-1]; wmBoss(w,B.x+W*0.085,B.y+H*0.035,1.15*u,B.done);
+  const B=P[P.length-1]; wmBoss(w,Math.min(B.x+W*0.087,W-38*u),B.y+H*0.045,0.8*u,B.done);
   // 지금 갈 곳에 서 있는 주인공
   const cur=P.find(q=>q.cur)||P.slice().reverse().find(q=>!q.lk)||P[0], hop=Math.abs(Math.sin(WM.t*3))*9*u, nr=Math.min(34,Math.max(24,H*0.0625));
   bkMallang(cur.x,cur.y-nr-22*u-hop,17*u,(COMPS[PROG.sel]?PROG.sel:'wakppu'),{shell:true,face:'happy',sq:(1-hop/(9*u))*0.1});

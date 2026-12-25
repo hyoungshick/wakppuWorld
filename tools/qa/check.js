@@ -1050,11 +1050,19 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...grabRestart);
+  // 보스의 몸: 만나면 한 번 으름장, 온몸이 늘 유한한 값, 쓰러지면 반드시 사라지고, 지도용 모형은 게임 값을 건드리지 않는다
+  const rigLog=await pg.evaluate(()=>{ const bad=[], sv=window.__qaDirectBoss; window.__qaDirectBoss=1;
+    for(const id of ['b1','b2','b3','b4']){ startLevel(id); const B=MECH.boss; toShell(1500,10); let met=0; for(let i=0;i<360;i++){ ball.inv=9; step(1/60); ctx.save(); B.draw(); ctx.restore(); if(B.met>0&&B.met<1.3) met++; }
+      if(met<20||met>130) bad.push(id+' roar frames '+met); for(const k in B.rig.s) if(!isFinite(B.rig.s[k].x)||Math.abs(B.rig.s[k].x)>5000) bad.push(id+' rig '+k+' '+B.rig.s[k].x);
+      const w=+id[1], g=[gY,focus,LEN,T,bpView]; rigShow(w,100,100,1,true); if(g.some((v,i)=>v!==[gY,focus,LEN,T,bpView][i])||RGMOOD) bad.push(id+' doll leaked');
+      bossDefeat(B,null); if(!(B.dying>0)) bad.push(id+' no farewell'); for(let i=0;i<120;i++) B.step(1/60); if(B.dying!==0) bad.push(id+' stays after defeat'); }
+    window.__qaDirectBoss=sv; return bad; });
+  R.fail.push(...rigLog);
   // Invulnerable contacts must not count as hits or reapply the boss jump impulse.
   const damageLog=await pg.evaluate(()=>{
     const bad=[];
     startLevel('b2'); setComp('torr');
-    const B=MECH.boss,o=B.o;
+    const B=MECH.boss,o=B.o; B.met=9;   // 으름장이 끝난 뒤
     for(const a of B.arms) a.alive=false;
     B.ph='hop'; B.vy=80; o.y=gY(o.x)-420;
     toShell(o.x,2);

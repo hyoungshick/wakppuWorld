@@ -44,12 +44,6 @@ fillHart(document.body);
 bkCandle=(function(_b){ return function(x,y,s,o){ o=o||{}; if(o.small&&!o.layers&&!o.king) return _b.apply(this,arguments); const greedy=!!o.layers||o.face==='shock';
   drawKing({x,y,s:s*0.62,armor:0,crown:greedy,mood:greedy?'angry':o.face||'happy',mouth:0.1,fl:greedy?0.55:0.8,glow:0.6,sq:Math.sin(T*2.4)*0.015,lean:Math.sin(T*1.3)*0.02}); }; })(bkCandle);
 wmBoss=(function(_w){ return function(w,x,y,s,beaten){ ctx.save(); ctx.globalAlpha*=beaten===true?0.8:1; const bob=Math.sin(WM.t*2)*3, m=beaten?'happy':'angry';
-  if(w===5) drawKing({x,y:y+6*s,s:s*0.27,armor:beaten?0:2,crown:true,mood:m,mouth:0.1,fl:0.75,glow:0.5,lean:Math.sin(WM.t*1.6)*0.04});
-  else { STK++; ctx.fillStyle='rgba(90,60,90,.16)'; ctx.beginPath(); ctx.ellipse(x,y+4*s,40*s,8*s,0,0,TAU); ctx.fill(); ctx.translate(x,y+(bob-32)*s); ctx.scale(s,s);
-    // 게임 속 보스와 같은 색과 차림
-    const ball2=(c,rx,ry)=>{ ctx.fillStyle=c; ctx.strokeStyle=INK; ctx.lineWidth=2.4; ctx.beginPath(); ctx.ellipse(0,0,rx,ry,0,0,TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-rx*0.4,-ry*0.48,rx*0.22,ry*0.12,-0.6,0,TAU); ctx.fill(); }, L=()=>{ ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2.4; ctx.stroke(); };
-    if(w===1){ ball2('#f6ead8',32,30); ctx.fillStyle='#e25a5a'; ctx.beginPath(); ctx.moveTo(-28,-13); ctx.quadraticCurveTo(0,-52,28,-13); ctx.closePath(); L(); ctx.fillStyle='#ffd65a'; star5(ctx,0,-25,7,3); ctx.fill(); eyes(0,1,31,m,0,0,false); ctx.strokeStyle='#5d4a40'; ctx.lineWidth=3.4; ctx.lineCap='round'; for(const q of [-1,1]){ ctx.beginPath(); ctx.moveTo(q*3,13); ctx.quadraticCurveTo(q*11,9,q*17,14); ctx.stroke(); } }
-    else if(w===2){ for(const q of [-1,1]){ ctx.fillStyle='#d3c1f5'; ctx.beginPath(); ctx.moveTo(q*12,-24); ctx.quadraticCurveTo(q*20,-50,q*28,-44); ctx.quadraticCurveTo(q*30,-28,q*24,-16); L(); ctx.fillStyle='#c9b2ee'; ctx.beginPath(); ctx.arc(q*42,6+Math.sin(WM.t*3+q)*3,10,0,TAU); L(); } ball2('#bfa8ec',36,29); eyes(0,-2,32,m,0,0,false); }
-    else if(w===3){ for(let q=3;q>=1;q--){ ctx.save(); ctx.translate(q*23,Math.sin(WM.t*3+q)*5+8); ctx.scale(0.62-q*0.06,0.62-q*0.06); ball2(['','#9ec4f2','#efe2cf','#b7a6f0'][q],30,30); ctx.restore(); } ball2('#9ec4f2',30,29); eyes(0,-1,30,m,0,0,false); }
-    else { ball2('#ffc3d6',35,33); ctx.fillStyle='#ffe2ee'; ctx.beginPath(); ctx.ellipse(0,14,20,13,0,0,TAU); ctx.fill(); if(!beaten){ ctx.fillStyle='#fbe9b8'; ctx.beginPath(); ctx.moveTo(-20,-27); ctx.lineTo(-20,-44); ctx.lineTo(-10,-34); ctx.lineTo(0,-49); ctx.lineTo(10,-34); ctx.lineTo(20,-44); ctx.lineTo(20,-27); ctx.closePath(); L(); } eyes(0,-6,32,m,0,0,false); }
-    STK--; } ctx.restore(); }; })(wmBoss);
+  if(w===5) drawKing({x,y:y+6*s,s:s*0.27,armor:beaten?0:2,crown:true,mood:m,mouth:0.1,fl:0.75,glow:0.5,lean:Math.sin(WM.t*1.6)*0.04,lift:-24,feet:[{x:-62,y:0},{x:62,y:0}],hl:{x:-185,y:-165+Math.sin(WM.t*2.4)*14,rot:-0.2,bend:-1},hr:{x:185,y:-165+Math.cos(WM.t*2.4)*14,rot:0.2,bend:1}});
+  else rigShow(w,x,y+(4-Math.abs(bob)*0.5)*s,s,!!beaten);   /* 게임 속 보스와 같은 몸(bossrig.js) */
+  ctx.restore(); }; })(wmBoss);
