@@ -2261,16 +2261,48 @@
    ],
    "gain": 1,
    "pitchVar": 0.03,
-   "source": "GlobeRun's own firework recipe (life_boom), rendered by music/firework.py",
+   "source": "music/firework.py: GlobeRun's boom (life_boom recipe and Kenney CC0 sample) with modelled crack, air, echo and stars",
    "lazy": true
   },
   "fx_fwrise": {
    "files": [
-    "fx_fwrise_1.mp3"
+    "fx_fwrise_1.mp3",
+    "fx_fwrise_2.mp3"
    ],
    "gain": 1,
-   "pitchVar": 0.05,
-   "source": "modelled whistle (music/firework.py)",
+   "pitchVar": 0.03,
+   "source": "music/firework.py: GlobeRun's boom (life_boom recipe and Kenney CC0 sample) with modelled crack, air, echo and stars",
+   "lazy": true
+  },
+  "fx_fwbig": {
+   "files": [
+    "fx_fwbig_1.mp3",
+    "fx_fwbig_2.mp3"
+   ],
+   "gain": 1,
+   "pitchVar": 0.03,
+   "source": "music/firework.py: GlobeRun's boom (life_boom recipe and Kenney CC0 sample) with modelled crack, air, echo and stars",
+   "lazy": true
+  },
+  "fx_fwfar": {
+   "files": [
+    "fx_fwfar_1.mp3",
+    "fx_fwfar_2.mp3"
+   ],
+   "gain": 1,
+   "pitchVar": 0.03,
+   "source": "music/firework.py: GlobeRun's boom (life_boom recipe and Kenney CC0 sample) with modelled crack, air, echo and stars",
+   "lazy": true
+  },
+  "fx_fwstar": {
+   "files": [
+    "fx_fwstar_1.mp3",
+    "fx_fwstar_2.mp3",
+    "fx_fwstar_3.mp3"
+   ],
+   "gain": 1,
+   "pitchVar": 0.03,
+   "source": "music/firework.py: GlobeRun's boom (life_boom recipe and Kenney CC0 sample) with modelled crack, air, echo and stars",
    "lazy": true
   }
  }

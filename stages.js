@@ -845,6 +845,9 @@ function drawBossHUD(u,Tp){ const [l,mx]=bossLeft(); const tw=clamp(W*0.32,180,3
 @keyframes hsIdent{0%{opacity:0;transform:scale(.96)}20%{opacity:1}78%{opacity:1}100%{opacity:0;transform:scale(1.02)}}
 @keyframes hsSheen{from{background-position:100% 0}to{background-position:0 0}}
 @keyframes hsBlink{50%{opacity:.25}}`; document.head.appendChild(css);
+  // 엔딩이 끝난 뒤에도 같은 로고를 보여 준다. under는 화면이 검게 덮인 사이에 할 일
+  window.hersoftIdent=function(under){ const el=document.createElement('div'); el.id='hsIntro'; el.style.opacity=0; el.innerHTML='<div class="ident"><div class="brand">HERSOFT</div><div class="presents">PRESENTS</div></div>'; document.body.appendChild(el); void el.offsetWidth; el.style.opacity=''; let end=false; const close=()=>{ if(end) return; end=true; el.classList.add('out'); setTimeout(()=>el.remove(),750); };
+    setTimeout(()=>{ if(under) under(); el.classList.add('id'); if(AC){ if(titleSrc) titleSrc.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.05); hsChime(); } el.addEventListener('click',e=>{ e.stopPropagation(); close(); }); setTimeout(close,2700); },800); };
   let skip=false; try{ const q=new URLSearchParams(location.search); skip=q.has('notitle')||q.has('unlock')||!!location.hash||!!window.__qaSkipTitle; }catch(_){ }
   if(skip) return;
   const el=document.createElement('div'); el.id='hsIntro';

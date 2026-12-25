@@ -12,9 +12,9 @@ const TOURS=[
   {id:'s11',t:83.89,en:'Now, everyone together, all the way home!',ko:'이제 모두 함께, 집으로!'} ];
 // 불꽃이 터지는 때와 크기(0 멀리, 1 작게, 2 크게, 3 아주 크게)
 const TOURFW=[[100.6,3],[101.65,1],[102.71,1],[103.76,1],[104.29,1],[104.82,1],[105.88,1],[106.94,1],[108.0,1],[108.53,1],[109.07,2],[110.13,1],[111.2,1],[112.26,1],[112.8,1],[113.33,1],[114.4,1],[115.47,1],[116.57,1],[117.15,1],[117.74,2],[118.34,1],[118.95,2],[119.58,1],[120.2,2],[120.84,1],[121.49,2],[122.15,1],[122.81,2],[123.49,1],[124.18,2],[124.88,1],[125.58,3],[125.67,2],[125.76,2],[125.9,2],[126.15,2],[126.64,1],[127.15,1],[127.65,1],[128.97,0],[130.97,0],[134.41,0],[138.01,0]];
-const TOUR={on:false,t:0,i:-1,x0:0,v:0,fin:100.45,end:146.53,done:null,pals:[]};
-Object.assign(I18N.ko,{crMake:'기획 · 제작',crHero:'함께 굴러간 친구들',crBoss:'맞서 싸웠지만, 이제는 친구',crHome:n=>'집으로 돌아온 말랑이 '+n+'명',crMusic:'음악 소리',crYou:'그리고 여기까지 함께 굴러 준',crYou2:'너!',finMsg:'불은 나눌수록 밝아지고\n노래는 함께 부를수록 커져',finSub:'네가 나눠 준 작은 불, 고마워!'});
-Object.assign(I18N.en,{crMake:'Created by',crHero:'The friends who rolled along',crBoss:'Once foes, now friends',crHome:n=>n+' Mallangs back home',crMusic:'Sound of the music',crYou:'And the one who rolled all the way here',crYou2:'YOU!',finMsg:'A flame grows brighter when you share it.\nA song grows bigger when we sing it together.',finSub:'Thank you for sharing your little light!'});
+const TOUR={on:false,view:false,t:0,i:-1,x0:0,v:0,fin:100.45,end:146.53,done:null,pals:[]};
+Object.assign(I18N.ko,{crMake:'기획 · 제작',crHero:'함께 굴러간 친구들',crBoss:'앞을 막아선 왁스 대장들',crHome:n=>'집으로 돌아온 말랑이 '+n+'명',crMusic:'음악 소리',crYou:'그리고 여기까지 함께 굴러 준',crYou2:'너!',finMsg:'불은 나눌수록 밝아지고\n노래는 함께 부를수록 커져',finSub:'네가 나눠 준 작은 불, 고마워!'});
+Object.assign(I18N.en,{crMake:'Created by',crHero:'The friends who rolled along',crBoss:'The wax that stood in the way',crHome:n=>n+' Mallangs back home',crMusic:'Sound of the music',crYou:'And the one who rolled all the way here',crYou2:'YOU!',finMsg:'A flame grows brighter when you share it.\nA song grows bigger when we sing it together.',finSub:'Thank you for sharing your little light!'});
 { const st=document.createElement('style'); st.textContent=`
 #credits{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:auto}#credits[hidden]{display:none}
 #credits .roll{position:absolute;right:calc(3vw + env(safe-area-inset-right));top:0;width:min(44vw,430px);text-align:center;color:#fffdf4;font:800 clamp(13px,2.5vh,20px)/1.5 "Nunito",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;-webkit-text-stroke:4px #5b3f70;paint-order:stroke fill;word-break:keep-all;will-change:transform}
@@ -42,7 +42,7 @@ function tourLoad(i){ const S5=TOURS[i], dur=(i<TOURS.length-1?TOURS[i+1].t:TOUR
   // 길가의 관객: 마을 친구 셋씩, 가운데쯤에는 그 월드의 대장
   TOUR.pals=[]; for(let x=TOUR.x0+330,k=0;x<b;x+=250,k++) TOUR.pals.push({x,k,c:FRIENDC[(k*3+i)%7],lamp:k%2===0}); TOUR.boss=TOUR.x0+v*dur*0.6;
   credEl.querySelector('.cap').style.opacity=0; TOUR.said=false; }
-function playTour(done){ TOUR.on=true; TOUR.t=0; TOUR.i=-1; TOUR.done=done; TOUR.fini=false; TOUR.h=0; TOUR.a0=null; TOUR.fw=0; TOUR.up=0; ensureS('fx_firework'); ensureS('fx_fwrise'); uiEl.hidden=true; rescueEl.hidden=true; titleEl.hidden=true; credEl.hidden=false; credEl.querySelector('.skip').textContent=tr('skip')+' ›'; credEl.querySelector('.msg').style.opacity=0; credEl.querySelector('.msg').innerHTML=tr('finMsg').replace(/</g,'&lt;')+'<small>'+tr('finSub')+'</small>'; const r=credEl.querySelector('.roll'); r.innerHTML=creditsHTML(); r.style.transform='translateY('+innerHeight+'px)'; fillHart(r);
+function playTour(done){ TOUR.on=true; TOUR.t=0; TOUR.i=-1; TOUR.done=done; TOUR.fini=false; TOUR.h=0; TOUR.a0=null; TOUR.fw=0; TOUR.up=0; for(const k of FWS) ensureS(k); uiEl.hidden=true; rescueEl.hidden=true; titleEl.hidden=true; credEl.hidden=false; credEl.querySelector('.skip').textContent=tr('skip')+' ›'; credEl.querySelector('.msg').style.opacity=0; credEl.querySelector('.msg').innerHTML=tr('finMsg').replace(/</g,'&lt;')+'<small>'+tr('finSub')+'</small>'; const r=credEl.querySelector('.roll'); r.innerHTML=creditsHTML(); r.style.transform='translateY('+innerHeight+'px)'; fillHart(r);
   capQ=[]; capNext(true); { const c=document.getElementById('parclock'); if(c) c.style.display='none'; } if(AC&&mus){ mus.gain.cancelScheduledValues(AC.currentTime); mus.gain.setTargetAtTime(0.7,AC.currentTime,0.2); } playSting('bgm_credits',true); tourLoad(0); }
 function tourEnd(){ if(!TOUR.on) return; TOUR.on=false; credEl.hidden=true; const d=TOUR.done; TOUR.done=null; if(d) d(); }
 credEl.querySelector('.skip').onclick=e=>{ e.stopPropagation(); stopSting(true); tourEnd(); };
@@ -50,10 +50,11 @@ credEl.querySelector('.skip').onclick=e=>{ e.stopPropagation(); stopSting(true);
 function tourClock(dt){ TOUR.t+=dt; if(!AC||AC.state!=='running'||!stingSrc||!stingSrc.src) return; if(TOUR.a0==null) TOUR.a0=AC.currentTime+0.02; const er=AC.currentTime-TOUR.a0-TOUR.t; TOUR.t+=er>1.5?er:clamp(er,-dt*0.6,dt*1.5); }
 const FWCOL=[['255,93,115','255,209,102'],['76,201,240','255,255,255'],['179,136,255','255,138,216'],['122,229,130','255,243,176'],['255,169,77','255,224,102'],['255,107,107','116,192,252']];
 function fwAt(i){ const p=TOURFW[i][1], h=k=>hsh(i*7.3+k*3.1); return {x:p===3?0.5+(i?(h(1)-0.5)*0.3:0):0.08+0.84*((i*0.382+0.2)%1), y:p===3?0.26:p===0?0.4+h(2)*0.1:0.12+h(2)*0.24, r:[34,56,82,122][p], c:FWCOL[(i*5+3)%FWCOL.length], q:h(4)}; }
-// 소리: GlobeRun의 불꽃 소리(music/firework.py). 터지는 자리에 따라 좌우로 나뉘어 들린다
-function fwSound(k,i,v,rate){ if(!AC||!hasS(k)) return; let dest=sfx; if(AC.createStereoPanner){ dest=AC.createStereoPanner(); dest.pan.value=clamp((fwAt(i).x-0.5)*1.5,-0.8,0.8); dest.connect(sfx); } playS(k,{vol:v,rate,dest}); }
-function fwTick(){ const t=TOUR.t; while(TOUR.up<TOURFW.length&&t>=TOURFW[TOUR.up][0]-0.75){ const i=TOUR.up++, p=TOURFW[i][1]; if(p>=2&&t<TOURFW[i][0]-0.4) fwSound('fx_fwrise',i,0.07,0.95+hsh(i)*0.2); }
-  while(TOUR.fw<TOURFW.length&&t>=TOURFW[TOUR.fw][0]){ const i=TOUR.fw++, p=TOURFW[i][1]; if(t<TOURFW[i][0]+0.5){ fwSound('fx_firework',i,[0.13,0.24,0.36,0.5][p],[0.8,1.18,0.98,0.82][p]+(hsh(i*2.7)-0.5)*0.12); if(p===3) vib([20]); } } }
+const FWS=['fx_firework','fx_fwbig','fx_fwfar','fx_fwstar','fx_fwrise'];
+// 소리(music/firework.py): 큰 것은 가슴을 울리고, 먼 것은 뒤늦게 낮게 들리고, 어떤 것은 별이 타닥타닥 쏟아진다. 터지는 자리에 따라 좌우로 나뉘어 들린다
+function fwSound(k,i,v,rate,late){ if(!AC||!hasS(k)) return; let dest=sfx; if(AC.createStereoPanner){ dest=AC.createStereoPanner(); dest.pan.value=clamp((fwAt(i).x-0.5)*1.5,-0.8,0.8); dest.connect(sfx); } playS(k,{vol:v,rate,dest,t:late?AC.currentTime+late:0}); }
+function fwTick(){ const t=TOUR.t; while(TOUR.up<TOURFW.length&&t>=TOURFW[TOUR.up][0]-0.75){ const i=TOUR.up++, p=TOURFW[i][1]; if((p>=2||p===1&&i%3===0)&&t<TOURFW[i][0]-0.4) fwSound('fx_fwrise',i,p>=2?0.2:0.12,0.92+hsh(i)*0.2); }
+  while(TOUR.fw<TOURFW.length&&t>=TOURFW[TOUR.fw][0]){ const i=TOUR.fw++, p=TOURFW[i][1]; if(t<TOURFW[i][0]+0.5){ fwSound(p===0?'fx_fwfar':p===1?'fx_firework':'fx_fwbig',i,[0.4,0.5,0.6,0.85][p],[1,1.08,1.06,0.94][p]+(hsh(i*2.7)-0.5)*0.12); if(p===3||p===2||i%2) fwSound('fx_fwstar',i,p>=2?0.42:0.24,0.9+hsh(i*5)*0.25,0.28); if(p>=2) vib(p===3?[45]:[18]); } } }
 function fwDraw(u){ const t=TOUR.t; ctx.save(); ctx.lineCap='round'; for(let i=0;i<TOURFW.length;i++){ const e=t-TOURFW[i][0]; if(e<-0.75||e>2.3) continue; const f=fwAt(i), X=W*f.x, Y=H*f.y;
     if(e<0){ const k=1+e/0.75, z=1-(1-k)*(1-k), y=lerp(H*0.72,Y,z), x=X+Math.sin(k*9)*3*u; ctx.strokeStyle='rgba(255,226,160,.55)'; ctx.lineWidth=2.4*u; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(X,y+(26*(1-k)+6)*u); ctx.stroke(); ctx.fillStyle='#fff6d0'; ctx.beginPath(); ctx.arc(x,y,2.4*u,0,TAU); ctx.fill(); continue; }
     const R=f.r*u, out=1-Math.exp(-e*2.6), fade=Math.max(0,1-Math.pow(e/2.3,2)); if(e<0.35){ const a=(1-e/0.35)*0.6, g=ctx.createRadialGradient(X,Y,1,X,Y,R*1.7); g.addColorStop(0,'rgba(255,250,225,'+a+')'); g.addColorStop(1,'rgba('+f.c[0]+',0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(X,Y,R*1.7,0,TAU); ctx.fill(); }
@@ -69,20 +70,17 @@ function tourTick(dt){ if(TOUR.skipTo){ const t=TOUR.skipTo; TOUR.skipTo=0; TOUR
 // 여행하는 동안의 화면: 게임 그림을 그대로 쓰되 카메라만 옆으로 따라간다
 chaseCam=(function(_c){ return function(dt,f){ if(!TOUR.on) return _c(dt,f); cam.z=1.12; const s=S*cam.z; cam.x=clamp(ball.x+W*0.02/s,W/2/s+8,LEN-W/2/s-8); cam.y+=(gY(ball.x)-85-cam.y)*Math.min(1,dt*3); }; })(chaseCam);
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); if(!TOUR.on||TOUR.fini) return; const t=TOUR.t;
-  for(const p of TOUR.pals){ if(p.x<x0-60||p.x>x1+60||(TOUR.i<5?Math.abs(p.x-TOUR.boss)<150:[0,1,2,3,4].some(w=>Math.abs(p.x-TOUR.x0-520-w*880)<150))) continue; const y=gY(p.x), j=Math.abs(Math.sin(t*3.3+p.k))*13; if(p.lamp) drawStub(p.x+34,gY(p.x+34),true,false); bkMallang(p.x,y-21-j,20,p.c,{face:'happy',sq:(1-j/13)*0.08}); const n=(t*0.6+p.k*0.37)%1; bkNote(p.x+14,y-54-n*46,20,1-n,FRIENDC[(p.k+2)%7]); }
-  // 이제는 친구가 된 대장
-  if(TOUR.i<5&&TOUR.boss>x0-200&&TOUR.boss<x1+200){ const x=TOUR.boss, y=gY(x), w=TOUR.i+1; if(w===5) drawKing({x,y:y+4,s:0.42,mood:'happy',fl:0.8,glow:0.7,crown:true,lean:Math.sin(t*3.3)*0.07,sq:Math.sin(t*6.6)*0.02}); else { WM.t=T; wmBoss(w,x,y-Math.abs(Math.sin(t*3.3))*10,1.7,'pal'); } }
-  // 집으로 가는 길에는 다섯 대장이 차례로 서서 배웅한다
-  if(TOUR.i===5) for(let w=1;w<=5;w++){ const x=TOUR.x0+520+(w-1)*880; if(x<x0-200||x>x1+200) continue; const y=gY(clamp(x,0,LEN)); if(w===5) drawKing({x,y:y+4,s:0.42,mood:'happy',fl:0.8,glow:0.7,crown:true,lean:Math.sin(t*3.3)*0.07}); else { WM.t=T; wmBoss(w,x,y-Math.abs(Math.sin(t*3.3+w))*10,1.7,'pal'); } }
+  for(const p of TOUR.pals){ if(p.x<x0-60||p.x>x1+60||TOUR.i>=4&&Math.abs(p.x-TOUR.boss)<150) continue; const y=gY(p.x), j=Math.abs(Math.sin(t*3.3+p.k))*13; if(p.lamp) drawStub(p.x+34,gY(p.x+34),true,false); bkMallang(p.x,y-21-j,20,p.c,{face:'happy',sq:(1-j/13)*0.08}); const n=(t*0.6+p.k*0.37)%1; bkNote(p.x+14,y-54-n*46,20,1-n,FRIENDC[(p.k+2)%7]); }
+  // 네 월드의 대장은 친구를 가둔 왁스였다. 깨져서 친구가 나왔으니 여기에는 없다. 남은 것은 작아진 큰 초뿐이다
+  if(TOUR.i>=4&&TOUR.boss>x0-200&&TOUR.boss<x1+200) drawKing({x:TOUR.boss,y:gY(TOUR.boss)+4,s:0.42,mood:'happy',fl:0.8,glow:0.7,crown:true,lean:Math.sin(t*3.3)*0.07,sq:Math.sin(t*6.6)*0.02});
   // 뒤따르는 네 친구
-  COMP_ORDER.slice(1).forEach((c,i)=>{ const x=ball.x-82*(i+1), j=Math.max(0,Math.sin(t*3.3-0.5*(i+1)))*(18+i*3); drawHero(c,x,gY(clamp(x,0,LEN))-28-j,29,{face:'happy',shell:true,rot:Math.sin(t*3.3-i)*0.08,lift:j/29}); }); }; })(drawMechFront);
+  COMP_ORDER.slice(1).forEach((c,i)=>{ const x=ball.x-82*(i+1), home=TOUR.i===i, j=home?Math.abs(Math.sin(t*3.3-0.5*(i+1)))*62:Math.max(0,Math.sin(t*3.3-0.5*(i+1)))*(18+i*3);   /* 제 월드에 온 친구는 신이 나서 높이 뛴다 */ drawHero(c,x,gY(clamp(x,0,LEN))-28-j,29,{face:'happy',shell:true,rot:Math.sin(t*3.3-i)*0.08,lift:j/29}); }); }; })(drawMechFront);
 // 마지막 장면: 다 함께 모인 밤. 가운데에는 작아진 큰 초
 function tourFinal(t){ const u=H/300; kfNight(1); teStars(60,T,0.5); fwDraw(u);
   for(let i=0;i<14;i++){ const p=(t*0.06+hsh(i*3.3))%1; teLantern(W*(0.03+0.072*i)+Math.sin(T+i)*9*u,H*(0.72-0.7*p),6*u,['#ffcf7a','#ffb7c8','#ffe6a0'][i%3],Math.min(1,p*5)*(1-p)); }
   bkHills(H*0.7,'#6a56a0',12*u,0.007,1); for(let i=0;i<9;i++) bkHouse(W*(0.04+0.115*i),H*0.755,0.7*u,true); ctx.fillStyle='#e7b9d2'; ctx.beginPath(); ctx.ellipse(W/2,H*1.04,W*0.9,H*0.29,0,0,TAU); ctx.fill();
   const g=ctx.createRadialGradient(W/2,H*0.62,8,W/2,H*0.62,H*0.6); g.addColorStop(0,'rgba(255,222,140,.8)'); g.addColorStop(1,'rgba(255,210,130,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   for(let i=0;i<16;i++){ const x=W*(0.03+0.0627*i); if(Math.abs(x-W/2)<W*0.24) continue; const j=Math.abs(Math.sin(t*3.3+i*0.8))*11*u; bkMallang(x,H*(0.83+(i%2)*0.03)-j,13*u,FRIENDC[i%7],{face:'happy'}); }
-  for(let w=1;w<5;w++){ WM.t=T; wmBoss(w,W*[0,0.09,0.21,0.78,0.92][w],H*0.93-Math.abs(Math.sin(t*3.3+w))*8*u,0.7*u,'pal'); }
   kfSmallKing(W/2,H*0.86,0.31*u,{mood:'happy',fl:0.85,glow:0.7,crown:true,lean:Math.sin(t*3.3)*0.07,sq:Math.sin(t*6.6)*0.02});
   [['sparkle',-1.42],['torr',1.42],['chewy',-0.78],['rainbow',0.78],['wakppu',0]].forEach(([c,q],i)=>{ const x=W/2+q*92*u, j=Math.abs(Math.sin(t*3.3+i*0.7))*12*u, r=(c==='wakppu'?27:23)*u, y=H*(c==='wakppu'?0.92:0.885)-j; drawHero(c,x,y,r,{face:'happy',shell:true,sq:(1-j/(12*u))*0.05,lift:j/r}); const n=(t*0.5+i*0.23)%1; bkNote(x+r,y-r-n*40*u,16*u,1-n,c); }); if(t<0.8){ ctx.fillStyle='rgba(255,250,240,'+(1-t/0.8)+')'; ctx.fillRect(0,0,W,H); } }
 render=(function(_r){ return function(dt){ if(!TOUR.on) return _r(dt); tourTick(dt); if(!TOUR.on) return _r(dt); if(TOUR.fini){ ctx.setTransform(DPR,0,0,DPR,0,0); tourFinal(TOUR.ft); return; } _r(dt); ctx.setTransform(DPR,0,0,DPR,0,0); const q=TOUR.t-TOURS[TOUR.i].t, nx=(TOUR.i<TOURS.length-1?TOURS[TOUR.i+1].t:TOUR.fin)-TOUR.t, a=Math.max(1-q/0.7,1-nx/0.5,0); if(a>0){ ctx.fillStyle='rgba(255,250,240,'+Math.min(1,a)+')'; ctx.fillRect(0,0,W,H); } }; })(render);
@@ -93,6 +91,12 @@ startEnding=function(B){ B.phase='ending'; B.t=0; PROG.ended=true; recordBossWin
   const run=RUN; runLater(1.6,()=>{ if(run===RUN&&!titleOn&&MECH.boss===B) playBook('outro',()=>playTour(()=>showEndCard())); },{afterClear:true}); };
 toTitle=(function(_t){ return function(){ TOUR.view=false; if(TOUR.on){ TOUR.on=false; TOUR.done=null; credEl.hidden=true; } return _t.apply(this,arguments); }; })(toTitle);
 openMap=(function(_o){ return function(){ TOUR.view=false; if(TOUR.on){ TOUR.on=false; TOUR.done=null; credEl.hidden=true; stopSting(true); } return _o.apply(this,arguments); }; })(openMap);
+// ───────── 끝 카드: 단추 없이 잠시 머물다가 HERSOFT 로고를 거쳐 처음 화면으로 돌아간다. 화면을 누르면 바로 넘어간다
+{ const st=document.createElement('style'); st.textContent='#endcard.auto .card{display:none}#endcard.auto{cursor:pointer;background:radial-gradient(ellipse at 50% 45%,#4a3568,#1a1228);animation:ecIn 1.2s ease both}#endcard.auto h1{animation:ecUp 1.6s ease both}#endcard.auto p,#endcard.auto small{animation:ecUp 1.6s .7s ease both}@keyframes ecIn{from{opacity:0}}@keyframes ecUp{from{opacity:0;transform:translateY(14px)}}'; document.head.appendChild(st); }
+const ENDC={tok:0};
+function endCardGo(tok){ const el=document.getElementById('endcard'); if(tok!==ENDC.tok||el.hidden||!el.classList.contains('auto')) return; ENDC.tok++; hersoftIdent(()=>{ el.classList.remove('auto'); toTitle(); }); }
+showEndCard=(function(_s){ return function(){ _s(); const el=document.getElementById('endcard'); el.classList.remove('true'); el.classList.add('auto'); if(typeof gpFocus==='function') gpFocus(null); const tok=++ENDC.tok; el.onclick=()=>endCardGo(tok); setTimeout(()=>endCardGo(tok),6500); }; })(showEndCard);
+openMap=(function(_o){ return function(){ ENDC.tok++; const el=document.getElementById('endcard'); if(el.classList.contains('auto')){ el.classList.remove('auto'); el.hidden=true; } return _o.apply(this,arguments); }; })(openMap);
 // ───────── 엔딩만 보기: 주소 뒤에 ?ending=1이면 이야기부터, ?ending=2면 여행과 크레딧부터, ?ending=3이면 불꽃놀이부터
 // 소리는 첫 터치에서 켜지므로 타이틀의 TAP TO START를 누른 때 시작한다. 저장된 진행은 건드리지 않는다
 function watchEnding(k){ TOUR.view=true; titleOn=true; titleEl.hidden=true; if(press){ press=null; pressStop(); } mixBgm(); const tour=()=>{ playTour(()=>showEndCard()); if(k===3){ TOUR.skipTo=TOUR.fin-4; } };
