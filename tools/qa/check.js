@@ -495,14 +495,12 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     __g.startLevel('s14'); caught();
     if(PLOG_CUR.falls!==1) bad.push('missed chase defeat');
 
-    // The last tap must still be possible as the soft body with no fresh spring.
+    // The final charge breaks the shell: the win is saved at that moment, even before the ending film.
     __g.startLevel('b5'); delete PROG.st.b5; PROG.ended=false;
-    const B=MECH.boss;
-    for(const sp of springs) sp.used=true;
-    setComp('rainbow'); burstShell(false); kingToWait(); ticks(240);
-    if(B.phase!=='wait'||state!=='shell'||!FIN.on) bad.push('missing final shell after burst');
-    gpGame({x:0,y:0},{x2:true},1/60); ticks(840);
-    if(!saved().ended||!(saved().st.b5?.b&1)||!stage.cleared) bad.push('final victory not persisted');
+    kingSmash(); ticks(30);
+    if(!saved().ended||!(saved().st.b5?.b&1)) bad.push('final victory not persisted');
+    ticks(120*20); if(MECH.boss&&MECH.boss.phase!=='name'&&!stage.cleared) bad.push('name never came back: '+MECH.boss.phase);
+    if(BOOK.on){ BOOK.done=null; bookEnd(); }
     openMap(5);
     if(entries('b5').at(-1)?.ok!==1) bad.push('final victory logged as a loss');
     const log=localStorage.getItem(PLOG_KEY);
@@ -1396,31 +1394,25 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...resultLabels);
+  // One look for the five heroes and the Great Candle everywhere, and the ending tour runs to the end card.
+  R.fail.push(...await pg.evaluate(()=>{ const bad=[]; for(const c of COMP_ORDER) for(const sh of [true,false]){ const m=heroArt(c,'happy',sh); if(!m){ bad.push('no picture of '+c); continue; } }
+    renderMap(); fillHart(document.body); if([...document.querySelectorAll('#mComps svg circle[r="21"]')].length) bad.push('old hero drawing on the map');
+    if(document.querySelectorAll('canvas.hart').length<1) bad.push('hero cards are empty');
+    let done=0; playTour(()=>{ done=1; }); let k=0; const seen=new Set(); while(TOUR.on&&k++<2400){ render(1/30); seen.add(TOUR.i); } if(!done||seen.size!==5) bad.push('ending tour stopped early '+seen.size+' '+TOUR.t); if(TOUR.on) tourEnd(); titleOn=false; return bad; }));
   // A fast restart can render before the first physics tick of the new level.
   const finaleExit=await pg.evaluate(()=>{
     const bad=[];
-    const waitForTap=()=>{
-      startLevel('b5');
-      kingToWait(); step(STEP); step(STEP);
-      if(!FIN.on||!finaleWait()) bad.push('missing final tap prompt');
-    };
     PROG.ended=false; delete PROG.st.b5;
     for(const target of ['s12','b5','x1']){
-      waitForTap();
-      if(target!=='b5'){
-        setPause(true); document.getElementById('bHome').onclick();
-        if(FIN.on) bad.push('final prompt survived map exit '+target);
-      }
+      startLevel('b5'); const B=MECH.boss; B.o.hp=0; kingToClash(B); for(let k=0;k<200;k++) step(STEP); if(B.phase!=='clash') bad.push('clash did not hold');
+      if(target!=='b5'){ setPause(true); document.getElementById('bHome').onclick(); }
       startLevel(target);
-      if(FIN.on||FIN.t||FIN.done) bad.push('final prompt leaked into '+target);
-      if(!LV.boss){
-        try{ drawMechScreen(); }catch(e){ bad.push(target+' first frame '+e.message); }
-      }
-      if(PROG.ended||stBits('b5')&1) bad.push('exiting before last input granted victory');
+      if(!LV.boss){ try{ drawMechScreen(); }catch(e){ bad.push(target+' first frame '+e.message); } }
+      if(PROG.ended||stBits('b5')&1) bad.push('exiting before the last charge granted victory');
     }
-    waitForTap(); burstShell(false);
+    startLevel('b5'); kingSmash();
     const p=JSON.parse(localStorage.getItem('wakppu.prog'));
-    if(!p.ended||!(p.st.b5?.b&1)) bad.push('ending not saved with last input');
+    if(!p.ended||!(p.st.b5?.b&1)) bad.push('ending not saved with the last charge');
     startLevel('s12');
     stop(0.2); shake=15; JUDGE.push({x:0,y:0,t:0,k:'perfectJ'});
     startLevel('s12');

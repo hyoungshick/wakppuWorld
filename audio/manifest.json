@@ -2244,6 +2244,14 @@
    ],
    "gain": 1,
    "lazy": true
+  },
+  "bgm_credits": {
+   "files": [
+    "bgm_credits.mp3"
+   ],
+   "gain": 0.9,
+   "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
+   "lazy": true
   }
  }
 }

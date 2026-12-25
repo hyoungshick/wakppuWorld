@@ -94,6 +94,7 @@ toTitle=(function(_t){ return function(){ RAGE.on=false; RAGE.k=0; RAGE.over=fal
 loadLevel=(function(_l){ return function(){ if(RAGE.on&&bgm&&bgm.src&&AC) bgm.src.playbackRate.setTargetAtTime(1,AC.currentTime,0.1); RAGE.on=false; RAGE.k=0; RAGE.t0=T; RAGE.over=false; return _l.apply(this,arguments); }; })(loadLevel);
 // 시계: 보스 판에서는 화날 때까지 남은 시간(😠). 화가 나면 빨간 불꽃과 함께 질 때까지 남은 시간(🔥)
 window.parTick=(function(_p){ return function(){ _p(); const c=document.getElementById('parclock'); if(!c) return; const left=rageLeft();
+  if(left!=null&&MECH.boss&&MECH.boss.phase&&MECH.boss.phase!=='fight'){ c.style.display='none'; return; }   /* 결판이 시작되면 시계는 멈추고 숨는다 */
   if(left==null||titleOn||uiEl.hidden||stage.cleared){ return; } c.style.display='block';
   const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
   const txt=RAGE.on?'🔥 '+fmt(Math.ceil(Math.max(0,left+RAGE.lose))):'😠 '+fmt(Math.ceil(Math.max(0,left))); if(c.textContent!==txt) c.textContent=txt;

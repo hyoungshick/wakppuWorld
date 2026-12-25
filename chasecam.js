@@ -164,7 +164,7 @@ startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); c
 // 둘의 가운데를 비추고, 둘 사이 거리에 맞춰 넉넉히 물러난다. 튄 조각이 날아가는 동안은 조각과 불꽃을 따라간다.
 // 이 동안 버튼과 게이지는 숨겨 장면에 집중하게 한다.
 const FCAM={k:0};
-function finaleCamOn(){ const B=MECH.boss; return !!(LV&&LV.id==='b5'&&B&&(B.phase==='wait'||B.phase==='shard'||B.phase==='name')&&state!=='respawn'); }
+function finaleCamOn(){ const B=MECH.boss; return !!(LV&&LV.id==='b5'&&B&&B.phase==='name'&&state!=='respawn'); }
 // 촛농 괴물이 빠지는 틈: 무너지는 바위 다리와, 모든 구덩이(무너지는 판자 다리 포함). 예전에는 바위 다리에서만 떨어지고 다른 구덩이는 허공을 걸어 건넜다
 function chaseGaps(){ const a=[], c=MECH.chase; if(typeof COLL!=='undefined') for(const C of COLL) a.push({a:C.a,b:C.b}); if(c&&c.kind==='wave'&&typeof PITS!=='undefined') for(const p of PITS) a.push({a:p.a,b:p.b}); return a; }
 chaseCam=(function(_c){ return function(dt,f){ _c(dt,f); const on=finaleCamOn(); FCAM.k+=((on?1:0)-FCAM.k)*Math.min(1,dt*(on?2.2:1.2));

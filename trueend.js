@@ -13,7 +13,7 @@ function teLantern(x,y,s,c,a){ ctx.save(); ctx.globalAlpha=a==null?1:a; const g=
 function teBurst(x,y,r,t,c){ if(t<0||t>1.5) return; const k=Math.min(1,t/0.55), a=t<0.55?1:Math.max(0,1-(t-0.55)/0.95); for(let i=0;i<14;i++){ const an=i/14*TAU, d=r*(0.2+0.8*k), px=x+Math.cos(an)*d, py=y+Math.sin(an)*d+k*k*r*0.18;
     ctx.fillStyle=c.replace('A',String(a)); ctx.beginPath(); ctx.arc(px,py,Math.max(1.2,r*0.05*(1.2-k*0.5)),0,TAU); ctx.fill(); } }
 function teNight(){ bkSky('#5b4b8a','#b07fb4','#ffc9a8'); }
-const TE_COMP=['#ffd96e','#9ec4f2','#f6a9c5','#c6a7f3'];
+const TE_COMP=['sparkle','torr','chewy','rainbow'];
 function teCrowd(n,y0,rows,u,t,face){ for(let i=0;i<n;i++){ const row=i%rows, fx=(i*0.6180339887+0.07)%1, x=W*(0.03+0.94*fx), y=y0+row*17*u+6*u*hsh(i*2.3), r=(11+row*2.2)*u, j=Math.abs(Math.sin(t*3+i*0.9))*7*u;
     bkMallang(x,y-j,r,FRIENDC[i%7],{face:face||'happy',blink:((t*0.3+hsh(i))%1)>0.94}); } }
 function teFlowerCrown(x,y,s){ ctx.save(); ctx.translate(x,y); ctx.strokeStyle='#8ccf9a'; ctx.lineWidth=Math.max(1.5,s*0.14); ctx.lineCap='round'; ctx.beginPath(); ctx.ellipse(0,0,s,s*0.3,0,Math.PI*1.02,Math.PI*1.98); ctx.stroke();
@@ -31,7 +31,7 @@ BOOKS.true=[
     for(let i=0;i<9;i++){ const p=(t*0.05+hsh(i*4.1))%1, x=W*(0.06+0.11*i)+Math.sin(t+i)*8*u; teLantern(x,H*(0.62-0.5*p),7*u,['#ffcf7a','#ffb7c8','#ffe6a0'][i%3],Math.min(1,p*4)*(1-p)); }
     teCrowd(34,H*0.79,3,u,t);
     const k=Math.min(1,t/1.2); for(let i=0;i<4;i++){ const x=W*(0.5+(i<2?-1:1)*(0.1+0.085*(i%2))); bkMallang(x,H*0.84-Math.abs(Math.sin(t*3.2+i))*8*u,22*u,TE_COMP[i],{face:'happy'}); }
-    bkMallang(W*0.5,H*0.83-Math.abs(Math.sin(t*3))*10*u-(1-k)*30*u,30*u,'#8fdcc5',{shell:true,crack:true,glow:true,face:'happy'}); }},
+    bkMallang(W*0.5,H*0.83-Math.abs(Math.sin(t*3))*10*u-(1-k)*30*u,30*u,'wakppu',{shell:true,crack:true,glow:true,face:'happy'}); }},
  {quick:1,dur:3800,en:'The missing last bar is filled in. The song is whole!',ko:'비어 있던 마지막 한 마디가 채워졌어. 노래가 완성됐다!',
   draw:t=>{ const u=H/390; teNight(); teStars(30,t,0.4);
     // 하늘을 가로지르는 오선과 음표: 비어 있던 자리에 금빛 음표가 들어온다
@@ -46,7 +46,7 @@ BOOKS.true=[
     for(const s of [-1,1]) for(let i=0;i<3;i++){ ctx.save(); ctx.translate(W*(0.5+s*(0.3+0.07*i)),H*0.84); ctx.rotate(Math.sin(t*2+i+s)*0.06); bkCandle(0,0,(0.34-0.04*i)*u,{small:true,face:'happy'}); ctx.restore(); }
     teCrowd(16,H*0.82,2,u,t);
     for(let i=0;i<4;i++){ const x=W*(0.5+(i<2?-1:1)*(0.09+0.08*(i%2))); bkMallang(x,H*0.86-Math.abs(Math.sin(t*4+i*1.3))*9*u,24*u,TE_COMP[i],{face:'happy'}); bkNote(x+16*u,H*0.72-((t*0.6+i*0.25)%1)*50*u,16*u,1-((t*0.6+i*0.25)%1),TE_COMP[i]); }
-    bkMallang(W*0.5,H*0.84-Math.abs(Math.sin(t*4))*11*u,32*u,'#8fdcc5',{shell:true,crack:true,glow:true,face:'happy'}); }},
+    bkMallang(W*0.5,H*0.84-Math.abs(Math.sin(t*4))*11*u,32*u,'wakppu',{shell:true,crack:true,glow:true,face:'happy'}); }},
  {quick:1,dur:3800,en:'Chorong, the little lantern of Mallang Land!',ko:'초롱, 말랑이 나라의 작은 등불!',
   draw:t=>{ const u=H/390; teNight(); teStars(40,t,0.5);
     const B=[[0.2,0.24,0.3,'rgba(255,159,184,A)'],[0.78,0.2,0.9,'rgba(255,210,122,A)'],[0.5,0.14,1.6,'rgba(160,200,255,A)'],[0.32,0.34,2.3,'rgba(199,162,255,A)'],[0.68,0.36,2.8,'rgba(159,224,181,A)']];
@@ -57,7 +57,7 @@ BOOKS.true=[
     const up=Math.abs(Math.sin(t*2.6)), cy=H*0.56-up*26*u, r=46*u;
     for(let i=0;i<4;i++){ const x=W*(0.5+(i<2?-1:1)*(0.07+0.075*(i%2))); bkMallang(x,H*0.8-up*8*u,24*u,TE_COMP[i],{face:'happy',sq:(1-up)*0.08}); }
     const g=ctx.createRadialGradient(W*0.5,cy,r*0.3,W*0.5,cy,r*3.2); g.addColorStop(0,'rgba(255,224,150,.5)'); g.addColorStop(1,'rgba(255,224,150,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(W*0.5,cy,r*3.2,0,TAU); ctx.fill();
-    bkMallang(W*0.5,cy,r,'#8fdcc5',{shell:true,crack:true,glow:true,face:'happy'}); teFlowerCrown(W*0.5,cy-r*0.86,r*0.62); }}];
+    bkMallang(W*0.5,cy,r,'wakppu',{shell:true,crack:true,glow:true,face:'happy'}); teFlowerCrown(W*0.5,cy-r*0.86,r*0.62); }}];
 
 // ───────── 흐름
 function trueReady(){ return !!PROG.ended&&!PROG.trueEnd&&villageCount()>=60; }

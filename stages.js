@@ -642,10 +642,6 @@ defBoss('b4',{music:'bgm_boss',
 defBoss('b5',{music:'bgm_final',
   terrain(){ const t=TB(660); t.flat(500).mark('l').down(300,40).flat(3200).mark('r').up(300,40).flat(500); return t; },
   build(){}});
-// 마지막 입력: 스스로 껍질을 터뜨리면 튄 조각이 이름이 든 마지막 왁스 덩이에 가 닿는다
-function finaleBurst(){ const B=MECH.boss; if(!B||B.phase!=='wait') return false; B.phase='shard';
-  // 마지막 입력과 엔딩 사이에 앱을 닫아도 도장과 엔딩이 같은 저장에 남도록 한다.
-  PROG.ended=true; recordBossWin(); B.shard={x0:ball.x,y0:ball.y,x:ball.x,y:ball.y,t:0}; return true; }
 function finaleName(B){ B.lump=false; B.phase='name'; B.t=0; const cx=B.cx, y=candleTip(B).y;
   bursts.push({x:cx,y,t:0,r:200,ring:true,gold:true}); sparkle(cx,y,40); sndCrack(1,1); stop(0.25); shake=Math.max(shake,14); vib([30,40,30,40,120]);
   // 이름의 노래: 처음 듣는데도 한 번도 잊은 적이 없는 노래
@@ -749,8 +745,7 @@ bgmKey=function(){ let n=''; try{ n=new URLSearchParams(location.search).get('bg
 
 // 터뜨리기: 동료와 기믹을 반영한 판으로 바꾼다
 const _burstShell=burstShell;
-burstShell=function(byHit,ix,iy){ if(!byHit&&finaleBurst()){ /* 마지막 입력 */ }
-  if(!byHit&&MECH.boss){ const R=(150+ball.size*4)*SKIN.burst; for(const o of waxes){ if(!o.alive||!o.onBurst) continue; const dd=Math.hypot(o.x-ball.x,o.y-ball.y); if(dd<R+Math.max(o.w||0,o.h||0)/2) o.onBurst(dd); } }
+burstShell=function(byHit,ix,iy){   if(!byHit&&MECH.boss){ const R=(150+ball.size*4)*SKIN.burst; for(const o of waxes){ if(!o.alive||!o.onBurst) continue; const dd=Math.hypot(o.x-ball.x,o.y-ball.y); if(dd<R+Math.max(o.w||0,o.h||0)/2) o.onBurst(dd); } }
   _burstShell(byHit,ix,iy); };
 // 다시 시작에 기믹 반영: 쫓기는 구간의 기록 지점과 크기 유지
 const _respawnFlag=()=>{};
@@ -822,7 +817,7 @@ const _toTitle=toTitle; toTitle=function(){ document.getElementById('map').hidde
 // ════════ 시작 ════════
 loadLevel('s11'); applyLang(); showBest(); requestAnimationFrame(()=>fitCard('tcard'));
 // step은 뒤에서 아이템과 링 등의 처리를 덧붙이므로 QA도 매번 실제 게임 루프의 함수를 읽는다.
-Object.defineProperties(window.__g,Object.getOwnPropertyDescriptors({get step(){return step;},burstShell:(a,b,c)=>burstShell(a,b,c),MECH,LEVELS,ORDER,PROG,setComp,get COMPID(){return COMPID;},openMap,startLevel:id=>startLevel(id),unlocked,captureHero,finaleBurst,get rocks(){return rocks;}}));
+Object.defineProperties(window.__g,Object.getOwnPropertyDescriptors({get step(){return step;},burstShell:(a,b,c)=>burstShell(a,b,c),MECH,LEVELS,ORDER,PROG,setComp,get COMPID(){return COMPID;},openMap,startLevel:id=>startLevel(id),unlocked,captureHero,get rocks(){return rocks;}}));
 
 // ════════ 보스 체력 표시: 가운데 위, 이름과 남은 겹 ════════
 function bossLeft(){ const B=MECH.boss; if(!B) return [0,1];

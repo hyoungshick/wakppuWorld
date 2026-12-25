@@ -13,6 +13,8 @@ function mlCym(t){ noise(t,0.5,'highpass',5000,0.6,0.08); }
 function mlStab(t,root){ [0,4,7].forEach(n=>bell(root+n,t,0.12)); tone(t,0.25,'sawtooth',SCALE[root%SCALE.length]/4,0,0.05); }
 function mlEnqueue(when,fn){ ML.queue.push({when,fn}); }        // when: 'bar' 다음 마디 첫 박, 'beat' 다음 박, '8th' 다음 8분
 stepMech=(function(_s){ return function(dt){ _s(dt); if(!AC||!LV||titleOn||paused) return;
+  /* 승리한 뒤, 이야기가 나오는 동안, 최종전의 결판 뒤에는 박자 층을 얹지 않는다(엔딩의 '탁탁탁탁'이 이것이었다) */
+  if(stage.cleared||MECH.ending||(typeof BOOK!=='undefined'&&BOOK.on)||(MECH.boss&&(MECH.boss.dead||MECH.boss.calm))){ ML.boss=0; ML.queue.length=0; return; }
   const bp=beatNow(), b8=Math.floor(bp*2); if(b8===ML.b8) return; ML.b8=b8;
   const t=AC.currentTime+0.01, onBeat=b8%2===0, beatI=Math.floor(b8/2), onBar=onBeat&&beatI%4===0;
   // 대기 중인 소리

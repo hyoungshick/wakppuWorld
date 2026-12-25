@@ -53,7 +53,7 @@ loadLevel=(function(_l){ return function(){ resetRunState(); return _l.apply(thi
 const SCR={cur:'',seq:0,downs:new Map(),releases:new Map(),keys:new Map()};
 // 입력을 받는 최상위 겹침 화면의 우선순위는 패드와 공통 규칙이 공유한다.
 // INTRO.on은 플레이를 멈추지 않는 발견 안내이므로 여기에 넣지 않는다.
-const SCREEN_LAYERS=['resetq','langpick','hsIntro','nfriend','plog','book','mCard','village','settings','result','endcard','pause','map','title'];
+const SCREEN_LAYERS=['credits','resetq','langpick','hsIntro','nfriend','plog','book','mCard','village','settings','result','endcard','pause','map','title'];
 function currentLayer(){
   for(const id of SCREEN_LAYERS){
     const el=document.getElementById(id); if(!el||el.hidden) continue;

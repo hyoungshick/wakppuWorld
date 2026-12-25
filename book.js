@@ -46,7 +46,7 @@ const BOOKS={
    ko:'옛날 옛적, 말랑하고 폭신한 나라에 말랑이들이 살았습니다. 말랑이마다 이름이 있었고, 이름마다 저만의 짧은 노래가 있었습니다.',
    draw:t=>{ const u=U(); bkSky('#ffd6e8','#ffe9d9','#fff6e2'); bkCloud(W*0.2,H*0.18,40*u); bkCloud(W*0.72,H*0.12,32*u); bkHills(H*0.62,'#f6cfe0',26*u,0.006,0); bkHills(H*0.74,'#ffd9c6',20*u,0.009,2);
      for(let i=0;i<4;i++) bkHouse(W*(0.12+i*0.25),H*0.7,1.1*u,true);
-     for(let i=0;i<7;i++){ const x=W*(0.1+i*0.13), j=Math.abs(Math.sin(t*3+i*0.9)), y=H*0.86-j*30*u; bkMallang(x,y,26*u,FRIENDC[i],{face:'happy',sq:(1-j)*0.12}); bkNote(x+14*u,y-40*u-((t*40+i*17)%60)*u,16*u,1-((t*40+i*17)%60)/60,FRIENDC[(i+2)%7]); } }},
+     for(let i=0;i<7;i++){ const x=W*(0.1+i*0.13), j=Math.abs(Math.sin(t*3+i*0.9)), y=H*0.86-j*30*u; bkMallang(x,y,26*u,COMP_ORDER[i-1]||FRIENDC[i],{face:'happy',sq:(1-j)*0.12}); bkNote(x+14*u,y-40*u-((t*40+i*17)%60)*u,16*u,1-((t*40+i*17)%60)/60,FRIENDC[(i+2)%7]); } }},
   {en:'On the highest mountain burned the Great Candle, and its warm light reached every house.',
    ko:'가장 높은 산 꼭대기에는 큰 초가 타고 있었고, 그 따뜻한 빛은 집집마다 닿았습니다.',
    draw:t=>{ const u=U(); bkSky('#ffc9dc','#ffe2cf','#fff3dc'); ctx.save(); ctx.globalCompositeOperation='lighter'; for(let i=0;i<9;i++){ const a=-Math.PI/2+(i-4)*0.22+Math.sin(t*0.5)*0.03; ctx.fillStyle='rgba(255,230,170,.08)'; ctx.beginPath(); ctx.moveTo(W/2,H*0.28); ctx.lineTo(W/2+Math.cos(a-0.05)*W,H*0.28+Math.sin(a-0.05)*W*-1); ctx.lineTo(W/2+Math.cos(a+0.05)*W,H*0.28+Math.sin(a+0.05)*W*-1); ctx.fill(); } ctx.restore();
@@ -65,21 +65,21 @@ const BOOKS={
   {en:'At the very end of the line walked one little Mallang in a cracked shell. It could not quite remember its name... but it knew it had to save its friends.',
    ko:'행렬의 맨 끝에는 금 간 껍질을 입은 작은 말랑이가 걸어가고 있었습니다. 이름은 잘 생각나지 않았지만... 친구들을 구해야 한다는 생각이 들었습니다.',
    draw:t=>{ const u=U(); bkSky('#e9dcf0','#f3e6ea','#fbf3e6'); bkHills(H*0.78,'#efe4d8',10*u,0.01,0); for(let i=1;i<5;i++) bkMallang(W*0.62+i*120*u+t*16*u,H*0.8-Math.abs(Math.sin(t*5+i))*5*u,30*u,FRIENDC[i],{shell:true,face:'sleep',helm:'#d8c8ad'});
-     const x=W*0.36, y=H*0.62; bkMallang(x,y,90*u,'#8fdcc5',{shell:true,crack:true,glow:true,face:'',lx:Math.sin(t*1.1)*0.75,sq:Math.sin(t*9)*0.012,blink:((t*0.4)%1)>0.93});
+     const x=W*0.36, y=H*0.62; bkMallang(x,y,90*u,'wakppu',{shell:true,crack:true,glow:true,face:'',lx:Math.sin(t*1.1)*0.75,sq:Math.sin(t*9)*0.012,blink:((t*0.4)%1)>0.93});
      for(let i=0;i<4;i++){ const k=((t*0.3+i/4)%1); bkNote(x+30*u+k*120*u,y-90*u-k*120*u,(18+k*6)*u,1-k,'#7ccab0'); } }},
   {en:'And one morning, the crack split wide open...',
    ko:'그리고 어느 아침, 그 금이 쩍 벌어졌습니다...',
    draw:t=>{ const u=U(); bkSky('#ffe1d0','#fff0dc','#fff8e8'); const x=W/2, y=H*0.55, r=120*u; const k=Math.min(1,t/2.4);
      const g=ctx.createRadialGradient(x,y,0,x,y,r*2.4); g.addColorStop(0,'rgba(255,236,180,'+(0.3+0.5*k)+')'); g.addColorStop(1,'rgba(255,236,180,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-     bkMallang(x+Math.sin(t*38)*k*k*5*u,y+Math.cos(t*31)*k*k*3*u,r,'#8fdcc5',{shell:true,crack:true,glow:true,face:k>0.7?'shock':'',lx:Math.sin(t*2)*(1-k)*0.5,sq:Math.sin(t*14)*0.03*k});
+     bkMallang(x+Math.sin(t*38)*k*k*5*u,y+Math.cos(t*31)*k*k*3*u,r,'wakppu',{shell:true,crack:true,glow:true,face:k>0.7?'shock':'',lx:Math.sin(t*2)*(1-k)*0.5,sq:Math.sin(t*14)*0.03*k});
      ctx.save(); ctx.translate(x,y); ctx.strokeStyle='rgba(255,214,120,.95)'; ctx.lineWidth=3*u; ctx.lineJoin='round'; const n=Math.floor(k*9);
      for(let i=0;i<n;i++){ const a=i*0.7+0.3; ctx.beginPath(); ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r); ctx.lineTo(Math.cos(a+0.15)*r*0.7,Math.sin(a+0.15)*r*0.7); ctx.lineTo(Math.cos(a-0.1)*r*0.45,Math.sin(a-0.1)*r*0.45); ctx.stroke(); } ctx.restore();
      if(k>=1&&((t*20)|0)%2) { ctx.fillStyle='rgba(255,255,255,.25)'; ctx.fillRect(0,0,W,H); } }} ],
  end:[
   {line:0,draw:t=>{ const u=U(); bkSky('#ffd9c8','#ffeedd','#fff8ea'); const x=W/2, y=H*0.58; const g=ctx.createRadialGradient(x,y,0,x,y,260*u); g.addColorStop(0,'rgba(255,220,150,.7)'); g.addColorStop(1,'rgba(255,220,150,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-     { const hp=Math.abs(Math.sin(Math.max(0,t-1.2)*3.2))*Math.min(1,Math.max(0,t-1.2))*38*u; bkMallang(x,y-hp,80*u,'#8fdcc5',{face:'happy',sq:(hp<4*u&&t>1.4)?0.1:-0.04}); } ctx.save(); ctx.translate(x+6*u,y-110*u); ctx.rotate(Math.sin(T*2)*0.1); ctx.fillStyle='#ffcf7a'; ctx.beginPath(); ctx.ellipse(0,0,16*u,20*u,0,0,TAU); ctx.fill(); ctx.restore();
+     { const hp=Math.abs(Math.sin(Math.max(0,t-1.2)*3.2))*Math.min(1,Math.max(0,t-1.2))*38*u; bkMallang(x,y-hp,80*u,'wakppu',{face:'happy',sq:(hp<4*u&&t>1.4)?0.1:-0.04}); }
      ctx.save(); ctx.font='900 '+(44*u)+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; ctx.textAlign='center'; ctx.globalAlpha=Math.min(1,t/1.5); ctx.lineWidth=8*u; ctx.strokeStyle='#e9862f'; ctx.strokeText(LANG==='ko'?'초롱':'Chorong',x,H*0.2); ctx.fillStyle='#fff8ea'; ctx.fillText(LANG==='ko'?'초롱':'Chorong',x,H*0.2); ctx.restore(); }},
-  {line:1,draw:t=>{ const u=U(); bkSky('#ffd6e8','#ffe9d9','#fff6e2'); bkHills(H*0.7,'#f6cfe0',20*u,0.006,0); for(let i=0;i<9;i++){ const x=W*(0.06+i*0.11), j=Math.abs(Math.sin(t*3.2+i*0.7)), y=H*0.82-j*22*u; bkMallang(x,y,(i===4?34:24)*u,i===4?'#8fdcc5':FRIENDC[i%7],{face:'happy'}); bkNote(x,y-50*u-((t*50+i*13)%70)*u,16*u,1-((t*50+i*13)%70)/70,FRIENDC[(i+3)%7]); } }},
+  {line:1,draw:t=>{ const u=U(); bkSky('#ffd6e8','#ffe9d9','#fff6e2'); bkHills(H*0.7,'#f6cfe0',20*u,0.006,0); for(let i=0;i<9;i++){ const x=W*(0.06+i*0.11), j=Math.abs(Math.sin(t*3.2+i*0.7)), y=H*0.82-j*22*u; bkMallang(x,y,(i===4?34:24)*u,i===4?'wakppu':FRIENDC[i%7],{face:'happy'}); bkNote(x,y-50*u-((t*50+i*13)%70)*u,16*u,1-((t*50+i*13)%70)/70,FRIENDC[(i+3)%7]); } }},
   {line:2,draw:t=>{ const u=U(); bkSky('#e8d6ee','#f3e3e8','#fbefe2'); bkCandle(W*0.62,H*0.86,0.85*u,{layers:1,small:true}); const k=Math.min(1,t/3); const gx=W*0.3+k*W*0.22, gy=H*0.8-Math.sin(k*Math.PI)*40*u; ctx.save(); ctx.translate(gx,gy); ctx.scale(1.6*u,1.6*u); drawStub(0,0,true,false); ctx.restore(); eyes(gx,gy-30*u*1.6*0.5,20*u,'happy',0,0,false); }},
   {line:3,draw:t=>{ const u=U(); bkSky('#ffd0dc','#ffe3d4','#fff2df'); ctx.fillStyle='#f3c2d6'; ctx.beginPath(); ctx.moveTo(W*0.2,H); ctx.quadraticCurveTo(W*0.45,H*0.45,W/2,H*0.43); ctx.quadraticCurveTo(W*0.55,H*0.45,W*0.8,H); ctx.fill();
      for(let i=0;i<24;i++){ const k=Math.min(1,(t*0.6+i*0.02)), a=-Math.PI*0.05-i/24*Math.PI*0.9, d=k*Math.min(W,H)*(0.25+0.25*hsh(i)); const x=W/2+Math.cos(a)*d*1.4, y=H*0.4+Math.sin(a)*d*0.8+k*k*H*0.25; ctx.save(); ctx.translate(x,y); ctx.scale(0.25*u,0.25*u); bkCandle(0,0,1,{small:true}); ctx.restore(); } }},
@@ -91,7 +91,7 @@ const BOOKS={
   {line:6,draw:t=>{ const u=U(); bkSky('#ffd6e8','#ffe9d9','#fff6e2'); bkHills(H*0.72,'#f6cfe0',16*u,0.006,0);
      for(let i=0;i<12;i++){ const x=W*(0.05+i*0.085), j=Math.abs(Math.sin(t*4+i)), y=H*0.88-j*26*u; if(i===6) continue; bkMallang(x,y,20*u,FRIENDC[i%7],{face:'happy'}); }
      const x=W/2, y=H*0.62; const g=ctx.createRadialGradient(x,y,0,x,y,150*u); g.addColorStop(0,'rgba(255,214,130,'+(0.45+0.2*Math.sin(t*3))+')'); g.addColorStop(1,'rgba(255,214,130,0)'); ctx.fillStyle=g; ctx.fillRect(x-160*u,y-160*u,320*u,320*u);
-     bkMallang(x,y,60*u,'#8fdcc5',{shell:true,crack:true,glow:true,face:'happy'});
+     bkMallang(x,y,60*u,'wakppu',{shell:true,crack:true,glow:true,face:'happy'});
      for(let i=0;i<30;i++){ const k=((t*0.25+hsh(i))%1); ctx.fillStyle=FRIENDC[i%7]; ctx.save(); ctx.translate(hsh(i*7)*W,k*H); ctx.rotate(t*3+i); ctx.fillRect(-4,-2,8,4); ctx.restore(); } }} ] };
 for(const p of BOOKS.end){ p.en=ENDING.en[p.line]; p.ko=ENDING.ko[p.line]; }
 // 짧은 판: 게임을 시작할 때와 끝낼 때는 세 컷만 큰 글씨로 빠르게 보여 준다. 긴 그림책은 설정의 '이야기'에서 볼 수 있다
@@ -112,7 +112,7 @@ BOOKS.intro=[QK(BOOKS.open[0],'Long ago in the Mallang land, everyone sang their
      // 왁스가 떨어져 초롱이를 덮고, 게임 첫 장면과 같은 네모난 왁스 덩어리가 된다
      const x=W/2, y=H*0.42, k=Math.max(0,Math.min(1,(t-0.2)/0.9));
      for(let i=0;i<6;i++){ const d=Math.max(0,Math.min(1,(t-i*0.12)*1.6)); if(d>=1) continue; ctx.fillStyle='rgba(243,228,206,.95)'; ctx.beginPath(); ctx.ellipse(x+(i-2.5)*18*u,H*0.05+d*(y-H*0.05),9*u,14*u,0,0,TAU); ctx.fill(); }
-     if(k<1) bkMallang(x,y,44*u,'#8fdcc5',{shell:true,face:'shock'});
+     if(k<1) bkMallang(x,y,44*u,'wakppu',{shell:true,face:'shock'});
      ctx.save(); ctx.translate(x,y); ctx.scale(1.25*u,1.25*u); ctx.globalAlpha=k;
      drawWax({x:0,y:0,w:130,h:140,col:'#efe4d4',type:'block',cr:[[[-65,-20],[-30,-8],[-12,-30],[6,-6],[20,-22]],[[6,-6],[10,20],[30,34]]],pop:1+Math.sin(t*3)*0.01,round:false});
      if(k>=1){ const g=ctx.createRadialGradient(18,-12,0,18,-12,60); g.addColorStop(0,'rgba(255,214,130,'+(0.5+0.3*Math.sin(t*4))+')'); g.addColorStop(1,'rgba(255,214,130,0)'); ctx.fillStyle=g; ctx.fillRect(-50,-80,140,140); }

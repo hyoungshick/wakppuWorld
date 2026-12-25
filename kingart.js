@@ -23,26 +23,27 @@ function kingHand(h,s,side){ ctx.save(); ctx.translate(h.x,h.y); ctx.rotate(h.ro
   ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(-R*0.36,-R*0.42,R*0.22,R*0.11,-0.6,0,TAU); ctx.fill(); ctx.restore(); }
 function kingBodyPath(){ ctx.beginPath(); ctx.moveTo(-168,2); ctx.quadraticCurveTo(-160,-30,-134,-46); ctx.quadraticCurveTo(-112,-90,-106,-160); ctx.quadraticCurveTo(-120,-228,-104,-270); ctx.quadraticCurveTo(-104,-316,-88,-326);
   ctx.quadraticCurveTo(-66,-344,-46,-328); ctx.quadraticCurveTo(-20,-314,4,-330); ctx.quadraticCurveTo(34,-346,56,-328); ctx.quadraticCurveTo(82,-338,94,-318); ctx.quadraticCurveTo(108,-300,104,-268); ctx.quadraticCurveTo(120,-226,106,-160); ctx.quadraticCurveTo(112,-90,134,-46); ctx.quadraticCurveTo(160,-30,168,2); ctx.quadraticCurveTo(0,16,-168,2); ctx.closePath(); }
-function kingFace(K){ const m=K.mood||'angry', open=K.mouth||0, lx=(K.lx||0)*6, ly=(K.ly||0)*4; ctx.lineCap='round'; ctx.lineJoin='round';
-  for(const q of [-1,1]){ const ex=q*42, ey=-236;
-    if(m==='dizzy'){ ctx.strokeStyle=M_INK; ctx.lineWidth=7; ctx.beginPath(); for(let a=0;a<11;a+=0.5) ctx.lineTo(ex+Math.cos(a+T*5)*a*1.9,ey+Math.sin(a+T*5)*a*1.9); ctx.stroke(); continue; }
-    if(m==='sleep'||m==='happy'){ ctx.strokeStyle=M_INK; ctx.lineWidth=8; ctx.beginPath(); if(m==='happy') ctx.arc(ex,ey+8,18,Math.PI*1.1,Math.PI*1.9); else ctx.arc(ex,ey-6,18,0.2,Math.PI-0.2); ctx.stroke(); continue; }
-    if(m==='shock'){ ctx.strokeStyle=M_INK; ctx.lineWidth=9; ctx.beginPath(); ctx.moveTo(ex-q*20,ey-16); ctx.lineTo(ex+q*12,ey); ctx.lineTo(ex-q*20,ey+16); ctx.stroke(); continue; }
-    if(m==='sad'){ ctx.fillStyle='#fffaf0'; ctx.beginPath(); ctx.ellipse(ex,ey,21,24,0,0,TAU); ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=5; ctx.stroke(); ctx.fillStyle=M_INK; ctx.beginPath(); ctx.ellipse(ex+lx,ey+5+ly,11,14,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(ex+lx-4,ey-1,4.5,0,TAU); ctx.fill();
-      ctx.strokeStyle=M_INK; ctx.lineWidth=7; ctx.beginPath(); ctx.moveTo(ex-q*20,ey-42); ctx.lineTo(ex+q*20,ey-30); ctx.stroke(); continue; }
-    // 화난 눈: 어두운 눈구멍 속에서 이글거리는 불빛
-    ctx.save(); ctx.fillStyle='#3a1420'; ctx.beginPath(); ctx.moveTo(ex-q*34,ey+4); ctx.quadraticCurveTo(ex-q*20,ey-10,ex+q*36,ey-34); ctx.quadraticCurveTo(ex+q*42,ey+18,ex+q*8,ey+24); ctx.quadraticCurveTo(ex-q*24,ey+24,ex-q*34,ey+4); ctx.closePath(); ctx.fill(); ctx.clip();
-    const eg=ctx.createRadialGradient(ex+lx,ey+4+ly,2,ex+lx,ey+4+ly,30); eg.addColorStop(0,'#fffbd6'); eg.addColorStop(0.35,'#ffd23f'); eg.addColorStop(0.75,'#ff6a2c'); eg.addColorStop(1,'rgba(160,30,30,0)'); ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(ex+lx,ey+4+ly,30,0,TAU); ctx.fill(); ctx.fillStyle='#3a1420'; ctx.beginPath(); ctx.ellipse(ex+lx,ey+4+ly,3.6,13,0,0,TAU); ctx.fill(); ctx.restore();
-    // 굳은 왁스 눈썹
-    ctx.fillStyle='#a45f3c'; ctx.strokeStyle=M_INK; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(ex-q*40,ey-8); ctx.quadraticCurveTo(ex-q*8,ey-26,ex+q*46,ey-58-(m==='roar'?10:0)); ctx.quadraticCurveTo(ex+q*48,ey-36,ex+q*38,ey-30); ctx.quadraticCurveTo(ex-q*2,ey-6,ex-q*34,ey+8); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-  // 입
-  const my=-168;
-  if(m==='sad'){ ctx.strokeStyle=M_INK; ctx.lineWidth=7; ctx.beginPath(); ctx.arc(0,my+18,18,Math.PI*1.15,Math.PI*1.85); ctx.stroke(); }
-  else if(m==='happy'){ ctx.fillStyle='#8a3040'; ctx.strokeStyle=M_INK; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(-26,my-8); ctx.quadraticCurveTo(0,my+34,26,my-8); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-  else if(m==='sleep'){ ctx.strokeStyle=M_INK; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(-14,my); ctx.lineTo(14,my); ctx.stroke(); }
-  else { const w=62, h=18+open*58, top=my-22; ctx.save(); ctx.beginPath(); ctx.moveTo(-w,top); ctx.quadraticCurveTo(0,top+16,w,top); ctx.quadraticCurveTo(w*0.9,top+h+12,0,top+h+16); ctx.quadraticCurveTo(-w*0.9,top+h+12,-w,top); ctx.closePath(); const g=ctx.createRadialGradient(0,top+h,4,0,top+h*0.8,70); g.addColorStop(0,'#fff0a0'); g.addColorStop(0.4,'#ff8a2c'); g.addColorStop(1,'#5a1424'); ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=6; ctx.stroke(); ctx.clip();
-    ctx.fillStyle='#fff6e0'; ctx.strokeStyle=M_INK; ctx.lineWidth=2.5; for(let i=0;i<6;i++){ const x=-w+12+i*20, y=top+6+Math.sin((i+0.5)/6*Math.PI)*6, big=i===1||i===4?1.5:1; ctx.beginPath(); ctx.moveTo(x-9,y-8); ctx.lineTo(x+9,y-8); ctx.lineTo(x,y+14*big); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-    for(let i=0;i<4;i++){ const x=-30+i*20; ctx.beginPath(); ctx.moveTo(x-8,top+h+18); ctx.lineTo(x+8,top+h+18); ctx.lineTo(x,top+h-2); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); } }
+// 얼굴: 큰 몸에 콩알만 한 눈, 짧고 굵은 눈썹, 볼터치, 작은 입과 송곳니 하나. 제 딴에는 비장하다
+function kingFace(K){ const m=K.mood||'angry', open=K.mouth||0, lx=(K.lx||0)*5, ly=(K.ly||0)*3, blink=((T*0.31)%1)>0.965, EX=43, EY=-224; ctx.lineCap='round'; ctx.lineJoin='round';
+  for(const q of [-1,1]){ const ex=q*EX, ey=EY;
+    // 볼터치
+    ctx.fillStyle=m==='sad'?'rgba(255,140,130,.45)':'rgba(255,110,110,.55)'; ctx.beginPath(); ctx.ellipse(q*70,ey+27,19,11,0,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.6)'; ctx.lineWidth=3; for(const w of [-5,4]){ ctx.beginPath(); ctx.moveTo(q*70+w+2,ey+23); ctx.lineTo(q*70+w-2,ey+30); ctx.stroke(); }
+    ctx.strokeStyle=M_INK; ctx.fillStyle=M_INK;
+    if(m==='dizzy'){ ctx.lineWidth=5; ctx.beginPath(); for(let a=0;a<10;a+=0.5) ctx.lineTo(ex+Math.cos(a+T*5)*a*1.5,ey+Math.sin(a+T*5)*a*1.5); ctx.stroke(); }
+    else if(m==='sleep'||m==='happy'||blink&&m!=='shock'){ ctx.lineWidth=7; ctx.beginPath(); if(m==='happy') ctx.arc(ex,ey+7,13,Math.PI*1.12,Math.PI*1.88); else ctx.arc(ex,ey-4,13,0.25,Math.PI-0.25); ctx.stroke(); }
+    else if(m==='shock'){ ctx.lineWidth=7; ctx.beginPath(); ctx.moveTo(ex-q*-12,ey-12); ctx.lineTo(ex-q*10,ey); ctx.lineTo(ex-q*-12,ey+12); ctx.stroke(); }
+    else { const r=m==='sad'?13:12, x=ex+lx, y=ey+ly; ctx.beginPath(); ctx.ellipse(x,y,r,r*1.18,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x-3.6,y-5,m==='sad'?5.2:4.4,0,TAU); ctx.fill(); ctx.beginPath(); ctx.arc(x+4,y+5,2.2,0,TAU); ctx.fill(); if(m==='sad'){ ctx.fillStyle='rgba(190,230,255,.9)'; ctx.beginPath(); ctx.ellipse(x,y+r*0.95,r*0.8,4,0,0,TAU); ctx.fill(); } }
+    // 짧고 굵은 눈썹: 화나면 안쪽이 내려가고 슬프면 안쪽이 올라간다
+    if(m==='angry'||m==='roar'||m==='sad'){ const up=m==='roar'?-5+Math.sin(T*16)*1.5:0, d=m==='sad'?-7:9; ctx.strokeStyle='#7a3e2e'; ctx.lineWidth=m==='sad'?8:12; ctx.beginPath(); ctx.moveTo(ex-q*17,ey-27+up+d); ctx.lineTo(ex+q*15,ey-29+up-d); ctx.stroke(); } }
+  // 입: 두 눈 사이 바로 아래에 조그맣게
+  const my=EY+30; ctx.strokeStyle=M_INK; ctx.lineWidth=5.5;
+  if(m==='sad'){ ctx.beginPath(); for(let i=0;i<=8;i++) ctx.lineTo(-14+i*3.5,my+2-Math.sin(i/8*Math.PI)*7+Math.sin(i*2+T*9)*1.3); ctx.stroke(); }
+  else if(m==='sleep'){ ctx.beginPath(); ctx.arc(0,my,7,0,TAU); ctx.stroke(); }
+  else if(m==='happy'){ ctx.fillStyle='#b8404e'; ctx.beginPath(); ctx.moveTo(-17,my-6); ctx.quadraticCurveTo(0,my-1,17,my-6); ctx.quadraticCurveTo(14,my+18,0,my+18); ctx.quadraticCurveTo(-14,my+18,-17,my-6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle='#ff9aa2'; ctx.beginPath(); ctx.ellipse(0,my+12,8,4,0,0,TAU); ctx.fill(); }
+  else if(open<0.35){ // 꾹 다문 삐죽 입과 삐져나온 송곳니 하나
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(5,my-1); ctx.lineTo(16,my+2); ctx.lineTo(10,my+13); ctx.closePath(); ctx.lineWidth=3; ctx.fill(); ctx.stroke(); ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(-21,my+5); ctx.quadraticCurveTo(-11,my-6,0,my); ctx.quadraticCurveTo(11,my-6,21,my+5); ctx.stroke(); }
+  else { const w=17+open*15, h=12+open*32, y0=my-8; const P=()=>{ ctx.beginPath(); ctx.moveTo(-w,y0+5); ctx.quadraticCurveTo(0,y0-7,w,y0+5); ctx.quadraticCurveTo(w*1.05,y0+h,0,y0+h+3); ctx.quadraticCurveTo(-w*1.05,y0+h,-w,y0+5); ctx.closePath(); };
+    P(); ctx.save(); const g=ctx.createRadialGradient(0,y0+h,2,0,y0+h*0.8,w*1.5); g.addColorStop(0,'#ffe58a'); g.addColorStop(0.45,'#ff8f4a'); g.addColorStop(1,'#a52f42'); ctx.fillStyle=g; ctx.fill(); ctx.clip(); ctx.fillStyle='#ff9aa2'; ctx.beginPath(); ctx.ellipse(0,y0+h+1,w*0.55,h*0.26,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff'; for(const q of [-1,1]){ ctx.beginPath(); ctx.moveTo(q*w*0.74,y0-2); ctx.lineTo(q*w*0.3,y0-4); ctx.lineTo(q*w*0.5,y0+13); ctx.closePath(); ctx.fill(); } ctx.restore(); P(); ctx.stroke(); } }
 function drawKing(K){ const s=K.s||1, sq=K.sq||0, A=K.armor==null?2:K.armor, calm=K.mood==='sad'||K.mood==='happy'||K.mood==='sleep', br=Math.sin(T*2.2)*0.012; ctx.save(); ctx.translate(K.x,K.y); ctx.scale(s,s);
   if(K.hl) kingHand(K.hl,1,-1);
   ctx.save(); if(K.flip){ ctx.translate(0,-KH*0.5); ctx.rotate(K.flip); ctx.translate(0,KH*0.5); } ctx.rotate(K.lean||0); ctx.scale(1+sq-br,1-sq+br);
@@ -70,7 +71,7 @@ function drawKing(K){ const s=K.s||1, sq=K.sq||0, A=K.armor==null?2:K.armor, cal
   if(K.crack>0){ ctx.save(); ctx.strokeStyle='rgba(255,226,130,.95)'; ctx.lineWidth=5; ctx.shadowColor='#ff9a3a'; ctx.shadowBlur=12; const C=[[[-96,-190],[-60,-150],[-74,-116],[-34,-78]],[[98,-150],[64,-120],[76,-84],[30,-52]],[[10,-120],[-8,-90],[16,-62],[-4,-20]],[[70,-300],[82,-262],[58,-236]]]; C.slice(0,Math.ceil(K.crack*4)).forEach(l=>{ ctx.beginPath(); l.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); }); ctx.restore(); }
   kingFace(K);
   if(K.mood==='dizzy') bpStars(0,-352,86);
-  if(K.tear){ ctx.fillStyle='#fff3cf'; const u=(T*0.55)%1; for(const q of [-1,1]){ ctx.globalAlpha*=0.95; ctx.beginPath(); ctx.ellipse(q*48,-206+u*70,7,11,0,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(150,90,60,.6)'; ctx.lineWidth=2.5; ctx.stroke(); } }
+  if(K.tear){ ctx.fillStyle='#fff3cf'; const u=(T*0.55)%1; for(const q of [-1,1]){ ctx.globalAlpha*=0.95; ctx.beginPath(); ctx.ellipse(q*50,-206+u*70,7,11,0,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(150,90,60,.6)'; ctx.lineWidth=2.5; ctx.stroke(); } }
   ctx.restore();
   if(K.hr) kingHand(K.hr,1,1);
   ctx.restore(); }

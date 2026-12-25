@@ -75,7 +75,8 @@ function drawVillage(dt){ VIL.t+=dt; const t=VIL.t, n=VIL.n, u=U(); ctx.setTrans
     bkMallang(p[0]+wx,p[1]-j-tap,13*u,FRIENDC[i%7],{face:(play||(hp>=0&&hp<1))?'happy':'',sq:tap?0:(play?(1-j/(9*u))*0.08:0),blink:((t*0.3+hsh(i))%1)>0.94}); if(hp>=0&&hp<0.8) bkNote(p[0]+12*u,p[1]-30*u-hp*40*u,14*u,1-hp/0.8,FRIENDC[(i+3)%7]); }
   // 주인공: 광장 한가운데
   { const hp=VIL.hop[Math.min(60,n)]!==undefined?t-VIL.hop[Math.min(60,n)]:9, tap=hp<0.6?Math.sin(hp/0.6*Math.PI)*40*u:0, x=W/2, y=H*0.74-tap-Math.abs(Math.sin(t*2))*4*u, r=30*u;
-    bkMallang(x,y,r,'#8fdcc5',{shell:true,crack:true,glow:n>=5,face:n>0?'happy':''}); if(n>=60) drawCrown(x,y-r*0.95,r*0.5); }
+    /* 함께 여행한 친구들도 광장에 나와 있다 */ const mates=COMP_ORDER.filter(c=>c!=='wakppu'&&(PROG.comps.includes(c)||UNLOCK_ALL)); mates.forEach((c,i)=>{ const q=(i%2?1:-1)*(1+(i>>1)), px=x+q*66*u, j=Math.abs(Math.sin(t*2.6+i*1.1))*7*u; bkMallang(px,H*0.75-j,25*u,c,{shell:true,face:'happy',sq:(1-j/(7*u))*0.05}); });
+    bkMallang(x,y,r,'wakppu',{shell:true,crack:true,glow:n>=5,face:n>0?'happy':''}); if(n>=60) drawCrown(x,y-r*0.95,r*0.5); }
   if(n===0){ ctx.fillStyle='rgba(120,110,130,.18)'; ctx.fillRect(0,0,W,H); } }
 function drawCrown(x,y,s){ ctx.save(); ctx.translate(x,y); ctx.fillStyle='#ffd23f'; ctx.strokeStyle='#e0a020'; ctx.lineWidth=Math.max(1,s*0.08); ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(-s,0); ctx.lineTo(-s,-s*0.8); ctx.lineTo(-s*0.5,-s*0.35); ctx.lineTo(0,-s); ctx.lineTo(s*0.5,-s*0.35); ctx.lineTo(s,-s*0.8); ctx.lineTo(s,0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle='#ff8fb0'; ctx.beginPath(); ctx.arc(0,-s*0.3,s*0.14,0,TAU); ctx.fill(); ctx.restore(); }
 { const _r=render; render=function(dt){ if(!VIL.on) return _r(dt); drawVillage(dt); }; }

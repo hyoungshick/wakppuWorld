@@ -259,7 +259,7 @@ const TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const pick=a=>a[(Math.random()*a.length)|0];
-const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const cv=document.getElementById('c'); let ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,S=1;
 const VIEW_H=720;
 function resize(){
@@ -1721,7 +1721,6 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="chasefx.js"></script>
 <script src="texts.js"></script>
 <script src="padctl.js"></script>
-<script src="finale.js"></script>
 <script src="bounce.js"></script>
 <script src="bossui.js"></script>
 <script src="musiclayer.js"></script>
@@ -1768,6 +1767,8 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="kingart.js"></script>
 <script src="kingboss.js"></script>
 <script src="kingfilm.js"></script>
+<script src="herolook.js"></script>
+<script src="endtour.js"></script>
 <script src="core.js"></script>
 <script>
 // 스테이지의 지형, 적, 아이템과 시작 처리가 모두 등록된 뒤 바로가기 주소를 연다.
