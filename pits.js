@@ -25,6 +25,9 @@ function livesOn(){ return LV&&!LV.bonus&&(LV.id!=='play'&&LV.id!=='tut'); }
 // ───── 발판과 다리 움직이기
 function riders(k){ const out=[]; const bs=state==='shell'?[ball]:(state==='flesh'?drops:[]);
   for(const b of bs){ if(b.x<k.x-b.r*0.4||b.x>k.x+k.w+b.r*0.4) continue; const gap=k.y-(b.y+b.r); if(gap>-14&&gap<10&&b.vy>-120) out.push(b); } return out; }
+// 발판 모서리: 제법 빠르게 달려온 몸이 발판 윗면보다 조금 낮게 닿으면 튕겨 떨어지지 않고 타고 오른다. 느리면 오르지 못하고 틈으로 빠진다
+const LIP={v:380,h:40};
+function platLip(k){ for(const b of state==='shell'?[ball]:state==='flesh'?drops:[]){ const v=Math.abs(b.vx), low=b.y+b.r-k.y; if(v<LIP.v||low<=0||low>LIP.h||b.vy<-60) continue; const edge=b.vx>0?k.x-b.x:b.x-(k.x+k.w); if(edge>b.r+v/90||edge<-14) continue; b.y=k.y-b.r-1; b.vy=Math.min(b.vy,-30); if(v>LIP.v) puff(b.x,k.y,2,'rgba(255,250,235,.8)',80,0.3,4,200); } }
 function stepPlats(dt){
   for(const k of PLATS){ const rd=riders(k); let nx, ny;
     if(k.call){ // 부르면 오는 승강기: 아래에서 기다리다가 올라타면 잠깐 뒤 위로 올라가고, 내리면 잠깐 뒤 내려온다. 위쪽 땅에서 기다리면 올라와 맞이한다
@@ -39,6 +42,7 @@ function stepPlats(dt){
       else { const left=Math.abs(want-k.y), vm=Math.min(360,Math.sqrt(2*1300*left)+16); k.vv=Math.min(vm,Math.abs(k.vv||0)+1500*dt); ny=k.y+clamp(want-k.y,-k.vv*dt,k.vv*dt); } }
     else { const a=TAU*(T/k.per+k.ph); nx=k.x0+k.ax*Math.sin(a); ny=k.y0+k.ay*Math.sin(a); }
     const dx=nx-k.x, dy=ny-k.y;
+    if(!k.oneway&&!k.call) platLip(k);
     for(const b of rd){ b.x+=dx; b.y+=dy; if(dy>0) b.vy=Math.max(b.vy,0); } k.dx=dx; k.dy=dy; k.x=nx; k.y=ny; if(k.call) liftFeel(k,rd,dt); }
   for(const k of PLANKS){ if(k.gone) { if(k.y<(k.y0??0)+3000){ k.vy+=G*0.8*dt; k.y+=k.vy*dt; } continue; }
     if(k.t<0){ if(riders(k).length) { k.t=0; plankCrack(k); } continue; }

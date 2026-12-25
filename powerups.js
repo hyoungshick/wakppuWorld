@@ -55,13 +55,13 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1);
     if(ITEM.act.dash){ ctx.strokeStyle='rgba(255,190,60,.7)'; ctx.lineWidth=4; const dir=Math.sign(b.vx)||1; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(b.x-dir*(b.r+8),b.y-b.r*0.5+i*b.r*0.5); ctx.lineTo(b.x-dir*(b.r+40+i*10),b.y-b.r*0.5+i*b.r*0.5); ctx.stroke(); } }
     if(ITEM.act.hop){ ctx.strokeStyle='#7ad08a'; ctx.lineWidth=3; ctx.beginPath(); for(let i=0;i<5;i++){ const yy=b.y+b.r+2+i*3; ctx.moveTo(b.x-10,yy); ctx.lineTo(b.x+10,yy+1.5); } ctx.stroke(); } } }; })(drawMechFront);
 
-// 상자 놓기: 손으로 짠 판에는 조각 목록이 없으니, 판 길이를 따라 고르게 넷
-function placeBoxes(){ if(!LV||LV.boss||LV.bonus||(LV.id==='play'||LV.id==='tut')) return; const have=waxes.filter(o=>o.type==='ibox').length; const want=4-have; if(want<=0) return;
-  const pitAt=x=>(typeof PITS!=='undefined')&&PITS.some(P=>x>P.a-250&&x<P.b+250);
-  const x0=(LV.start||400)+2200, x1=(LV.exit||LEN)-1200; let put=0;
-  for(let i=0;i<want*4&&put<want;i++){ const x=x0+(x1-x0)*((i%want)+0.5+(i/want|0)*0.23)/want;
-    if(pitAt(x)||rockNear(x,170,240)||waxes.some(o=>o.alive&&Math.abs(o.x-x)<220)||returnSpots().some(s=>Math.abs(s.x-x)<160)) continue; itemBox(x,170); put++; } }
+// 상자 놓기: 2200쯤 달릴 때마다 하나(다섯에서 아홉). 세 번에 두 번은 달리다 스치면 열리는 낮은 상자
+function placeBoxes(){ if(!LV||LV.boss||LV.bonus||(LV.id==='play'||LV.id==='tut')) return; const x0=(LV.start||400)+1100, x1=(LV.exit||LEN)-900, all=()=>waxes.filter(o=>o.alive&&o.type==='ibox'), want=clamp(Math.round((x1-x0)/2200),5,9);
+  const pitAt=x=>(typeof PITS!=='undefined')&&PITS.some(P=>x>P.a-250&&x<P.b+250), step=(x1-x0)/want; let put=all().length;
+  for(let i=0;i<want&&put<want;i++){ const mid=x0+step*(i+0.5); if(all().some(o=>Math.abs(o.x-mid)<step*0.45)) continue;
+    for(const d of [0,0.12,-0.12,0.24,-0.24,0.36,-0.36]){ const x=mid+d*step, up=i%3===1?165:78;
+      if(pitAt(x)||rockNear(x,150,240)||waxes.some(o=>o.alive&&Math.abs(o.x-x)<(o.type==='soldier'?230:130)+(o.w||0)/2)||returnSpots().some(s=>Math.abs(s.x-x)<160)) continue; itemBox(x,up); put++; break; } } }
 startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ placeBoxes(); }catch(e){ console.log(e); } return r; }; })(startLevel);
 // 날개를 단 동안에는 공을 톡 쳐도 껍질이 터지지 않는다(날아가려고 누른 손이 공 근처일 수 있다)
 startSelfBurst=(function(_f){ return function(){ if(ITEM.act&&ITEM.act.wing) return; return _f.apply(this,arguments); }; })(startSelfBurst);
-ITEMS.push({k:'ibox',n:IL2('Honey wax drop','꿀 왁스 방울'),d:IL2('Something is sealed inside. Break it.','안에 뭔가 굳어 있어. 깨면 나와.'),f:()=>waxes.filter(o=>o.alive&&o.type==='ibox').map(o=>({x:o.x,y:o.y,r:52}))});
+ITEMS.push({k:'ibox',n:IL2('Mystery wax','물음표 상자'),d:IL2('Hit it!','부딪쳐 봐!'),f:()=>waxes.filter(o=>o.alive&&o.type==='ibox').map(o=>({x:o.x,y:o.y,r:52}))});

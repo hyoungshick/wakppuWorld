@@ -5,10 +5,10 @@ const tiers=(process.argv[2]||'skilled,casual,novice').split(','), runs=+(proces
 const TIER={perfect:{react:0,aim:0,cd:0.6,walk:900},skilled:{react:0.2,aim:0.08,cd:0.9,walk:520},casual:{react:0.3,aim:0.15,cd:1.2,walk:420},novice:{react:0.42,aim:0.25,cd:1.6,walk:320}};
 (async()=>{ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
   const pg=await b.newPage({viewport:{width:844,height:390}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
-  await pg.addInitScript(()=>{ window.__qaDirectBoss=1; }); await pg.goto(GAME); await pg.waitForTimeout(400);
+  await pg.addInitScript(()=>{ window.__qaDirectBoss=1; }); await pg.goto(GAME); if(process.env.COMP) await pg.evaluate(c=>{ window.__comp=c; },process.env.COMP);   /* COMP=torr 처럼 친구를 골라 잰다 */ await pg.waitForTimeout(400);
   const out=[];
   for(const tier of tiers) for(const id of (process.argv[4]||'b1,b2,b3,b4').split(',')) for(let r=0;r<runs;r++){
-    const res=await pg.evaluate(([id,P])=>{ const g=__g; beatNow=()=>T/BEAT; g.startLevel(id); const B=g.MECH.boss; const step=n=>{ for(let i=0;i<n;i++){ g.step(1/120); const f=g.state==='shell'?g.ball:g.drops[0]; if(f) cam.x+=(f.x-cam.x)*0.05; } };
+    const res=await pg.evaluate(([id,P])=>{ const g=__g; beatNow=()=>T/BEAT; if(window.__comp){ PROG.comps=COMP_ORDER.slice(); PROG.sel=window.__comp; } g.startLevel(id); const B=g.MECH.boss; const step=n=>{ for(let i=0;i<n;i++){ g.step(1/120); const f=g.state==='shell'?g.ball:g.drops[0]; if(f) cam.x+=(f.x-cam.x)*0.05; } };
       const jit=v=>v*(1+(Math.random()*2-1)*P.aim);
       // 공을 목표 옆에 두고 쏜다(실제로는 굴러가서 쏘는 동작). 성공 여부는 게임 판정에 맡긴다
       const shoot=(x,y,vx,vy)=>{ if(g.state!=='shell') return; g.ball.x=x; g.ball.y=y; g.ball.vx=jit(vx); g.ball.vy=jit(vy); g.ball.launchT=1; g.ball.on=false; for(let i=0;i<40;i++) g.step(1/120); };

@@ -1599,7 +1599,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       ball.x=C.a+150; ball.y=C.planks[1].y-ball.r-8; ball.vx=200; ball.vy=0; tick(24);
       if(!C.active||C.done||C.drop<=0||C.drop>=BDROP) bad.push(id+' collapse bridge cannot restart');
     }
-    for(const id of ['s12','s14','s34','s43','s44']){
+    for(const id of ['s12','s14','s34','s44']){
       startLevel(id);
       const k=PLANKS.find(k=>!k.coll), sp=before(k.x);
       shellAt(sp); ball.x=k.x+k.w/2; ball.y=k.y-ball.r; ball.vx=ball.vy=0;

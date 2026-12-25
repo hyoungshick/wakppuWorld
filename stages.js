@@ -72,7 +72,11 @@ const SCENES={
     for(let i=0;i<4;i++) plat(a+4+i*256,ey-40,170,{ay:44,per:2.4,ph:i*0.18}); GA(a+60,a+1000,8,130,60,ey); orb(a+520,260,28,{float:true,y:ey-260,loot:1}); }},
   // 긴 출렁 발판: 가운데 하트 왁스
   ferry2:{tb:t=>{ t.flat(320); t.pit(1740); t.flat(420); }, fill:(x,w)=>{ spring(x+130); const a=x+320, ey=gY(a-12);
-    for(let i=0;i<7;i++) plat(a+4+i*250,ey-40,160,{ay:50,per:2.2,ph:i*0.16}); heart(a+870,0,{y:ey-300}); GA(a+60,a+1700,13,130,60,ey); }},
+    // 틈이 넓어 느리게 구르면 빠진다. 속도를 살리거나 뛰어서 건넌다
+    for(let i=0;i<6;i++) plat(a+16+i*294,ey-2,222,{ay:20,per:2.4,ph:i*0.16}); heart(a+870,0,{y:ey-300}); GA(a+60,a+1700,13,130,60,ey); }},
+  // 흔들 나룻배: 옆으로 오가는 발판 넷. 틈이 벌어졌다 좁아졌다 한다. 서두르면 빠지고, 때를 보거나 힘차게 뛰면 건넌다
+  skiffs:{tb:t=>{ t.flat(340); t.pit(1240); t.flat(520); }, fill:(x,w)=>{ spring(x+130); const a=x+340, ey=gY(a-12);
+    for(let i=0;i<4;i++) plat(a+40+i*300,ey,240,{ax:22,per:3.2,ph:i%2?0.5:0,col:i%2?'#ffd0dc':'#d9e6ff'}); GA(a+60,a+1200,10,110,70,ey); orb(a+620,240,28,{float:true,y:ey-240,loot:1}); }},
   // 오르는 발판: 좁은 구멍 속 승강기를 타고 높은 땅으로
   lift:{tb:t=>{ t.flat(320); t.to(26,1500).flat(280); t.to(26,-1500-280); t.flat(520); }, fill:(x,w)=>{ spring(x+130); const a=x+320, ey=gY(a-12);
     plat(a+12,ey-140,304,{ay:140,call:true}); GA(a+40,a+280,3,120,30,ey-280); orb(x+700,90,30,{friend:1}); spring(x+900); }},
@@ -397,7 +401,7 @@ defStage('s42',{en:'Squishy Launchers',ko:'스퀴시 발사대'},{
 });
 
 defStage('s43',{en:'Cold Ground',ko:'식은 땅'},{
-  terrain(){ const t=TB(600); t.flat(900).mark('sp0').flat(200).mark('c1').flat(1400).mark('sp1').flat(300).mark('c2').flat(400).down(600,90).flat(700).mark('sp2').flat(300).mark('c3').flat(300).waves(2,1000,80).flat(400).mark('sp3').flat(300).mark('c4').flat(1700).mark('sp4').flat(1400).sc(['frostline','lanterns','crumble2'])
+  terrain(){ const t=TB(600); t.flat(900).mark('sp0').flat(200).mark('c1').flat(1400).mark('sp1').flat(300).mark('c2').flat(400).down(600,90).flat(700).mark('sp2').flat(300).mark('c3').flat(300).waves(2,1000,80).flat(400).mark('sp3').flat(300).mark('c4').flat(1700).mark('sp4').flat(1400).sc(['frostline','lanterns','skiffs'])
     // 촛불 내리막: 식은 비탈 세 칸. 칸마다 촛불을 켜야 땅이 말랑해진다
     .mark('k1').down(900,110).mark('k2').down(900,110).mark('k3').down(900,110).mark('sp5').flat(300)
     // 불 켜진 마을 길
@@ -482,7 +486,7 @@ defStage('s54',{en:'Wax Falls',ko:'촛농 폭포'},{
     .step(120).flat(300).mark('z3').flat(500).step(130).flat(200).mark('sp3').flat(350).step(120).flat(300).mark('z4').flat(600).step(130).flat(200).mark('sp4b').flat(350)
     // 더 높이: 동료 넷의 힘을 한 번씩 더, 이번에는 섞어서
     .step(120).flat(300).mark('z5').flat(600).step(130).flat(200).mark('sp5b').flat(350).step(120).flat(300).mark('z6').flat(700).step(130).flat(200).mark('sp6b').flat(350)
-    .step(130).flat(300).mark('z7').flat(600).step(140).flat(200).mark('sp7b').flat(350).step(130).flat(300).mark('z8').flat(700).step(140).flat(200).mark('end').flat(500).mark('sp4').flat(1000).sc(['waxlifts']).flat(700); return t; },
+    .step(130).flat(300).mark('z7').flat(600).step(140).flat(200).mark('sp7b').flat(350).step(130).flat(300).mark('z8').flat(700).step(140).flat(200).mark('end').flat(500).mark('sp4').flat(1000).sc(['waxlifts','skiffs']).flat(700); return t; },
   pitY:3800,
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,5);
     chase('rise',M.ch,M.end,{v:55,acc:1,vmax:105,lag:700});

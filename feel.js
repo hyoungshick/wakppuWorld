@@ -65,8 +65,10 @@ const ITEMDEF={
   shield:{w:3,col:'#8fc6ff',t:0,name:{en:'Bubble Coat',ko:'비눗방울 코팅'},desc:{en:'Blocks one hit',ko:'한 번 막아 줘'}},
   boom:{w:2,col:'#ff9a5a',t:0,name:{en:'Pop Firework',ko:'팡 폭죽'},desc:{en:'Cracks all wax around you',ko:'둘레 왁스를 한꺼번에 깨'}} };
 const ITEM={act:{},fx:[]};
-// 꿀 왁스 방울: 아이템이 투명한 왁스 속에 굳어 있다. 무엇이 들었는지 보이고, 깨면 풀려난다
-function itemBox(x,up){ const o=addWax({type:'ibox',float:true,x,y:gY(x)-up,w:58,h:58,thr:160,nodraw:true,col:'#ffd98a'}); o.ik=pickItem(); o.onHit=(b,h,pw)=>{ if(pw<160) return 'default'; solid(b,h,0.4); b.vy=Math.min(b.vy,-420); openItemBox(o,b.vx); return 'done'; }; return o; }
+// 물음표 상자: 벌집 모양 꿀 왁스에 커다란 물음표. 무엇이 나올지는 깨 봐야 안다
+// 낮게 뜬 상자(up이 110 아래)는 구르며 스치기만 해도 열리고, 높은 상자는 뛰어올라 친다. 어느 쪽이든 달리던 빠르기를 잃지 않는다
+function itemBox(x,up){ const low=up<110, o=addWax({type:'ibox',float:true,x,y:gY(x)-up,w:58,h:58,thr:160,nodraw:true,col:'#ffd98a'}); o.ik=pickItem(); o.low=low;
+  o.onHit=(b,h,pw)=>{ if(!low&&pw<160) return 'default'; if(!low){ const vx=b.vx; solid(b,h,0.4); if(Math.sign(b.vx)!==Math.sign(vx)||Math.abs(b.vx)<Math.abs(vx)*0.8) b.vx=vx*0.9; b.vy=Math.min(b.vy,-420); } openItemBox(o,b.vx); return 'done'; }; return o; }
 // 꿀 왁스 방울을 연다. 껍질로 세게 치거나, 껍질이 없는 속살로 닿기만 해도 열린다(속살은 왁스를 못 깨므로 길을 막지 않게)
 function openItemBox(o,vx){ if(!o.alive) return; o.alive=false; shardsRect(o,o.x,o.y,(vx||0)*0.2,-300); if(AC){ const t=AC.currentTime; noise(t,0.05,'bandpass',2200,1,0.16); bell(9,t,0.1); } puff(o.x,o.y,10,'rgba(255,214,120,.9)',260,0.5,7,300); giveItem(o.x,o.y,o.ik); }
 function pickItem(){ const ks=Object.keys(ITEMDEF), tot=ks.reduce((a,k)=>a+ITEMDEF[k].w,0); let r=Math.random()*tot, k=ks[0]; for(const q of ks){ r-=ITEMDEF[q].w; if(r<=0){ k=q; break; } } return k; }
@@ -129,20 +131,19 @@ function stepWind(){ if(!AC||!noiseBuf) return; if(!WIND.src){ const s=AC.create
 step=(function(_s){ return function(dt){ _s(dt); if(titleOn||!LV) return; stepItems(dt); stepRings(dt); stepNear(dt); stepDanger(dt);
   for(let i=NEAR.length-1;i>=0;i--){ NEAR[i].t+=dt; if(NEAR[i].t>0.8) NEAR.splice(i,1); } }; })(step);
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); ctx.save();
-    // ? 상자
-    for(const o of waxes){ if(!o.alive||o.type!=='ibox'||o.x<x0-80||o.x>x1+80) continue; const bob=Math.sin(T*2.2+o.x)*5, D=ITEMDEF[o.ik]||ITEMDEF.star, sq=1+Math.sin(T*3+o.x)*0.04; ctx.save(); ctx.translate(o.x,o.y+bob); ctx.scale(sq*1.3,(2-sq)*1.3);
-      // 꿀 왁스 방울(아래가 둥근 물방울 모양)과 그 속에 굳은 아이템
-      ctx.beginPath(); ctx.moveTo(0,-40); ctx.bezierCurveTo(22,-22,36,-2,34,12); ctx.bezierCurveTo(32,34,-32,34,-34,12); ctx.bezierCurveTo(-36,-2,-22,-22,0,-40); ctx.closePath();
-      const g=ctx.createRadialGradient(-8,-6,4,0,6,40); g.addColorStop(0,'rgba(255,248,215,.75)'); g.addColorStop(0.6,'rgba(255,214,120,.55)'); g.addColorStop(1,'rgba(232,160,60,.75)'); ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle='rgba(200,130,50,.8)'; ctx.lineWidth=3; ctx.stroke();
-      ctx.save(); ctx.rotate(Math.sin(T*1.5+o.x)*0.25); ctx.fillStyle=D.col; ctx.globalAlpha=0.9; ctx.beginPath(); ctx.arc(0,8,15,0,TAU); ctx.fill(); ctx.globalAlpha=1; ctx.fillStyle='#fff'; ctx.font='900 18px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(D.glyph||{magnet:'U',star:'★',shield:'◯',boom:'✸'}[o.ik]||'★',0,9); ctx.restore();
-      ctx.fillStyle='rgba(255,255,255,.75)'; ctx.beginPath(); ctx.ellipse(-12,-14,6,10,-0.5,0,TAU); ctx.fill(); for(let i=0;i<3;i++){ const ph=(T*0.6+i/3)%1; ctx.fillStyle='rgba(255,255,255,'+(0.6*(1-ph))+')'; ctx.beginPath(); ctx.arc(-14+i*14,24-ph*44,2.5,0,TAU); ctx.fill(); }
-      ctx.restore(); }
+    // 물음표 상자: 뒤에서 도는 햇살, 통통 튀는 벌집 왁스, 커다란 물음표, 스치는 광택
+    for(const o of waxes){ if(!o.alive||o.type!=='ibox'||o.x<x0-120||o.x>x1+120) continue; const near=clamp(1-Math.hypot(focus().x-o.x,focus().y-o.y)/420,0,1), ph=(T*(1.1+near)+o.x*0.01)%1, hop=ph<0.5?Math.sin(ph*2*Math.PI):0, sq=ph>0.5&&ph<0.62?0.1:0; ctx.save(); ctx.translate(o.x,o.y-hop*(8+8*near));
+      ctx.save(); ctx.rotate(T*0.7); ctx.fillStyle='rgba(255,236,150,'+(0.3+0.2*Math.sin(T*4))+')'; for(let i=0;i<8;i++){ ctx.rotate(TAU/8); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-12,-76-near*14); ctx.lineTo(12,-76-near*14); ctx.fill(); } ctx.restore();
+      ctx.scale(1.22*(1+sq),1.22*(1-sq)); ctx.rotate(Math.sin(T*2+o.x)*0.07); const hex=r=>{ ctx.beginPath(); for(let i=0;i<6;i++){ const a=-Math.PI/2+i*TAU/6, b=a+TAU/6, x=Math.cos(a)*r, y=Math.sin(a)*r, X=Math.cos(b)*r, Y=Math.sin(b)*r; if(!i) ctx.moveTo(lerp(x,X,0.18),lerp(y,Y,0.18)); ctx.lineTo(lerp(x,X,0.82),lerp(y,Y,0.82)); const c=b+TAU/6; ctx.quadraticCurveTo(X,Y,lerp(X,Math.cos(c)*r,0.18),lerp(Y,Math.sin(c)*r,0.18)); } ctx.closePath(); };
+      hex(37); ctx.fillStyle='#b9641f'; ctx.fill(); hex(33); const g=ctx.createLinearGradient(0,-32,0,32); g.addColorStop(0,'#ffe98a'); g.addColorStop(0.55,'#ffbe3d'); g.addColorStop(1,'#f0912a'); ctx.fillStyle=g; ctx.fill();
+      ctx.save(); hex(33); ctx.clip(); const sh=((T*0.55+o.x*0.003)%1.6)*110-60; ctx.fillStyle='rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(sh,-40); ctx.lineTo(sh+16,-40); ctx.lineTo(sh-8,40); ctx.lineTo(sh-24,40); ctx.fill(); ctx.restore();
+      hex(27); ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=2.5; ctx.stroke(); ctx.font='900 44px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round'; ctx.strokeStyle='#8a4312'; ctx.lineWidth=9; ctx.strokeText('?',0,3); ctx.fillStyle='#fffdf2'; ctx.fillText('?',0,3); ctx.restore(); }
     // 부스트 고리
     for(const g of RINGS){ if(g.x<x0-80||g.x>x1+80) continue; const a=g.hit?Math.max(0,1-g.t*3):1; if(a<=0) continue; const s=g.hit?1+g.t*2:1; ctx.save(); ctx.globalAlpha=a; ctx.translate(g.x,g.y); ctx.scale(s*0.55,s);
       ctx.strokeStyle='#ffd23f'; ctx.lineWidth=12; ctx.beginPath(); ctx.arc(0,0,46,0,TAU); ctx.stroke(); ctx.strokeStyle='#fff6c8'; ctx.lineWidth=4; ctx.stroke(); ctx.restore();
       if(!g.hit){ ctx.fillStyle='rgba(255,210,63,.8)'; ctx.font='900 16px system-ui'; ctx.textAlign='center'; ctx.fillText('»',g.x,g.y+6); } }
     // 아이템 이름이 떠오르는 효과
-    for(const e of ITEM.fx){ const D=ITEMDEF[e.k], a=Math.min(1,(1.1-e.t)*3); ctx.globalAlpha=a; ctx.fillStyle=D.col; ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.font='900 32px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeText(nm(D.name),e.x,e.y-40); ctx.fillText(nm(D.name),e.x,e.y-40); }
+    for(const e of ITEM.fx){ const D=ITEMDEF[e.k], a=Math.min(1,(1.1-e.t)*3); ctx.globalAlpha=a; { const u=Math.min(1,e.t/0.22), r=36*(u<1?u*1.2:1+0.05*Math.sin(T*12)), y=e.y-96; ctx.fillStyle='rgba(255,246,200,.6)'; ctx.beginPath(); ctx.arc(e.x,y,r*1.5,0,TAU); ctx.fill(); ctx.fillStyle=D.col; ctx.strokeStyle='#fff'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(e.x,y,r,0,TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle='#fff'; ctx.font='900 '+(38*u|0)+'px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(D.glyph||{magnet:'U',star:'★',shield:'◯',boom:'✸'}[e.k]||'★',e.x,y+2); ctx.textBaseline='alphabetic'; } ctx.fillStyle=D.col; ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.font='900 32px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeText(nm(D.name),e.x,e.y-40); ctx.fillText(nm(D.name),e.x,e.y-40); }
     for(const n of NEAR){ ctx.globalAlpha=Math.min(1,(0.8-n.t)*4); ctx.fillStyle='#ff7a5a'; ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.font='900 26px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeText(tr('nearMiss'),n.x,n.y-n.t*40); ctx.fillText(tr('nearMiss'),n.x,n.y-n.t*40); }
     ctx.globalAlpha=1;
     // 비눗방울 코팅과 별 껍질의 모습
