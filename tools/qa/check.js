@@ -1191,6 +1191,8 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     startLevel('s12'); return bad;
   });
   R.fail.push(...dripDamage);
+  // 별 껍질로 세진 채 친구 샘에서 교대해도 어느 친구의 힘도 바뀐 채 남지 않는다
+  R.fail.push(...await pg.evaluate(()=>{ const bad=[], pw0={}; for(const id in COMPS) pw0[id]=COMPS[id].pw; startLevel('s54'); const s=springs.find(s=>s.comp&&s.comp!==COMPID); ITEM.act.star=5; toShell(s.x-60,2); ball.vx=500; for(let i=0;i<90;i++){ step(STEP); ball.inv=1; } if(COMPID!==s.comp) bad.push('friend spring did not swap'); for(const id in COMPS) if(COMPS[id].pw!==pw0[id]) bad.push('star power stuck on '+id); return bad; }));
   // Boss aim previews must agree with the actual hit at the same point and speed.
   const bossContacts=await pg.evaluate(()=>{
     const bad=[];

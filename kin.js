@@ -17,12 +17,12 @@ startLevel=(function(_s){ return function(){ KS.dash=0; KS.chain=0; KS.mote=0; K
 
 // 월드 1: 옆으로 번지는 금. 한 번에 두 다리까지만
 shatter=(function(_s){ return function(o,x,y){ const was=o&&o.alive, r=_s.apply(this,arguments);
-  if(!was||!o||o.alive) return r; if(KS.chain<2&&kinWorld(1)&&(o.type==='block'||o.type==='orb'||o.type==='thick')){ const d=KS.chain, ox=o.x, oy=o.y; runLater(0.09,()=>{ KS.chain=d+1; try{ let n=0; for(const q of waxes.slice()){ if(!q.alive||q.boss||q.vault||(q.type!=='block'&&q.type!=='orb'&&q.type!=='thick')||Math.hypot(q.x-ox,q.y-oy)>165||n>=2) continue; n++; q.hp--; if(q.hp<=0) shatter(q,q.x,q.y,(q.x-ox)*2,-200,{quiet:true}); else crackStage(q,q.x,q.y); } } finally{ KS.chain=0; } }); }
+  if(!was||!o||o.alive) return r; if(KS.chain<2&&kinWorld(1)&&(o.type==='block'||o.type==='orb'||o.type==='thick')){ const d=KS.chain, ox=o.x, oy=o.y; runLater(0.09,()=>{ KS.chain=d+1; try{ let n=0; for(const q of waxes.slice()){ if(!q.alive||q.boss||q.vault||(q.type!=='block'&&q.type!=='orb'&&q.type!=='thick')||Math.hypot(q.x-ox,q.y-oy)>165||n>=2) continue; n++; kinSay(); q.hp--; if(q.hp<=0) shatter(q,q.x,q.y,(q.x-ox)*2,-200,{quiet:true}); else crackStage(q,q.x,q.y); } } finally{ KS.chain=0; } }); }
   if(kinWorld(2)) ball.dashed=false;
   if(kinWorld(4)&&!ball.on) ball.vy=Math.min(ball.vy,-640);
   return r; }; })(shatter);
 // 월드 2
-zoneType=(function(_z){ return function(x){ const z=_z(x); return z==='slow'&&x===ball.x&&kinWorld(2)?'':z; }; })(zoneType);
+zoneType=(function(_z){ return function(x){ const z=_z(x); return z==='slow'&&x===ball.x&&kinWorld(2)?(kinSay(),''):z; }; })(zoneType);
 sparkleDash=(function(_d){ return function(){ const r=_d.apply(this,arguments); if(r) KS.dash=0.75; return r; }; })(sparkleDash);
 // 월드 3
 marbleMeet=(function(_m){ return function(m,q){ if(q!==ball||!(kinWorld(3)||kinBoss('b3'))) return _m(m,q); const dx=m.x-q.x, dy=m.y-q.y, rr=m.r+q.r; if(dx*dx+dy*dy>=rr*rr) return; const s=Math.sign(q.vx)||1; m.x=q.x+s*(rr+4); m.y=Math.min(m.y,q.y); m.vx=s*Math.max(760,Math.abs(q.vx)*1.35); m.vy=-180; if(AC&&Math.random()<0.6) tone(AC.currentTime,0.05,'sine',rnd(1800,3200),0,0.05); }; })(marbleMeet);
@@ -30,9 +30,9 @@ marbleMeet=(function(_m){ return function(m,q){ if(q!==ball||!(kinWorld(3)||kinB
 function kinCrush(o,b){ const w=LV.world||1, v=Math.hypot(b.vx,b.vy); return w===2?KS.dash>0:w===3?v>150:w===4?!b.on:w===5?!!o.zz:false; }
 step=(function(_s){ return function(dt){ if(!titleOn&&LV&&state==='shell'&&!LV.boss&&kinWorld(LV.world||1)){ const b=ball; KS.dash=Math.max(0,KS.dash-dt);
     if((LV.world||1)>1) for(const o of waxes.slice()){ if(!o.alive||o.type!=='soldier'||o.boss||o.hero||o.capture||Math.abs(o.x-b.x)>420) continue;
-      if(LV.world===5){ if(!o.zz&&Math.hypot(o.x-b.x,o.y-b.y)<340){ o.zz=T||0.01; if(o.kind==='bomber') bombCalm(o); sndAt(o.x,()=>{ if(AC) tone(AC.currentTime,0.3,'sine',420,240,0.07); }); } if(o.zz){ if(o.cd!=null) o.cd=Math.max(o.cd,1.4); if(o.kind==='bomber'&&o.phs!=='fly') bombCalm(o); } }
-      if(Math.hypot(o.x-b.x,o.y-b.y)<b.r+(o.r||30)+6&&kinCrush(o,b)&&!(o.kind==='bomber'&&o.phs==='fly')){ o.hp=0; shatter(o,o.x,o.y,b.vx*0.6+(o.x-b.x)*2,-320); b.inv=Math.max(b.inv,0.12); shake=Math.max(shake,4); } }
-    if(LV.world===2) for(let i=MECH.hot.length-1;i>=0;i--){ const h=MECH.hot[i]; if(Math.hypot(h.x-b.x,h.y-b.y)<b.r+h.r+34){ sparkle(h.x,h.y,5); if(AC) bell(9,AC.currentTime,0.05); MECH.hot.splice(i,1); } } }
+      if(LV.world===5){ if(!o.zz&&Math.hypot(o.x-b.x,o.y-b.y)<340){ o.zz=T||0.01; kinSay(); if(o.kind==='bomber') bombCalm(o); sndAt(o.x,()=>{ if(AC) tone(AC.currentTime,0.3,'sine',420,240,0.07); }); } if(o.zz){ if(o.cd!=null) o.cd=Math.max(o.cd,1.4); if(o.kind==='bomber'&&o.phs!=='fly') bombCalm(o); } }
+      if(Math.hypot(o.x-b.x,o.y-b.y)<b.r+(o.r||30)+6&&kinCrush(o,b)&&!(o.kind==='bomber'&&o.phs==='fly')){ kinSay(); o.hp=0; shatter(o,o.x,o.y,b.vx*0.6+(o.x-b.x)*2,-320); b.inv=Math.max(b.inv,0.12); shake=Math.max(shake,4); } }
+    if(LV.world===2) for(let i=MECH.hot.length-1;i>=0;i--){ const h=MECH.hot[i]; if(Math.hypot(h.x-b.x,h.y-b.y)<b.r+h.r+34){ kinSay(); sparkle(h.x,h.y,5); if(AC) bell(9,AC.currentTime,0.05); MECH.hot.splice(i,1); } } }
   _s(dt);
   // 고향의 빛: 몸 둘레에 친구 빛깔의 작은 빛이 오른다
   if(state==='shell'&&!titleOn&&LV&&!stage.cleared&&kinFor(LV)===COMPID&&(KS.mote-=dt)<=0){ KS.mote=0.16; const b=ball, a=rnd(TAU); parts.push({x:b.x+Math.cos(a)*b.r*1.25,y:b.y+Math.sin(a)*b.r*0.9,vx:b.vx*0.5,vy:-rnd(50,120),life:0.7,max:0.7,col:Math.random()<0.5?COMPS[COMPID].ring:'#fffbe6',size:rnd(4,7),g:-60,star:true}); }

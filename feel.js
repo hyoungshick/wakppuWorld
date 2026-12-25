@@ -103,7 +103,7 @@ function stepItems(dt){
   if(ITEM.act.star&&state==='shell'){ const b=ball; b.inv=Math.max(b.inv,0.15); if(b.on){ const dir=Math.sign(b.vx)||1; if(Math.abs(b.vx)<1250) b.vx+=dir*700*dt; }
     if(Math.random()<dt*40){ const c=['#ff9fb8','#ffd27a','#9fe0b5','#8fc6ff','#c7a2ff'][(Math.random()*5)|0]; parts.push({x:b.x+rnd(-b.r,b.r),y:b.y+rnd(-b.r,b.r),vx:-b.vx*0.2,vy:rnd(-40,40),life:0.5,max:0.5,col:c,size:rnd(5,9),star:true}); } } }
 // 별 껍질: 부딪는 힘을 세 배로
-stepBall=(function(_sb){ return function(dt){ if(!ITEM.act.star) return _sb(dt); const pw=SKIN.pw; SKIN.pw=pw*3; try{ return _sb(dt); } finally{ SKIN.pw=pw; } }; })(stepBall);
+stepBall=(function(_sb){ return function(dt){ if(!ITEM.act.star) return _sb(dt); const K=SKIN, pw=K.pw; K.pw=pw*3; try{ return _sb(dt); } finally{ K.pw=pw; } /* 도중에 친구가 바뀌어도 힘을 올린 바로 그 친구를 되돌린다 */ }; })(stepBall);
 // 비눗방울 코팅: 한 번 막는다
 hurtShell=(function(_h){ return function(nx,ix,iy){ const b=ball; if(b.shield&&b.inv<=0){ b.shield=false; b.inv=1; b.vx=nx*300; b.vy=-380; for(let i=0;i<16;i++){ const a=i/16*TAU; parts.push({x:b.x+Math.cos(a)*b.r,y:b.y+Math.sin(a)*b.r,vx:Math.cos(a)*240,vy:Math.sin(a)*240,life:0.5,max:0.5,col:'rgba(180,220,255,.9)',size:rnd(5,9)}); } sndPop(6); vib(20); return; } return _h.apply(this,arguments); }; })(hurtShell);
 { const _ll=loadLevel; loadLevel=function(id){ ITEM.act={}; ITEM.fx=[]; ball.shield=false; RINGS.length=0; _ll(id); if(LV&&/^s\d\d$/.test(id)&&id!=='s11') placeExtras(); }; }
