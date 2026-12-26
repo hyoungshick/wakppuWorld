@@ -4,7 +4,7 @@
 //  반짝이 이중 점프, 또르 내려찍기와 같은 길(friends.js AIRMOVE)로 들어오므로 땅에서 구르고 뛰는 조작과 섞이지 않는다
 //  날 때는 느려서 금빛이 되지 않는다. 그대로 부딪히면 다친다
 'use strict';
-const HOP={max:1.2,up:-410,gap:0.09,vx:430,ceil:440,rib:[]};
+const HOP={max:1.2,up:-410,gap:0.09,vx:470,ceil:440,rib:[]};
 Object.assign(I18N.ko,{glideHint:'공중에서 톡톡톡! 빠르게 누르면 날아'}); Object.assign(I18N.en,{glideHint:'Tap tap tap in the air to fly!'});
 { const D={en:'Tap quickly in the air to flap and fly for a moment. Land to fly again.',ko:'공중에서 톡톡 빠르게 누르면 잠깐 날아오른다. 땅에 닿으면 다시 날 수 있다.'}; Object.assign(TRAIT.rainbow,{name:{en:'Tap to fly',ko:'톡톡 날기'},desc:D}); COMPS.rainbow.desc=D; SHOWTXT.rainbow=[L2('Tap tap in the air to fly','공중에서 톡톡 누르면 잠깐 날아')]; }
 const hopLeft=b=>b.hopT==null?HOP.max:Math.max(0,b.hopT);

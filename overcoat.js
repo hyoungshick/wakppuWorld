@@ -2,7 +2,7 @@
 // over  겉왁스 겹 수. 맞으면 한 겹이 대신 떨어져 나가고 금이 가지 않는다. 월드 2부터 보스의 공격(두 칸)은 한 겹이 한 칸만 막고 나머지는 껍질에 금을 낸다
 // hp    금이 몇 칸 가면 껍질이 깨지는가(약한 공격 한 칸, 센 공격 두 칸)
 // heal  이만큼(초) 안 맞으면 금이 한 칸 아문다     regrow 이만큼 안 맞으면 겉왁스가 다시 돋는다
-// pit   구덩이마다 한 번 튀어나온다               dodge  이중 점프 순간 다치지 않는 시간
+// pit   구덩이에서 튀어나온다. 다시 쓰려면 그만큼(초) 쉬어야 한다               dodge  이중 점프 순간 다치지 않는 시간
 // spd   구르는 빠르기                              pull   반짝이를 끌어당기는 거리
 // 보스와 싸울 때는 heal과 regrow가 BOSS_SLOW배로 더디다(버티기만 해서는 이기지 못한다)
 // stat  고르는 화면의 막대: 튼튼함, 빠르기, 힘, 점프(1~5)
@@ -12,8 +12,8 @@ const GUARD={
   wakppu: {over:1,hp:2,heal:10,  spd:1,   stat:[3,3,2,3]},
   sparkle:{over:0,hp:2,dodge:0.55,spd:1.3,pull:240,stat:[1,5,2,4]},
   torr:   {over:2,hp:3,          spd:1,   stat:[5,2,5,1]},
-  chewy:  {over:1,hp:3,pit:true, spd:1,   stat:[4,3,2,5]},
-  rainbow:{over:1,hp:2,regrow:14,spd:1,   stat:[3,3,2,4]} };
+  chewy:  {over:1,hp:3,pit:30,   spd:1,   stat:[4,3,2,5]},
+  rainbow:{over:1,hp:2,regrow:10,spd:1.12,stat:[3,4,2,4]} };
 function guardOf(id){ return GUARD[id||COMPID]||GUARD.wakppu; }
 function shellMax(){ return LV&&LV.id==='tut'?3:guardOf().hp; }   // 연습길은 '금이 세 번 가면 깨진다'고 가르친다
 Object.assign(I18N.ko,{overHit:'겉왁스가 막아 줬어!',stTough:'튼튼',stFast:'빠르기',stPow:'힘',stJump:'점프',pitPop:'쫀득! 다시 튀어 올라!',healed:'금이 아물었어!',comboMend:'신난다! 껍질이 단단해졌어!'});
@@ -53,10 +53,12 @@ setComp=(function(_s){ return function(){ const r=_s.apply(this,arguments), b=ba
 shatter=(function(_s){ return function(){ const c0=combo, r=_s.apply(this,arguments); if(combo>c0&&!arguments[0].mini&&combo>=COMBO_MEND&&combo%COMBO_MEND===0&&mendStep()) hintOnce('comboMend',tr('comboMend')); return r; }; })(shatter);
 // 반짝이: 이중 점프 순간에는 다치지 않는다
 sparkleDash=(function(_d){ return function(){ const r=_d.apply(this,arguments); if(r) ball.inv=Math.max(ball.inv,guardOf().dodge||0); return r; }; })(sparkleDash);
-// 쫀득이: 구덩이에 빠져도 구덩이마다 한 번은 바닥을 차고 튀어나온다
+// 쫀득이: 구덩이에 빠져도 바닥을 차고 튀어나온다. 한 번 쓰면 GUARD.chewy.pit초 동안 쉰다(구덩이마다 한 번씩이던 때는 거의 떨어지지 않아 혼자 너무 셌다. tools/qa/sim/balance.sh)
+step=(function(_s){ return function(dt){ if(ball.popCd>0) ball.popCd-=dt; return _s.apply(this,arguments); }; })(step);
+loadLevel=(function(_l){ return function(){ ball.popCd=0; return _l.apply(this,arguments); }; })(loadLevel);
 fallPit=(function(_f){ return function(){ const b=ball;
-  if(guardOf().pit&&state==='shell'&&!['time','breath'].includes(window.DEATH_NEXT)){ const i=PITS.findIndex(p=>b.x>p.a-80&&b.x<p.b+80), used=b.pitUsed||(b.pitUsed=[]);
-    if(i>=0&&!used.includes(i)){ used.push(i); const p=PITS[i], fwd=b.x<p.b+60?p.b+110-b.x:200;
+  if(guardOf().pit&&state==='shell'&&!['time','breath'].includes(window.DEATH_NEXT)){ const i=PITS.findIndex(p=>b.x>p.a-80&&b.x<p.b+80);
+    if(i>=0&&!(b.popCd>0)){ b.popCd=guardOf().pit; const p=PITS[i], fwd=b.x<p.b+60?p.b+110-b.x:200;
       b.y=p.top+90; b.vy=-1150; b.vx=clamp(fwd/0.8,-900,900); b.on=false; b.gT=0.2; b.launchT=0.6; b.inv=1; b.sq=-0.7; b.cling=b.wk=b.wj=null; b.kicks=0;
       sndBoing(1); puff(b.x,b.y+b.r,16,'rgba(255,200,225,.95)',300,0.6,9,200); bursts.push({x:b.x,y:b.y,t:0,r:120,ring:true}); vib([14,20,14]); say('wow',true); setFace('happy',1); bubble(tr('pitPop'),1.4); return; } }
   return _f.apply(this,arguments); }; })(fallPit);

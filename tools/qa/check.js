@@ -45,6 +45,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     set('rainbow'); ball.over=0; ball.cracks=1; hud.hurtT=T; ball.x=1500; tick(120*(GUARD.rainbow.regrow+1)); if(!ball.over) out.push('Rainbow outer wax did not grow back');
     set('sparkle'); ball.y-=300; ball.on=false; ball.gT=0.4; ball.inv=0; sparkleDash(ball.x+100); if(!(ball.inv>0.4)) out.push('Sparkle not safe while jumping');
     g.startLevel('s33'); setComp('chewy'); const p=PITS[1]; toShell(p.a-200,3); ball.x=(p.a+p.b)/2; ball.y=p.top+500; ball.on=false; fallPit(); if(state!=='shell') out.push('Chewy did not bounce out'); let ok=false; for(let i=0;i<200;i++){ g.step(STEP); if(ball.on&&ball.x>p.b-20&&ball.y<p.top+60) { ok=true; break; } } if(!ok) out.push('Chewy bounce did not reach the far side '+Math.round(ball.x-p.b)+' '+state);
+    ball.x=(p.a+p.b)/2; ball.y=p.top+500; ball.on=false; fallPit(); if(state!=='respawn') out.push('Chewy bounces out again without a rest');
     return out; });
   R.fail.push(...guard);
   // 5. boss: a clear timer from an earlier run must not clear a restarted fight
