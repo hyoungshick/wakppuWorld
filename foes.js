@@ -48,8 +48,9 @@ function stepFoes(dt){ const f=focus(), fx=f.x;
       o.y=gY(o.x)-o.r; }
     else if(o.kind==='flyer'){ const base=gY(o.fx)-o.up;
       if(o.phs==='idle'){ o.x=o.fx+Math.sin(o.t*1.1+o.ph)*70; o.y=base+Math.sin(o.t*2.3)*14; if(Math.abs(fx+(f.vx||0)*0.4-o.x)<(gY(fx)-f.y>150?300:190)&&(f.y>o.y+60||gY(fx)-f.y>150&&f.y>o.y-260)&&o.t>(o.sky?0.4:1.2)){ o.phs='dive'; o.t=0; o.tx=fx+(f.vx||0)*0.45; const hi=gY(fx)-f.y>150; o.ty=hi?clamp(f.y+(f.vy||0)*0.25+300*0.25*0.25,base-240,gY(fx)-o.r):null; } }
-      else if(o.phs==='dive'){ const k=Math.min(1,o.t/0.5); o.x+=(o.tx-o.x)*Math.min(1,dt*4); o.y=base+((o.ty??gY(o.x)-o.r)-base)*Math.sin(k*Math.PI*0.5);   /* 공중에 떠 있는 상대는 그 높이로 덮친다 */ if(o.t>0.55){ o.phs='rise'; o.t=0; } }
-      else if(o.phs==='rise'){ o.y+=(base-o.y)*Math.min(1,dt*2.5); o.x+=(o.fx-o.x)*Math.min(1,dt*1.5); if(o.t>1.2){ o.phs='idle'; o.t=0; } } }
+      else if(o.phs==='dive'){ const k=Math.min(1,o.t/0.5); o.x+=(o.tx-o.x)*Math.min(1,dt*4); o.y=base+((o.ty??gY(o.x)-o.r)-base)*Math.sin(k*Math.PI*0.5);   /* 공중에 떠 있는 상대는 그 높이로 덮친다 */ if(o.t>0.55){ o.phs='rise'; o.t=0; o.rx=o.x; o.ry=o.y; } }
+      // 되오르기: 떠난 자리(rx, ry)에서 맴도는 자리까지 시간으로 정한다. 지금 y에 조금씩 더하면, 병사를 땅에 붙이는 규칙(stepWax)이 매번 지워서 바닥에 있다가 순간이동했다
+      else if(o.phs==='rise'){ const k=Math.min(1,o.t/1.15), e=k*k*(3-2*k); o.x=o.rx+(o.fx+Math.sin(o.ph)*70-o.rx)*e; o.y=o.ry+(base-o.ry)*e; if(k>=1){ o.phs='idle'; o.t=0; } } }
     else if(o.kind==='stomper'){ const top=o.up;
       if(o.phs==='up'){ o.yy+=(top-o.yy)*Math.min(1,dt*3); if(Math.abs(fx+(f.vx||0)*0.42-o.x)<110&&o.t>0.8){ o.phs='warn'; o.t=0; } }
       else if(o.phs==='warn'){ if(o.t>0.38){ o.phs='slam'; o.t=0; o.vy2=0; } }
