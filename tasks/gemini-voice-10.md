@@ -1,6 +1,6 @@
 # Task gemini-voice-10: four rewritten Practice Path lines
 
-Status: open
+Status: delivered
 Assigned to: Gemini
 Branch: `gemini/voice-10` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-10-report.md`
