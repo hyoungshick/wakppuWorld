@@ -7,7 +7,7 @@ applyLang=(function(_al){ return function(){ _al(); syncSet(); }; })(applyLang);
 
 // ───────── 목표 세 줄: 스테이지에 들어갈 때, 쉬는 창, 지도 카드에서 같은 모양으로 보여 준다
 const PROGK={s11:['combo',10],s12:['burst',5],s22:['beat',5],s31:['combo',15],s34:['beat',8],s41:['combo',12],s42:['burst',4],s51:['beat',6],s53:['combo',20]};
-function stageTitle(id){ const L=LEVELS[id], w=L.world||1, i=ORDER[w-1].indexOf(id); const n=nm(L.name)||''; return L.boss?n:(/^\d-\d/.test(n)?n:w+'-'+(i+1)+' '+n); }
+function stageTitle(id){ const L=LEVELS[id], w=L.world||1, i=ORDER[w-1].indexOf(id); const n=nm(L.name)||''; return L.boss?(bossKnown(id)?n:'???'):(/^\d-\d/.test(n)?n:w+'-'+(i+1)+' '+n); }
 const GI={exit:'<svg viewBox="0 0 24 24"><path d="M6 3v18" stroke="#8a7a68" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4h11l-3 4 3 4H6z" fill="#f08a7a"/></svg>',
   chal:'<svg viewBox="0 0 24 24"><path d="M12 2.5l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.4l-5.8 3.4 1.5-6.4L2.8 9.1l6.5-.6z" fill="#ffc94a" stroke="#e0a020" stroke-width="1.2" stroke-linejoin="round"/></svg>',
   hid:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="#ffcf5a" stroke="#e0a020" stroke-width="1.2"/><circle cx="9.5" cy="12" r="1.3" fill="#5d4a2a"/><circle cx="14.5" cy="12" r="1.3" fill="#5d4a2a"/><path d="M10 15.5q2 1.6 4 0" stroke="#5d4a2a" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>'};
@@ -58,7 +58,7 @@ const POL={chalT:0,chalWas:false,resp:[],sadT:-1,lastState:'',cliffT:0};
   // Dismiss after the click is delivered, not on touch-down (which can expose the button underneath).
   c.addEventListener('click',e=>{ if(e.target===c){ e.stopPropagation(); c.hidden=true; } });
   renderMap=(function(_rm){ return function(){ _rm(); c.hidden=true;
-    for(const b of document.querySelectorAll('#mPath .nd2')){ const id=b.dataset.id, L=LEVELS[id]; if(!L) continue; if(!b.classList.contains('lk')){ const s=document.createElement('span'); s.className='nm'; s.textContent=nm(L.name).replace(/^\d-\d\s*/,''); b.appendChild(s); }
+    for(const b of document.querySelectorAll('#mPath .nd2')){ const id=b.dataset.id, L=LEVELS[id]; if(!L) continue; if(!b.classList.contains('lk')){ const s=document.createElement('span'); s.className='nm'; s.textContent=L.boss&&!bossKnown(id)?'???':nm(L.name).replace(/^\d-\d\s*/,''); b.appendChild(s); }
       const old=b.onclick; b.onclick=()=>{ if(!unlocked(id)) return old(); audioInit(); if(AC){ bell(4,qt(),0.12); } const bt=(PROG.st[id]&&PROG.st[id].t)?tr('bestT')+' '+fmtTime(PROG.st[id].t):'';
         c.innerHTML='<div class="mc"><h3>'+stageTitle(id)+'</h3><div class="bt">'+bt+'</div>'+goalsHTML(id,false)+'<button class="go">▶ '+tr('play')+'</button></div>'; c.hidden=false;
         c.querySelector('.go').onclick=()=>{ c.hidden=true; m.hidden=true; startLevel(id); }; }; } }; })(renderMap); }

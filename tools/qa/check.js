@@ -349,9 +349,15 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   // 16-5. skateboard: every friend gets it at top speed, it goes away when slow, never appears in portraits, and it changes nothing about how the ball moves
   const skate=await pg.evaluate(()=>{ const bad=[], keep=COMPID; for(const id of Object.keys(COMPS)){ __g.startLevel('s31'); setComp(id); for(const o of waxes) o.alive=false; toShell(1500,8); for(let i=0;i<90;i++) __g.step(1/120);
       for(let i=0;i<60&&!SKATE.ride;i++){ ball.vx=1400; __g.step(1/120); } if(!SKATE.ride){ bad.push(id+' has no board at top speed'); continue; } if(skateCol()===COMPX[id].ring) bad.push(id+' board has the body colour'); try{ render(1/60); }catch(e){ bad.push(id+' '+e.message); }
-      for(let i=0;i<40;i++){ ball.vx=300; __g.step(1/120); } if(SKATE.ride) bad.push(id+' keeps the board when slow'); }
+      let brake=false, tick=false; for(let i=0;i<50;i++){ ball.vx=750; __g.step(1/120); if(SKATE.tk>0.5) tick=true; } for(let i=0;i<120;i++){ ball.vx=300; __g.step(1/120); if(SKATE.brk>=0) brake=true; } if(!tick) bad.push(id+' never tick-tacks'); if(!brake) bad.push(id+' never brakes'); if(SKATE.ride) bad.push(id+' keeps the board when slow'); }
     const run=on=>{ const f=skateStep, r=Math.random; let q=7; Math.random=()=>{ q=(q*16807)%2147483647; return q/2147483647; }; if(!on) skateStep=()=>{}; T=50; __g.startLevel('s31'); setComp('wakppu'); toShell(1500,8); for(const o of waxes) o.alive=false; for(let i=0;i<240;i++){ if(i<60) ball.vx=1400; __g.step(1/120); } skateStep=f; Math.random=r; return [ball.x,ball.y,ball.vx]; }; const A=run(true), B=run(false); if(A.some((v,i)=>Math.abs(v-B[i])>0.01)) bad.push('board changes the motion '+A.map(Math.round)+' / '+B.map(Math.round)); setComp(keep); return bad; });
   R.fail.push(...skate);
+  // 16-6. every item is a drawn character, a boss stays a secret until met, choosing a friend swaps the hero at once, a full press really flattens the body
+  const nice=await pg.evaluate(()=>{ const bad=[], keep=COMPID, sel=PROG.sel, seen=Object.assign({},PROG.seen), st=PROG.st; for(const k in ITEMDEF) if(!ITEM_ART[k]) bad.push(k+' has no picture'); else try{ drawItemArt(k,100,100,40); }catch(e){ bad.push(k+' '+e.message); }
+    PROG.st={}; PROG.seen={}; if(stageTitle('b2')!=='???') bad.push('boss name leaks'); PROG.seen={met_b2:1}; if(stageTitle('b2')==='???') bad.push('met boss still hidden'); PROG.st=st; PROG.seen=seen;
+    __g.startLevel('s31'); setComp('wakppu'); friendTada('torr'); if(COMPID!=='torr') bad.push('friend does not change at once');
+    for(const id of Object.keys(COMPS)){ __g.startLevel('s31'); setComp(id); for(const o of waxes) o.alive=false; toShell(900,8); for(let i=0;i<120;i++) __g.step(1/120); __g.hold(ball.x+4); let k=0; for(let i=0;i<110;i++){ __g.step(1/120); k=Math.max(k,JEL.k); } __g.up(); if(k<0.2) bad.push(id+' barely squashes '+k.toFixed(2)); if(k>0.47) bad.push(id+' squashes too flat'); } setComp(keep); PROG.sel=sel; saveProg(); return bad; });
+  R.fail.push(...nice);
   // 17. No spot where you can neither break through nor pass: no stacked twins, nothing auto-placed inside rock,
   //     nothing parked in the climbing lane of a sticky wall, and bare jelly opens item drops instead of being blocked by them.
   const lanes=await pg.evaluate(()=>{ const bad=[];

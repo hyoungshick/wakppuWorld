@@ -10,10 +10,12 @@ ballSq=function(){ return JEL.k; };
 // 부딪힌 힘(b.sq가 튀어 오른 만큼)은 스프링을 한 번 때린다. 그 뒤로는 눌림, 늘어남, 눌림이 저절로 이어지며 잦아든다
 function stepJelly(dt){ const b=ball, J=JK[COMPID]||JK.wakppu; if(state!=='shell'){ JEL.k=JEL.v=0; JEL.vy=b.vy; JEL.sq=b.sq; return; }
   const w=Math.sqrt(J[0]), hit=b.sq-(JEL.sq||0); if(Math.abs(hit)>0.08) JEL.v+=clamp(hit,-1,1)*0.42*w; JEL.sq=b.sq;
-  let tg=press&&press.depth?clamp(press.depth/40,0,1)*0.16:0; if(b.on&&!press&&Math.abs(b.vx)<60) tg=0.022*Math.sin(T*2.7);   // 가만히 있을 때의 숨
+  let tg=press&&press.depth?squatOf()*0.36*(COMPID==='torr'?0.72:COMPID==='chewy'?1.12:1):0; if(tg>0.24) tg+=0.012*Math.sin(T*34)*squatOf();   // 꾹 누를수록 납작하게 웅크리고, 끝까지 누르면 바르르 떤다 if(b.on&&!press&&Math.abs(b.vx)<60) tg=0.022*Math.sin(T*2.7);   // 가만히 있을 때의 숨
   if(typeof IDL!=='undefined') tg+=IDL.k;
-  const up=JEL.vy-b.vy; if(up>420&&b.vy<-200) JEL.v-=clamp(up/1000,0.4,1.5)*0.13*w;       // 튀어 오르는 순간 위로 길어진다
-  JEL.vy=b.vy; JEL.v+=((tg-JEL.k)*J[0]-JEL.v*J[1])*dt; JEL.k=clamp(JEL.k+JEL.v*dt,-0.22,0.28); }
+  const up=JEL.vy-b.vy; if(up>420&&b.vy<-200) JEL.v-=clamp(up/1000,0.4,1.5)*0.17*w;       // 튀어 오르는 순간 위로 길어진다
+  JEL.vy=b.vy; JEL.v+=((tg-JEL.k)*J[0]-JEL.v*J[1])*dt; JEL.k=clamp(JEL.k+JEL.v*dt,-0.3,0.46); }
+// 얼마나 웅크렸나(0~1): 처음에는 빨리, 끝으로 갈수록 천천히. 몸이 눌린 자리 가까이 땅에 있을 때만
+function squatOf(){ const b=ball; if(!press||!press.depth||state!=='shell') return 0; const d=press.depth, near=b.on||b.gT<0.12||b.rockT===T?1:0.25; return near*(0.55*clamp(d/34,0,1)+0.45*clamp((d-34)/52,0,1)); }
 
 // ───────── 2. 표정이 바뀌는 순간과 눈 깜빡임: 뚝 바뀌지 않고 눈꺼풀이 내려온다(생김새는 그대로)
 function stepFace(dt){ JEL.lid+=((JEL.blink?1:0)-JEL.lid)*(1-Math.exp(-dt*(JEL.blink?48:26))); if(ball.face!==JEL.face){ JEL.face=ball.face; JEL.pop=1; } JEL.pop*=Math.exp(-dt*11); }

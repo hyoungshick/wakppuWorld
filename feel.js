@@ -83,7 +83,7 @@ function drawGiftBall(o){ const D=ITEMDEF[o.ik]||{col:'#ffd98a'}, f=focus(), nea
   // 껍질에 섞인 빛깔 소용돌이
   ctx.globalAlpha=0.5; ctx.strokeStyle=D.col; ctx.lineWidth=11; ctx.lineCap='round'; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(-r*0.9+i*5,r*0.9,r*(0.75+i*0.52),-1.5,0.1); ctx.stroke(); }
   // 속에 비치는 아이템
-  ctx.globalAlpha=0.5+0.3*near; ctx.fillStyle='rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(knock*5,2,r*0.56,0,TAU); ctx.fill(); ctx.fillStyle=D.col; ctx.font='900 '+(r*0.95|0)+'px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(D.glyph||{magnet:'U',star:'★',shield:'◯',boom:'✸'}[o.ik]||'★',knock*5,4); ctx.restore();
+  ctx.globalAlpha=1; ctx.fillStyle='rgba(255,255,255,'+(0.55+0.25*near)+')'; ctx.beginPath(); ctx.arc(knock*5,2,r*0.72,0,TAU); ctx.fill(); drawItemArt(o.ik,knock*5,2,r*0.74,{ph:o.x*0.01,w:5}); ctx.restore();
   ctx.strokeStyle=M_INK; ctx.lineWidth=3.2; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.stroke();
   // 금: 다가갈수록 길어지고 빛이 샌다
   const n=2+Math.round(near*4), C=[[r*0.2,-r*0.98],[r*0.02,-r*0.66],[r*0.34,-r*0.46],[r*0.12,-r*0.2],[r*0.46,r*0.02],[r*0.24,r*0.34],[r*0.62,r*0.62]]; for(const [c,w] of [['rgba(255,214,90,'+(0.5+0.5*near)+')',7],['#7a4630',2.6]]){ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.beginPath(); C.slice(0,n+1).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); }
@@ -156,7 +156,7 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); ctx.save();
       ctx.strokeStyle='#ffd23f'; ctx.lineWidth=12; ctx.beginPath(); ctx.arc(0,0,46,0,TAU); ctx.stroke(); ctx.strokeStyle='#fff6c8'; ctx.lineWidth=4; ctx.stroke(); ctx.restore();
       if(!g.hit){ ctx.fillStyle='rgba(255,210,63,.8)'; ctx.font='900 16px system-ui'; ctx.textAlign='center'; ctx.fillText('»',g.x,g.y+6); } }
     // 아이템 이름이 떠오르는 효과
-    for(const e of ITEM.fx){ const D=ITEMDEF[e.k], a=Math.min(1,(1.1-e.t)*3); ctx.globalAlpha=a; { const u=Math.min(1,e.t/0.22), r=36*(u<1?u*1.2:1+0.05*Math.sin(T*12)), y=e.y-96; ctx.fillStyle='rgba(255,246,200,.6)'; ctx.beginPath(); ctx.arc(e.x,y,r*1.5,0,TAU); ctx.fill(); ctx.fillStyle=D.col; ctx.strokeStyle='#fff'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(e.x,y,r,0,TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle='#fff'; ctx.font='900 '+(38*u|0)+'px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(D.glyph||{magnet:'U',star:'★',shield:'◯',boom:'✸'}[e.k]||'★',e.x,y+2); ctx.textBaseline='alphabetic'; } ctx.fillStyle=D.col; ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.font='900 32px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeText(nm(D.name),e.x,e.y-40); ctx.fillText(nm(D.name),e.x,e.y-40); }
+    for(const e of ITEM.fx){ const D=ITEMDEF[e.k], a=Math.min(1,(1.1-e.t)*3); ctx.globalAlpha=a; { const u=Math.min(1,e.t/0.22), r=36*(u<1?u*1.2:1+0.05*Math.sin(T*12)), y=e.y-128; const gl=ctx.createRadialGradient(e.x,y,r*0.5,e.x,y,r*2.4); gl.addColorStop(0,'rgba(255,250,214,.95)'); gl.addColorStop(1,'rgba(255,240,170,0)'); ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(e.x,y,r*2.4,0,TAU); ctx.fill(); drawItemArt(e.k,e.x,y,r*1.5*(1+0.1*Math.sin(e.t*16)*Math.exp(-e.t*3))); ctx.globalAlpha=a; ctx.textBaseline='alphabetic'; } }   /* 이름은 말풍선(bubble)이 알려 준다 */
     for(const n of NEAR){ ctx.globalAlpha=Math.min(1,(0.8-n.t)*4); ctx.fillStyle='#ff7a5a'; ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.font='900 26px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeText(tr('nearMiss'),n.x,n.y-n.t*40); ctx.fillText(tr('nearMiss'),n.x,n.y-n.t*40); }
     ctx.globalAlpha=1;
     // 비눗방울 코팅과 별 껍질의 모습
@@ -168,6 +168,6 @@ drawMechScreen=(function(_d){ return function(){ _d(); parTick(); stepWind(); co
     ctx.save(); let x=18; const y=H-70; for(const k of ks){ const D=ITEMDEF[k], left=ITEM.act[k], frac=D.t?left/D.t:1;
       ctx.fillStyle='#fffaf2'; ctx.beginPath(); ctx.arc(x+18,y,20,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(93,74,64,.2)'; ctx.lineWidth=2; ctx.stroke();
       ctx.strokeStyle=D.col; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x+18,y,20,-Math.PI/2,-Math.PI/2+TAU*frac); ctx.stroke();
-      ctx.fillStyle=D.col; ctx.font='900 16px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(D.glyph||{magnet:'U',star:'★',shield:'◯',boom:'✸'}[k],x+18,y+1); x+=48; }
+      drawItemArt(k,x+18,y,left!=null&&left<2?15+2.5*Math.sin(T*18):16,{w:6}); x+=48; }
     ctx.restore(); }; })(drawMechScreen);
 window.__g.ITEM=ITEM; window.__g.giveItem=k=>{ const d=ITEMDEF; const w={}; for(const q in d) w[q]=d[q].w; for(const q in d) d[q].w=q===k?1:0; giveItem(focus().x,focus().y-80); for(const q in d) d[q].w=w[q]; };

@@ -131,7 +131,7 @@ const LOOK={sparkle:{en:'A small golden star with sequins and a star clip. Winks
       +'<div class="row"><small>'+tr('nfTip')+'</small><span class="bts"><button class="keep">'+tr('nfKeep')+'</button><button class="go">'+tr('nfGo')+'</button></span></div></div></div>';
     ov.hidden=false; const o=SKIN; SKIN=c; say('hey',true); SKIN=o; if(AC){ const q=AC.currentTime; [0,4,7,12].forEach((n,i)=>bell(n+3,q+i*0.12,0.14)); }
     /* 새 친구로 바꿀지는 고르게 한다. 고르지 않으면 지금 친구 그대로다 */
-    ov.querySelector('.go').onclick=()=>{ ov.hidden=true; PROG.sel=id; saveProg(); if(typeof renderMap==='function') try{ renderMap(); }catch(_){ } sndPop&&sndPop(4); };
+    ov.querySelector('.go').onclick=()=>{ ov.hidden=true; PROG.sel=id; saveProg(); if(typeof renderMap==='function') try{ renderMap(); }catch(_){ } friendTada(id); };
     ov.querySelector('.keep').onclick=()=>{ ov.hidden=true; sndPop&&sndPop(2); }; };
   let pendingFriend=null, friendTimer=null;
   bossDefeat=(function(_bd){ return function(B,comp){

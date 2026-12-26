@@ -86,6 +86,6 @@ function drawWorldMap(dt){ WM.t+=dt; const P=WM.n; if(P.length<2) return; const 
   const B=P[P.length-1]; wmBoss(w,Math.min(B.x+W*0.087,W-38*u),B.y+H*0.045,0.8*u,B.done);
   // 지금 갈 곳에 서 있는 주인공
   const cur=P.find(q=>q.cur)||P.slice().reverse().find(q=>!q.lk)||P[0], hop=Math.abs(Math.sin(WM.t*3))*9*u, nr=Math.min(34,Math.max(24,H*0.0625));
-  bkMallang(cur.x,cur.y-nr-22*u-hop,17*u,(COMPS[PROG.sel]?PROG.sel:'wakppu'),{shell:true,face:'happy',sq:(1-hop/(9*u))*0.1});
+  { const id=COMPS[PROG.sel]?PROG.sel:'wakppu'; if(WM.who!==id){ WM.tada=WM.who?0:9; WM.who=id; } WM.tada=(WM.tada??9)+dt; const y=cur.y-nr-22*u-hop; tadaBack(cur.x,y,17*u,WM.tada,COMPS[id].ring); bkMallang(cur.x,y,17*u*tadaScale(WM.tada),id,{shell:true,face:'happy',sq:(1-hop/(9*u))*0.1}); }
   ctx.restore(); }
 { const mapEl=document.getElementById('map'); const _r=render; render=function(dt){ _r(dt); if(!mapEl.hidden&&!(typeof VIL!=='undefined'&&VIL.on)&&!(typeof BOOK!=='undefined'&&BOOK.on)){ ctx.setTransform(DPR,0,0,DPR,0,0); drawWorldMap(dt); } }; }

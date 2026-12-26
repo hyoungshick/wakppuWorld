@@ -35,7 +35,7 @@ relayImg=function(id){ return heroArt(id,'',true)||{complete:false}; };
 drawCelebration=function(dt){ const cv2=document.getElementById('rcel'), c=cv2.getContext('2d'), w=cv2.width, h=cv2.height, ce=RES.cel; if(!ce) return; ce.t+=dt; const bp=beatNow(), ph=bp-Math.floor(bp), hop=Math.sin(Math.min(1,ph*1.6)*Math.PI), keep=ctx;
   c.clearRect(0,0,w,h); const g=c.createRadialGradient(w/2,h*0.52,20,w/2,h*0.52,w*0.55); g.addColorStop(0,'rgba(255,226,160,.65)'); g.addColorStop(1,'rgba(255,226,160,0)'); c.fillStyle=g; c.fillRect(0,0,w,h); c.fillStyle='#e9dfcf'; c.beginPath(); c.ellipse(w/2,h*0.86,w*0.44,h*0.07,0,0,TAU); c.fill();
   try{ ctx=c; const cols=ce.cols.length?ce.cols:['#9fe0cc']; for(let i=0;i<cols.length;i++){ const side=i%2?1:-1, k=Math.floor(i/2), x=w/2+side*(110+k*34), lp=(ph+i*0.17)%1, hh=Math.sin(Math.min(1,lp*1.5)*Math.PI)*30, r=24-k*1.4; bkMallang(x,h*0.84-24-hh,r,cols[i],{face:'happy',sq:lp>0.66?0.15:0}); }
-    const R=80, sq=ph>0.7?(ph-0.7)*0.5:0; drawHero(COMPID,w/2,h*0.84-R*0.95-hop*46,R,{face:'happy',sq,shell:true,lift:hop*46/R}); } finally{ ctx=keep; }
+    const R=80, sq=ph>0.7?(ph-0.7)*0.5:0; ce.tada=(ce.tada??9)+dt; tadaBack(w/2,h*0.84-R*0.95-hop*46,R,ce.tada,COMPS[COMPID].ring); const RR=R*tadaScale(ce.tada); drawHero(COMPID,w/2,h*0.84-R*0.95-hop*46+(R-RR),RR,{face:'happy',sq,shell:true,lift:hop*46/R}); } finally{ ctx=keep; }
   for(let i=0;i<6;i++){ const a=ce.t*0.8+i*TAU/6, x=w/2+Math.cos(a)*170, y=h*0.4+Math.sin(a)*60, s=6+4*Math.sin(ce.t*4+i); c.fillStyle='#ffe07a'; star5(c,x,y,s*1.4,s*0.6); c.fill(); } };
 // 이미 화면에 있는 카드도 채운다
 fillHart(document.body);
@@ -44,6 +44,7 @@ fillHart(document.body);
 bkCandle=(function(_b){ return function(x,y,s,o){ o=o||{}; if(o.small&&!o.layers&&!o.king) return _b.apply(this,arguments); const greedy=!!o.layers||o.face==='shock';
   drawKing({x,y,s:s*0.62,armor:0,crown:greedy,mood:greedy?'angry':o.face||'happy',mouth:0.1,fl:greedy?0.55:0.8,glow:0.6,sq:Math.sin(T*2.4)*0.015,lean:Math.sin(T*1.3)*0.02}); }; })(bkCandle);
 wmBoss=(function(_w){ return function(w,x,y,s,beaten){ ctx.save(); ctx.globalAlpha*=beaten===true?0.8:1; const bob=Math.sin(WM.t*2)*3, m=beaten?'happy':'angry';
+  if(!beaten&&!bossKnown('b'+w)){ wmMystery(w,x,y,s); ctx.restore(); return; }
   if(w===5) drawKing({x,y:y+6*s,s:s*0.27,armor:beaten?0:2,crown:true,mood:m,mouth:0.1,fl:0.75,glow:0.5,lean:Math.sin(WM.t*1.6)*0.04,lift:-24,feet:[{x:-62,y:0},{x:62,y:0}],hl:{x:-185,y:-165+Math.sin(WM.t*2.4)*14,rot:-0.2,bend:-1},hr:{x:185,y:-165+Math.cos(WM.t*2.4)*14,rot:0.2,bend:1}});
   else if(beaten) drawHero(COMP_ORDER[w],x,y+(-24-Math.abs(bob)*3)*s,28*s,{face:'happy',lift:Math.abs(bob)*0.1});   /* 이긴 자리에는 대장 대신 그 안에서 나온 친구가 서 있다 */
   else rigShow(w,x,y+(4-Math.abs(bob)*0.5)*s,s,false);   /* 게임 속 보스와 같은 몸(bossrig.js) */

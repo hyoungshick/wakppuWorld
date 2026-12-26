@@ -8,7 +8,7 @@ loadLevel=(function(_l){ return function(){ Object.assign(HERO,{w:0,ph:0,up:0,hx
 function heroPose(b,on){ const sp=Math.abs(b.vx||0), t=T; let L=[-1.04,0.22], R=[1.04,0.22];
   const c=b.cling||b.stick, hap=ball.faceT>0&&(ball.face==='happy'||ball.face==='proud'||ball.face==='wink');
   if(c){ const s=-c.s; L=[s*0.95,-0.42]; R=[s*1.0,0.3]; }
-  else if(press&&on&&(press.depth||0)>3){ const k=Math.min(1,press.depth/50), q=Math.sin(t*40)*0.02*k; L=[-0.92+0.2*k+q,0.5]; R=[0.92-0.2*k+q,0.5]; }
+  else if(press&&on&&(press.depth||0)>3){ const k=Math.min(1,press.depth/50), q=Math.sin(t*40)*0.02*k; L=[-0.96-0.04*k+q,0.42+0.36*k]; R=[0.96+0.04*k+q,0.42+0.36*k]; }   // 두 손으로 땅을 짚고 웅크린다
   else if(!on&&(b.vy||0)<-120){ L=[-0.86,-0.72]; R=[0.86,-0.72]; }                      // 만세
   else if(!on&&(b.vy||0)>160){ L=[-1.06,-0.25+0.28*Math.sin(t*26)]; R=[1.06,-0.25-0.28*Math.sin(t*26)]; }   // 버둥버둥
   else if(hap){ L=[-0.95,-0.42+0.14*Math.sin(t*12)]; R=[0.95,-0.42-0.14*Math.sin(t*12)]; }
@@ -19,6 +19,7 @@ function heroNub(x,y,w,h,a){ ctx.save(); ctx.translate(x,y); ctx.rotate(a||0); c
 function heroFeet(b,r,on,y0){ const sp=Math.abs(b.vx||0), d=(b.vx||0)<0?-1:1, fw=r*0.25, fh=r*0.16;
   if(b.cling||b.stick){ const s=-(b.cling||b.stick).s; heroNub(s*r*0.72,y0*0.78,fh,fw); return; }
   if(!on){ const k=clamp((b.vy||0)/700,-1,1), sw=Math.sin(T*(k>0?22:9))*0.12; for(const s of [-1,1]) heroNub(s*r*0.36-d*Math.min(0.2,sp/2600)*r,y0+r*(0.1-0.1*k)+s*sw*r,fw*0.9,fh*1.1,s*0.3+k*0.35*s); return; }
+  if(press&&press.depth>6&&b===ball&&sp<430){ const k=Math.min(1,press.depth/50); for(const s of [-1,1]) heroNub(s*r*(0.36+0.2*k),y0,fw*(1+0.18*k),fh*(1-0.12*k),s*0.12*k); return; }   // 웅크릴 때는 두 발을 벌려 버틴다
   if(sp>430){ for(let i=0;i<4;i++){ const a=HERO.ph*1.6+i*TAU/4; ctx.globalAlpha=0.85; heroNub(Math.cos(a)*r*0.42,y0-r*0.02+Math.sin(a)*r*0.13,fw*0.8,fh*0.8); } ctx.globalAlpha=1; return; }   // 발이 안 보이게 뛴다
   for(const s of [-1,1]){ const a=HERO.ph+(s>0?Math.PI:0), mv=Math.min(1,sp/60); heroNub(s*r*0.34+Math.cos(a)*d*r*0.2*mv,y0-Math.max(0,Math.sin(a))*r*0.2*mv,fw,fh,-Math.max(0,Math.sin(a))*0.4*d*mv); } }
 // 손발은 껍질보다 먼저 그려 뒤에서 나온 것처럼 보인다
