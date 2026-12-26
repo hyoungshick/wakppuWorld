@@ -25,7 +25,7 @@ function roller(x,extra){ const o=foe('roller',x,extra); o.spin=0;
   o.onHit=(b,h,pw)=>{ if(o.phs==='dizzy') return foeBreak(o,b,h); if(o.phs==='roll'&&pw<SOLDIER_THR*1.25){ o.phs='dizzy'; o.t=0; return foeHurt(o,b,h); } return 'default'; }; return o; }
 // 4 솜털 박쥐: 공중에서 흔들리다 아래로 덮친다. 아래에서 쏘아 올려 맞히면 깨진다
 function flyer(x,up,extra){ const o=foe('flyer',x,extra); o.up=up||210; o.float=false;
-  o.onHit=(b,h,pw)=>{ if(h.ny>0.35) { if(o.phs==='dive') return foeHurt(o,b,h); } if(h.ny<-0.2||pw>SOLDIER_THR*0.6) return foeBreak(o,b,h); return plainHurt(o,b,h); }; return o; }
+  o.onHit=(b,h,pw)=>{ if(o.phs==='dive'&&(h.ny>0.35||o.ty!=null&&h.ny>-0.4&&pw<SOLDIER_THR*1.35)) return foeHurt(o,b,h); if(h.ny<-0.2||pw>SOLDIER_THR*0.6) return foeBreak(o,b,h); return plainHurt(o,b,h); }; return o; }
 // 5 키캡 쿵쿵이: 위에 떠 있다가 밑에 오면 쿵 내려찍는다. 내려와 있을 때 옆에서 치면 깨진다
 function stomper(x,up,extra){ const o=foe('stomper',x,Object.assign({r:44},extra||{})); o.up=up||250; o.yy=o.up; o.phs='up';
   o.onHit=(b,h,pw)=>{ if(o.phs==='slam'&&h.ny>0.3) return foeHurt(o,b,h); if(o.phs==='down'&&pw>SOLDIER_THR*0.5) return foeBreak(o,b,h); if(o.phs==='down') return plainHurt(o,b,h); return foeHurt(o,b,h); }; return o; }
@@ -35,7 +35,7 @@ function guard(x,extra){ const o=foe('guard',x,extra); o.shield=1;
 
 function stepFoes(dt){ const f=focus(), fx=f.x;
   for(const o of FOES){ if(!o.alive){ if(o.kind!=='grunt'){ o.x0=o.fx; o.phs=o.kind==='stomper'?'up':'idle'; } continue; } o.t+=dt; const gy=gY(o.x);
-    if(o.kind==='hopper'){ const P=1.25, u=((o.t+o.ph)%P)/P, air=u<0.55?Math.sin(u/0.55*Math.PI):0; const was=o.yy; o.yy=air*150; if(was>8&&o.yy<=8){ o.pop=1.22; if(Math.abs(o.x-fx)<700) sndThud(0.25); puff(o.x,gy,3,'rgba(255,248,236,.7)',60,0.3,4,100); } if(was<=1&&o.yy>1) o.pop=0.82;
+    if(o.kind==='hopper'){ const P=o.sq?2.1:1.25, q=0.6875/P, u=((o.t+o.ph)%P)/P, air=u<q?Math.sin(u/q*Math.PI):0;   /* 문지기는 한 번 뛰고 나서 더 오래 헐떡인다 */ const was=o.yy; o.yy=air*150; if(was>8&&o.yy<=8){ o.pop=1.22; if(Math.abs(o.x-fx)<700) sndThud(0.25); puff(o.x,gy,3,'rgba(255,248,236,.7)',60,0.3,4,100); } if(was<=1&&o.yy>1) o.pop=0.82;
       o.y=gy-o.r-o.yy; o.dir=Math.sign(fx-o.x)||-1; }
     else if(o.kind==='snail'){ o.x+=o.dir*26*dt; if(Math.abs(o.x-o.fx)>o.prange){ o.x=o.fx+Math.sign(o.x-o.fx)*o.prange; o.dir*=-1; } o.y=gY(o.x)-o.r; }
     else if(o.kind==='grunt'){ o.y=gy-o.r; }
@@ -47,8 +47,8 @@ function stepFoes(dt){ const f=focus(), fx=f.x;
       else if(o.phs==='back'){ o.x+=(o.fx-o.x)*Math.min(1,dt*1.2); o.spin-=Math.sign(o.fx-o.x)*dt*4; if(Math.abs(o.x-o.fx)<10){ o.phs='idle'; } }
       o.y=gY(o.x)-o.r; }
     else if(o.kind==='flyer'){ const base=gY(o.fx)-o.up;
-      if(o.phs==='idle'){ o.x=o.fx+Math.sin(o.t*1.1+o.ph)*70; o.y=base+Math.sin(o.t*2.3)*14; if(Math.abs(fx+(f.vx||0)*0.4-o.x)<190&&f.y>o.y+60&&o.t>1.2){ o.phs='dive'; o.t=0; o.tx=fx+(f.vx||0)*0.45; } }
-      else if(o.phs==='dive'){ const k=Math.min(1,o.t/0.5); o.x+=(o.tx-o.x)*Math.min(1,dt*4); o.y=base+(gY(o.x)-o.r-base)*Math.sin(k*Math.PI*0.5); if(o.t>0.55){ o.phs='rise'; o.t=0; } }
+      if(o.phs==='idle'){ o.x=o.fx+Math.sin(o.t*1.1+o.ph)*70; o.y=base+Math.sin(o.t*2.3)*14; if(Math.abs(fx+(f.vx||0)*0.4-o.x)<(gY(fx)-f.y>150?300:190)&&(f.y>o.y+60||gY(fx)-f.y>150&&f.y>o.y-260)&&o.t>(o.sky?0.4:1.2)){ o.phs='dive'; o.t=0; o.tx=fx+(f.vx||0)*0.45; const hi=gY(fx)-f.y>150; o.ty=hi?clamp(f.y+(f.vy||0)*0.25+300*0.25*0.25,base-240,gY(fx)-o.r):null; } }
+      else if(o.phs==='dive'){ const k=Math.min(1,o.t/0.5); o.x+=(o.tx-o.x)*Math.min(1,dt*4); o.y=base+((o.ty??gY(o.x)-o.r)-base)*Math.sin(k*Math.PI*0.5);   /* 공중에 떠 있는 상대는 그 높이로 덮친다 */ if(o.t>0.55){ o.phs='rise'; o.t=0; } }
       else if(o.phs==='rise'){ o.y+=(base-o.y)*Math.min(1,dt*2.5); o.x+=(o.fx-o.x)*Math.min(1,dt*1.5); if(o.t>1.2){ o.phs='idle'; o.t=0; } } }
     else if(o.kind==='stomper'){ const top=o.up;
       if(o.phs==='up'){ o.yy+=(top-o.yy)*Math.min(1,dt*3); if(Math.abs(fx+(f.vx||0)*0.42-o.x)<110&&o.t>0.8){ o.phs='warn'; o.t=0; } }

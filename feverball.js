@@ -8,7 +8,7 @@ Object.assign(I18N.ko,{fballHint:'무지개 왁뿌볼을 깨면 피버!'});
 Object.assign(I18N.en,{fballHint:'Smash the rainbow ball: fever!'});
 loadLevel=(function(_l){ return function(){ FBALLS.length=0; FV.call=null; return _l.apply(this,arguments); }; })(loadLevel);
 function fballAdd(x){ FBALLS.push({x,y:gY(x)-FB_H,alive:true,t:0,ph:x*0.01}); }
-function fballClear(x){ return !PITS.some(p=>x>p.a-260&&x<p.b+200)&&!onRideWay(x-140,x+140)&&!rockNear(x,190,200)&&!lockAt(x)&&!returnSpots().some(s=>Math.abs(s.x-x)<220)&&!waxes.some(o=>o.alive&&o.type!=='orb'&&!o.mini&&Math.abs(o.x-x)<150+(o.w||0)/2)&&!MECH.keys.some(k=>Math.abs(k.x-x)<k.w/2+120)&&Math.abs(gY(x+60)-gY(x-60))<70; }
+function fballClear(x){ return !SQUADS.some(q=>x>q.x0-260&&x<q.gx+200)&&!PITS.some(p=>x>p.a-260&&x<p.b+200)&&!onRideWay(x-140,x+140)&&!rockNear(x,190,200)&&!lockAt(x)&&!returnSpots().some(s=>Math.abs(s.x-x)<220)&&!waxes.some(o=>o.alive&&o.type!=='orb'&&!o.mini&&Math.abs(o.x-x)<150+(o.w||0)/2)&&!MECH.keys.some(k=>Math.abs(k.x-x)<k.w/2+120)&&Math.abs(gY(x+60)-gY(x-60))<70; }
 function placeFballs(){ FBALLS.length=0; if(!LV||LV.boss||LV.bonus||LV.id==='play'||!LV.exit) return; if(LV.id==='tut'){ fballAdd(PRAC.beat[1]-250); return; }
   if(!/^s\d\d$/.test(LV.id)) return; const L=LV.exit-LV.start;
   for(const q of LV.id==='s11'?[0.6]:[0.3,0.68]){ let best=null, bs=-1e9; for(const wide of [0.13,0.2,0.3]) if(best==null) for(let i=-48;i<=48;i++){ const x=LV.start+L*(q+i/48*wide); if(!fballClear(x)||FBALLS.some(o=>Math.abs(o.x-x)<2500)) continue; let n=0; for(const o of waxes) if(o.x>x+100&&o.x<x+3400&&partyCan(o)&&!o.mini) n+=o.type==='orb'?0.5:1; if(RIDES.some(r=>r.x>x-300&&r.x<x+2400)) n-=8; const s=n-Math.abs(i)*0.06; if(s>bs){ bs=s; best=x; } } if(best!=null) fballAdd(best); } }
