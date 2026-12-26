@@ -1565,7 +1565,7 @@
    ],
    "gain": 1,
    "pitchVar": 0.05,
-   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+   "source": "synthesised from scratch, thick wax crunch (music/wax_foley.py)"
   },
   "fx_crack1": {
    "files": [
@@ -1576,7 +1576,7 @@
    ],
    "gain": 1,
    "pitchVar": 0.05,
-   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+   "source": "synthesised from scratch, thick wax crunch (music/wax_foley.py)"
   },
   "fx_crack2": {
    "files": [
@@ -1587,7 +1587,7 @@
    ],
    "gain": 1,
    "pitchVar": 0.05,
-   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+   "source": "synthesised from scratch, thick wax crunch (music/wax_foley.py)"
   },
   "fx_thud": {
    "files": [
@@ -1668,7 +1668,7 @@
    ],
    "gain": 1,
    "pitchVar": 0.05,
-   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+   "source": "synthesised from scratch, thick wax crunch (music/wax_foley.py)"
   },
   "fx_creak": {
    "files": [
@@ -1688,7 +1688,7 @@
    ],
    "gain": 1,
    "pitchVar": 0.05,
-   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+   "source": "synthesised from scratch, thick wax crunch (music/wax_foley.py)"
   },
   "fx_flake": {
    "files": [
@@ -1699,7 +1699,7 @@
    ],
    "gain": 1,
    "pitchVar": 0.05,
-   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+   "source": "synthesised from scratch, thick wax crunch (music/wax_foley.py)"
   },
   "fx_ouch": {
    "files": [
@@ -1736,7 +1736,7 @@
    ],
    "gain": 1,
    "pitchVar": 0.05,
-   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+   "source": "synthesised from scratch, thick wax crunch (music/wax_foley.py)"
   },
   "fx_coat": {
    "files": [
@@ -1755,7 +1755,7 @@
    ],
    "gain": 1,
    "pitchVar": 0.05,
-   "source": "recorded GeneralUser GS 2.0.3 samples layered with modelled partials (music/foley.py)"
+   "source": "synthesised from scratch, thick wax crunch (music/wax_foley.py)"
   },
   "fx_stretch": {
    "files": [

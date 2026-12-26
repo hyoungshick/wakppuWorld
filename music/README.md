@@ -13,3 +13,5 @@ Needs `pip install pyfluidsynth soundfile numpy`, libfluidsynth, ffmpeg and the 
 ## Sound effects and ambience
 
 `foley.py` builds `audio/fx_*.wav` and `audio/amb_w*.mp3` and writes their manifest entries. It layers recorded percussion and nature samples from the same soundfont (GeneralUser GS 2.0.3) with modelled wax and jelly partials. `sound.js` plays them, with the per-effect volume in `FXG`; if a file is missing the old synthesised effect plays instead.
+
+`wax_foley.py` then replaces every wax-breaking sound (`fx_crack0..2`, `fx_snap`, `fx_burst`, `fx_flake`, `fx_tinkle`, `fx_peel`) with a thick, crumbly and slightly gooey crunch synthesised from scratch. Run it after `foley.py`; do not let `foley.py` overwrite these, its versions ring like glass.

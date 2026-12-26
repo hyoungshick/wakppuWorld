@@ -47,7 +47,7 @@ eyes=function(x,y,r,mode,lookx,looky,blink){ if(!ART_STICKER) return _eyesOld.ap
   else { ctx.moveTo(mx-m*1.6,my); ctx.quadraticCurveTo(mx-m*0.8,my+m*1.3,mx,my); ctx.quadraticCurveTo(mx+m*0.8,my+m*1.3,mx+m*1.6,my); ctx.stroke(); }   // ω 모양
   ctx.restore(); PROTAG=false; };
 // 왁뿌볼과 속살 방울, 적의 몸, 구한 친구 둘레에 손그림 선
-drawBall=(function(_d){ return function(dt){ _d.apply(this,arguments); if(!ART_STICKER) return; const b=ball; if(state!=='shell'&&state!=='reshell'&&state!=='trapped') return;
+drawBall=(function(_d){ return function(dt){ _d.apply(this,arguments); if(!ART_STICKER) return; const b=ball; if(state!=='shell'&&state!=='reshell'&&state!=='trapped'||isHalf()) return;
   ctx.save(); ctx.translate(b.x,b.y); ballSquash(b.r); sketchRing(b.r+1.5,Math.max(1.8,b.r*0.05)); ctx.restore(); }; })(drawBall);
 waxBody=(function(_w){ return function(o){ const r=_w.apply(this,arguments); if(ART_STICKER) sketchRing(o.r*1.0); return r; }; })(waxBody);
 

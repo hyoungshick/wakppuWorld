@@ -1398,7 +1398,7 @@ function ballSq(){ const b=ball; let k=b.sq*0.2; if(press&&state==='shell'&&pres
 function ballSquash(r){ const k=ballSq(); ctx.translate(0,r*k*0.9); ctx.scale(1+k,1-k); }
 function drawBall(dt){
   // 왁뿌볼: 말랑이가 우윳빛 왁스 껍질 속에 들어 있고, 껍질 안에서 출렁인다
-  const b=ball, r=b.r, ri=r*0.8; dt=Math.max(dt||0.016,0.008);
+  const b=ball, r=b.r, half=isHalf(), ri=r*(half?0.86:0.8); dt=Math.max(dt||0.016,0.008);
   const ax=(b.vx-b.pvx)/dt, ay=(b.vy-b.pvy)/dt; b.pvx=b.vx; b.pvy=b.vy;
   const tx=clamp(-ax*0.0004,-1,1)*r*0.13, ty=clamp((G-ay)*0.0004,-1,1)*r*0.13;
   b.ivx+=((tx-b.ix)*170-b.ivx*9)*dt; b.ivy+=((ty-b.iy)*170-b.ivy*9)*dt; b.ix=clamp(b.ix+b.ivx*dt,-r*0.16,r*0.16); b.iy=clamp(b.iy+b.ivy*dt,-r*0.16,r*0.16);
@@ -1407,14 +1407,15 @@ function drawBall(dt){
   if(b.dash){ ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=3; ctx.lineCap='round'; const a=Math.atan2(b.vy,b.vx); for(let k=-2;k<=2;k++){ const ox=-Math.cos(a)*(r+10)-Math.sin(a)*k*r*0.36, oy=-Math.sin(a)*(r+10)+Math.cos(a)*k*r*0.36, l=30+((k*37+((T*30)|0)*13)%25+25)%25; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox-Math.cos(a)*l,oy-Math.sin(a)*l); ctx.stroke(); } }
   heroBack(b,r);   // hero.js: 발, 손, 등에 멘 것
   // 껍질 안쪽의 빈 곳
-  ctx.beginPath(); ctx.arc(0,0,r*0.92,0,TAU); ctx.fillStyle='rgba(255,251,243,.55)'; ctx.fill();
+  if(!half){ ctx.beginPath(); ctx.arc(0,0,r*0.92,0,TAU); ctx.fillStyle='rgba(255,251,243,.55)'; ctx.fill(); }
   // 속의 말랑이
-  { const off=Math.hypot(b.ix,b.iy)/(r*0.16), ang=Math.atan2(b.iy,b.ix); ctx.save(); ctx.translate(b.ix,b.iy); ctx.rotate(ang); ctx.scale(1-off*0.1,1+off*0.1); ctx.rotate(-ang); ctx.scale(1+0.06*PULSE,1-0.05*PULSE);
+  { const off=Math.hypot(b.ix,b.iy)/(r*0.16), ang=Math.atan2(b.iy,b.ix); ctx.save(); ctx.translate(b.ix,b.iy-(half?r*0.2:0)); ctx.rotate(ang); ctx.scale(1-off*0.1,1+off*0.1); ctx.rotate(-ang); ctx.scale(1+0.06*PULSE,1-0.05*PULSE);
     { if(typeof bodyPose==='function') bodyPose(ri); const ip=()=>{ ctx.beginPath(); for(let i=0;i<=36;i++){ const a=i/36*TAU, k=typeof bodyShape==='function'?bodyShape(a):1; i?ctx.lineTo(Math.cos(a)*ri*k,Math.sin(a)*ri*k):ctx.moveTo(Math.cos(a)*ri*k,Math.sin(a)*ri*k); } ctx.closePath(); };
       const ig=ctx.createRadialGradient(-ri*0.3,-ri*0.38,ri*0.1,0,0,ri*1.05); ig.addColorStop(0,SKIN.g[0]); ig.addColorStop(0.55,SKIN.g[1]); ig.addColorStop(1,SKIN.g[2]); ip(); ctx.fillStyle=ig; ctx.fill(); if(typeof bodyDeco==='function') bodyDeco(0,0,ri,ip,1); heroShade(ip,ri); ctx.strokeStyle=skinInk(0.5); ctx.lineWidth=1.8; ip(); ctx.stroke(); }
     ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-ri*0.3,-ri*0.38,ri*0.26,ri*0.14,-0.5,0,TAU); ctx.fill();
     const mode=b.face||(b.dash?'happy':b.idle>20?'sleep':''); PROTAG=true; eyes(0,-ri*0.06-(typeof faceLift==='function'?faceLift(ri):0),ri*1.12,mode,clamp(b.vx/400,-1,1)+(typeof CHR!=='undefined'?CHR.look:0),clamp(b.vy/600,-1,1),!b.face&&(typeof charBlink==='function'?charBlink():((T*0.37)%1)>0.96)); PROTAG=false; ctx.restore(); }
   if(b.idle>20){ ctx.fillStyle='rgba(110,98,86,.7)'; ctx.font='600 '+(r*0.4)+'px system-ui'; ctx.fillText('z',r*0.75,-r*0.85-Math.sin(T*2)*4); }
+  if(half){ drawHalfShell(b,r); if(b.crumb) drawCrumb(b,r); heroFront(b,r); ctx.restore(); return; }   // 반쪽 껍질(tiers.js)
   // 왁스 껍질: 가운데는 비쳐 보이고 가장자리로 갈수록 두껍고 뿌옇다
   const bk=b.breakT>=0?b.breakT/BRK_T:0; if(bk>0) ctx.translate(Math.sin(T*95)*bk*2.2,Math.cos(T*83)*bk*1.6);
   const cs=(1+(1-b.coat)*0.22)*(1+bk*bk*0.1); ctx.save(); ctx.globalAlpha=b.coat; ctx.scale(cs,cs);
@@ -1581,16 +1582,8 @@ function drawHUD(dt){
   ctx.fillStyle='rgba(80,62,44,.18)'; ctx.beginPath(); ctx.arc(pcx+1,pcy+3,pr+4*u,0,TAU); ctx.fill();
   ctx.fillStyle='#fffaf0'; ctx.beginPath(); ctx.arc(pcx,pcy,pr+4*u,0,TAU); ctx.fill();
   ctx.strokeStyle=danger&&((T*5)|0)%2?'#d9675c':'rgba(107,95,82,.45)'; ctx.lineWidth=(danger?3:2)*u; ctx.stroke();
-  { const fr=pr*0.62*(1+0.06*PULSE); ctx.beginPath(); ctx.arc(pcx,pcy+u,fr,0,TAU); ctx.fillStyle=SKIN.in; ctx.fill(); ctx.strokeStyle=SKIN.line; ctx.lineWidth=1.4*u; ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(pcx-fr*0.32,pcy-fr*0.36,fr*0.26,fr*0.14,-0.5,0,TAU); ctx.fill();
-    const mode=T-hud.hurtT<0.7?'shock':(ball.face||(fever>0.75?'happy':danger?'shy':'')); PROTAG=true; eyes(pcx,pcy,fr*1.12,mode,0,0,((T*0.37)%1)>0.965); PROTAG=false; }
-  const SM=shellMax(), left=state==='shell'?SM-ball.cracks:state==='trapped'?SM:0; ctx.lineCap='round';
-  for(let k=0;k<SM;k++){ const gp=SM>3?0.13:0.16, a0=-Math.PI/2+k*TAU/SM+gp, a1=a0+TAU/SM-gp*2, on=k<left;
-    ctx.beginPath(); ctx.arc(pcx,pcy,pr,a0,a1);
-    if(on){ ctx.strokeStyle='#8c7660'; ctx.lineWidth=12*u; ctx.stroke(); ctx.strokeStyle='#fbefd9'; ctx.lineWidth=8.5*u; ctx.stroke(); ctx.strokeStyle='#fffdf7'; ctx.lineWidth=2.4*u; ctx.beginPath(); ctx.arc(pcx,pcy,pr+1.4*u,a0+0.1,Math.min(a1-0.1,a0+0.5)); ctx.stroke(); }
-    else { ctx.strokeStyle='rgba(140,118,92,.32)'; ctx.lineWidth=2*u; ctx.setLineDash([2*u,4*u]); ctx.stroke(); ctx.setLineDash([]); }
-    if(state==='shell'&&hp<1&&k===left){ const am=(a0+a1)/2, dd=hp*16*u; ctx.globalAlpha=1-hp; ctx.strokeStyle='#fbefd9'; ctx.lineWidth=8.5*u; ctx.beginPath(); ctx.arc(pcx+Math.cos(am)*dd,pcy+Math.sin(am)*dd+hp*hp*14*u,pr,a0+hp*0.4,a1+hp*0.4); ctx.stroke(); ctx.globalAlpha=1; } }
-  ctx.lineCap='butt'; drawOverHud(pcx,pcy,pr+8.5*u,u);
+  // 초상은 지금 몸과 같은 모습, 그 옆의 알은 남은 횟수(tiers.js)
+  tierBody(pcx,pcy+2.5*u,pr*0.8,T-hud.hurtT<0.7?'shock':(ball.face||(fever>0.75?'happy':danger?'shy':''))); tierPips(L+pr*2+22*u,Tp+48*u,u);
   // ── 크기: 반짝이 아이콘과 숫자. 많이 모으면 커지고, 쓰러지면 흘린다. 채워야 할 목표처럼 보이지 않게 /20과 막대를 없앴다
   hud.sizeBump*=Math.exp(-8*dt);
   const sx=pcx+pr+12*u, sy=Tp+6*u, sh=30*u, sw=(48+String(size).length*13)*u; panel(sx,sy,sw,sh);
@@ -1600,7 +1593,7 @@ function drawHUD(dt){
   if(LV.exit){ const tw=clamp(W*0.3,160,320*u), tx=W/2-tw/2, ty=Tp+17*u, th=9*u, f=focus(), pg=clamp((f.x-LV.start)/(LV.exit-LV.start),0,1);
     panel(tx,ty,tw,th); ctx.fillStyle='#f2cf62'; rr(tx,ty,Math.max(th,tw*pg),th,th/2); ctx.fill();
     for(const sp of springs){ const q=(sp.x-LV.start)/(LV.exit-LV.start); if(q<0||q>1)continue; const x=tx+tw*q, lit=pg>=q-0.002; ctx.fillStyle=lit?'#ff9f3a':'rgba(150,130,108,.75)'; ctx.beginPath(); ctx.ellipse(x,ty+th/2,2.6*u,4.2*u,0,0,TAU); ctx.fill(); }
-    for(const o of FBALLS){ if(!o.alive) continue; const x=tx+tw*(o.x-LV.start)/(LV.exit-LV.start), y=ty+th/2, r=6.5*u*(1+0.12*PULSE); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x,y,r+2*u,0,TAU); ctx.fill(); for(let i=0;i<5;i++){ ctx.fillStyle=PCOL[i]; ctx.beginPath(); ctx.moveTo(x,y); ctx.arc(x,y,r,T+i/5*TAU,T+(i+1)/5*TAU+0.05); ctx.fill(); } }   // 무지개 왁뿌볼
+    for(const o of FBALLS){ if(!o.alive) continue; ctx.save(); ctx.translate(tx+tw*(o.x-LV.start)/(LV.exit-LV.start),ty+th/2); burstStar(ctx,10,13*u*(1+0.12*PULSE),9*u); ctx.fillStyle='#ffd23f'; ctx.fill(); fbBall(ctx,8*u,-0.5); ctx.restore(); }   // 무지개 왁뿌볼
     { const x=tx+tw+3*u, y=ty+th/2; ctx.fillStyle='rgba(255,200,120,'+(0.3+0.3*PULSE)+')'; ctx.beginPath(); ctx.arc(x,y,10*u,0,TAU); ctx.fill(); ctx.fillStyle='#ffb74d'; ctx.beginPath(); ctx.ellipse(x,y,3.6*u,6*u,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff1b8'; ctx.beginPath(); ctx.ellipse(x,y+u,1.6*u,2.8*u,0,0,TAU); ctx.fill(); }
     { const x=tx+tw*pg, y=ty+th/2-2*u*PULSE, r=8.5*u; ctx.fillStyle='rgba(80,62,44,.2)'; ctx.beginPath(); ctx.arc(x+1,y+2.5,r,0,TAU); ctx.fill(); ctx.fillStyle=flesh?SKIN.in:'#fbefd9'; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(107,95,82,.6)'; ctx.lineWidth=1.5*u; ctx.stroke(); if(!flesh){ ctx.fillStyle='#8fdcc5'; ctx.beginPath(); ctx.arc(x,y+0.5*u,5*u,0,TAU); ctx.fill(); } } }
   if(!LV.exit&&MECH.boss) drawBossHUD(u,Tp);
@@ -1774,8 +1767,10 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="sit.js"></script>
 <script src="reach.js"></script>
 <script src="squad.js"></script>
+<script src="tiers.js"></script>
 <script src="feverball.js"></script>
 <script src="breath.js"></script>
+<script src="bossaim.js"></script>
 <script src="spill.js"></script>
 <script src="party.js"></script>
 <script src="stars.js"></script>

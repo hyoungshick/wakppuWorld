@@ -124,7 +124,7 @@ bpRedef('b1',M=>{ spring(300); spring(3300); GL(600,1000,4); GL(2600,3000,4);
 // ───────── 2. 큰 슬랑이: 출렁이는 몸, 두 팔, 몸속의 핵 ─────────
 // 두 팔이 번갈아 내리찍고, 땅에 박힌 동안 세게 치면 팔이 끊어져 작은 슬랑이가 된다.
 // 팔이 다 끊기면 뛰어올라 덮치고, 입을 벌릴 때 핵을 친다. 핵이 맞을 때마다 몸이 떨어져 나와 작은 슬랑이가 된다.
-bpRedef('b2',M=>{ spring(300); spring(3300); const gl=gY(560); stickyWall(560,gl-520,600,60); const gr=gY(3040); stickyWall(3040,gr-520,600,60); GL(700,1000,3); GL(2600,2900,3);
+bpRedef('b2',M=>{ spring(300); spring(3300); /* 싸움터 양끝에 있던 녹색 벽은 없앴다: 껍질을 잃으면 벽 너머의 샘으로 돌아갈 수 없었다. 보스는 lim()으로 제자리를 지킨다 */ GL(700,1000,3); GL(2600,2900,3);
   const cx=2200, o=bpPart({r:160,x:cx,y:gY(cx)-150,col:'#c9b2e6',hp:2}); o.harm=true;
   const N=18, nodes=[]; for(let i=0;i<N;i++){ const a=i/N*TAU; nodes.push({a,x:cx+Math.cos(a)*160,y:o.y+Math.sin(a)*150,vx:0,vy:0}); }
   const arms=[-1,1].map(s=>{ const f=bpPart({r:44,x:cx+s*260,y:o.y,col:'#b9a0ea',hp:1}); f.harm=true; f.s=s; f.st='idle'; f.t=0; return f; });
@@ -288,7 +288,9 @@ bpRedef('b3',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
           const air=under?0:H.y-(gY(H.x)-28), fall=air<-50;   // 공중에서 갈라졌으면 그 높이에서 떨어진다
           B.snakes.push({segs:rest,trail:tr,mode:under?'under':hs.length?'rise':'run',ex:null,from:H.x,holes:hs,hx:null,dy:0,dvy:0,dir:S.dir,x:H.x,speed:S.speed-60,wait:under?SNK.travel+SNK.swell:0,t:2.6,leap:under?0:fall?2:1,rear:0,ly:fall?air:0,lvy:0,spit:1.5,spitT:0}); bpTele(0.55); story('split'); }
         return 'done'; } return bpNope(p,b,h); }
-    if(stomp(b,h)){ solid(b,h,0.2); b.vy=-760; sndPong(1); p.flash=0.6; return 'done'; }
+    if(b.aimO&&b.aimO.knot&&b.vy<0) return 'done';   // 매듭을 겨누고 뛰어오르는 동안에는 앞을 막은 마디에 걸리지 않는다
+    if(stomp(b,h)){ const i=S.segs.indexOf(p), k=[S.segs[i-1],S.segs[i+1]].find(q=>q&&q.knot&&q.alive&&!sunk(q)); if(k&&J>200) return k.onHit(b,h);   // 매듭 바로 옆을 밟아도 매듭이 풀린다
+      solid(b,h,0.2); b.vy=-760; sndPong(1); p.flash=0.6; return 'done'; }
     return bpOuch(b,h); };
   MECH.boss=B; at(600,()=>story('tip')); });
 
@@ -297,12 +299,12 @@ bpRedef('b3',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
 // 두 손이 다 부서지면 왕관을 감싼 빛이 꺼지고, 배를 밟고 뛰어올라 왕관을 부순다.
 bpRedef('b4',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
   const cx=1900, body0=bpPart({r:190,x:cx,y:gY(cx)-190,col:'#f6a9c5'}); body0.bounceFlesh=true;
-  const crown=bpPart({round:false,x:cx,y:body0.y-body0.r-30,w:170,h:80,col:'#fbe9b8',hp:2});
+  const crown=bpPart({round:false,x:cx,y:body0.y-body0.r-30,w:170,h:80,col:'#fbe9b8',hp:3});
   const hands=[-1,1].map(s=>{ const p=bpPart({r:60,x:cx+s*330,y:body0.y-40,col:'#fff2f6',hp:1}); p.s=s; p.st='idle'; p.t=0; return p; });
   const B={o:crown,body:body0,crown,hands,t:0,vy:0,hop:3,next:2,turn:0,shellCol:'#fbe9b8',
-    left(){ return [hands.reduce((a,p)=>a+(p.alive?p.hp:0),0)+Math.max(0,crown.hp),4]; },
+    left(){ return [hands.reduce((a,p)=>a+(p.alive?p.hp:0),0)+Math.max(0,crown.hp),5]; },
     step(dt){ if(B.dead) return; B.t+=dt; const f=focus(), body=body0, gy=gY(body.x), live=hands.filter(p=>p.alive);
-      B.hop-=dt; if(B.hop<=0&&body.y>=gy-body.r-1){ B.vy=-760; B.hop=live.length?4.5:2.6-(2-crown.hp)*0.3; sndBoing(1); }
+      B.shut=Math.max(0,(B.shut||0)-dt); B.hop-=dt; if(B.hop<=0&&body.y>=gy-body.r-1){ if(B.rage>0){ B.rage--; if(B.rage>0) runLater(0.01,()=>{ B.hop=1.05; }); } B.vy=-760; B.hop=live.length?4.5:2.8-(3-crown.hp)*0.35; sndBoing(1); }
       B.vy+=G*dt; body.y+=B.vy*dt; if(body.y>gy-body.r){ if(B.vy>400) shockwave(body.x,320); body.y=gy-body.r; B.vy=0; }
       body.x+=clamp(f.x-body.x,-80*dt,80*dt); body.x=clamp(body.x,1000,2600); crown.x=body.x; crown.y=body.y-body.r-30+Math.sin(T*4)*3;
       // 다음 공격 고르기: 둘 다 있으면 셋에 한 번 손뼉
@@ -339,7 +341,7 @@ bpRedef('b4',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
       if(crown.alive){ ctx.save(); ctx.translate(crown.x,crown.y); ctx.fillStyle='#fbe9b8'; ctx.beginPath(); ctx.moveTo(-85,40); ctx.lineTo(-85,-10); ctx.lineTo(-50,-45); ctx.lineTo(-20,-5); ctx.lineTo(0,-55); ctx.lineTo(20,-5); ctx.lineTo(50,-45); ctx.lineTo(85,-10); ctx.lineTo(85,40); ctx.closePath(); ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=3; ctx.stroke();
         for(const [x,c] of [[-50,'#7fc4f2'],[0,'#e25a78'],[50,'#8ad6a0']]){ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x,12,11,0,TAU); ctx.fill(); ctx.stroke(); }
         ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; for(const l of crown.cr){ ctx.beginPath(); ctx.moveTo(l[0][0],l[0][1]); for(let i=1;i<l.length;i++) ctx.lineTo(l[i][0],l[i][1]); ctx.stroke(); }
-        if(!B.bare){ ctx.fillStyle='rgba(200,230,255,'+(0.22+0.1*PULSE)+')'; ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(0,-6,118,82,0,0,TAU); ctx.fill(); ctx.stroke(); }
+        if(!B.bare||B.shut>0){ ctx.fillStyle='rgba(200,230,255,'+(0.22+0.1*PULSE)+')'; ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(0,-6,118,82,0,0,TAU); ctx.fill(); ctx.stroke(); }
         else { ctx.strokeStyle='rgba(255,200,90,'+(0.4+0.4*PULSE)+')'; ctx.lineWidth=3; ctx.setLineDash([6,6]); ctx.strokeRect(-95,-62,190,112); ctx.setLineDash([]); }
         if(crown.flash>0){ ctx.strokeStyle='rgba(255,255,255,'+crown.flash+')'; ctx.lineWidth=8; ctx.strokeRect(-100,-66,200,120); crown.flash-=0.05; } ctx.restore(); }
       // 손: 장갑 낀 커다란 손. 예고 때 빨갛게, 박혔을 때 금빛
@@ -354,14 +356,16 @@ bpRedef('b4',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
         if(p.st==='stuck'||p.st==='tired'||p.st==='dizzy'){ ctx.strokeStyle='rgba(255,200,90,'+(0.5+0.4*PULSE)+')'; ctx.lineWidth=4; ctx.setLineDash([6,6]); ctx.beginPath(); ctx.arc(p.x,p.y,R+14,0,TAU); ctx.stroke(); ctx.setLineDash([]); if(p.st==='dizzy') bpStars(p.x,p.y-R-10,R*0.7); }
         bpCracks(p); bpFlash(p); }
       ctx.restore(); }};
-  body0.onHit=(b,h)=>{ if(B.dead) return 'done'; solid(b,h,0.3); const s=Math.sign(b.x-body0.x)||1; b.vy=-1350*SKIN.kick; b.vx=s*260+(b.vx*0.2); b.launchT=1.2; sndBoing(1); sndPong(1); bursts.push({x:b.x,y:b.y+b.r,t:0,r:90,ring:true}); vib([10,10,20]); return 'done'; };
+  body0.onHit=(b,h)=>{ if(B.dead||T<(b.toHigh||0)) return 'done'; const J=bpJ(b,h); solid(b,h,0.3); const s=Math.sign(b.x-body0.x)||1; b.vy=-1350*SKIN.kick; b.vx=s*260+(b.vx*0.2);
+    // 왕관의 빛이 꺼진 뒤에 배를 세게 들이받으면 왕관 위로 솟아오른다(전에는 늘 바깥으로 튕겨 내서 왕관에 닿을 길이 없었다)
+    if(B.bare&&!(B.shut>0)&&crown.alive&&J>150&&state==='shell'){ const V=aimVel(b,crown); b.vx=V[0]; b.vy=V[1]; b.toHigh=T+V[2]+0.1; } b.launchT=1.2; sndBoing(1); sndPong(1); bursts.push({x:b.x,y:b.y+b.r,t:0,r:90,ring:true}); vib([10,10,20]); return 'done'; };
   for(const p of hands) p.can=J=>!(p.st==='stuck'||p.st==='tired'||p.st==='dizzy')?(p.harm?'hurt':'guard'):J>260?'ok':'weak';
   for(const p of hands) p.onHit=(b,h)=>{ if(B.dead) return 'done'; const J=bpJ(b,h), weak=p.st==='stuck'||p.st==='tired'||p.st==='dizzy';
     if(weak&&J>260){ p.hp--; if(p.hp<=0){ bpBreak(B,p,false); } else { bpCrack(B,p,b,h); p.st='back'; p.t=0; } solid(b,h,0.6); b.vy=Math.min(b.vy,-520); return 'done'; }
     return p.harm?bpOuch(b,h):bpNope(p,b,h); };
-  crown.can=J=>!B.bare?'guard':J>200?'ok':'weak'; body0.can=()=>'bounce';
-  crown.onHit=(b,h)=>{ if(B.dead) return 'done'; const J=bpJ(b,h); if(!B.bare) return bpNope(crown,b,h);
-    if(J>200){ crown.hp--; BPLOG.hits++; addCrack(crown,b.x-h.nx*b.r,b.y-h.ny*b.r); solid(b,h,0.6); b.vy=Math.min(b.vy,-500); bossHit(B,crown.x,crown.y,crown.hp<=0); if(crown.hp<=0) bossDefeat(B,'rainbow'); return 'done'; }
+  crown.can=J=>!B.bare||B.shut>0?'guard':J>200?'ok':'weak'; body0.can=()=>'bounce';
+  crown.onHit=(b,h)=>{ if(B.dead) return 'done'; const J=bpJ(b,h); if(!B.bare||B.shut>0) return bpNope(crown,b,h);
+    if(J>200){ crown.hp--; BPLOG.hits++; addCrack(crown,b.x-h.nx*b.r,b.y-h.ny*b.r); solid(b,h,0.6); b.vy=Math.min(b.vy,-500); bossHit(B,crown.x,crown.y,crown.hp<=0); if(crown.hp<=0) bossDefeat(B,'rainbow'); else { B.shut=2.6; B.hop=0.55; B.rage=2; bpTele(0.55); b.vx=(Math.sign(b.x-body0.x)||-1)*620; b.vy=-560; b.toHigh=T+0.6; } return 'done'; }   /* 맞으면 머리를 털어 멀리 떨구고, 왕관을 감싼 채 연달아 쿵쿵 뛴다. 피하고 나면 다시 열린다 */
     solid(b,h,0.5); return 'done'; };
   MECH.boss=B; at(600,()=>story('tip')); });
 

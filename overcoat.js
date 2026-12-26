@@ -64,12 +64,4 @@ fallPit=(function(_f){ return function(){ const b=ball;
 burstShell=(function(_b){ return function(byHit){ if(byHit) stage.lastSize=ball.size; return _b.apply(this,arguments); }; })(burstShell);
 loseFlesh=(function(_l){ return function(){ const n=stage.lastSize||1; _l.apply(this,arguments); if(respawn&&respawn.keep==null&&n>3) respawn.keep=Math.ceil(n/2); }; })(loseFlesh);
 
-// 모습: 몸 둘레의 캐러멜빛 왁스 층(공격할 때의 금빛과 헷갈리지 않게). 두 겹이면 고리도 둘
-drawBall=(function(_d){ return function(){ const r=_d.apply(this,arguments), b=ball; let K=b.overK||0; if(K<0.03||state!=='shell') return r;
-  ctx.save(); ctx.translate(b.x,b.y); ballSquash(b.r); const a0=ctx.globalAlpha;
-  for(let i=0;i<2&&K>0.03;i++,K-=1){ const R=b.r*(1.035+i*0.095+0.012*Math.sin(T*3+i)); ctx.globalAlpha=a0*Math.min(1,K); ctx.strokeStyle=i?'rgba(238,158,96,.82)':'rgba(250,186,124,.86)'; ctx.lineWidth=b.r*0.08; ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.stroke();
-    ctx.strokeStyle='rgba(255,250,225,.95)'; ctx.lineWidth=b.r*0.032; ctx.lineCap='round'; ctx.beginPath(); ctx.arc(0,0,R+b.r*0.012,-2.7,-1.8); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R+b.r*0.03,-1.25,-1.05); ctx.stroke();
-    ctx.fillStyle='rgba(250,186,124,.92)'; if(!i) for(const [a,s] of [[1.15,0.12],[1.75,0.16],[2.2,0.1]]){ ctx.beginPath(); ctx.ellipse(Math.cos(a)*R,Math.sin(a)*R+b.r*0.045,b.r*s*0.6,b.r*s*0.95,0,0,TAU); ctx.fill(); } }
-  ctx.restore(); return r; }; })(drawBall);
-// 왼쪽 위 초상: 껍질 칸 바깥에 겉왁스 고리(겹 수만큼)
-function drawOverHud(x,y,r,u){ let K=ball.overK||0; if(K<0.03||state!=='shell') return; ctx.save(); const a0=ctx.globalAlpha; for(let i=0;i<2&&K>0.03;i++,K-=1){ const R=r+i*5*u; ctx.globalAlpha=a0*Math.min(1,K); ctx.strokeStyle='#9a5a2a'; ctx.lineWidth=5.4*u; ctx.beginPath(); ctx.arc(x,y,R,0,TAU); ctx.stroke(); ctx.strokeStyle=i?'#c97a3e':'#e29652'; ctx.lineWidth=3.6*u; ctx.stroke(); ctx.strokeStyle='#fff6d8'; ctx.lineWidth=1.2*u; ctx.beginPath(); ctx.arc(x,y,R,-2.7,-1.6); ctx.stroke(); } ctx.restore(); }
+// 갑옷의 모습과 왼쪽 위 표시는 tiers.js가 그린다
