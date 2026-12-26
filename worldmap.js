@@ -12,7 +12,7 @@ const WM={n:[],t:0};
 #map #mPath .nd2{position:absolute!important;transform:translate(-50%,-50%)!important;pointer-events:auto;width:clamp(48px,12.5vh,68px);height:clamp(48px,12.5vh,68px);font-size:clamp(14px,3.4vh,19px)}
 #map #mPath .nd2.boss{width:clamp(60px,15.5vh,84px);height:clamp(60px,15.5vh,84px)}
 #map #mPath .nd2.cur{animation:none;box-shadow:0 0 0 5px rgba(255,200,90,.75),0 6px 0 rgba(150,120,90,.25)}
-#map #mPath .nd2 .st i{width:7px;height:7px}
+#map #mPath .nd2 .st i{width:12px;height:12px}#map #mPath .nd2 .st{gap:0}
 /* Compact controls must not cover the stage buttons or one another. */
 @media(max-width:700px){
   #map #mComps{gap:6px;padding:6px 8px;box-sizing:border-box}

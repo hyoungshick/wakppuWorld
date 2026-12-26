@@ -187,7 +187,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   <div class="tlogo" id="tlogo" data-tlogo="1"></div>
   <div class="tcenter">
     <button class="tplay" id="bS11" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6l11-6.8z" fill="#fffaf0" stroke="#fffaf0" stroke-width="2.4" stroke-linejoin="round"/></svg></button>
-    <div class="tprog"><i><svg viewBox="0 0 24 24"><path d="M12 2.5l2.4 1.7 2.9-.3 1.2 2.7 2.6 1.4-.4 2.9 1.4 2.6-1.9 2.2.1 2.9-2.8.9-1.5 2.5-2.9-.6L12 21.5l-2.3-1.9-2.9.6-1.5-2.5-2.8-.9.1-2.9-1.9-2.2 1.4-2.6-.4-2.9 2.6-1.4 1.2-2.7 2.9.3z" fill="#e8705f" stroke="#b9493c" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 7.5c2.1 2.4 2.7 4 2.7 5.3a2.7 2.7 0 0 1-5.4 0c0-1.3.6-2.9 2.7-5.3z" fill="#fff4dc"/></svg></i><span id="best11">0/3</span></div>
+    <div class="tprog"><i><svg viewBox="0 0 100 100"><path d="M50 8c3 0 5.4 1.8 6.7 4.6l9.6 20 21.6 3.2c6 .9 8.4 8 4.1 12.2L76.300 63.400l3.700 21.600c1 6-5.200 10.500-10.500 7.700L50 82.500 30.500 92.700c-5.300 2.800-11.500-1.700-10.500-7.700l3.700-21.600L8 48c-4.300-4.200-1.900-11.300 4.100-12.200l21.600-3.200 9.600-20C44.600 9.800 47 8 50 8z" fill="#ffc93c" stroke="#7a4630" stroke-width="7" stroke-linejoin="round"/></svg></i><span id="best11">0/3</span></div>
   </div>
   <button class="ticon tl" id="bPlay" aria-label="Playground"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="8" height="9" rx="2.5" fill="#f4c2c9" stroke="#c98a95" stroke-width="1.5"/><circle cx="16.5" cy="15.5" r="4.5" fill="#c4dbf5" stroke="#8aa6c8" stroke-width="1.5"/><path d="M12 2v5M9.5 4.5h5" stroke="#5d554b" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <button class="ticon tr" id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="none" stroke="#5d554b" stroke-width="2"/><path d="M10.3 2.8h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z" fill="none" stroke="#5d554b" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
@@ -214,9 +214,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     <div class="rleft"><canvas id="rcel" width="440" height="460"></canvas><div class="rname" data-t="s11">1-1 금 간 아침</div></div>
     <div class="rright">
       <div class="seals">
-        <div class="seal" id="st0"><div class="sv"></div><b data-t="goal">출구 도착</b><em data-t="newT">새 도장</em></div>
-        <div class="seal" id="st1"><div class="sv"></div><b id="st1l">크기 20</b><em data-t="newT">새 도장</em></div>
-        <div class="seal" id="st2"><div class="sv"></div><b id="st2l">숨은 친구 3</b><em data-t="newT">새 도장</em></div>
+        <div class="seal" id="st0"><div class="sv"></div><b data-t="goal">출구 도착</b><em data-t="newT">새 별</em></div>
+        <div class="seal" id="st1"><div class="sv"></div><b id="st1l">크기 20</b><em data-t="newT">새 별</em></div>
+        <div class="seal" id="st2"><div class="sv"></div><b id="st2l">숨은 친구 3</b><em data-t="newT">새 별</em></div>
       </div>
       <div class="chips">
         <div class="chip" id="c0"><i class="ic"></i><span>0:00</span><em id="cBest" data-t="best">최고 기록</em></div>
@@ -236,11 +236,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 const I18N={
  en:{title:'Wak & Roll',logo:'WAK&ROLL',settings:'Settings',desc:'Press the squishy ground to roll, let go to launch, and smash the wax!<br>Best played sideways with sound on.',s11:'1-1 Cracked Morning',play:'Playground',playSub:'Roll and smash freely',
   paused:'Paused',resume:'Resume',spring:'Back to Spring',restart:'Restart',refill:'Refill Wax',homeS:'World Map',sndOn:'Sound On',sndOff:'Sound Off',vibOn:'Haptics On',vibOff:'Haptics Off',full:'Fullscreen',lang:'English',
-  rescue:'Back to Spring',clear:'Stage Clear!',goal:'Reach the exit',size:'Size',hidden:'Hidden Friends',newT:'NEW!',best:'BEST!',retry:'Retry',home:'Map',stamps:'Stamps',route:n=>'Stamps '+n+'/3 · 1-2 coming soon',
+  rescue:'Back to Spring',clear:'Stage Clear!',goal:'Reach the exit',size:'Size',hidden:'Hidden Friends',newT:'NEW!',best:'BEST!',retry:'Retry',home:'Map',stamps:'Stars',route:n=>'Stars '+n+'/3 · 1-2 coming soon',
   goalT:'GOAL!',combo:n=>n+' Combo!',rotate:'Turn your phone sideways for a wider view',novib:"This device or browser can't vibrate",refilled:'Wax refilled',toSpring:'Back at the nearest wax spring',toSpringUsed:'This spring is used up, so the cracks stay',nofull:'Fullscreen is not available here'},
  ko:{title:'Wak & Roll',logo:'WAK&ROLL',settings:'설정',desc:'말랑한 땅을 꾹 눌러 굴리고, 떼면 쏘아 올려 왁스를 부순다!<br>가로 화면에 소리를 켜면 더 재미있다.',s11:'1-1 금 간 아침',play:'놀이터',playSub:'자유롭게 굴리고 부수기',
   paused:'잠깐 쉬는 중',resume:'계속하기',spring:'샘에서 다시',restart:'처음부터',refill:'왁스 채우기',homeS:'월드 지도',sndOn:'소리 켬',sndOff:'소리 끔',vibOn:'진동 켬',vibOff:'진동 끔',full:'전체 화면',lang:'한국어',
-  rescue:'샘에서 다시 시작',clear:'스테이지 클리어',goal:'출구 도착',size:'크기',hidden:'숨은 친구',newT:'새 도장',best:'최고 기록',retry:'다시 하기',home:'지도로',stamps:'도장',route:n=>'도장 '+n+'/3 · 다음 1-2 마을 뒷길은 준비 중',
+  rescue:'샘에서 다시 시작',clear:'스테이지 클리어',goal:'출구 도착',size:'크기',hidden:'숨은 친구',newT:'새 별',best:'최고 기록',retry:'다시 하기',home:'지도로',stamps:'별',route:n=>'별 '+n+'/3 · 다음 1-2 마을 뒷길은 준비 중',
   goalT:'도착!',combo:n=>n+'연속!',rotate:'휴대폰을 가로로 돌리면 더 넓게 보입니다',novib:'이 기기나 브라우저는 진동을 지원하지 않습니다',refilled:'왁스를 다시 채웠다!',toSpring:'가까운 왁스 샘으로 돌아왔다!',toSpringUsed:'이미 쓴 샘이라 금은 그대로야',nofull:'이 화면에서는 전체 화면을 쓸 수 없습니다'}};
 // 저장된 선택이 없으면 기기 언어를 따른다: 한국어 기기는 한국어, 그 밖은 영어
 let LANG='en', LANG_SAVED=false; try{ const l=localStorage.getItem('wakppu.lang'); if(l==='en'||l==='ko'){ LANG=l; LANG_SAVED=true; } }catch(_){ }
@@ -526,13 +526,9 @@ function showBest(){ const v=loadBest().v; document.getElementById('best11').tex
 function confetti(n){ const k=S*cam.z, x0=cam.x-W/2/k, y0=cam.y-H*0.62/k-40; const cols=['#f6b860','#f4c2c9','#c4dbf5','#c6ead2','#ffe58a','#d9c8f2','#fbefd9'];
   for(let i=0;i<n;i++) parts.push({x:x0+Math.random()*W/k,y:y0-Math.random()*220,vx:rnd(-60,60),vy:rnd(40,160),life:rnd(2.6,4),max:4,col:pick(cols),size:rnd(5,9),g:240,star:false,conf:true,ph:rnd(TAU),spin:rnd(4,9)}); }
 // ── 결과 화면: 배너, 도장을 하나씩 찍기, 숫자 세기, 다음 길 안내, 버튼 순서로 나온다. 누르면 끝 장면으로 건너뛴다
-const SEAL_ICON={
-  exit:'<path d="M50 30c9 10 12 18 12 25a12 12 0 0 1-24 0c0-7 3-15 12-25z" fill="#fff6dc"/><path d="M50 47c4 5 5 8 5 11a5 5 0 0 1-10 0c0-3 1-6 5-11z" fill="#ffcf6a"/>',
-  size:'<path d="M50 26l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#fff6dc"/><circle cx="46" cy="41" r="3" fill="#fff"/>',
-  hid:'<circle cx="50" cy="50" r="17" fill="#fff6dc"/><circle cx="44" cy="49" r="2.6" fill="#8a3f37"/><circle cx="56" cy="49" r="2.6" fill="#8a3f37"/><path d="M45 56q5 4 10 0" stroke="#8a3f37" stroke-width="2.4" fill="none" stroke-linecap="round"/>'};
-function sealSVG(kind,on){ let d=''; for(let i=0;i<=64;i++){ const a=i/64*Math.PI*2, r=40+2.6*Math.sin(a*14)+(i%5===0?1.5:0); d+=(i?'L':'M')+(50+Math.cos(a)*r).toFixed(1)+' '+(50+Math.sin(a)*r).toFixed(1); }
-  if(!on) return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#d3c5b0" stroke-width="3" stroke-dasharray="6 6"/><g opacity=".28" transform="translate(50 50) scale(.9) translate(-50 -50)">'+SEAL_ICON[kind].replace(/#fff6dc|#ffcf6a|#fff/g,'#b9a990').replace(/#8a3f37/g,'#fffaf0')+'</g></svg>';
-  return '<svg viewBox="0 0 100 100"><path d="'+d+'Z" fill="#a8463d" transform="translate(1.5 3)" opacity=".35"/><path d="'+d+'Z" fill="#d0574b"/><circle cx="50" cy="50" r="30" fill="none" stroke="#e98a7d" stroke-width="2.5"/><circle cx="50" cy="50" r="27" fill="#c44d42"/><path d="M27 38a26 26 0 0 1 20-14" stroke="rgba(255,255,255,.5)" stroke-width="4" fill="none" stroke-linecap="round"/>'+SEAL_ICON[kind]+'</svg>'; }
+const STAR_D='M50 8c3 0 5.4 1.8 6.7 4.6l9.6 20 21.6 3.2c6 .9 8.4 8 4.1 12.2L76.300 63.400l3.700 21.600c1 6-5.200 10.500-10.500 7.700L50 82.500 30.500 92.700c-5.300 2.800-11.500-1.700-10.500-7.700l3.700-21.600L8 48c-4.300-4.200-1.900-11.300 4.100-12.200l21.600-3.200 9.600-20C44.600 9.800 47 8 50 8z';
+function sealSVG(kind,on){ if(!on) return '<svg viewBox="0 0 100 100"><path d="'+STAR_D+'" fill="#f3e9d8" stroke="#d3c5b0" stroke-width="4" stroke-linejoin="round"/></svg>';
+  return '<svg viewBox="0 0 100 100"><path d="'+STAR_D+'" fill="#5b3a2e" opacity=".22" transform="translate(2 5)"/><path d="'+STAR_D+'" fill="#ffc93c" stroke="#7a4630" stroke-width="5" stroke-linejoin="round"/><path d="M50 82.5 69.5 92.7c5.300 2.800 11.500-1.700 10.500-7.700l-3.700-21.600L92 48c2-2 2.500-4.600 1.700-7C84 60 68 72 26 74l-1.500 9z" fill="#f29a1f" opacity=".55"/><path d="M30 41q9-2 13-6 3-4 6-11" stroke="#fff" stroke-width="6.500" fill="none" stroke-linecap="round" opacity=".9"/></svg>'; }
 const CHIP_ICON=['<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="9" fill="#fff" stroke="#8c7660" stroke-width="2"/><path d="M12 8v5l3 2" stroke="#8c7660" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="10" y="1.5" width="4" height="3" rx="1" fill="#8c7660"/></svg>',
   '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#9fe0cc" stroke="#5aa58f" stroke-width="1.6"/><circle cx="8.5" cy="12" r="1.5" fill="#3d362f"/><circle cx="15.5" cy="12" r="1.5" fill="#3d362f"/><path d="M10 15q2 2 4 0" stroke="#3d362f" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>',
   '<svg viewBox="0 0 24 24"><path d="M3 9l8-6 4 7-6 4z" fill="#f4c2c9" stroke="#c98a95" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 14l8-3 1 8-7 2z" fill="#c4dbf5" stroke="#8aa6c8" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 16l5-1 1 5-5 1z" fill="#c6ead2" stroke="#86b596" stroke-width="1.4" stroke-linejoin="round"/></svg>',
@@ -1779,9 +1775,10 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="reach.js"></script>
 <script src="squad.js"></script>
 <script src="feverball.js"></script>
+<script src="breath.js"></script>
 <script src="spill.js"></script>
 <script src="party.js"></script>
-<script src="rank.js"></script>
+<script src="stars.js"></script>
 <script src="journey.js"></script>
 <script src="endtour.js"></script>
 <script src="core.js"></script>

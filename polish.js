@@ -10,12 +10,13 @@ function stageTitle(id){ const L=LEVELS[id], w=L.world||1, i=ORDER[w-1].indexOf(
 const GI={exit:'<svg viewBox="0 0 24 24"><path d="M6 3v18" stroke="#8a7a68" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4h11l-3 4 3 4H6z" fill="#f08a7a"/></svg>',
   chal:'<svg viewBox="0 0 24 24"><path d="M12 2.5l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.4l-5.8 3.4 1.5-6.4L2.8 9.1l6.5-.6z" fill="#ffc94a" stroke="#e0a020" stroke-width="1.2" stroke-linejoin="round"/></svg>',
   hid:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="#ffcf5a" stroke="#e0a020" stroke-width="1.2"/><circle cx="9.5" cy="12" r="1.3" fill="#5d4a2a"/><circle cx="14.5" cy="12" r="1.3" fill="#5d4a2a"/><path d="M10 15.5q2 1.6 4 0" stroke="#5d4a2a" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>'};
-// live=true면 지금 판의 진행, 아니면 저장된 도장
+// live=true면 지금 판의 진행, 아니면 저장된 별
 function goalsHTML(id,live){ const L=LEVELS[id], b=stBits(id), here=live&&LV&&LV.id===id; let rows;
   if(L.boss) rows=[[GI.exit,tr('gBoss'),'',b&1],[GI.chal,tr('gBossA'),'',b&2],[GI.hid,tr('gBossB'),'',b&4]];
   else {
     const hb=here?(stage.hidBits|0):hidBitsOf(id), hn=pop3(hb);
-    rows=[[GI.exit,tr('gExit'),'',b&1],[GI.hid,tr('gHid'),hn+'/3',(b&4)||hn>=3]]; }
+    const lost=here&&GSX.resp+GSX.caught>0;
+    rows=[[GI.exit,tr('gExit'),'',b&1],[GI.chal,tr('gBossA'),lost&&!(b&2)?'✕':'',b&2],[GI.hid,tr('gHid'),hn+'/3',(b&4)||hn>=3]]; }
   return rows.map(r=>'<div class="gr'+(r[3]?' ok':'')+'"><i>'+r[0]+'</i><span>'+r[1]+'</span><b>'+(r[3]?'✓':r[2])+'</b></div>').join(''); }
 { const st=document.createElement('style'); st.textContent=`
 .gr{display:flex;align-items:center;gap:8px;font:800 13.5px/1.2 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#5d4f58;padding:4px 0;word-break:keep-all;text-align:left}

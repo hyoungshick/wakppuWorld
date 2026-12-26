@@ -29,7 +29,7 @@ function stepPowerups(dt){ const b=ball; const sh=state==='shell';
       b.vx+=(tvx-b.vx)*k; b.vy+=(tvy-b.vy)*k-G*dt; if(Math.random()<dt*20) puff(b.x+rnd(-b.r,b.r),b.y+b.r,1,'rgba(255,255,255,.9)',60,0.5,8,-40); } }
   else if(puActive('wing')&&!b.on&&b.vy>260) b.vy=260;
   // 왕 찐빵: 닿는 왁스를 으깬다
-  if(puActive('giant')){ b.inv=Math.max(b.inv,0.15); let n=0; for(const o of waxes){ if(!o.alive||o.boss||o.vault||o.type==='ibox') continue; const half=o.round?o.r:Math.max(o.w||0,o.h||0)/2, d=Math.hypot(o.x-b.x,o.y-b.y); if(d>b.r+half*0.8) continue;
+  if(puActive('giant')){ let n=0; for(const o of waxes){ if(!o.alive||o.boss||o.vault||o.type==='ibox') continue; const foe=o.type==='soldier', half=o.round?o.r:Math.max(o.w||0,o.h||0)/2, d=Math.hypot(o.x-b.x,o.y-b.y); if(d>b.r+(foe?half+16:half*0.8)||foe&&o.sq&&!sqSoft(o)) continue;
       o.hp=0; shatter(o,o.x,o.y,(o.x-b.x)*3,-260,{quiet:n++>1}); shake=Math.max(shake,6); }
     if(b.on&&Math.abs(b.vy)<5&&PU.giantLand!==true){ PU.giantLand=true; } }
   // 왁스 탄: 박자마다 한 발
@@ -64,3 +64,6 @@ startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments);
 // 날개를 단 동안에는 공을 톡 쳐도 껍질이 터지지 않는다(날아가려고 누른 손이 공 근처일 수 있다)
 startSelfBurst=(function(_f){ return function(){ if(ITEM.act&&ITEM.act.wing) return; return _f.apply(this,arguments); }; })(startSelfBurst);
 ITEMS.push({k:'ibox',n:IL2('Gift Wakppu Ball','선물 왁뿌볼'),d:IL2('Crack it open!','톡 깨면 선물이 나와!'),f:()=>waxes.filter(o=>o.alive&&o.type==='ibox').map(o=>({x:o.x,y:o.y,r:52}))});
+
+// 왕 찐빵은 무적이 아니다: 맞으면 다치는 대신 도로 작아진다(버섯처럼). 무적은 피버뿐이다
+hurtShell=(function(_h){ return function(nx,ix,iy){ const b=ball; if(!puActive('giant')||damageImmune(b)) return _h.apply(this,arguments); delete ITEM.act.giant; b.inv=1.1; b.vx=(nx||1)*320; b.vy=-360; sndPop(5); vib([20,20,30]); shake=Math.max(shake,8); setFace('dizzy',0.9); for(let i=0;i<14;i++){ const a=i/14*TAU; parts.push({x:b.x+Math.cos(a)*b.r,y:b.y+Math.sin(a)*b.r,vx:Math.cos(a)*260,vy:Math.sin(a)*260,life:0.45,max:0.45,col:'#ffb3c6',size:rnd(5,9)}); } }; })(hurtShell);

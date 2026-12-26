@@ -8,9 +8,8 @@ const GSX={hurt:0,maxCombo:0,perfects:0,resp:0,manual:0,caught:0};
 { const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{hurt:0,maxCombo:0,perfects:0,resp:0,manual:0,caught:0}); FV.on=false; FV.t=0; FV.wind=0; FV.call=null; FV.src=null; FV.n=0; FV.len=0; JUDGE.length=0; _ll(id); placeHidden(LEVELS[id]);
   // 이미 구한 친구는 획득 연출을 다시 거치지 않는다.
   hud.hidShown=stage.hidden; }; }
-// 도장은 둘이다: 출구 도착, 숨은 친구 셋. 얼마나 잘했는지는 등급(rank.js) 하나로만 말한다(판마다 다르던 도전 별은 등급과 겹쳐 걷어 냈다)
-// 저장 자리(2번 비트)는 옛 기록이 깨지지 않게 비워 둔다. 보스는 [물리치기, 다시 시작 없이, 2분 안에]
-function chalOK(){ return false; }
+// 별은 어느 판이나 셋: 출구 도착, 한 번도 안 쓰러지기, 숨은 친구 셋(stars.js). 보스는 [물리치기, 안 쓰러지기, 2분 안에]
+function chalOK(){ return GSX.resp===0&&GSX.caught===0; }
 
 // 쓰러짐과 붙잡힘은 death.js에서 각 사건이 시작될 때 한 번만 센다.
 function stepRecords(){ if(combo>GSX.maxCombo) GSX.maxCombo=combo; }
@@ -63,7 +62,7 @@ function stepCombo(dt){ const f=focus();
   // 깬 자리에서 음표가 솟았다가 주인공에게 쏟아져 들어온 다음에 켜진다
   if(!FV.on&&!(FV.wind>0)&&FV.call&&state==='shell'&&!stage.cleared){ FV.src=FV.call; FV.call=null; FV.wind=FV_WIND; }
   else if(FV.wind>0){ fever=0.9; FV.wind-=dt; if(state!=='shell'||stage.cleared) FV.wind=0; else if(FV.wind<=0){ FV.wind=0; FV.on=true; FV.t=FV.len=FV_SEC; FV.n=stats.broken; partyStart(); say('yahoo',true); shake=Math.max(shake,8); vib([20,30,20,30,60]); if(AC){ const q=qt(); [0,4,7,12,16].forEach((n,i)=>bell(n,q+i*S16,0.18)); } } }
-  if(FV.on){ { const n=stats.broken-FV.n, a=Math.min(n*0.2,FV_MAX-FV.len,FV_SEC-FV.t); FV.n=stats.broken; if(n>0&&a>0){ FV.t+=a; FV.len+=a; } } FV.t-=dt; fever=0.76+0.23*clamp(FV.t/FV_SEC,0,1); if(state!=='shell'||FV.t<=0){ FV.on=false; combo=0; comboT=0; fever=0; partyEnd(state==='shell'); } else { /* 피버는 부수는 힘만 세진다. 무적과 저절로 낫기는 없앴다(가시나 공격에 맞으면 그대로 금이 간다) */
+  if(FV.on){ { const n=stats.broken-FV.n, a=Math.min(n*0.2,FV_MAX-FV.len,FV_SEC-FV.t); FV.n=stats.broken; if(n>0&&a>0){ FV.t+=a; FV.len+=a; } } FV.t-=dt; fever=0.76+0.23*clamp(FV.t/FV_SEC,0,1); if(state!=='shell'||FV.t<=0){ FV.on=false; combo=0; comboT=0; fever=0; partyEnd(state==='shell'); } else { /* 켜진 동안은 무적이다(party.js). 저절로 낫지는 않는다(가시나 공격에 맞으면 그대로 금이 간다) */
       for(const o of waxes){ if(o.alive&&o.type==='thick'&&Math.abs(o.x-ball.x)<o.w/2+ball.r+20&&Math.abs(o.y-ball.y)<o.h/2+ball.r+20) o.hp=1; }
       if(Math.random()<dt*40) parts.push({x:ball.x+rnd(-ball.r,ball.r),y:ball.y+rnd(-ball.r,ball.r),vx:-ball.vx*0.2+rnd(-40,40),vy:rnd(-60,20),life:0.5,max:0.5,col:pick(['#ffd65a','#fff2b0','#ffb84d']),size:rnd(3,6),star:true,g:0}); } } }
 function drawComboTrail(){ if(state!=='shell') return; const lvl=FV.on?3:combo>=10?2:combo>=5?1:0; if(!lvl) return; const tr0=ball.trail||[]; if(tr0.length<3) return;

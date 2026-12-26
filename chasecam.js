@@ -1,8 +1,9 @@
 // ════════ 쫓아오는 것: 화면을 넓혀 멀리서 서서히 다가오는 모습을 보여 준다 ════════
 // 1) 시작하면 뒤쪽 멀리서 거대한 녹은 양초가 땅을 뚫고 솟아오르고, 카메라가 줌 아웃해서 그 모습을 함께 보여 준다
-// 2) 순간 이동처럼 따라붙지 않는다. 멀어지면 조금씩 빨라져서 슬금슬금 따라온다
+// 2) 순간 이동처럼 따라붙지 않는다. 멀어지면 빨라져서 화면 끝에 다시 나타난다
 // 3) 잡히면 멀리 뒤에서 다시 솟아오른다
 'use strict';
+const CH_NEAR=760;
 const CH_SIDE=k=>k==='wave'||k==='fall'||k==='dark';
 
 stepChase=(function(_s){ return function(dt){ const c=MECH.chase; if(!c||!CH_SIDE(c.kind)) return _s(dt);
@@ -13,7 +14,7 @@ stepChase=(function(_s){ return function(dt){ const c=MECH.chase; if(!c||!CH_SID
   if(c.hold>0){ c.hold-=dt; return; }
   if(alive&&lastSp&&lastSp.x>c.cp&&lastSp.x<c.x1) c.cp=lastSp.x;
   // 솟아오르는 동안은 거의 움직이지 않는다
-  if(c.intro<2.2){ c.intro+=dt; c.emerge=Math.min(1,c.intro/1.6); shake=Math.max(shake,3+4*(1-c.emerge)); if(((c.intro*6)|0)!==(((c.intro-dt)*6)|0)) vib(6); c.front+=60*dt; return; }
+  if(c.intro<2.2){ c.intro+=dt; c.emerge=Math.min(1,c.intro/1.6); shake=Math.max(shake,3+4*(1-c.emerge)); if(((c.intro*6)|0)!==(((c.intro-dt)*6)|0)) vib(6); c.front=Math.max(c.front+60*dt,Math.min(f.x-1250,c.front+1600*dt)); c.spd=clamp(f.vx||0,0,1200); return; }   // 다 솟기 전에 주인공이 멀리 가 버리면 보이는 거리까지 함께 흘러온다
   // 틈(무너지는 다리나 구덩이)에 닿으면 가장자리에서 버티다 앞으로 고꾸라져 떨어진다. 한 번 떨어지면 이 추격은 끝나고 다시 나타나지 않는다
   if(c.fall){ const t0=c.fall.t; c.fall.t+=dt; const t=c.fall.t;
     if(t0<0.45&&t>=0.45){ shake=Math.max(shake,6); vib([20,30]); if(AC){ const q=AC.currentTime; tone(q,0.7,'triangle',380,70,0.12); } }
@@ -22,10 +23,14 @@ stepChase=(function(_s){ return function(dt){ const c=MECH.chase; if(!c||!CH_SID
     if(t>2.4){ c.gone=true; c.done=true; c.fell=true; } return; }
   { const C=chaseGaps().find(C=>c.front>C.a-30&&c.front<C.b&&f.x>C.a-200); if(C){ c.front=C.a; c.spd=0; c.fall={t:0,x:C.a,gy:Math.min(gY(C.a-24),gY(C.a-44),gY(C.a-64))};
       if(AC){ const q=AC.currentTime; tone(q,0.5,'triangle',300,520,0.08); } shake=Math.max(shake,4); vib([20,20]); return; } }
-  c.t+=dt; const gap=f.x-c.front; let v=Math.min(c.vmax,c.v+c.t*c.acc)*0.85;               // 예전보다 15% 천천히
-  if(gap>c.lag) v+=Math.min(c.vmax*0.9,(gap-c.lag)*0.7);                 // 멀어지면 서서히 조금 더 빨리
-  v*=Math.max(0.6,1-0.1*(c.miss||0));                    // 같은 곳에서 자꾸 잡히면 조금씩 느려진다
-  c.spd+=(v-c.spd)*Math.min(1,dt*1.2); c.front+=c.spd*dt*(0.78+0.44*Math.max(0,Math.sin(T*5)));   // 출렁출렁 몸을 밀어 내며 움직인다
+  // 빠르기: 화면 끝에 늘 보이는 거리(CH_NEAR)까지는 주인공보다 빨리 따라붙고, 그 안에서는 제 걸음으로 다가온다. 계속 구르면 안 잡히고, 멈추거나 헤매면 잡힌다
+  // 재 보니(2026-12-26) 솟는 동안 2,500쯤 벌어진 뒤로는 주인공보다 느려서 다시는 못 따라왔다. 쫓기는 판에서 쫓기지 않고 있었다
+  c.t+=dt; const gap=f.x-c.front, far=Math.min(c.lag,CH_NEAR); c.fv=(c.fv||0)+(clamp(f.vx||0,0,1500)-(c.fv||0))*Math.min(1,dt*2.5);
+  let v=Math.min(c.vmax,c.v+c.t*c.acc)*0.85;
+  if(gap>far) v=Math.max(v,Math.min(2600,c.fv+(gap-far)*1.6));
+  else if(gap<340) v*=0.74;                              // 바로 뒤까지 오면 숨 돌릴 틈을 조금 준다
+  v*=gap>far?1:Math.max(0.6,1-0.1*(c.miss||0));                    // 같은 곳에서 자꾸 잡히면 조금씩 느려진다
+  c.spd+=(v-c.spd)*Math.min(1,dt*(gap>far?5:2)); c.front+=c.spd*dt*(0.78+0.44*Math.max(0,Math.sin(T*5)));   // 출렁출렁 몸을 밀어 내며 움직인다
   if(alive&&!c.fall&&f.x<c.front+18) caught(); }; })(stepChase);
 caught=(function(_c){ return function(){ _c.apply(this,arguments); const c=MECH.chase; if(!c||!CH_SIDE(c.kind)) return; c.miss=(c.missCp===c.cp?(c.miss||0):0)+1; c.missCp=c.cp; c.hold=0.6; c.front=c.cp-950; c.intro=0; c.emerge=0; c.spd=0; c.t=0; }; })(caught);
 

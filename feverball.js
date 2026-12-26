@@ -1,7 +1,8 @@
 // ════════ 무지개 왁뿌볼: 깨면 피버 ════════
 // 피버가 켜지는 까닭은 이것 하나뿐이다. 전에는 작은 게이지가 왁스, 박자, 묘기로 조금씩 차서 왜 켜졌는지 보이지 않았다(2026-12-26).
 // 길 위에 큼직한 무지개 왁뿌볼이 놓여 있고, 껍질째 부딪쳐 깨면 바로 피버가 시작된다. 멀리서도 빛기둥이 보이고, 화면 위 길잡이 줄에도 무지개 점으로 찍힌다
-// 한 판에 두 개(1-1과 연습 마당은 하나). 바로 뒤에 깰 왁스가 많은 자리를 골라 놓는다. 피버 동안 왁스를 깨면 시간이 조금씩 늘어난다
+// 한 판에 두 개(1-1과 연습 마당은 하나). 길목의 문을 연 바로 뒤가 첫 자리다: 조마조마하게 싸우고 나면 신나게 달린다. 다음 문까지 이어지지는 않게 띄운다.
+// 켜진 동안은 무적이고, 몬스터든 껍질 쓴 문지기든 닿는 대로 부서진다. 무적은 이것 하나뿐이다. 피버 동안 왁스를 깨면 시간이 조금씩 늘어난다
 'use strict';
 const FBALLS=[], FB_R=50, FB_H=60;
 Object.assign(I18N.ko,{fballHint:'무지개 왁뿌볼을 깨면 피버!'});
@@ -11,7 +12,8 @@ function fballAdd(x){ FBALLS.push({x,y:gY(x)-FB_H,alive:true,t:0,ph:x*0.01}); }
 function fballClear(x){ return !SQUADS.some(q=>x>q.x0-260&&x<q.gx+200)&&!PITS.some(p=>x>p.a-260&&x<p.b+200)&&!onRideWay(x-140,x+140)&&!rockNear(x,190,200)&&!lockAt(x)&&!returnSpots().some(s=>Math.abs(s.x-x)<220)&&!waxes.some(o=>o.alive&&o.type!=='orb'&&!o.mini&&Math.abs(o.x-x)<150+(o.w||0)/2)&&!MECH.keys.some(k=>Math.abs(k.x-x)<k.w/2+120)&&Math.abs(gY(x+60)-gY(x-60))<70; }
 function placeFballs(){ FBALLS.length=0; if(!LV||LV.boss||LV.bonus||LV.id==='play'||!LV.exit) return; if(LV.id==='tut'){ fballAdd(PRAC.beat[1]-250); return; }
   if(!/^s\d\d$/.test(LV.id)) return; const L=LV.exit-LV.start;
-  for(const q of LV.id==='s11'?[0.6]:[0.3,0.68]){ let best=null, bs=-1e9; for(const wide of [0.13,0.2,0.3]) if(best==null) for(let i=-48;i<=48;i++){ const x=LV.start+L*(q+i/48*wide); if(!fballClear(x)||FBALLS.some(o=>Math.abs(o.x-x)<2500)) continue; let n=0; for(const o of waxes) if(o.x>x+100&&o.x<x+3400&&partyCan(o)&&!o.mini) n+=o.type==='orb'?0.5:1; if(RIDES.some(r=>r.x>x-300&&r.x<x+2400)) n-=8; const s=n-Math.abs(i)*0.06; if(s>bs){ bs=s; best=x; } } if(best!=null) fballAdd(best); } }
+  const G0=SQUADS.map(s=>(s.gx+500-LV.start)/L).filter(q=>q<0.88), Q=LV.id==='s11'?[G0[0]||0.6]:G0.length>1?G0.slice(0,2):G0.length?[G0[0]<0.5?G0[0]:0.3,G0[0]<0.5?0.72:G0[0]]:[0.3,0.68];
+  for(const q of Q){ let best=null, bs=-1e9; for(const wide of [0.13,0.2,0.3,0.45,0.46]) if(best==null) for(let i=-48;i<=48;i++){ const x=LV.start+L*(q+i/48*wide); if(!fballClear(x)||G0.length&&G0[0]<0.5&&x<LV.start+L*G0[0]-300||x<LV.start+L*0.12||FBALLS.some(o=>Math.abs(o.x-x)<2500)) continue; let n=0; for(const o of waxes) if(o.x>x+100&&o.x<x+3400&&partyCan(o)&&!o.mini) n+=o.type==='orb'?0.5:1; if(RIDES.some(r=>r.x>x-300&&r.x<x+2400)) n-=8; if(SQUADS.some(s=>s.gx>x&&s.x0-x<6200)){ if(wide<0.46) continue; n-=40; } const s=n-Math.abs(i)*0.06; if(s>bs){ bs=s; best=x; } } if(best!=null) fballAdd(best); } }
 startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); placeFballs(); return r; }; })(startLevel);
 function fballBreak(o){ o.alive=false; o.t=0; const b=ball; FV.call={x:o.x,y:o.y}; PCOL.forEach((c,i)=>shardsCircle(o.x+Math.cos(i/5*TAU)*20,o.y+Math.sin(i/5*TAU)*20,26,c,b.x,b.y,b.vx*0.3,-260)); for(const r of [110,200]) bursts.push({x:o.x,y:o.y,t:0,r,ring:true,gold:true}); sparkle(o.x,o.y,26); shake=Math.max(shake,9); stop(0.1); vib([20,20,40]); stats.broken++; combo=(comboT>0?combo:0)+1; comboT=2; if(AC){ fxPlay('fx_snap',0.8,1.1); [0,2,4,5,7,9,11].forEach((n,i)=>tuned('fx_glock',n,i*FV_WIND/8,0.14)); } }
 step=(function(_s){ return function(dt){ _s.apply(this,arguments); if(titleOn||!LV||!FBALLS.length) return; const f=focus(); for(const o of FBALLS){ o.t+=dt; if(!o.alive) continue; const dx=f.x-o.x; if(Math.abs(dx)>900) continue; { const g=gY(o.x), t=dx>-520&&dx<90&&state==='shell'?clamp(f.y+(f.vy||0)*0.08,g-430,g-FB_H):g-FB_H; o.y+=(t-o.y)*Math.min(1,dt*(t<g-FB_H?9:3)); }   /* 뛰어서 다가오면 그 높이로 떠올라 마중한다 */ if(dx>-760&&dx<0) hintOnce1(o); if(state==='shell'&&!FV.on&&!(FV.wind>0)&&!RD.on&&Math.hypot(dx,f.y-o.y)<ball.r+FB_R+8) fballBreak(o); } }; })(step);

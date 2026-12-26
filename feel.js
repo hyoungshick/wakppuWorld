@@ -90,11 +90,13 @@ function drawGiftBall(o){ const D=ITEMDEF[o.ik]||{col:'#ffd98a'}, f=focus(), nea
   ctx.fillStyle='rgba(255,255,255,.95)'; ctx.beginPath(); ctx.ellipse(-r*0.42,-r*0.48,r*0.24,r*0.12,-0.7,0,TAU); ctx.fill(); ctx.beginPath(); ctx.arc(-r*0.66,-r*0.12,r*0.07,0,TAU); ctx.fill();
   if(near>0.35&&knock>0.4){ ctx.strokeStyle='rgba(122,70,48,.8)'; ctx.lineWidth=3; for(const q of [-1,1]) for(let i=0;i<2;i++){ ctx.beginPath(); ctx.arc(0,0,r+9+i*7,q<0?Math.PI-0.35:-0.35,q<0?Math.PI+0.35:0.35); ctx.stroke(); } }
   ctx.restore(); }
-// 선물은 둘뿐이다. 새 조작을 배우지 않아도 되고, 세지는 일은 피버에게만 맡긴다(열 가지였을 때는 무엇이 나왔는지 알기도 전에 끝났다)
+// 선물은 넷이다(열 가지였을 때는 무엇이 나왔는지 알기도 전에 끝났다). 무적은 피버만의 것이라 여기에는 없다
 //  비눗방울 코팅  한 번 막아 준다      자석 사탕  목숨 노릇을 하는 반짝이를 끌어온다
-const GIFTS=['shield','magnet'];
+//  왕 찐빵        커져서 닿는 대로 으깬다. 맞으면 다치는 대신 도로 작아진다      구름 날개  누른 곳으로 난다(둘째 월드부터)
+// 판마다 다른 것부터 차례로 나와서 한 판에 같은 것이 좀처럼 겹치지 않는다
+const GIFTS=['shield','giant','magnet','wing'];
 let GIFT_N=0;
-function pickItem(){ return GIFTS[GIFT_N++%GIFTS.length]; }
+function pickItem(){ const G4=LV&&LV.world===1?GIFTS.slice(0,3):GIFTS; return G4[(GIFT_N++ +(+(LV&&LV.id[2])||0))%G4.length]; }
 function giveItem(x,y,fixed){ const k=fixed||pickItem();
   const D=ITEMDEF[k]; ITEM.fx.push({k,x,y,t:0}); sparkle(x,y,20); bursts.push({x,y,t:0,r:120,ring:true,gold:true}); vib([12,20,30]);
   if(AC){ const q=AC.currentTime; [0,4,7,12,16].forEach((n,i)=>bell(n+2,q+i*0.06,0.13)); }

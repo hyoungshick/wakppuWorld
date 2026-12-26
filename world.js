@@ -67,7 +67,7 @@ const PROG=(()=>{ let p=null; try{ p=JSON.parse(localStorage.getItem('wakppu.pro
   return p; })();
 function saveProg(){ try{ localStorage.setItem('wakppu.prog',JSON.stringify(PROG)); }catch(_){ } }
 function stBits(id){ return (PROG.st[id]&&PROG.st[id].b)||0; }
-function nStamps(v){ return (v&1)+((v>>2)&1); }   // 출구, 숨은 친구
+function nStamps(v){ return (v&1)+((v>>1)&1)+((v>>2)&1); }   // 별 셋: 출구, 안 쓰러지기, 숨은 친구
 let UNLOCK_ALL=false; try{ UNLOCK_ALL=new URLSearchParams(location.search).get('unlock')==='1'; }catch(_){ }
 
 // ───────── 지형 짜기: 점을 이어 말랑한 땅의 윤곽을 만든다 (y는 아래로 갈수록 크다)

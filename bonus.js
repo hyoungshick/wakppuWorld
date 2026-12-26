@@ -1,10 +1,10 @@
-// ════════ 보너스 판: 한 월드의 도장 8개를 모두 모으면 열린다 ════════
+// ════════ 보너스 판: 한 월드의 별 8개를 모으면 열린다 ════════
 // 몬스터 없이 60초 동안 질주 발판, 부스트 고리, 반짝 조각, ? 상자로 가득한 내리막을 달린다. 모은 조각 수가 기록으로 남는다.
 'use strict';
 worldOf=(function(_w){ return function(id){ const m=/^x(\d)$/.exec(id||''); return m?+m[1]:_w(id); }; })(worldOf);
 const BONUS_NAME={1:{en:'Bonus: Candy Slide',ko:'보너스: 사탕 미끄럼틀'},2:{en:'Bonus: Swamp Splash',ko:'보너스: 늪 물놀이'},3:{en:'Bonus: Marble Rush',ko:'보너스: 구슬 질주'},4:{en:'Bonus: Bouncy Woods Run',ko:'보너스: 통통 숲 달리기'},5:{en:'Bonus: Keyboard Highway',ko:'보너스: 건반 고속도로'}};
-Object.assign(I18N.en,{bxLock:n=>'Bonus stage: collect all 8 stamps ('+n+'/8)',bxOpen:'Bonus stage is open!',bxTime:'Time',bxGot:n=>'Bonus: '+n+' shards',bxBest:n=>'Best '+n,bxStart:'Shards collected!'});
-Object.assign(I18N.ko,{bxLock:n=>'도장 8개를 모두 모으면 보너스 판이 열려 ('+n+'/8)',bxOpen:'보너스 판이 열렸어!',bxTime:'남은 시간',bxGot:n=>'반짝 조각 '+n+'개!',bxBest:n=>'최고 '+n+'개',bxStart:'반짝 조각을 최대한 모아!'});
+Object.assign(I18N.en,{bxLock:n=>'Bonus stage: collect 8 stars ('+n+'/8)',bxOpen:'Bonus stage is open!',bxTime:'Time',bxGot:n=>'Bonus: '+n+' shards',bxBest:n=>'Best '+n,bxStart:'Shards collected!'});
+Object.assign(I18N.ko,{bxLock:n=>'별 8개를 모으면 보너스 판이 열려 ('+n+'/8)',bxOpen:'보너스 판이 열렸어!',bxTime:'남은 시간',bxGot:n=>'반짝 조각 '+n+'개!',bxBest:n=>'최고 '+n+'개',bxStart:'반짝 조각을 최대한 모아!'});
 for(let w=1;w<=5;w++){ const id='x'+w;
   defStage(id,BONUS_NAME[w],{start:420,lift:[0,0],tap:null,respawn:false,bonus:true,
     terrain(){ const t=TB(480); t.flat(800).mark('go'); for(let i=0;i<7;i++){ t.mark('d'+i).down(1000+i*60,130+i*8).flat(220).mark('u'+i).up(320,70).flat(260); } t.mark('end').flat(1100); return t; },
@@ -29,13 +29,13 @@ clearStage=(function(_c){ return function(){ if(BX.on&&!stage.cleared){ const w=
       runLater(0.7,()=>showNote(tr('bxGot',got)+'  '+tr('bxBest',best),3200),{afterClear:true}); } return _c.apply(this,arguments); }; })(clearStage);
 // 결과 화면의 '다음'은 지도로
 { const _sr=showResult; showResult=function(){ const r=_sr.apply(this,arguments); if(LV&&LV.bonus){ const nb=document.getElementById('bNext'); if(nb) nb.style.display='none'; } return r; }; }
-// 지도: 월드 아래에 보너스 판 단추(잠김이면 도장 수, 열리면 바로 시작)
+// 지도: 월드 아래에 보너스 판 단추(잠김이면 별 수, 열리면 바로 시작)
 renderMap=(function(_r){ return function(w){ const out=_r.apply(this,arguments); const map=document.getElementById('map'); if(!map) return out; let b=document.getElementById('mBonus'); if(!b){ b=document.createElement('button'); b.id='mBonus'; map.appendChild(b);
       const css=document.createElement('style'); css.textContent='#mBonus{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));max-width:calc(50vw - 14px - env(safe-area-inset-right));box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:2px solid rgba(93,74,64,.16);border-radius:999px;padding:7px 16px;background:#fffaf2;color:#8a7a6a;font:800 12px/1 system-ui,sans-serif;box-shadow:0 3px 0 rgba(93,74,64,.10);z-index:3}#mBonus.on{background:linear-gradient(#ffe27a,#ffbf4a);color:#6a4320;border-color:#e8a53a;animation:bxPulse 1.4s ease-in-out infinite}@keyframes bxPulse{50%{transform:scale(1.06)}}'; document.head.appendChild(css); }
     const cw=+(document.querySelector('#map .wt.on')||{}).dataset?.w||MAPW||1, n=worldStamps(cw), open=n>=8||UNLOCK_ALL, best=(PROG.bonus||{})[cw];
     b.className=open?'on':''; b.textContent=open?'★ '+nm(BONUS_NAME[cw])+(best?'  ('+tr('bxBest',best)+')':''):'☆ '+tr('bxLock',n);
     b.onclick=()=>{ if(!open){ sndTock&&sndTock(1); return; } audioInit(); document.getElementById('map').hidden=true; startLevel('x'+cw); }; return out; }; })(renderMap);
-// 도장이 12개가 되는 순간 알려 준다
+// 별이 여덟 개가 되는 순간 알려 준다
 { const _cs=clearStage; clearStage=function(){ const w=LV&&LV.world, run=RUN, before=w?worldStamps(w):0;
     const r=_cs.apply(this,arguments);
     if(w&&!LV.bonus&&before<8&&worldStamps(w)>=8){

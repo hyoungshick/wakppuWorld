@@ -228,7 +228,7 @@ defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
     // 첫 벽: 껍질로는 못 넘는 높은 벽. 톡 쳐서 속살이 되어 붙어 오른다. 벽 위에 샘
     const wall1=(x,h,top)=>{ const gy=gY(x); stickyWall(x,gy-h,h+60,60); rocks.push({x:x+60,y:gy-h,w:260,h:h+60}); if(top) spring(x+190,{y:gy-h}); return gy-h; };
     at(M.w1-500,()=>story('wall')); wall1(M.w1,240); GL(M.w1-200,M.w1-40,2); orb(M.w1+190,gY(M.w1)-gY(M.w1)+300,28);
-    spring(M.sp1); soldier(M.sp1+400,{range:40});
+    spring(M.sp1); GL(M.sp1+250,M.sp1+520,3);   // 껍질을 벗고 붙어야 하는 벽 앞이라 몬스터를 두지 않는다(벗자마자 맞아서 되풀이해 쓰러졌다)
     wall1(M.w2,280); hid(M.w2+190,340); GL(M.w2+400,M.w2+900,4); spring(M.sp2);
     cluster(M.sp2+350); wall1(M.w3,300); orb(M.w3-150,360,30,{loot:2}); GL(M.w3+400,M.w3+1100,5); spring(M.sp3);
     wall1(M.w4,330); spring(M.w4+520); orb(M.w4-160,380,30,{friend:1}); hid(M.w4+190,430);
@@ -288,7 +288,7 @@ defStage('s24',{en:'Rising Swamp',ko:'차오르는 늪'},{
     t.mark('end').flat(500).mark('sp4').flat(2300).sc(['lilyhop']).flat(800); return t; },
   pitY:3400,
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,4);
-    chase('rise',M.ch,M.end,{v:46,acc:0.8,vmax:66,lag:640});
+    chase('rise',M.ch,M.end,{v:58,acc:1,vmax:86,lag:560});
     for(let i=1;i<=4;i++){ cliffWall(M['cliff'+i]); spring(M['top'+i]); GA(M['a'+i]-250,M['a'+i]+250,5,60,40); if(i%2) soldier(M['a'+i]+120,{range:16}); else dripper(M['a'+i]+150,260,2,0); orb(M['b'+i],220,28,{loot:1}); }
     hid(M.a2+60,330); hid(M.top3+260,0);
     spring(M.sp4); cluster(M.sp4+500); GL(M.sp4+200,M.sp4+1100,6); }
@@ -700,15 +700,15 @@ function showEndCard(){ capQ=[]; capNext(true); const el=document.getElementById
 // ════════ 진행, 결과, 다음 스테이지 ════════
 loadBest=function(){ const id=LV?LV.id:'s11', s=PROG.st[id]||{}; return {v:s.b||0,t:s.t||0}; };
 saveBest=function(got,sec){ const id=LV.id, o=loadBest(); const now=o.v|(got[0]?1:0)|(got[1]?2:0)|(got[2]?4:0), best=!o.t||sec<o.t; PROG.st[id]={b:now,t:best?sec:o.t}; saveProg(); showBest(); return {newBits:now&~o.v,best:best&&!!o.t,first:!o.v}; };
-showBest=function(){ let n=0,tot=0; for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; tot+=2; n+=nStamps(stBits(id)); } const e=document.getElementById('best11'); if(e) e.textContent=n+'/'+tot; };
+showBest=function(){ let n=0,tot=0; for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; tot+=3; n+=nStamps(stBits(id)); } const e=document.getElementById('best11'); if(e) e.textContent=n+'/'+tot; };
 function worldStamps(w){ let n=0; for(const id of ORDER[w-1]) if(id[0]!=='b') n+=nStamps(stBits(id)); return n; }
 function unlocked(id){ if(UNLOCK_ALL) return true; const w=worldOf(id), i=ORDER[w-1].indexOf(id);
   if(w>1&&!(stBits(ORDER[w-2][4])&1)) return false;
-  if(i===0) return true; if(i===4) return !!(stBits(ORDER[w-1][3])&1);   // 보스는 그 월드의 마지막 판을 깨면 바로 열린다(도장 개수로 막지 않는다)
+  if(i===0) return true; if(i===4) return !!(stBits(ORDER[w-1][3])&1);   // 보스는 그 월드의 마지막 판을 깨면 바로 열린다(별 개수로 막지 않는다)
   return !!(stBits(ORDER[w-1][i-1])&1); }
 buildRoute=function(){ const w=LV.world||1, ids=ORDER[w-1]; let h='';
   ids.forEach((id,i)=>{ const done=!!(stBits(id)&1), cur=id===LV.id, nx=!done&&unlocked(id); if(i) h+='<div class="ln'+(done?' done':'')+'"></div>'; h+='<div class="nd'+(done||cur?' done':nx?' next':'')+(i===4?' boss':'')+'">'+(i===4?'<svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 18l2-10 4 5 2-8 2 8 4-5 2 10z" fill="'+(done?'#e0860f':'#c9b9a2')+'"/></svg>':w+'-'+(i+1))+'</div>'; });
-  const need=Math.max(0,7-worldStamps(w)); h+='<small>'+(LV.boss?nm(BOSSNAME[LV.id]):tr('stamps')+' '+worldStamps(w)+'/8')+'</small>'; document.getElementById('route').innerHTML=h; };
+  const need=Math.max(0,7-worldStamps(w)); h+='<small>'+(LV.boss?nm(BOSSNAME[LV.id]):tr('stamps')+' '+worldStamps(w)+'/12')+'</small>'; document.getElementById('route').innerHTML=h; };
 { // 결과 화면의 버튼: 다음, 다시 하기, 지도
   const bt=document.getElementById('rbtns'); const nx=document.createElement('button'); nx.className='main'; nx.id='bNext'; nx.innerHTML='<i class="nx"></i><span data-t="next">Next</span>'; bt.insertBefore(nx,bt.firstChild);
   document.getElementById('bAgain').classList.remove('main');
@@ -717,8 +717,7 @@ buildRoute=function(){ const w=LV.world||1, ids=ORDER[w-1]; let h='';
   const tt=document.getElementById('bToTitle'); tt.querySelector('span').dataset.t='map'; tt.onclick=()=>openMap(); }
 const _showResult=showResult;
 showResult=function(got,sec){ _showResult(got,sec);
-  document.getElementById('st1').style.display=LV.boss?'':'none';   // 가운데 도장은 보스에게만 있다
-  const lab=LV.boss?[nm(BOSSNAME[LV.id]),tr('noFall'),tr('fast')]:null;
+  const lab=LV.boss?[nm(BOSSNAME[LV.id]),tr('noFallS'),tr('fast')]:null; document.getElementById('st1l').textContent=tr('noFallS');
   document.querySelector('#st0 b').textContent=lab?lab[0]:tr('goal');
   if(lab){ document.getElementById('st1l').textContent=lab[1]; document.getElementById('st2l').textContent=lab[2]; }
   document.querySelector('#rleft .rname, .rname').textContent=LV.boss?tr('bossT')+' · '+nm(LV.name):stageTitle(LV.id);
@@ -762,7 +761,7 @@ const _respawnFlag=()=>{};
 #map .wname{font:900 clamp(24px,6vh,40px)/1 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#fff8ea;text-shadow:0 -3px 0 #e9862f,0 3px 0 #e9862f,3px 0 0 #e9862f,-3px 0 0 #e9862f,2px 2px 0 #e9862f,-2px 2px 0 #e9862f,2px -2px 0 #e9862f,-2px -2px 0 #e9862f,0 7px 0 #c4672a;margin-top:5vh}
 #map .path{display:flex;align-items:center;gap:0}
 #map .nd2{width:clamp(66px,17vh,92px);height:clamp(66px,17vh,92px);border-radius:50%;border:4px solid #fffaf0;box-shadow:0 6px 0 rgba(150,120,90,.25),0 10px 20px rgba(120,100,80,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0;font:900 clamp(17px,4.2vh,24px)/1 system-ui;color:#5d554b;position:relative}
-#map .nd2 .st{display:flex;gap:2px}#map .nd2 .st i{width:9px;height:9px;border-radius:50%;background:rgba(120,100,80,.2)}#map .nd2 .st i.on{background:#e8705f;box-shadow:0 0 0 1.5px #fff}
+#map .nd2 .st{display:flex;gap:2px}#map .nd2 .st i{width:13px;height:13px;background:rgba(120,100,80,.24);clip-path:polygon(50% 0,64% 33%,100% 38%,74% 62%,81% 98%,50% 80%,19% 98%,26% 62%,0 38%,36% 33%)}#map .nd2 .st i.on{background:#f5a800}
 #map .nd2.lk{filter:grayscale(.8);opacity:.55}#map .nd2.cur{animation:tpulse .952s ease-in-out infinite}
 #map .nd2.boss{width:clamp(80px,21vh,112px);height:clamp(80px,21vh,112px)}
 #map .ln2{width:clamp(14px,4vw,40px);height:8px;background:repeating-linear-gradient(90deg,#d9c7ad 0 8px,transparent 8px 14px)}
@@ -799,7 +798,7 @@ function renderMap(){ const w=MAPW; let h='';
     if(i) p+='<div class="ln2"></div>';
     const c=WCOL[w]; p+='<button class="nd2'+(boss?' boss':'')+(lk?' lk':'')+(id===cur?' cur':'')+'" data-id="'+id+'" style="background:radial-gradient(circle at 35% 30%,#fffdf7,'+c[0]+' 55%,'+c[1]+')">'
       +(boss?'<svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 18l2-10 4 5 2-8 2 8 4-5 2 10z" fill="'+((b&1)?'#e0860f':'#8a7a68')+'"/></svg>':'<span>'+w+'-'+(i+1)+'</span>')
-      +(boss?'':'<div class="st">'+[0,2].map(j=>'<i class="'+(b>>j&1?'on':'')+'"></i>').join('')+'</div>')
+      +(boss?'':'<div class="st">'+[0,1,2].map(j=>'<i class="'+(b>>j&1?'on':'')+'"></i>').join('')+'</div>')
       +(lk?'<span class="lock"><svg width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="#8a7a68"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#8a7a68" stroke-width="2.4"/></svg></span>':'')+'</button>'; });
   document.getElementById('mPath').innerHTML=p;
   const need=Math.max(0,7-worldStamps(w)); document.getElementById('mHint').textContent='';
