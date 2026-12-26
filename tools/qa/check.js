@@ -340,15 +340,21 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     for(const k in TUNE_KEY){ harmScale(k,1); const [r,m]=TUNE_KEY[k], ok=(m?[0,3,5,7,10]:[0,2,4,7,9]).map(d=>(d+r)%12); if(SCALE.some(f=>!ok.includes(pc(f)))) bad.push(k+' note outside the key'); if(SCALE.some((f,i)=>i&&f<=SCALE[i-1])||SCALE[0]<380||SCALE[9]>2400) bad.push(k+' scale out of range'); }
     harmScale('bgm_w1',1); const a=SCALE[0]; harmScale('bgm_w1',1.12); if(Math.abs(SCALE[0]/a-1.12)>0.001) bad.push('scale does not follow the rate'); HARM.key=''; return bad; });
   R.fail.push(...harm);
+  // 16-4. puffers: at any speed they land the ball on the ledge, the two climbing stages never go quiet, nothing automatic blocks the flight
+  const puffs=await pg.evaluate(()=>{ const bad=[]; for(const id of ['s24','s54']){ __g.startLevel(id); const N=PUFFS.length; if(N<9) bad.push(id+' puffers '+N); if(waxes.filter(o=>o.pane).length<18) bad.push(id+' has few chimes');
+      if(NOOK.list.some(k=>onPuffWay(k.x-200,k.x+200))) bad.push(id+' nook on a puffer path');
+      const xs=[LV.start,...waxes.filter(o=>o.alive).map(o=>o.x),...PUFFS.map(p=>p.x),LV.exit].sort((a,b)=>a-b); for(let i=1;i<xs.length;i++) if(xs[i]-xs[i-1]>900) bad.push(id+' empty road at '+Math.round(xs[i-1]));
+      for(let i=0;i<N;i++) for(const v of [150,900]){ __g.startLevel(id); MECH.chase=null; const q=PUFFS[i]; springs.length=0; for(const o of waxes) if(!o.mini) o.alive=false; toShell(q.x-90,8); ball.on=true; let k=0; for(let t=0;t<700;t++){ ball.inv=9; if(!q.n) ball.vx=v; __g.step(1/120); if(q.n&&k++>10&&ball.on) break; } if(!q.n) bad.push(id+' puffer '+i+' did not fire'); else if(Math.abs(ball.x-q.land)>260||   /* 높은 데서 내려오면 한 번 통 튀고 멎는다 */ Math.abs(gY(q.land)-ball.y-ball.r)>40) bad.push(id+' puffer '+i+' at '+v+' misses by '+Math.round(ball.x-q.land)); } } return bad; });
+  R.fail.push(...puffs);
   // 17. No spot where you can neither break through nor pass: no stacked twins, nothing auto-placed inside rock,
   //     nothing parked in the climbing lane of a sticky wall, and bare jelly opens item drops instead of being blocked by them.
   const lanes=await pg.evaluate(()=>{ const bad=[];
     for(const id of Object.keys(LEVELS)){ if(!/^s\d\d$/.test(id)) continue; __g.startLevel(id);
       const seen={}; for(const w of waxes){ if(!w.alive||w.boss) continue; const k=w.type+'|'+(w.kind||'')+'|'+Math.round(w.x/2)+'|'+Math.round(w.y/2); if(seen[k]) bad.push(id+' twin '+w.type+' at '+(w.x|0)); seen[k]=1; }
-      for(const o of waxes){ if(!o.alive||!(o.type==='ibox'||o.dz)) continue; if(rocks.some(k=>!k.plat&&!k.plank&&o.x>k.x+4&&o.x<k.x+k.w-4&&o.y>k.y+4&&o.y<k.y+k.h-4)) bad.push(id+' '+o.type+' inside rock at '+(o.x|0)); }
+      for(const o of waxes){ if(o.mini) continue;   /* 방울은 몸에 닿으면 터져서 막지 않는다 */ if(!o.alive||!(o.type==='ibox'||o.dz)) continue; if(rocks.some(k=>!k.plat&&!k.plank&&o.x>k.x+4&&o.x<k.x+k.w-4&&o.y>k.y+4&&o.y<k.y+k.h-4)) bad.push(id+' '+o.type+' inside rock at '+(o.x|0)); }
       for(const k of MECH.sticky){ for(const s of [-1,1]){ const face=s<0?k.x:k.x+k.w;
           if(rocks.some(q=>q!==k&&!q.plat&&!q.plank&&!q.sticky&&q.h>100&&q.y<k.y+40&&(s<0?(q.x+q.w>face-200&&q.x<face):(q.x<face+200&&q.x+q.w>face)))) continue;
-          for(const o of waxes){ if(!o.alive||o.boss||o.type==='plate') continue; const hw=o.round?o.r:(o.w||0)/2, hh=o.round?o.r:(o.h||0)/2, d=s<0?face-(o.x+hw):(o.x-hw)-face;
+          for(const o of waxes){ if(o.mini) continue;   /* 방울은 몸에 닿으면 터져서 막지 않는다 */ if(!o.alive||o.boss||o.type==='plate') continue; const hw=o.round?o.r:(o.w||0)/2, hh=o.round?o.r:(o.h||0)/2, d=s<0?face-(o.x+hw):(o.x-hw)-face;
             if(d<-10||d>=150||o.y+hh<k.y-170||o.y-hh>k.y+k.h) continue; if(rocks.some(q=>!q.plat&&!q.plank&&o.x>q.x+4&&o.x<q.x+q.w-4&&o.y>q.y+4&&o.y<q.y+q.h-4)) continue;
             bad.push(id+' '+o.type+' in the lane of the sticky wall at '+(k.x|0)); } } } }
     __g.startLevel('s23'); for(let i=0;i<60;i++) step(STEP); if(state==='trapped') breakOut();

@@ -285,10 +285,10 @@ defStage('s23',{en:'Swamp Scales',ko:'늪 위의 저울'},{
 defStage('s24',{en:'Rising Swamp',ko:'차오르는 늪'},{
   terrain(){ const t=TB(1900); t.flat(900).mark('sp0').flat(300).mark('ch');
     for(let i=1;i<=4;i++){ t.flat(300).step(100).flat(320).mark('a'+i).flat(300).mark('b'+i).flat(220).cliff(225+i*6).flat(120).mark('top'+i).flat(420); }
-    t.mark('end').flat(500).mark('sp4').flat(1000).sc(['lilyhop']).flat(800); return t; },
+    t.mark('end').flat(500).mark('sp4').flat(2300).sc(['lilyhop']).flat(800); return t; },
   pitY:3400,
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,4);
-    chase('rise',M.ch,M.end,{v:40,acc:0.8,vmax:58,lag:860});
+    chase('rise',M.ch,M.end,{v:46,acc:0.8,vmax:66,lag:640});
     for(let i=1;i<=4;i++){ cliffWall(M['cliff'+i]); spring(M['top'+i]); GA(M['a'+i]-250,M['a'+i]+250,5,60,40); if(i%2) soldier(M['a'+i]+120,{range:16}); else dripper(M['a'+i]+150,260,2,0); orb(M['b'+i],220,28,{loot:1}); }
     hid(M.a2+60,330); hid(M.top3+260,0);
     spring(M.sp4); cluster(M.sp4+500); GL(M.sp4+200,M.sp4+1100,6); }
@@ -486,10 +486,10 @@ defStage('s54',{en:'Wax Falls',ko:'촛농 폭포'},{
     .step(120).flat(300).mark('z3').flat(500).step(130).flat(200).mark('sp3').flat(350).step(120).flat(300).mark('z4').flat(600).step(130).flat(200).mark('sp4b').flat(350)
     // 더 높이: 동료 넷의 힘을 한 번씩 더, 이번에는 섞어서
     .step(120).flat(300).mark('z5').flat(600).step(130).flat(200).mark('sp5b').flat(350).step(120).flat(300).mark('z6').flat(700).step(130).flat(200).mark('sp6b').flat(350)
-    .step(130).flat(300).mark('z7').flat(600).step(140).flat(200).mark('sp7b').flat(350).step(130).flat(300).mark('z8').flat(700).step(140).flat(200).mark('end').flat(500).mark('sp4').flat(1000).sc(['waxlifts','skiffs']).flat(700); return t; },
+    .step(130).flat(300).mark('z7').flat(600).step(140).flat(200).mark('sp7b').flat(350).step(130).flat(300).mark('z8').flat(700).step(140).flat(200).mark('end').flat(500).mark('sp4').flat(2300).sc(['waxlifts','skiffs']).flat(700); return t; },
   pitY:3800,
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,5);
-    chase('rise',M.ch,M.end,{v:55,acc:1,vmax:105,lag:700});
+    chase('rise',M.ch,M.end,{v:55,acc:1,vmax:105,lag:600});
     spring(M.sp1,{comp:'torr'}); spring(M.sp2,{comp:'sparkle'}); spring(M.sp3,{comp:'chewy'});
     // 구간마다 그 동료의 성질이 필요하다: 두꺼운 벽(또르), 여럿 한꺼번에(반짝이), 높은 곳(쫀득이), 두 번 금(무지개)
     thick(M.z1+200,90,150,2,{friend:1}); dripper(M.z1+350,260,2,0);
@@ -500,7 +500,7 @@ defStage('s54',{en:'Wax Falls',ko:'촛농 폭포'},{
     spring(M.sp5b,{comp:'sparkle'}); cluster(M.z6+120); cluster(M.z6+460,true); frost(M.z6+650,{range:10});
     spring(M.sp6b,{comp:'chewy'}); stickyWall(M.z7+300,gY(M.z7)-260,320,50); zone('bouncy',M.z7,M.z7+250); orb(M.z7+150,430,30,{friend:1});
     spring(M.sp7b,{comp:'torr'}); thick(M.z8+200,100,170,3,{friend:3,loot:2}); thick(M.z8+460,90,150,2,{friend:2}); dripper(M.z8+330,280,1,0.5);
-    GL(M.ch,M.end,26,40); hid(M.z2+500,380); hid(M.end-200,0);
+    GL(M.ch,M.end,26,40); hid(M.z2+500,380); hid(M.end+30,0);
     spring(M.sp4,{comp:'rainbow'}); cluster(M.sp4+500,true); GL(M.sp4+200,M.sp4+1100,6); }
 });
 

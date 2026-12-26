@@ -15,7 +15,7 @@ function mini(x,y,i,extra){ const c=MINI_COL[((i%5)+5)%5], o=addWax(Object.assig
   o.onHit=(b,h)=>{ miniPop(o,b.vx,b.vy); return 'done'; }; return o; }
 // 톡 깨짐: 콤보는 오르지만 피버와 겉왁스 회복에는 보태지 않는다(쉬워지기만 하지 않게). 이어질수록 음이 올라간다
 function miniPop(o,vx,vy){ if(!o.alive) return; const fv=fever, sh=shake, hs=hitstop; shatter(o,o.x,o.y,(vx||0)*0.5,(vy||0)*0.5-60); fever=fv; hitstop=hs; shake=Math.max(sh,Math.min(shake,3)); o.rt=1e9; if(o.gift) pickups.push({x:o.x,y:o.y,vx:(vx||0)*0.8,vy:-300,free:true,t:0,ph:0,alive:true});
-  THR.run=T-THR.runT<1.1?THR.run+1:1; THR.runT=T; if(AC){ const n=THR.run-1; tuned('fx_marimba',MINI_TUNE[n%MINI_TUNE.length],qt(),0.15); } if(THR.run===4&&typeof setFace==='function') setFace('happy',0.9); if(o.pin) pinHit(o,vx); }
+  THR.run=T-THR.runT<1.1?THR.run+1:1; THR.runT=T; if(AC){ const n=THR.run-1; o.note!=null?tuned('fx_glock',Math.min(9,o.note),0,0.16):tuned('fx_marimba',MINI_TUNE[n%MINI_TUNE.length],qt(),0.15); } if(THR.run===4&&typeof setFace==='function') setFace('happy',0.9); if(o.pin) pinHit(o,vx); }
 const miniFree=(x,y)=>!waxes.some(o=>o.alive&&o.type!=='plate'&&Math.abs(o.x-x)<(o.w||60)/2+MINI_R+14&&Math.abs(o.y-y)<(o.h||60)/2+MINI_R+10)&&!MECH.sticky.some(k=>x>k.x-190-MINI_R&&x<k.x+(k.w||0)+190+MINI_R&&y>k.y-200)&&!RINGS.some(g=>Math.abs(g.x-x)<50&&Math.abs(g.y-y)<60)&&!rocks.some(k=>x>k.x-34&&x<k.x+k.w+34&&y>k.y-34&&y<k.y+k.h+34);
 const MINI_WAVE=[ [30,30,30,30,30,30], [34,70,118,150,150,118,70,34], [30,78,30,78,30,78,30], [150,190,212,212,190,150], [30,30,30,78,78,126] ];
 function placeMinis(id){ const R=rngOf('mini'+id), x0=(LV.start||0)+620, x1=LV.exit-1150, ch=MECH.chase; let n=0, i=(R()*5)|0;
@@ -38,21 +38,22 @@ function skyStep(dt){ const b=ball; if(state!=='shell'||b.on||MECH.chase&&MECH.c
   if(THR.skyN>n0&&AC) tuned('fx_glock',9,0,0.05);
   for(let i=waxes.length-1;i>=0;i--){ const o=waxes[i]; if(o.sky!=null&&(!o.alive||T-o.sky>4.5)) waxes.splice(i,1); } }
 // 방울에도 얼굴이 있다: 졸다가, 누가 오면 눈을 동그랗게 뜬다
-drawWax=(function(_d){ return function(o){ _d.apply(this,arguments); if(!o||!o.mini||!o.alive) return; const f=focus(), d=Math.hypot(f.x-o.x,f.y-o.y), r=o.r, near=d<330, lx=near?clamp((f.x-o.x)/200,-1,1)*r*0.1:0, ly=near?clamp((f.y-o.y)/200,-1,1)*r*0.07:0; ctx.save(); ctx.translate(o.x+lx,o.y+ly); ctx.fillStyle='rgba(255,105,140,.55)'; for(const q of [-1,1]){ ctx.beginPath(); ctx.ellipse(q*r*0.52,r*0.3,r*0.17,r*0.1,0,0,TAU); ctx.fill(); } ctx.fillStyle=ctx.strokeStyle='#5b4a44'; ctx.lineCap='round'; ctx.lineWidth=2;
+drawWax=(function(_d){ return function(o){ _d.apply(this,arguments); if(!o||!o.mini||!o.alive||o.pane) return; const f=focus(), d=Math.hypot(f.x-o.x,f.y-o.y), r=o.r, near=d<330, lx=near?clamp((f.x-o.x)/200,-1,1)*r*0.1:0, ly=near?clamp((f.y-o.y)/200,-1,1)*r*0.07:0; ctx.save(); ctx.translate(o.x+lx,o.y+ly); ctx.fillStyle='rgba(255,105,140,.55)'; for(const q of [-1,1]){ ctx.beginPath(); ctx.ellipse(q*r*0.52,r*0.3,r*0.17,r*0.1,0,0,TAU); ctx.fill(); } ctx.fillStyle=ctx.strokeStyle='#5b4a44'; ctx.lineCap='round'; ctx.lineWidth=2;
   for(const q of [-1,1]){ ctx.beginPath(); if(near) ctx.ellipse(q*r*0.33,r*0.06,r*0.1,r*0.14,0,0,TAU),ctx.fill(); else ctx.arc(q*r*0.33,r*0.02,r*0.13,0.3,Math.PI-0.3),ctx.stroke(); }
   ctx.beginPath(); if(near) ctx.ellipse(0,r*0.32,r*0.07,r*0.09,0,0,TAU),ctx.fill(); else ctx.arc(0,r*0.24,r*0.08,0.2,Math.PI-0.2),ctx.stroke(); ctx.restore(); }; })(drawWax);
 // ───── 마지막 볼링
 function pinRoom(c){ return !(MECH.chase&&MECH.chase.x1>c-200)&&Math.abs(gY(c-120)-gY(c+200))<90&&zoneType(c)!=='slow'&&!PITS.some(p=>c>p.a-420&&c<p.b+420)&&!rocks.some(k=>k.x<c+260&&k.x+k.w>c-160&&k.h<1400)&&!waxes.some(o=>o.alive&&o.type!=='plate'&&Math.abs(o.x-c-80)<210)&&!springs.some(q=>Math.abs(q.x-c-80)<230); }
-function placePins(){ let c=0; for(let d=520;d<=2300&&!c;d+=60) if(pinRoom(LV.exit-d)) c=LV.exit-d; if(!c) return 0; const g=gY(c+60), P=[]; let i=0;
-  for(let r=0;r<4;r++) for(let q=0;q<4-r;q++){ P.push(mini(c+(q+r/2)*54,g-MINI_R*1.12-r*47,i++,{pin:true,r:27})); } THR.pins={P,done:false}; return P.length; }
-function pinHit(o,vx){ const G=THR.pins; if(!G||G.done||Math.abs(vx||0)<330) return; G.done=true; const S1=G.P.filter(p=>p.alive).sort((a,b)=>Math.abs(a.x-o.x)-Math.abs(b.x-o.x)||b.y-a.y), run=RUN, dir=Math.sign(vx)||1;
+function placePins(){ let c=0; for(let d=520;d<=2300&&!c;d+=60) if(pinRoom(LV.exit-d)) c=LV.exit-d; if(!c) return 0; THR.pins=pinPile(c); return THR.pins.P.length; }
+function pinPile(c){ const g=gY(c+60), P=[], S={P,done:false}; let i=0;
+  for(let r=0;r<4;r++) for(let q=0;q<4-r;q++){ P.push(mini(c+(q+r/2)*54,g-MINI_R*1.12-r*47,i++,{pin:S,r:27})); } return S; }
+function pinHit(o,vx){ const G=o.pin; if(!G||G.done||Math.abs(vx||0)<330) return; G.done=true; const S1=G.P.filter(p=>p.alive).sort((a,b)=>Math.abs(a.x-o.x)-Math.abs(b.x-o.x)||b.y-a.y), run=RUN, dir=Math.sign(vx)||1;
   S1.forEach((p,k)=>runLater(0.035+k*0.04,()=>{ if(run!==RUN||!p.alive) return; miniPop(p,vx,-260); }));
   runLater(0.06+S1.length*0.04,()=>{ if(run!==RUN) return; const x=G.P[1].x+20, y=gY(x)-90; bursts.push({x,y,t:0,r:330,ring:true,gold:true}); sparkle(x,y,30); confetti(26); shake=Math.max(shake,13); vib([20,20,50]); if(AC){ fxPlay('fx_burst',0.8,0.95); fxPlay('fx_thud',0.9,0.8); [0,4,7,12].forEach((q,k)=>tuned('fx_glock',q,qt()+k*0.06,0.12)); } say('wow',true); }); }
 // ───── 달아나는 금왁뿌
-function goldRoom(x){ const e=x+4200; if(e>LV.exit-1900) return false; if(MECH.chase) return false; if(typeof TOY!=='undefined'&&TOY.on&&x<TOY.on.x1+200&&e>TOY.on.x0-200) return false;
+function goldRoom(x){ const e=x+4200; if(e>LV.exit-1900) return false; if(MECH.chase&&x<MECH.chase.x1+300) return false; if(PUFFS.some(p=>p.big&&p.land>x&&p.x<e)) return false; if(typeof TOY!=='undefined'&&TOY.on&&x<TOY.on.x1+200&&e>TOY.on.x0-200) return false;
   if(MECH.sticky.some(q=>q.x>x-300&&q.x<e)||MECH.scales.some(s=>s.x>x-500&&s.x<e)||rocks.some(k=>(k.gate||k.teach)&&k.x>x-300&&k.x<e)) return false; if(LV.M&&LV.M.trap&&LV.M.trap>x-500&&LV.M.trap<e) return false; return true; }
 function placeGold(){ const a=LV.start+0.3*(LV.exit-LV.start), b=LV.exit-6200; let best=0; for(let x=a;x<b;x+=200) if(goldRoom(x)){ best=x; break; } if(!best) for(let x=LV.start+2200;x<a;x+=200) if(goldRoom(x)){ best=x; break; } THR.at=best; return best; }
-startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ if(/^s\d\d$/.test(LV&&LV.id||'')&&LV.id!=='s11'&&LV.exit){ placePins(); placeMinis(LV.id); placeGold(); } }catch(e){ console.warn('thrill',e); } return r; }; })(startLevel);
+startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ if(/^s\d\d$/.test(LV&&LV.id||'')&&LV.id!=='s11'&&LV.exit){ if(FUN[LV.id]) FUN[LV.id](LV.M); placePins(); placeMinis(LV.id); placeGold(); } }catch(e){ console.warn('thrill',e); } return r; }; })(startLevel);
 // 바닥의 돌과 구덩이는 스스로 뛰어넘는다: 앞쪽 돌의 윗면과 구덩이를 보고 떠야 할 높이를 정한다
 function goldFloor(x){ let y=gY(x); for(const p of PITS) if(x>p.a-60&&x<p.b+60) y=Math.min(y,Math.min(gY(p.a-80),gY(p.b+80))-120); for(const k of rocks){ if(k.h>=1400||k.low) continue; if(x>k.x-90&&x<k.x+k.w+70) y=Math.min(y,k.y-10); } return y; }
 function goldStart(){ const f=focus(); THR.at=0; const x=f.x+560; THR.gold={x,y:goldFloor(x)-420,vx:300,hop:0,hp:3,t:0,ph:'in',hit:-9,sq:0,left:13,run:0,lead:560}; sparkle(x,goldFloor(x)-300,14); if(AC){ [7,9,11,14].forEach((n,i)=>tuned('fx_glock',n,qt()+i*0.07,0.12)); } say('wow',true); }

@@ -7,7 +7,7 @@
 installTwists();   // twists.js: 판 전용 장면의 움직임과 그림을 이어 붙인다
 const QUIET={2:1900,3:1250,4:1300,5:2200}, DUO={2:[['spiky'],['hopper'],['snail'],['flyer']],3:[['stomper'],['spiky'],['hopper'],['roller']],4:[['stomper'],['spiky'],['flyer'],['hopper']],5:[['stomper'],['guard'],['spiky'],['guard']]};
 const inToy=x=>typeof TOY!=='undefined'&&TOY.on&&x>TOY.on.x0-140&&x<TOY.on.x1+140;   // 길가 놀이터는 쉬는 곳이다
-function calmSpot(x){ if(inToy(x)) return false; const ch=MECH.chase; if(ch&&x>ch.x0-300&&x<ch.x1+400) return false; if(rockNear(x,130,60)||zoneType(x)==='slow') return false;
+function calmSpot(x){ if(inToy(x)||onPuffWay(x-60,x+60)) return false; const ch=MECH.chase; if(ch&&x>ch.x0-300&&x<ch.x1+400) return false; if(rockNear(x,130,60)||zoneType(x)==='slow') return false;
   for(const p of PITS) if(x>p.a-650&&x<p.b+500) return false; for(const C of COLL) if(x>C.a-400&&x<C.b+300) return false;
   for(const s of returnSpots()){ const d=x-s.x; if(d>-240&&d<560) return false; }
   if(LV.M&&LV.M.trap&&Math.abs(x-LV.M.trap)<900) return false;
