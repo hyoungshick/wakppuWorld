@@ -1169,7 +1169,7 @@ function step(dt){
   }
   T+=dt; comboT=Math.max(0,comboT-dt); if(comboT<=0) combo=0;
   let px=null, depth=0;
-  if(press&&state!=='trapped'){ press.hold+=dt; press.wx=s2wx(press.sx); press.pv+=((press.wx-press.pwx)/dt-press.pv)*Math.min(1,dt*20); press.pwx=press.wx; if(lockAt(press.wx)){ if(!press.ticked){press.ticked=true;sndTick();vib(5);bursts.push({x:press.wx,y:gY(press.wx),t:0,r:26,ring:true});} } else press.ticked=false;
+  if(press&&state!=='trapped'){ press.hold+=dt; press.wx=press.fixed?press.wx:reachWx(s2wx(press.sx)); press.pv+=((press.wx-press.pwx)/dt-press.pv)*Math.min(1,dt*20); press.pwx=press.wx; if(lockAt(press.wx)){ if(!press.ticked){press.ticked=true;sndTick();vib(5);bursts.push({x:press.wx,y:gY(press.wx),t:0,r:26,ring:true});} } else press.ticked=false;
     depth=DMAX*(1-Math.exp(-press.hold/0.32)); press.depth=depth; px=press.wx; }
   const bodies=state==='shell'?[ball]:state==='flesh'?drops:[];
   { const fx=focus().x; WIN0=Math.max(1,Math.floor((fx-1800)/DX)); WIN1=Math.min(N-1,Math.ceil((fx+1800)/DX)); }
@@ -1190,11 +1190,11 @@ cv.addEventListener('pointerdown',e=>{
   e.preventDefault(); audioInit(); if(press||titleOn||stage.cleared||paused)return; try{cv.setPointerCapture(e.pointerId);}catch(_){}
   if(state==='trapped'){ startTrapBreak(); return; }
   if(state==='respawn')return;
-  press={id:e.pointerId,sx:e.clientX,sy:e.clientY,sx0:e.clientX,sy0:e.clientY,t0:performance.now(),hold:0,moved:false,wx:s2wx(e.clientX),pwx:s2wx(e.clientX),pv:0,depth:0,mergeT:0,ticked:false,vibT:0,aim:null};
+  press={id:e.pointerId,sx:e.clientX,sy:e.clientY,sx0:e.clientX,sy0:e.clientY,t0:performance.now(),hold:0,moved:false,wx:reachWx(s2wx(e.clientX)),pwx:reachWx(s2wx(e.clientX)),pv:0,depth:0,mergeT:0,ticked:false,vibT:0,aim:null};
   // 빠르게 지나가는 껍질은 손을 뗄 때 이미 다른 위치에 있다.
   if(state==='shell'){
     const [x,y]=w2s(ball.x,ball.y);
-    press.shellTap=Math.hypot(press.sx-x,press.sy-y)<Math.max(46,ball.r*S*cam.z*1.8);
+    press.shellTap=Math.hypot(press.sx-x,press.sy-y)<Math.max(36,ball.r*S*cam.z*1.35);
   }
   pressStart();
 });
@@ -1209,6 +1209,7 @@ function release(e){
     return;
   }
   if(dur<230&&!p.moved&&state==='flesh'&&!drops.some(q=>q.stick)){ for(const q of drops){ const s=w2s(q.x,q.y); if(Math.hypot(p.sx-s[0],p.sy-s[1])<Math.max(40,q.r*S*cam.z*1.7)){ q.sq=0.9; sndSquish(0.6); vib(8); return; } } }
+  if(p.depth>DMAX*0.05) p.depth=Math.max(p.depth,DMAX*TAPMIN);   // 톡 쳐도 뛴다(reach.js)
   const dn=doRelease(p); if(dur<230&&dn<=0.12) keepAirTap(p); if(dn>0.12){ sndPong(dn); vib(Math.round(6+dn*14)); if(dn>0.45)stats.launched=true; }
 }
 // 시스템 제스처, 포인터 캡처 해제는 사용자가 손을 뗀 동작과 구분한다.
@@ -1600,15 +1601,11 @@ function drawHUD(dt){
   hud.sizeIcon=[sx+16*u,sy+sh/2]; glitIcon(sx+16*u,sy+sh/2,9.5*u*(1+0.4*hud.sizeBump),Math.sin(T*1.3)*0.3);
   { const nw=otext(String(size),sx+31*u,sy+sh/2,(20+6*hud.sizeBump)*u,danger?'#d9675c':size>=20?'#d58a10':'#4d463e'); otext('/20',sx+33*u+nw,sy+sh/2+3*u,11*u,'#a09482');
     const bx=sx+30*u, bw=sw-42*u, by=sy+sh-6*u; ctx.fillStyle='rgba(107,95,82,.14)'; rr(bx,by,bw,3*u,1.5*u); ctx.fill(); ctx.fillStyle=size>=20?'#f0a02a':'#f2cf62'; rr(bx,by,Math.max(3*u,bw*clamp((size-1)/19,0,1)),3*u,1.5*u); ctx.fill(); }
-  // ── 흥: 음표와 막대
-  { const fx=sx+4*u+(FV.wind>0?Math.sin(T*70)*2.5*u:0), fy=sy+sh+9*u, fw=sw-4*u, g=fever>0.75; otext('♪',fx+6*u,fy+5*u-(g?3*u*PULSE:u*PULSE),(16+(g?6:1)*PULSE+(FV.wind>0?8:0))*u,g?'#e0860f':'#b47aa3','center');
-    const bx=fx+16*u, bw=fw-16*u; hud.gauge=[fx,fy,fw,10*u]; ctx.fillStyle='rgba(255,252,246,.9)'; rr(bx-1.5,fy-1.5,bw+3,10*u+3,5*u+1.5); ctx.fill(); ctx.strokeStyle='rgba(107,95,82,.3)'; ctx.lineWidth=1.2; ctx.stroke(); ctx.fillStyle='rgba(107,95,82,.14)'; rr(bx,fy,bw,10*u,5*u); ctx.fill();
-    if(fever>0.01){ const gr=ctx.createLinearGradient(bx,0,bx+bw,0); gr.addColorStop(0,'#f2a9c9'); gr.addColorStop(1,g?'#ff9f3a':'#e6bf6a'); ctx.fillStyle=gr; rr(bx,fy,Math.max(10*u,bw*fever),10*u,5*u); ctx.fill();
-      if(g){ ctx.fillStyle='rgba(255,255,255,'+(0.55*PULSE)+')'; rr(bx+2,fy+1.5,Math.max(4,bw*fever-4),3*u,1.5*u); ctx.fill(); } } }
   // ── 가운데 위: 출구까지 갈 길, 샘과 출구 등불, 내 자리
   if(LV.exit){ const tw=clamp(W*0.3,160,320*u), tx=W/2-tw/2, ty=Tp+17*u, th=9*u, f=focus(), pg=clamp((f.x-LV.start)/(LV.exit-LV.start),0,1);
     panel(tx,ty,tw,th); ctx.fillStyle='#f2cf62'; rr(tx,ty,Math.max(th,tw*pg),th,th/2); ctx.fill();
     for(const sp of springs){ const q=(sp.x-LV.start)/(LV.exit-LV.start); if(q<0||q>1)continue; const x=tx+tw*q, lit=pg>=q-0.002; ctx.fillStyle=lit?'#ff9f3a':'rgba(150,130,108,.75)'; ctx.beginPath(); ctx.ellipse(x,ty+th/2,2.6*u,4.2*u,0,0,TAU); ctx.fill(); }
+    for(const o of FBALLS){ if(!o.alive) continue; const x=tx+tw*(o.x-LV.start)/(LV.exit-LV.start), y=ty+th/2, r=6.5*u*(1+0.12*PULSE); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x,y,r+2*u,0,TAU); ctx.fill(); for(let i=0;i<5;i++){ ctx.fillStyle=PCOL[i]; ctx.beginPath(); ctx.moveTo(x,y); ctx.arc(x,y,r,T+i/5*TAU,T+(i+1)/5*TAU+0.05); ctx.fill(); } }   // 무지개 왁뿌볼
     { const x=tx+tw+3*u, y=ty+th/2; ctx.fillStyle='rgba(255,200,120,'+(0.3+0.3*PULSE)+')'; ctx.beginPath(); ctx.arc(x,y,10*u,0,TAU); ctx.fill(); ctx.fillStyle='#ffb74d'; ctx.beginPath(); ctx.ellipse(x,y,3.6*u,6*u,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff1b8'; ctx.beginPath(); ctx.ellipse(x,y+u,1.6*u,2.8*u,0,0,TAU); ctx.fill(); }
     { const x=tx+tw*pg, y=ty+th/2-2*u*PULSE, r=8.5*u; ctx.fillStyle='rgba(80,62,44,.2)'; ctx.beginPath(); ctx.arc(x+1,y+2.5,r,0,TAU); ctx.fill(); ctx.fillStyle=flesh?SKIN.in:'#fbefd9'; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(107,95,82,.6)'; ctx.lineWidth=1.5*u; ctx.stroke(); if(!flesh){ ctx.fillStyle='#8fdcc5'; ctx.beginPath(); ctx.arc(x,y+0.5*u,5*u,0,TAU); ctx.fill(); } } }
   if(!LV.exit&&MECH.boss) drawBossHUD(u,Tp);
@@ -1778,6 +1775,8 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="rides.js"></script>
 <script src="turn.js"></script>
 <script src="sit.js"></script>
+<script src="reach.js"></script>
+<script src="feverball.js"></script>
 <script src="spill.js"></script>
 <script src="party.js"></script>
 <script src="rank.js"></script>

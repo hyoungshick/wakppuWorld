@@ -5,7 +5,7 @@
 //  나. 뛰어오르기: 앞쪽 땅을 눌렀다 떼면 튀어 오른다. 낮은 턱, 조금 더 높은 턱
 //  다. 부수기: 내리막에서 붙은 속도로 왁스 줄을 들이받는다. 깰수록 몸이 커진다
 //  라. 쏘아 부수기: 높이 뜬 왁스는 튀어 올라 들이받는다
-//  라-2. 박자: 고리에 맞춰 떼면 ♪ 게이지가 차고, 가득 차면 피버
+//  라-2. 박자: 고리에 맞춰 떼면 더 멀리 뛰고, 끝에 놓인 무지개 왁뿌볼을 깨면 피버
 //  마. 두 번째 왁스 샘: 금 간 껍질이 낫고, 쓰러지면 여기서 다시 시작한다
 //  바. 왁스 병정과 피해: 내리막에서 몸이 금빛으로 반짝이는 것(공격 상태, clash.js)을 보여 주고, 반짝일 때 부딪히면 이기고 아니면 다친다는 것을 배운다.
 //     병정 머리 위 표시(초록 별: 깨진다, 빨간 느낌표: 다친다)도 함께. 금과 껍질 깨짐은 그때그때 설명한다
@@ -37,7 +37,7 @@ LEVELS.tut={name:{en:'Practice Path',ko:'연습 마당'},world:1,len:16200,cps:C
     GA(7900,8100,2,46,10);
     // 라. 쏘아 부수기: 높이 뜬 왁스 둘. 굴러서는 닿지 않는다
     orb(8700,170,30,{loot:1}); orb(9050,210,30);
-    // 라-2. 박자와 음악 게이지: 넓은 평지에 뜬 왁스 셋. 고리가 몸에 닿는 순간 떼면 게이지가 차고, 가득 차면 피버(beat.js가 고리와 화살표를 그린다)
+    // 라-2. 박자: 넓은 평지에 뜬 왁스 셋. 고리가 몸에 닿는 순간 떼면 더 멀리 뛴다(beat.js가 고리를 그린다). 끝에는 무지개 왁뿌볼
     GA(9350,9700,3,46,10); orb(10050,150,30); orb(10450,170,30); orb(10850,190,30,{loot:1});
     // 마. 두 번째 왁스 샘
     springs.push({x:PRAC.sp[1]});
@@ -56,8 +56,8 @@ STORY_GAME.tut={
   jump:['A ledge! Press the ground in front, then let go. Hold longer to fly higher!','턱이 있어! 앞쪽 땅을 꾹 눌렀다가 떼 봐. 오래 누를수록 높이 떠!'],
   smash:['Ram the wax fast and it breaks! Wax blocks never hurt you.','왁스에 빠르게 부딪히면 깨져! 왁스 덩어리는 부딪혀도 아프지 않아.'],
   launch:['Wax up high? Launch yourself and crash into it!','높이 떠 있는 왁스는 튀어 올라서 들이받아!'],
-  beat:['Hear the beat? Hold, and let go when the ring touches you. The ♪ gauge fills up!','음악에 맞춰 볼까? 꾹 누르고 있다가 고리가 몸에 닿을 때 떼 봐. 왼쪽 위 ♪ 게이지가 차올라!'],
-  fever:['The gauge is full. Fever time! Even hard wax breaks in one hit.','게이지가 가득 찼어. 피버 타임! 단단한 왁스도 한 번에 깨져!'],
+  beat:['Hear the beat? Hold, and let go when the ring touches you. You fly farther!','음악에 맞춰 볼까? 꾹 누르고 있다가 고리가 몸에 닿을 때 떼 봐. 더 멀리 뛰어!'],
+  fever:['You smashed the rainbow ball. Fever time! Even hard wax breaks in one hit.','무지개 왁뿌볼을 깼네. 피버 타임! 단단한 왁스도 한 번에 깨져!'],
   spring:['Another spring! It mends cracks, and you start again here if you fall.','또 샘이야! 금 간 껍질을 고쳐 주고, 쓰러지면 여기서 다시 시작해.'],
   glow:['Roll fast and you glow gold! Glowing means you are strong enough to attack.','빠르게 구르면 몸이 금빛으로 반짝여! 반짝일 때가 공격할 수 있는 때야.'],
   soldier:['A wax soldier! Glowing, you smash it. Not glowing, it cracks your shell. Check the mark above it!','왁스 병정이야! 반짝일 때 부딪히면 이기고, 반짝이지 않을 때 부딪히면 내가 다쳐. 머리 위 표시를 봐!'],

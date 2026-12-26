@@ -20,8 +20,8 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       for(const k of rocks){ if(k.h>1400||k.w<120||k.pan||k.gate||k.key||k.bgate) continue; for(const o of waxes){ if(o.type==='soldier'||o.type==='plate'||o.x<k.x||o.x>k.x+k.w) continue; const half=o.round?o.r:o.h/2, gap=k.y-(o.y+half); if(gap>6&&gap<125&&k.y<gY(o.x)-60) F(id+' wax blocks rock top at '+Math.round(o.x)+' gap '+Math.round(gap)); } }
     // 2. signature scenes are present
     for(const [id,k] of Object.entries(SIGNATURE)){ if(!(LEVELS[id].M.pieces||[]).some(p=>p.k===k)) F('signature '+k+' missing in '+id); }
-    // 3. fever fires once per 20-combo and not again without new kills
-    g.startLevel('s12'); for(let i=0;i<60;i++) g.step(1/120); combo=9; comboT=2; fever=1; let fires=0, was=false; for(let i=0;i<120*16;i++){ g.step(1/120); if(FV.on&&!was) fires++; was=FV.on; } if(fires!==1) F('fever fired '+fires+' times'); if(combo!==0) F('combo not reset: '+combo);
+    // 3. one rainbow ball gives one fever
+    g.startLevel('s12'); for(let i=0;i<60;i++) g.step(1/120); combo=9; comboT=2; fever=1; FV.call={x:ball.x,y:ball.y}; let fires=0, was=false; for(let i=0;i<120*16;i++){ g.step(1/120); if(FV.on&&!was) fires++; was=FV.on; } if(fires!==1) F('fever fired '+fires+' times'); if(combo!==0) F('combo not reset: '+combo);
     // 4. on-beat judgement needs a real launch
     g.startLevel('s12'); for(let i=0;i<120;i++) g.step(1/120); ball.y-=400; ball.gT=1; ball.on=false; const p0=GSX.perfects; T=Math.round(T/BEAT)*BEAT; doRelease({depth:DMAX,wx:ball.x+100,hold:0.5}); if(GSX.perfects!==p0) F('on-beat counted without a launch');
     return out; });
@@ -575,7 +575,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
         if(count!==1) bad.push('capture cage not visible exactly once during cutscene');
       }
       if(mode==='pop') gpGame({x:0,y:0,x2:true},{x2:true},STEP);
-      if(mode==='fever'){ combo=20; comboT=2; fever=1; }
+      if(mode==='fever'){ combo=20; comboT=2; FV.call={x:ball.x,y:ball.y}; }
       if(mode==='carryover'){
         // Use actual breakable-wax fragments and a live popper shot at the
         // captured hero's cage, immediately before the helper takes over.
@@ -770,10 +770,10 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     return bad;
   });
   R.fail.push(...powerEdges);
-  // 24-2. marbles never hold the player back; the beat gauge fills on the beat, starts fever when full and empties after it; the practice path teaches it
+  // 24-2. marbles never hold the player back; the practice path teaches the beat and has a rainbow ball that starts fever
   const beatMarb=await pg.evaluate(()=>{ const out=[], g=__g, bn=beatNow; beatNow=()=>T/BEAT; g.startLevel('s31'); setComp('torr'); toShell(3000,8); for(let i=0;i<60;i++) step(STEP); ball.on=true; ball.vx=400; const v0=ball.vx; for(let i=0;i<40;i++){ MECH.marbles.length=0; marbleMeet({x:ball.x+ball.r+8,y:ball.y,vx:-500,vy:0,r:12},ball); } if(v0-ball.vx>MARB.back+1) out.push('marbles pushed back '+Math.round(v0-ball.vx));
-    g.startLevel('tut'); if(!LV.marks.some(m=>m[1]==='beat')||!LV.story.beat) out.push('practice path lost the beat lesson'); toShell(PRAC.beat[0]+50,5); let on=false; for(let n=0;n<9&&!on;n++){ let k=0; while(!ball.on&&k++<600) step(STEP); ball.x=PRAC.beat[0]+50; ball.vx=0; g.hold(ball.x+60); for(let i=0;i<60;i++) step(STEP); k=0; while(Math.abs(beatErr())>0.06&&k++<300) step(STEP); g.up(); step(STEP); on=FV.on; for(let i=0;i<40;i++) step(STEP); } if(!on) out.push('full gauge did not start fever');
-    for(let i=0;i<120*8;i++) step(STEP); if(FV.on||fever>0.05) out.push('gauge did not empty after fever '+fever); beatNow=bn; return out; });
+    g.startLevel('tut'); if(!LV.marks.some(m=>m[1]==='beat')||!LV.story.beat) out.push('practice path lost the beat lesson'); if(FBALLS.length!==1) out.push('practice path has no rainbow ball'); else { toShell(FBALLS[0].x-200,5); ball.vx=600; let on=false; for(let i=0;i<360&&!on;i++){ step(STEP); on=FV.on; } if(!on) out.push('rainbow ball did not start fever'); for(let i=0;i<120*16;i++) step(STEP); if(FV.on) out.push('fever does not end'); }
+    beatNow=bn; return out; });
   R.fail.push(...beatMarb);
   // 25. Only Torr can open a vault. Area damage must still work on regular hard wax.
   const vault=await pg.evaluate(()=>{
@@ -949,8 +949,14 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     startLevel('s14'); capQ=[]; MECH.chase=null; MECH.events.length=0; { const r=RIDES[0]; toShell(r.x-20,8); ball.vx=300; let L=0; for(let i=0;i<900&&!(L&&!RD.on);i++){ step(STEP); if(RD.on&&RD.t>0.6){ L=1; if(Math.abs(RB.rot)>1.1){ bad.push('upside down on the slide '+RB.rot.toFixed(2)); break; } } } if(!L) bad.push('slide seat test: no ride'); }
     // 등급: 완벽하면 S, 엉망이면 C, 더 나쁜 등급은 덮어쓰지 않는다
     startLevel('s12'); Object.assign(GSX,{hurt:0,resp:0,maxCombo:40,trick:1200}); if(rankOf(rankParts(20).reduce((a,p)=>a+p[1],0))!==3) bad.push('perfect run is not S'); Object.assign(GSX,{hurt:5,resp:4,maxCombo:0,trick:0}); if(rankOf(rankParts(900).reduce((a,p)=>a+p[1],0))!==0) bad.push('poor run is not C');
-    // 피버가 켜지는 까닭은 하나: 게이지가 가득 찼을 때. 예고가 먼저 나오고, 끝나면 빈 게이지에서 다시 모은다
-    startLevel('s12'); for(let i=0;i<30;i++) step(STEP); combo=60; comboT=3; for(let i=0;i<60;i++) step(STEP); if(FV.on||FV.wind>0) bad.push('fever starts without a full gauge'); fever=1; for(let i=0;i<10;i++) step(STEP); if(FV.on||!(FV.wind>0)) bad.push('fever has no lead-in'); for(let i=0;i<FV_WIND/STEP;i++) step(STEP); if(!FV.on) bad.push('fever does not start'); for(let i=0;i<(FV_SEC+0.3)/STEP;i++) step(STEP); if(FV.on||fever>0.5) bad.push('gauge does not restart from empty');
+    // 피버가 켜지는 까닭은 하나: 무지개 왁뿌볼. 판마다 두 개가 막히지 않은 자리에 있고, 흥이나 연속 격파로는 켜지지 않는다
+    for(const id of ORDER.flat()){ startLevel(id); const want=/^s/.test(id)?id==='s11'?1:2:0; if(FBALLS.length!==want) bad.push(id+' rainbow balls '+FBALLS.length); for(const o of FBALLS) if(o.x<LV.start+400||o.x>LV.exit-200||PITS.some(p=>o.x>p.a-60&&o.x<p.b+60)) bad.push(id+' rainbow ball misplaced'); }
+    startLevel('s12'); for(let i=0;i<30;i++) step(STEP); combo=60; comboT=3; feverGain(5); for(let i=0;i<60;i++) step(STEP); if(FV.on||FV.wind>0) bad.push('fever starts without the rainbow ball'); { const o=FBALLS[0]; toShell(o.x-160,8); ball.vx=600; let k=0; while(!FV.on&&k++<360) step(STEP); if(!FV.on) bad.push('rainbow ball gives no fever'); const t=FV.t; stats.broken+=3; FV.t-=2; const u=FV.t; step(STEP); if(!(FV.t>u+0.4)) bad.push('breaking wax does not extend fever'); let c=0; while(FV.on&&c++<2400){ if(c%20===0) stats.broken+=2; step(STEP); } if(c*STEP>FV_MAX+0.5) bad.push('fever never ends'); }
+    // 시간: 쓰러지면 처음부터 다시 센다
+    startLevel('s34'); capQ=[]; MECH.chase=null; toShell(LV.start+300,8); T+=60; const l0=tlLeft(); die0: { fallPit(); for(let i=0;i<600&&state!=='shell'&&state!=='flesh'||i<5;i++) step(STEP); } if(!(l0<100&&tlLeft()>TIME_LIMIT.s34-6)) bad.push('clock is not reset after a fall '+l0+' '+tlLeft());
+    // 엄지: 화면 어디를 눌러도 굴러오고, 떼면 뛴다. 조금 일찍 떼어도 착지할 때 뛴다
+    for(const sx of [0.6,0.75,0.95]){ startLevel('s12'); capQ=[]; for(const o of waxes) o.alive=false; FOES.length=0; FBALLS.length=0; toShell(1000,8); for(let i=0;i<60;i++) step(STEP); cam.x=1200; cam.z=1; const X=W*sx; press={id:1,sx:X,sy:0,sx0:X,sy0:0,t0:0,hold:0,moved:true,wx:reachWx(s2wx(X)),pwx:0,pv:0,depth:0,mergeT:0,ticked:false,vibT:0}; press.pwx=press.wx; for(let i=0;i<96;i++){ cam.x=ball.x+200; step(STEP); } if(!(ball.vx>120)) bad.push('press at '+sx+' does not pull '+ball.vx); const p=press; press=null; let g=ball.gT; doRelease(p); if(g<0.13&&!REL.fired) bad.push('press at '+sx+' does not launch'); }
+    startLevel('s12'); for(const o of waxes) o.alive=false; FOES.length=0; toShell(1000,8); for(let i=0;i<60;i++) step(STEP); ball.y=gY(1000)-ball.r-60; ball.vy=200; ball.on=false; ball.gT=0.5; doRelease({wx:ball.x+100,depth:DMAX*0.8,hold:0.5}); let up=0; for(let i=0;i<60;i++){ step(STEP); up=Math.min(up,ball.vy); } if(up>-350) bad.push('early release is lost '+up);
     return bad; });
   R.fail.push(...rides);
   // 쓰러진 값: 반짝이를 흘리고, 주우면 되찾고, 빈손이면 처음부터. 보스와 1-1에는 쓰지 않는다
@@ -1018,7 +1024,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     startLevel('s12');
     toShell(LV.start,12); TL.start=T-TIME_LIMIT.s12+12;
     fallPit(); ticks(190);
-    if(tlLeft()<10||tlLeft()>12||PLOG_CUR.falls!==1) bad.push('ordinary fall changed time limit');
+    if(tlLeft()<TIME_LIMIT.s12-2||PLOG_CUR.falls!==1) bad.push('clock is not reset after an ordinary fall');
     TL.start=T-TIME_LIMIT.s12;
     ticks(1);
     if(state!=='respawn'||DEATH.cause!=='time') bad.push('missed standalone timeout');
