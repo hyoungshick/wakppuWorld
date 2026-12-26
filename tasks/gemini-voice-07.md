@@ -1,6 +1,6 @@
 # Task gemini-voice-07: one rewritten opening line, one boss line, and the Practice Path tips
 
-Status: open
+Status: wired (2026-12-18)
 Assigned to: Gemini
 Branch: `gemini/voice-07` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-07-report.md`

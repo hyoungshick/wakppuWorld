@@ -44,9 +44,9 @@ LEVELS.tut={name:{en:'Practice Path',ko:'연습 마당'},world:1,len:16200,cps:C
     // 바. 반짝임과 왁스 병정: 내리막에서 금빛으로 반짝인 채 평지의 병정에게
     GA(12650,13150,5,46,10);
     soldier(13700,{range:20});
-    // 사. 마무리: 왁스 덩이 사이의 병정 하나
+    // 사. 마무리: 왁스 덩이 사이의 가시 촛농 하나(뛰어넘기)
     GA(14100,14500,4,46,10);
-    block(14750,52,62); soldier(15050,{range:24}); block(15300,52,62);
+    block(14750,52,62); { const o=spiky(15050); o.range=0; o.prange=0; }; block(15300,52,62);
     GA(15400,15650,3,46,10);
   }};
 // 자막: 다른 판처럼 [영어, 한국어]. 문장을 고치면 narration/lines.json을 다시 만들고 녹음을 새로 받는다
@@ -59,8 +59,8 @@ STORY_GAME.tut={
   beat:['See the rainbow ball ahead? Smash it!','저 앞에 무지개 왁뿌볼이 보여? 부딪쳐서 깨 봐!'],
   fever:['You smashed the rainbow ball. Fever time! Even hard wax breaks in one hit.','무지개 왁뿌볼을 깼네. 피버 타임! 단단한 왁스도 한 번에 깨져!'],
   spring:['Another spring! It mends cracks, and you start again here if you fall.','또 샘이야! 금 간 껍질을 고쳐 주고, 쓰러지면 여기서 다시 시작해.'],
-  glow:['A monster ahead! Jump and land on its head.','저 앞에 몬스터가 있어! 뛰어올라서 머리를 밟아 봐.'],
-  soldier:['Stomp from above and you win. Bump into its side and you get hurt!','위에서 밟으면 이기고, 옆에서 부딪히면 내가 다쳐!'],
+  glow:['A monster ahead! When you glow gold, ram it!','저 앞에 몬스터가 있어! 몸이 금빛일 때 힘껏 들이받아!'],
+  soldier:['Too slow? Stomp its head. Spikes always hurt, so jump over!','느릴 때는 위에서 밟아. 가시 달린 몬스터는 늘 아프니까 뛰어넘어!'],
   crack:['Ouch, a crack! Three cracks and the shell breaks.','아야, 금이 갔어! 금이 세 번 가면 껍질이 깨져.'],
   flesh:['Shell broken! Touch a wax spring to grow it back. Hits now make you smaller.','껍질이 깨졌어! 왁스 샘에 닿으면 껍질이 다시 생겨. 이대로 맞으면 몸이 작아져.'],
   again:['Back at the spring. Try once more!','샘에서 다시 시작이야. 한 번 더 해 보자!'],

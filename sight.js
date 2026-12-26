@@ -19,13 +19,14 @@ predict=function(){ if(!press||press.hold<0.1||puActive('wing')) return null;
   const isBall=state==='shell', src=isBall?ball:(state==='flesh'&&drops.length?drops.reduce((a,b)=>b.m>a.m?b:a):null);
   if(!src||src.gT>0.13||Math.abs(src.x-press.wx)>330) return null;
   const dn=press.depth/DMAX, gr=beatGrade(dn), ob=gr>0, m=BEATM[gr]*kickMul(src);
-  const kk=ledgeAssist(src,press.wx,kickOf(src.x,press.wx,press.depth),dn); if(kk[1]===0) return null;
+  const hop0=src.hopLow; src.hopLow=null; const kk=ledgeAssist(src,press.wx,kickOf(src.x,press.wx,press.depth),dn), hop=src.hopLow; src.hopLow=hop0; if(kk[1]===0) return null;   // 미리 그려 보는 것이 실제 공을 바꾸지 않게
   const D=d.slice(), V=vd.slice();
-  const b={x:src.x,y:src.y,vx:src.vx+kk[0]*m,vy:Math.min(src.vy,0)+kk[1]*m,r:src.r,on:true,dent:src.dent||0,launchT:isBall&&dn>0.2?1.5:0};
+  const b={x:src.x,y:src.y,vx:src.vx+kk[0]*m,vy:Math.min(src.vy,0)+kk[1]*m,r:src.r,on:true,dent:src.dent||0,launchT:isBall&&dn>0.2?1.5:0,hopLow:hop};
   const pts=[]; let left=false, land=null, hit=null, pit=null, bonk=null;
   for(let s=0;s<SIGHT.steps;s++){
     if(s<SIGHT.terrain) stepTerrain(D,V,null,0,[],STEP);
     b.vy+=G*STEP; b.vx*=1-0.04*STEP; b.x+=b.vx*STEP; b.y+=b.vy*STEP;
+    if(b.hopLow) hopStep(b,STEP,false);
     if(b.x<0||b.x>LEN) break;
     const e=zoneType(b.x)==='bouncy'?0.62:(isBall?SKIN.e:0.02), c=collideGround(b,D,V,e);
     if(c){ const tx=-c.ny, ty=c.nx, vt=b.vx*tx+(b.vy-c.gv)*ty, f=1-Math.exp(-0.22*STEP); b.vx-=vt*f*tx; b.vy-=vt*f*ty; }
