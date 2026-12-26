@@ -5,9 +5,11 @@ const DASH=[]; const SPD={t:0};
 function dashPad(x,w){ const p={x,w:w||170,t:9}; DASH.push(p); return p; }
 resetMech=(function(_r){ return function(){ _r(); DASH.length=0; SPD.t=0; }; })(resetMech);
 function sndDash(){ if(!AC) return; const t=AC.currentTime; noise(t,0.4,'bandpass',1100,0.7,0.15); tone(t,0.3,'sine',300,980,0.13); bell(9,t+0.05,0.07); }
+// 되돌아가는 중(왼쪽으로 구르거나 왼쪽을 누르는 중)이면 밀지 않는다. 전에는 방향을 가리지 않고 오른쪽으로 튕겨서, 지나친 친구에게 돌아갈 수 없었다
+function dashBack(b){ return b.vx<-20||!!press&&press.wx<b.x-20&&b.vx<260; }
 function stepDash(dt){ if(SPD.t>0) SPD.t-=dt; if(state!=='shell'&&state!=='flesh') return; const bs=state==='shell'?[ball]:drops;
   for(const p of DASH){ p.t+=dt; if(p.t<0.6) continue; let hit=false;
-    for(const b of bs){ if(b.x<p.x||b.x>p.x+p.w||b.frz>0||b.stick||b.y<gY(b.x)-b.r-34) continue; b.vx=Math.min(1900,Math.max(b.vx+450,1300)); hit=true; sparkle(b.x,b.y,6); }
+    for(const b of bs){ if(b.x<p.x||b.x>p.x+p.w||b.frz>0||b.stick||b.y<gY(b.x)-b.r-34||dashBack(b)) continue; b.vx=Math.min(1900,Math.max(b.vx+450,1300)); hit=true; sparkle(b.x,b.y,6); }
     if(hit){ p.t=0; SPD.t=1.3; sndDash(); } } }
 function drawDash(x0,x1){ for(const p of DASH){ if(p.x+p.w<x0||p.x>x1) continue; const hot=p.t<0.6?1-p.t/0.6:0;
     ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
