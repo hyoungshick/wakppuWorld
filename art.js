@@ -139,7 +139,9 @@ function drawSkyArt(k,hz){ const A=AW;
 // 산 아래에서 왁스가 가는 줄기로 꼭대기를 향해 천천히 빨려 올라간다. GCB(0~1)는 1-1 첫 장면에서 비출 때 밝기.
 let GCB=0;
 // 자리는 여기 한 곳에서만 정한다: 화면 오른쪽 끝. 판을 나아갈수록 아주 조금 가까워진다(해는 왼쪽이라 겹치지 않는다)
-function gcPos(hz){ const s=(0.42+0.13*((LV&&LV.world)||1))*Math.min(1.2,Math.max(0.6,S*1.5)); return {s,x:W*(0.88-0.07*clamp(LEN?cam.x/LEN:0,0,1)),y:Math.max(hz+30*s,H*0.2+330*s)}; }
+// 큰 초로 가는 길을 얼마나 왔나(0~1). 스물다섯 판을 차례로 잇는다: 뒤로 갈수록 눈에 띄게 커진다
+function gcNear(){ if(!LV) return 0; const w=LV.world||1, i=Math.max(0,(ORDER[w-1]||[]).indexOf(LV.id||'')); return clamp(((w-1)*5+i+clamp(LEN?cam.x/LEN:0,0,1))/25,0,1); }
+function gcPos(hz){ const n=gcNear(), s=(0.46+0.34*n+0.78*n*n)*Math.min(1.2,Math.max(0.6,S*1.5)); return {s,x:W*(0.88-0.07*clamp(LEN?cam.x/LEN:0,0,1)),y:Math.max(hz+30*s,H*0.2+330*s)}; }
 function drawGreatCandle(k,hz){ const A=AW, P=gcPos(hz), s=P.s, tx=P.x, by=P.y, b=GCB;
   ctx.save();
   // 산: 하늘에 가까운 흐린 색

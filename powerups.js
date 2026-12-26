@@ -58,8 +58,8 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1);
 function placeBoxes(){ if(!LV||LV.boss||LV.bonus||(LV.id==='play'||LV.id==='tut')) return; const x0=(LV.start||400)+1100, x1=(LV.exit||LEN)-900, all=()=>waxes.filter(o=>o.alive&&o.type==='ibox'), want=clamp(Math.round((x1-x0)/2200),5,9);
   const pitAt=x=>(typeof PITS!=='undefined')&&PITS.some(P=>x>P.a-250&&x<P.b+250), step=(x1-x0)/want; let put=all().length;
   for(let i=0;i<want&&put<want;i++){ const mid=x0+step*(i+0.5); if(all().some(o=>Math.abs(o.x-mid)<step*0.45)) continue;
-    for(const d of [0,0.12,-0.12,0.24,-0.24,0.36,-0.36]){ const x=mid+d*step, up=i%3===1?165:78;
-      if(pitAt(x)||rockNear(x,150,240)||waxes.some(o=>o.alive&&Math.abs(o.x-x)<(o.type==='soldier'?230:130)+(o.w||0)/2)||returnSpots().some(s=>Math.abs(s.x-x)<160)) continue; itemBox(x,up); put++; break; } } }
+    for(const d of [0,0.12,-0.12,0.24,-0.24,0.36,-0.36,0.46,-0.46]){ const x=mid+d*step, up=i%3===1?165:78;
+      if(pitAt(x)||onRideWay(x-60,x+60)||rockNear(x,150,240)||waxes.some(o=>o.alive&&Math.abs(o.x-x)<(o.type==='soldier'?230:130)+(o.w||0)/2)||returnSpots().some(s=>Math.abs(s.x-x)<160)) continue; itemBox(x,up); put++; break; } } }
 startLevel=(function(_s){ return function(id){ const r=_s.apply(this,arguments); try{ placeBoxes(); }catch(e){ console.log(e); } return r; }; })(startLevel);
 // 날개를 단 동안에는 공을 톡 쳐도 껍질이 터지지 않는다(날아가려고 누른 손이 공 근처일 수 있다)
 startSelfBurst=(function(_f){ return function(){ if(ITEM.act&&ITEM.act.wing) return; return _f.apply(this,arguments); }; })(startSelfBurst);

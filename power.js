@@ -104,7 +104,7 @@ function updraftAt(x,y){ for(const n of NOOK.list){ const u=n.up; if(x>u.a&&x<u.
 function nookSpot(){ const L=LV, ex=L.exit||LEN, end=ex-900, a=Math.max(L.start+1200,ex*0.3), cand=[];
   for(let x=a;x<end;x+=40){ const x0=x-280, x1=x+290; let lo=1e9, hi=-1e9, ok=true;
     for(let q=x0;q<=x1;q+=20){ const y=gY(q); lo=Math.min(lo,y); hi=Math.max(hi,y); if(zoneType(q)||lockAt(q)){ ok=false; break; } }
-    if(!ok||hi-lo>70||hi>1300) continue; const gy=lo;   /* 깊은 땅은 구덩이 바닥이다 */
+    if(!ok||hi-lo>70||hi>2600) continue; const gy=lo;   /* 구덩이는 아래 PITS로 거른다. 길게 내려온 땅은 깊어도 길이다 */
     const c=MECH.chase; if(c&&x1>c.x0-500&&x0<c.x1+300) continue; if(onPuffWay(x0,x1)) continue;
     if(COLL.some(C=>x1>C.a-300&&x0<C.b+300)||PITS.some(p=>x1>p.a-300&&x0<p.b+300)) continue;
     if(rocks.some(k=>k.h<1400&&x1>k.x-80&&x0<k.x+k.w+80&&k.y<gy+20&&k.y+k.h>gy-620)) continue;

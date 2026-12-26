@@ -15,7 +15,7 @@ function thinShooters(w){ const all=shooters().sort((a,b)=>a.fx-b.fx), keep=[], 
   return n; }
 const DANGER_GAP={1:1150,2:1300,3:1220,4:1180,5:1120};   // 맞을 일은 있되 숨 돌릴 틈이 있게
 function placeDanger(id){ let kind=''; const m=/^s(\d)(\d)$/.exec(id||''); if(!m||!LV||!LEN) return 0; const w=+m[1], first=id==='s11', set=first?['flyer','hopper']:DANGER_SET[w], gap=first?1100:DANGER_GAP[w];   // 1-1은 처음 배우는 판이라 순하게 if(!set) return 0;
-  const ch=MECH.chase, busy=x=>{ if(ch&&x>ch.x0-200&&x<ch.x1+200) return true; if(rockNear(x,120,50)) return true;
+  const ch=MECH.chase, busy=x=>{ if(ch&&x>ch.x0-200&&x<ch.x1+200) return true; if(rockNear(x,120,50)||onPuffWay(x-40,x+40)) return true;   /* 볼록이와 탈것의 길은 비운다 */
     for(const p of PITS) if(x>p.a-260&&x<p.b+260) return true;
     for(const s of returnSpots()){ const d=x-s.x; if(d>-260&&d<(kind==='cannon'?1050:720)) return true; }   // 되살아난 자리 바로 앞은 비운다
     if(LV.M&&LV.M.trap&&x>LV.M.trap-900&&x<LV.M.trap+900) return true;   // 갇히고 구하는 장면은 비워 둔다

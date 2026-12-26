@@ -67,7 +67,7 @@ drawTerrain=(function(_t){ return function(x0,x1){ _t.apply(this,arguments); if(
   if(LV.exit&&!LV.boss) pool(LV.exit,240,0.6); }; })(drawTerrain);
 
 // ───────── 주인공 둘레: 옅은 빛무리로 배경에서 떼어 낸다
-function heroHalo(x,y,r){ glowAt(x,y,r*2.5,r*2.5,'255,255,246',0.62); glowAt(x+r*0.1,gY(x)+8,r*1.9,r*0.42,'255,255,240',gY(x)-y<r*3?0.5:0); }
+const MAIN_CTX=ctx; function heroHalo(x,y,r){ if(ctx!==MAIN_CTX) return;   /* 따로 찍는 초상에는 빛무리를 넣지 않는다: 어두운 곳에서 네모난 자국이 보였다 */ glowAt(x,y,r*2.5,r*2.5,'255,255,246',0.62); glowAt(x+r*0.1,gY(x)+8,r*1.9,r*0.42,'255,255,240',gY(x)-y<r*3?0.5:0); }
 drawBall=(function(_d){ return function(){ if(!titleOn&&state==='shell') heroHalo(ball.x,ball.y,ball.r); return _d.apply(this,arguments); }; })(drawBall);
 drawMechFront=(function(_d){ return function(){ const r=_d.apply(this,arguments); if(state==='flesh'&&!titleOn&&drops.length){ const f=focus(); heroHalo(f.x,f.y,Math.max(24,f.r||26)); } return r; }; })(drawMechFront);
 

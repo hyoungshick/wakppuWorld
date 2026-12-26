@@ -4,8 +4,8 @@ Object.assign(I18N.en,{perfectJ:'PERFECT',greatJ:'GREAT',feverT:'FEVER!',chalPfx
 Object.assign(I18N.ko,{perfectJ:'완벽!',greatJ:'좋아!',feverT:'피버!',chalPfx:'도전'});
 
 // ───────── 스테이지 기록
-const GSX={maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0};
-{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0}); FV.on=false; FV.armed=true; FV.t=0; JUDGE.length=0; _ll(id); placeHidden(LEVELS[id]);
+const GSX={trick:0,tricks:0,hurt:0,maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0};
+{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{trick:0,tricks:0,hurt:0,maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0}); FV.on=false; FV.armed=true; FV.t=0; FV.rest=0; JUDGE.length=0; _ll(id); placeHidden(LEVELS[id]);
   // 이미 구한 친구는 획득 연출을 다시 거치지 않는다.
   hud.hidShown=stage.hidden; }; }
 // ───────── 스테이지별 특별 도전(세 번째 도장 자리였던 크기 20을 대신한다)
@@ -45,7 +45,7 @@ burstShell=(function(_bs){ return function(byHit,ix,iy){ const b0=stats.broken; 
 // ───────── 박자 판정: PERFECT(±50ms), GREAT(±100ms). 놓쳐도 벌점은 없다
 const JUDGE=[];
 doRelease=(function(_dr){ return function(p){ const dn=_dr(p); if(REL.fired&&REL.g>0){ const f=focus(), k=REL.g===2?'perfectJ':'greatJ'; JUDGE.push({x:f.x,y:f.y-60,t:0,k}); GSX.perfects++;
-      if(!FV.on){ fever=Math.min(1,fever+(REL.g===2?0.15:0.06)+(LV.id==='tut'?0.2:0)); feverT=T; } BEATLESSON.hits++; PROG.seen.beatOk=Math.min(9,(PROG.seen.beatOk||0)+1); if(LV.id!=='tut') hintOnce('gauge',tr('gaugeHint')); } return dn; }; })(doRelease);
+      if(!FV.on){ if(!(FV.rest>0)) fever=Math.min(1,fever+(REL.g===2?0.15:0.06)+(LV.id==='tut'?0.2:0)); feverT=T; } BEATLESSON.hits++; PROG.seen.beatOk=Math.min(9,(PROG.seen.beatOk||0)+1); if(LV.id!=='tut') hintOnce('gauge',tr('gaugeHint')); } return dn; }; })(doRelease);
 
 // ───────── 맞았을 때 어떻게 되는가: 실제 충돌 처리(index.html stepBall, 보스 부위의 can)와 같은 규칙
 // ok 깨짐(초록) / weak 금만 가거나 튕김(노랑) / guard 막힘, hurt 내가 다침(빨강) / move 결과를 알 수 없음(흰색)
@@ -74,7 +74,9 @@ function drawPredict(){ if(!press||hitstop>0) return; const pts=predict(); if(!p
   if(pts.hit){ const o=pts.hit.o, rad=(o.round?o.r:Math.max(o.w,o.h)/2)+10; ctx.strokeStyle=VERDICT_COL[pts.hit.v]||VERDICT_COL.move; ctx.lineWidth=4; ctx.setLineDash([8,6]); ctx.lineDashOffset=-T*40; ctx.beginPath(); ctx.arc(o.x,o.y,rad,0,TAU); ctx.stroke(); ctx.setLineDash([]); } }
 
 // ───────── 콤보 단계와 피버
-const FV_SEC=6.5, FV={on:false,armed:true,t:0,g:0,lastBeat:-1};
+// 피버는 한 판에 한두 번뿐인 잔치다(재 보니 달리는 시간의 40%가 피버라 특별하지 않았다, 2026-12-26).
+// 오래 이어 깨거나(FV_COMBO) 게이지를 가득 채워야 켜지고, 끝나면 FV_REST초 동안 다시 켜지지 않는다. 켜진 동안의 볼거리는 party.js
+const FV_SEC=7, FV_COMBO=32, FV_REST=26, FV={on:false,armed:true,t:0,g:0,lastBeat:-1,rest:0};
 function stepCombo(dt){ const f=focus();
   // 10콤보: 빨라지고 음악 위에 종소리가 얹힌다
   if(combo>=10&&state==='shell'){ const sp=Math.hypot(ball.vx,ball.vy); if(sp<900&&ball.on) ball.vx+=Math.sign(ball.vx||1)*120*dt; }
@@ -82,11 +84,12 @@ function stepCombo(dt){ const f=focus();
   // 15콤보: 둘레의 반짝 조각이 저절로 끌려온다
   if(combo>=15||FV.on) for(const p of pickups){ if(p.alive&&!p.free&&Math.hypot(p.x-f.x,p.y-f.y)<520){ p.free=true; p.t=0.45; p.vx=(f.x-p.x)*1.2; p.vy=(f.y-p.y)*1.2-150; } }
   // 20콤보: 피버
-  if(combo<20) FV.armed=true;
+  if(combo<FV_COMBO) FV.armed=true;
   // 음악 게이지(♪)가 가득 차도 피버다. 게이지는 박자에 맞춰 뗄 때마다 차고, 피버 동안 줄어들어 남은 시간을 보여 준다
   const full=fever>=0.999&&!stage.cleared&&!titleOn;
-  if(!FV.on&&(full||(FV.armed&&combo>=20))&&state==='shell'){ FV.on=true; FV.armed=false; FV.t=FV_SEC; hintOnce('fever',tr('feverHint')); say('yahoo',true); bubble(tr('feverT'),1.2); shake=Math.max(shake,8); vib([20,30,20,30,60]); if(AC){ const q=qt(); [0,4,7,12,16].forEach((n,i)=>bell(n,q+i*S16,0.18)); } }
-  if(FV.on){ FV.t-=dt; fever=clamp(FV.t/FV_SEC,0,1)*0.998; if(state!=='shell'||FV.t<=0){ FV.on=false; combo=0; comboT=0; fever=0; } else { /* 피버는 부수는 힘만 세진다. 무적과 저절로 낫기는 없앴다(가시나 공격에 맞으면 그대로 금이 간다) */
+  FV.rest=Math.max(0,(FV.rest||0)-dt);
+  if(!FV.on&&!(FV.rest>0)&&(full||(FV.armed&&combo>=FV_COMBO))&&state==='shell'){ FV.on=true; FV.armed=false; FV.t=FV_SEC; partyStart(); hintOnce('fever',tr('feverHint')); say('yahoo',true); shake=Math.max(shake,8); vib([20,30,20,30,60]); if(AC){ const q=qt(); [0,4,7,12,16].forEach((n,i)=>bell(n,q+i*S16,0.18)); } }
+  if(FV.on){ FV.t-=dt; fever=clamp(FV.t/FV_SEC,0,1)*0.998; if(state!=='shell'||FV.t<=0){ FV.on=false; combo=0; comboT=0; fever=0; FV.rest=FV_REST; partyEnd(state==='shell'); } else { /* 피버는 부수는 힘만 세진다. 무적과 저절로 낫기는 없앴다(가시나 공격에 맞으면 그대로 금이 간다) */
       for(const o of waxes){ if(o.alive&&o.type==='thick'&&Math.abs(o.x-ball.x)<o.w/2+ball.r+20&&Math.abs(o.y-ball.y)<o.h/2+ball.r+20) o.hp=1; }
       if(Math.random()<dt*40) parts.push({x:ball.x+rnd(-ball.r,ball.r),y:ball.y+rnd(-ball.r,ball.r),vx:-ball.vx*0.2+rnd(-40,40),vy:rnd(-60,20),life:0.5,max:0.5,col:pick(['#ffd65a','#fff2b0','#ffb84d']),size:rnd(3,6),star:true,g:0}); } } }
 function drawComboTrail(){ if(state!=='shell') return; const lvl=FV.on?3:combo>=10?2:combo>=5?1:0; if(!lvl) return; const tr0=ball.trail||[]; if(tr0.length<3) return;
