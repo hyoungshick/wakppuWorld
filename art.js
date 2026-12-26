@@ -193,7 +193,7 @@ function drawTerrainArt(x0,x1){
   ctx.lineJoin='round'; ctx.lineCap='round';
   ctx.beginPath(); ctx.moveTo(i0*DX,surf(i0)+9); for(let i=i0+1;i<=i1;i++) ctx.lineTo(i*DX,surf(i)+9); ctx.strokeStyle=G.rimS; ctx.lineWidth=10; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(i0*DX,surf(i0)+4); for(let i=i0+1;i<=i1;i++) ctx.lineTo(i*DX,surf(i)+4); ctx.strokeStyle=G.rim; ctx.lineWidth=12; ctx.stroke();
-  if(st==='frost'){ ctx.fillStyle=G.rim; for(let x=Math.floor(x0/44)*44;x<x1;x+=44){ const h=hsh(x*0.77); if(h<0.3) continue; const px=x+h*20, y=gY(px)+8, L=10+h*26, wd=7+h*4; ctx.beginPath(); ctx.moveTo(px-wd,y-2); ctx.lineTo(px-wd*0.8,y+L-wd); ctx.arc(px,y+L-wd,wd*0.8,Math.PI,0,true); ctx.lineTo(px+wd,y-2); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(px-wd*0.3,y+L-wd*1.2,wd*0.22,0,TAU); ctx.fill(); ctx.fillStyle=G.rim; } }
+  if(st==='frost'){ ctx.fillStyle=G.rim; for(let x=Math.floor(x0/44)*44;x<x1;x+=44){ const h=hsh(x*0.77); if(h<0.3) continue; const px=x+h*20, y=gY(px)+8, L=10+h*26, wd=7+h*4; ctx.beginPath(); ctx.moveTo(px-wd,y-2); ctx.lineTo(px-wd*0.8,y+L-wd); ctx.arc(px,y+L-wd,wd*0.8,Math.PI,0,true); ctx.lineTo(px+wd,y-2); ctx.fill(); ctx.globalAlpha=0.42; ctx.strokeStyle=edgeInk(); ctx.lineWidth=1.8; ctx.stroke(); ctx.globalAlpha=1; ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(px-wd*0.3,y+L-wd*1.2,wd*0.22,0,TAU); ctx.fill(); ctx.fillStyle=G.rim; } }
   if(st==='grass'){ ctx.strokeStyle=G.rim; ctx.lineWidth=3; for(let x=Math.floor(x0/16)*16;x<x1;x+=16){ const h=hsh(x*0.91), y=gY(x)+2, sw=Math.sin(T*2+x*0.02)*2; ctx.beginPath(); ctx.moveTo(x-3,y); ctx.quadraticCurveTo(x-2,y-5-h*5,x-4+sw,y-8-h*7); ctx.moveTo(x+3,y); ctx.quadraticCurveTo(x+4,y-4-h*4,x+5+sw,y-7-h*5); ctx.stroke(); } }
   ctx.beginPath(); ctx.moveTo(i0*DX,surf(i0)+0.5); for(let i=i0+1;i<=i1;i++) ctx.lineTo(i*DX,surf(i)+0.5); ctx.strokeStyle=G.hl; ctx.lineWidth=2.5; ctx.stroke();
 }
@@ -226,7 +226,7 @@ function drawRocksArt(x0,x1){ const R=AW.rock;
   for(const r of rocks){ if(r.x+r.w<x0||r.x>x1||r.h>1400||r.pan||r.gate||r.key||r.bgate||r.candle) continue;
     const g=ctx.createLinearGradient(r.x,0,r.x+r.w,0); g.addColorStop(0,R.f[0]); g.addColorStop(1,R.f[1]);
     ctx.fillStyle='rgba(60,40,80,.12)'; rr(r.x+5,r.y+8,r.w,r.h,12); ctx.fill();
-    ctx.fillStyle=g; rr(r.x,r.y,r.w,r.h,12); ctx.fill(); ctx.strokeStyle=R.s; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle=g; rr(r.x,r.y,r.w,r.h,12); ctx.fill();
     ctx.save(); rr(r.x,r.y,r.w,r.h,12); ctx.clip();
     if(R.jelly){ ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fillRect(r.x+6,r.y+8,Math.max(4,r.w*0.18),r.h-16); for(let y=r.y+30;y<r.y+r.h-10;y+=46){ ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(r.x+r.w*0.6+Math.sin(y+T)*4,y,4+hsh(y)*4,0,TAU); ctx.stroke(); } }
     else if(R.crystal){ ctx.fillStyle='rgba(255,255,255,.4)'; ctx.beginPath(); ctx.moveTo(r.x,r.y); ctx.lineTo(r.x+r.w*0.55,r.y); ctx.lineTo(r.x,r.y+Math.min(r.h,r.w*1.4)); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1.5; for(let y=r.y+40;y<r.y+r.h;y+=60){ ctx.beginPath(); ctx.moveTo(r.x,y); ctx.lineTo(r.x+r.w,y-24); ctx.stroke(); } }
@@ -238,7 +238,9 @@ function drawRocksArt(x0,x1){ const R=AW.rock;
     ctx.fillStyle=R.top; rr(r.x-3,r.y-4,r.w+6,14,7); ctx.fill();
     if(R.drip){ for(let k=0;k<Math.max(1,r.w/30|0);k++){ const dx=r.x+8+hsh(r.x+k)*(r.w-16), L=8+hsh(r.x*3+k)*20; ctx.beginPath(); ctx.roundRect(dx-4,r.y,8,L,4); ctx.fill(); } }
     if(R.moss){ ctx.fillStyle='#b5e08c'; for(let k=0;k<Math.max(2,r.w/16|0);k++){ ctx.beginPath(); ctx.arc(r.x+4+k*(r.w-8)/Math.max(1,(r.w/16|0)-1||1),r.y-2,6+hsh(k+r.x)*3,0,TAU); ctx.fill(); } ctx.fillStyle='#ffc7dc'; ctx.beginPath(); ctx.arc(r.x+r.w*0.3,r.y-6,2.6,0,TAU); ctx.fill(); }
-    ctx.fillStyle='rgba(255,255,255,.85)'; rr(r.x+5,r.y-2,Math.max(6,r.w*0.4),4,2); ctx.fill(); } }
+    ctx.fillStyle='rgba(255,255,255,.85)'; rr(r.x+5,r.y-2,Math.max(6,r.w*0.4),4,2); ctx.fill();
+    // 외곽선: 땅과 같은 진한 색(edge.js). 모자까지 한 덩어리로 두른다
+    ctx.strokeStyle=edgeInk(); ctx.lineWidth=3.4; ctx.lineJoin='round'; rr(r.x-2,r.y-4,r.w+4,r.h+4,11); ctx.stroke(); } }
 
 // ───────── 화면에 날리는 것과 가장자리 빛
 function drawAtmosArt(dt){ const kind=AW.mote, P=ART.parts, n=kind==='petals'?26:kind==='bubbles'?22:kind==='fireflies'?24:30, k=S*cam.z;
