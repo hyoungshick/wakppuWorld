@@ -40,7 +40,7 @@ const { chromium } = (()=>{ try{ return require('playwright'); }catch(_){ return
                 const low=!!k.low; if(k.pan||k.gate) continue; const tall=!k.key&&!k.bgate&&!k.gate&&!k.pan&&!k.candle&&top<gy-200&&bot>gy-20&&k.h<1400; const stick=g.MECH.sticky.includes(k);
                 if((tall&&(stick||g.MECH.sticky.some(s=>Math.abs(s.x-k.x)<80)))){ if(g.press) g.up(); startSelfBurst(); bursts++; cd=60; break; } } }
             if(!g.press) g.hold(f.x+150); if(g.press) g.press.wx=f.x+150;
-            let ob=null; for(const o of g.waxes){ if(!o.alive||o.type==='plate'||o.boss)continue; const dx=o.x-f.x; if(dx>60&&dx<(sloppy?150:skill===2?420:300)&&(!ob||dx<ob.x-f.x))ob=o; }
+            let ob=null; for(const o of g.waxes){ if(!o.alive||o.mini||o.type==='plate'||o.boss)continue; const dx=o.x-f.x; if(dx>60&&dx<(sloppy?150:skill===2?420:300)&&(!ob||dx<ob.x-f.x))ob=o; }
             let wallAhead=false; for(const k of g.rocks){ const dx=k.x-f.x; if(dx>20&&dx<200&&k.y<f.y&&k.y>f.y-420&&!k.low&&k.h<1400) wallAhead=true; }
             if(cd<=0&&f.gT<0.05&&((ob)||wallAhead||(t-lastT>120*2.5&&Math.abs(f.x-lastX)<60))){ mode='charge'; mt=0; g.up(); g.hold(f.x+(ob&&ob.float?70:(wallAhead?150:110))); }
           } else if(mode==='charge'){ mt++; if(mt>(sloppy?18+((T*7919)%1)*40:skill===2?55:48)){ g.up(); mode='roll'; cd=70; } }

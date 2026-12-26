@@ -21,17 +21,19 @@ const _eyesOld=eyes;
 let LIDK=1;   // 눈꺼풀: 1이면 다 뜬 눈(jelly.js가 깜빡일 때 줄인다)
 eyes=function(x,y,r,mode,lookx,looky,blink){ if(!ART_STICKER) return _eyesOld.apply(this,arguments);
   if(mode==='dizzy'||mode==='manic') return _eyesOld.apply(this,arguments);
-  const ex=r*0.36, ey=r*0.12, er=Math.max(1.8,r*0.075), lx=(lookx||0)*r*0.06, ly=(looky||0)*r*0.04;
+  const pt=PROTAG, ex=r*(pt?0.35:0.36), ey=r*0.12, er=Math.max(1.8,r*(pt?0.098:0.075)), lx=(lookx||0)*r*0.06, ly=(looky||0)*r*0.04;
   ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
   // 볼터치
-  if(mode!=='shock'){ ctx.fillStyle='rgba(255,150,165,'+(mode==='angry'?0.32:0.48)+')'; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(x+s*r*0.5+lx,y+ey+r*0.24+ly,r*0.15,r*0.085,0,0,TAU); ctx.fill(); } }
+  if(mode!=='shock'){ ctx.fillStyle=pt?'rgba(255,112,142,'+(mode==='shy'?0.8:mode==='happy'||mode==='proud'?0.72:0.6)+')':'rgba(255,150,165,'+(mode==='angry'?0.32:0.48)+')'; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(x+s*r*0.5+lx,y+ey+r*0.24+ly,r*0.15,r*0.085,0,0,TAU); ctx.fill(); } }
   ctx.fillStyle=INK; ctx.strokeStyle=INK; ctx.lineWidth=Math.max(1.4,r*0.06);
   for(const s of [-1,1]){ const cx=x+s*ex+lx, cy=y+ey+ly;
     if(mode==='happy'||mode==='proud'){ ctx.beginPath(); ctx.arc(cx,cy+er,er*1.6,Math.PI*1.15,Math.PI*1.85); ctx.stroke(); continue; }
-    if(mode==='sleep'||blink){ ctx.beginPath(); ctx.moveTo(cx-er*1.4,cy); ctx.lineTo(cx+er*1.4,cy); ctx.stroke(); continue; }
+    if(mode==='sleep'||blink){ ctx.beginPath(); if(pt) ctx.arc(cx,cy-er*0.55,er*1.25,Math.PI*0.18,Math.PI*0.82); else { ctx.moveTo(cx-er*1.4,cy); ctx.lineTo(cx+er*1.4,cy); } ctx.stroke(); continue; }
     if(mode==='squeeze'){ ctx.beginPath(); ctx.moveTo(cx-s*er*1.3,cy-er*1.2); ctx.lineTo(cx+s*er*0.8,cy); ctx.lineTo(cx-s*er*1.3,cy+er*1.2); ctx.stroke(); continue; }
     if(mode==='wink'&&s>0){ ctx.beginPath(); ctx.arc(cx,cy+er,er*1.6,Math.PI*1.15,Math.PI*1.85); ctx.stroke(); continue; }
-    const k=mode==='shock'?1.5:1; ctx.beginPath(); ctx.ellipse(cx,cy,er*k*(PROTAG?2-LIDK*1:1),er*1.2*k*(PROTAG?Math.max(0.2,LIDK):1),0,0,TAU); ctx.fill();
+    const k=mode==='shock'?1.5:1; ctx.beginPath(); ctx.ellipse(cx,cy,er*k*(PROTAG?2-LIDK*1:1),er*(pt?1.32:1.2)*k*(PROTAG?Math.max(0.2,LIDK):1),0,0,TAU); ctx.fill();
+    // 주인공의 눈에는 반짝임 둘: 큰 것은 위, 작은 것은 아래. 눈을 거의 감았을 때는 뺀다
+    if(pt&&LIDK>0.6){ ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(cx-er*0.26*k,cy-er*0.5*k,er*0.4*k,0,TAU); ctx.fill(); ctx.beginPath(); ctx.arc(cx+er*0.34*k,cy+er*0.5*k,er*0.2*k,0,TAU); ctx.fill(); ctx.fillStyle=INK; }
     if(mode==='angry'){ ctx.lineWidth=Math.max(1.3,r*0.05); ctx.beginPath(); ctx.moveTo(cx-s*er*2.2,cy-er*3.2); ctx.lineTo(cx+s*er*0.9,cy-er*2.1); ctx.stroke(); ctx.lineWidth=Math.max(1.4,r*0.06); }
     if(mode==='worried'){ ctx.lineWidth=Math.max(1.3,r*0.05); ctx.beginPath(); ctx.moveTo(cx-s*er*0.8,cy-er*2.4); ctx.lineTo(cx+s*er*1.8,cy-er*3.1); ctx.stroke(); ctx.lineWidth=Math.max(1.4,r*0.06); } }
   // 입

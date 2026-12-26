@@ -50,7 +50,7 @@ hurtShell=(function(_h){ return function(nx){ const b=ball, k0=b.cracks+overN()*
 // 도중에 친구가 바뀌면 새 친구의 껍질 두께에 맞춘다. 바뀌는 순간 깨지지는 않는다
 setComp=(function(_s){ return function(){ const r=_s.apply(this,arguments), b=ball, m=shellMax()-1; if(b.cracks>m){ b.cracks=m; b.crk=b.crk.slice(-m); } if(overN()) b.over=guardOf().over; return r; }; })(setComp);
 // 신나게 이어 깨면 껍질도 나아진다: COMBO_MEND번 이을 때마다 한 칸
-shatter=(function(_s){ return function(){ const c0=combo, r=_s.apply(this,arguments); if(combo>c0&&combo>=COMBO_MEND&&combo%COMBO_MEND===0&&mendStep()) hintOnce('comboMend',tr('comboMend')); return r; }; })(shatter);
+shatter=(function(_s){ return function(){ const c0=combo, r=_s.apply(this,arguments); if(combo>c0&&!arguments[0].mini&&combo>=COMBO_MEND&&combo%COMBO_MEND===0&&mendStep()) hintOnce('comboMend',tr('comboMend')); return r; }; })(shatter);
 // 반짝이: 이중 점프 순간에는 다치지 않는다
 sparkleDash=(function(_d){ return function(){ const r=_d.apply(this,arguments); if(r) ball.inv=Math.max(ball.inv,guardOf().dodge||0); return r; }; })(sparkleDash);
 // 쫀득이: 구덩이에 빠져도 구덩이마다 한 번은 바닥을 차고 튀어나온다
@@ -67,9 +67,9 @@ loseFlesh=(function(_l){ return function(){ const n=stage.lastSize||1; _l.apply(
 // 모습: 몸 둘레의 캐러멜빛 왁스 층(공격할 때의 금빛과 헷갈리지 않게). 두 겹이면 고리도 둘
 drawBall=(function(_d){ return function(){ const r=_d.apply(this,arguments), b=ball; let K=b.overK||0; if(K<0.03||state!=='shell') return r;
   ctx.save(); ctx.translate(b.x,b.y); ballSquash(b.r); const a0=ctx.globalAlpha;
-  for(let i=0;i<2&&K>0.03;i++,K-=1){ const R=b.r*(1.05+i*0.13+0.015*Math.sin(T*3+i)); ctx.globalAlpha=a0*Math.min(1,K); ctx.strokeStyle=i?'rgba(238,158,96,.82)':'rgba(250,186,124,.86)'; ctx.lineWidth=b.r*0.12; ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.stroke();
-    ctx.strokeStyle='rgba(255,250,225,.95)'; ctx.lineWidth=b.r*0.045; ctx.lineCap='round'; ctx.beginPath(); ctx.arc(0,0,R+b.r*0.02,-2.7,-1.8); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R+b.r*0.03,-1.25,-1.05); ctx.stroke();
-    ctx.fillStyle='rgba(250,186,124,.92)'; if(!i) for(const [a,s] of [[1.15,0.12],[1.75,0.16],[2.2,0.1]]){ ctx.beginPath(); ctx.ellipse(Math.cos(a)*R,Math.sin(a)*R+b.r*0.07,b.r*s*0.8,b.r*s*1.2,0,0,TAU); ctx.fill(); } }
+  for(let i=0;i<2&&K>0.03;i++,K-=1){ const R=b.r*(1.035+i*0.095+0.012*Math.sin(T*3+i)); ctx.globalAlpha=a0*Math.min(1,K); ctx.strokeStyle=i?'rgba(238,158,96,.82)':'rgba(250,186,124,.86)'; ctx.lineWidth=b.r*0.08; ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.stroke();
+    ctx.strokeStyle='rgba(255,250,225,.95)'; ctx.lineWidth=b.r*0.032; ctx.lineCap='round'; ctx.beginPath(); ctx.arc(0,0,R+b.r*0.012,-2.7,-1.8); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R+b.r*0.03,-1.25,-1.05); ctx.stroke();
+    ctx.fillStyle='rgba(250,186,124,.92)'; if(!i) for(const [a,s] of [[1.15,0.12],[1.75,0.16],[2.2,0.1]]){ ctx.beginPath(); ctx.ellipse(Math.cos(a)*R,Math.sin(a)*R+b.r*0.045,b.r*s*0.6,b.r*s*0.95,0,0,TAU); ctx.fill(); } }
   ctx.restore(); return r; }; })(drawBall);
 // 왼쪽 위 초상: 껍질 칸 바깥에 겉왁스 고리(겹 수만큼)
 function drawOverHud(x,y,r,u){ let K=ball.overK||0; if(K<0.03||state!=='shell') return; ctx.save(); const a0=ctx.globalAlpha; for(let i=0;i<2&&K>0.03;i++,K-=1){ const R=r+i*5*u; ctx.globalAlpha=a0*Math.min(1,K); ctx.strokeStyle='#9a5a2a'; ctx.lineWidth=5.4*u; ctx.beginPath(); ctx.arc(x,y,R,0,TAU); ctx.stroke(); ctx.strokeStyle=i?'#c97a3e':'#e29652'; ctx.lineWidth=3.6*u; ctx.stroke(); ctx.strokeStyle='#fff6d8'; ctx.lineWidth=1.2*u; ctx.beginPath(); ctx.arc(x,y,R,-2.7,-1.6); ctx.stroke(); } ctx.restore(); }

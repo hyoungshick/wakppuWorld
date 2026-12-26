@@ -17,7 +17,7 @@
    "files": [
     "bgm_w2.mp3"
    ],
-   "gain": 0.72,
+   "gain": 0.763,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
@@ -29,7 +29,7 @@
    "files": [
     "bgm_w3.mp3"
    ],
-   "gain": 0.72,
+   "gain": 0.827,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
@@ -41,7 +41,7 @@
    "files": [
     "bgm_w4.mp3"
    ],
-   "gain": 0.72,
+   "gain": 0.763,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
@@ -53,7 +53,7 @@
    "files": [
     "bgm_w5.mp3"
    ],
-   "gain": 0.72,
+   "gain": 0.728,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
@@ -65,7 +65,7 @@
    "files": [
     "bgm_boss.mp3"
    ],
-   "gain": 0.72,
+   "gain": 0.763,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
    "loopStart": 0.3,
    "loopEnd": 30.776190476190475,
@@ -77,7 +77,7 @@
    "files": [
     "bgm_final.mp3"
    ],
-   "gain": 0.72,
+   "gain": 0.704,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
@@ -89,7 +89,7 @@
    "files": [
     "bgm_title.mp3"
    ],
-   "gain": 0.8,
+   "gain": 0.887,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement",
    "loopStart": 0.3,
    "loopEnd": 38.39523809523809
@@ -978,7 +978,7 @@
    "files": [
     "bgm_pop.mp3"
    ],
-   "gain": 0.68,
+   "gain": 0.696,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement (pop-funk)",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
@@ -990,7 +990,7 @@
    "files": [
     "bgm_jazz.mp3"
    ],
-   "gain": 0.74,
+   "gain": 0.821,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement (swing jazz combo)",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
@@ -1002,7 +1002,7 @@
    "files": [
     "bgm_chip.mp3"
    ],
-   "gain": 0.74,
+   "gain": 0.91,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), Chorong's theme arrangement (8-bit)",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
@@ -1957,7 +1957,7 @@
    "files": [
     "bgm_dash.mp3"
    ],
-   "gain": 0.68,
+   "gain": 0.649,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), surf-rock, own tune",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
@@ -1969,7 +1969,7 @@
    "files": [
     "bgm_bubble.mp3"
    ],
-   "gain": 0.68,
+   "gain": 0.62,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), swung oom-pah, own tune",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
@@ -1981,7 +1981,7 @@
    "files": [
     "bgm_samba.mp3"
    ],
-   "gain": 0.68,
+   "gain": 0.672,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), steel drum samba, own tune",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
@@ -1993,7 +1993,7 @@
    "files": [
     "bgm_march.mp3"
    ],
-   "gain": 0.68,
+   "gain": 0.635,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), toy march, own tune",
    "loopStart": 0.3,
    "loopEnd": 61.25238095238095,
@@ -2005,7 +2005,7 @@
    "files": [
     "bgm_chase.mp3"
    ],
-   "gain": 0.68,
+   "gain": 0.696,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), racing strings, own tune",
    "loopStart": 0.3,
    "loopEnd": 46.01428571428571,
@@ -2017,7 +2017,7 @@
    "files": [
     "bgm_boss2.mp3"
    ],
-   "gain": 0.72,
+   "gain": 0.664,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), slime funk, own tune",
    "loopStart": 0.3,
    "loopEnd": 46.01428571428571,
@@ -2029,7 +2029,7 @@
    "files": [
     "bgm_boss3.mp3"
    ],
-   "gain": 0.72,
+   "gain": 0.649,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), galloping harpsichord, own tune",
    "loopStart": 0.3,
    "loopEnd": 46.01428571428571,
@@ -2041,7 +2041,7 @@
    "files": [
     "bgm_boss4.mp3"
    ],
-   "gain": 0.72,
+   "gain": 0.799,
    "source": "rendered from score.py (GeneralUser GS 2.0.3 via FluidSynth), taiko and pan pipes, own tune",
    "loopStart": 0.3,
    "loopEnd": 46.01428571428571,

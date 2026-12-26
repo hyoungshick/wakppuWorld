@@ -327,6 +327,19 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     if(over()<=n0) bad.push('no help plate over a narrow pit after three falls');
     return bad; });
   R.fail.push(...mercy);
+  // 16-2. thrill: bubbles never slow or block, the golden runner can be caught and never stays, no launch skips the stage
+  const thrill=await pg.evaluate(()=>{ const bad=[]; let gold=0;
+    for(const id of ORDER.flat().filter(i=>i[0]==='s'&&i!=='s11')){ __g.startLevel(id); if(waxes.filter(o=>o.mini).length<10) bad.push(id+' has too few bubbles'); if(THR.at) gold++; } if(gold<10) bad.push('golden runner only in '+gold);
+    __g.startLevel('s31'); const m=waxes.find(o=>o.mini&&!o.pin); toShell(m.x-60,6); ball.y=m.y; ball.vx=700; ball.vy=0; ball.inv=9; for(let i=0;i<14&&m.alive;i++) __g.step(1/120); if(m.alive) bad.push('bubble did not pop'); if(ball.vx<520) bad.push('bubble slowed the ball '+Math.round(ball.vx));
+    __g.startLevel('s31'); toShell(THR.at+10,6); ball.vx=600; for(let i=0;i<20&&!THR.gold;i++) __g.step(1/120); if(!THR.gold) bad.push('golden runner did not come'); else { for(let i=0;i<120*30&&THR.gold;i++){ ball.inv=9; ball.vx=0; __g.step(1/120); } if(THR.gold) bad.push('golden runner waits forever'); }
+    __g.startLevel('s41'); toShell(3000,6); ball.y-=60; ball.on=false; ball.vy=-3600; let top=0; for(let i=0;i<360;i++){ ball.inv=9; __g.step(1/120); top=Math.max(top,gY(ball.x)-ball.y); } if(top>1700) bad.push('a launch still leaves the stage '+Math.round(top)); return bad; });
+  R.fail.push(...thrill);
+  // 16-3. harmony: every song has a key, effect notes are inside it, they follow the playback rate, and the beat clock keeps up in a boss rage
+  const harm=await pg.evaluate(()=>{ const bad=[], pc=f=>((Math.round(12*Math.log2(f/440)+69)%12)+12)%12;
+    for(const id in STAGE_MUSIC) if(!TUNE_KEY[STAGE_MUSIC[id]]) bad.push(id+' song has no key'); for(const id of ORDER.flat()) if(LEVELS[id]&&LEVELS[id].music&&!TUNE_KEY[LEVELS[id].music]) bad.push(id+' song has no key');
+    for(const k in TUNE_KEY){ harmScale(k,1); const [r,m]=TUNE_KEY[k], ok=(m?[0,3,5,7,10]:[0,2,4,7,9]).map(d=>(d+r)%12); if(SCALE.some(f=>!ok.includes(pc(f)))) bad.push(k+' note outside the key'); if(SCALE.some((f,i)=>i&&f<=SCALE[i-1])||SCALE[0]<380||SCALE[9]>2400) bad.push(k+' scale out of range'); }
+    harmScale('bgm_w1',1); const a=SCALE[0]; harmScale('bgm_w1',1.12); if(Math.abs(SCALE[0]/a-1.12)>0.001) bad.push('scale does not follow the rate'); HARM.key=''; return bad; });
+  R.fail.push(...harm);
   // 17. No spot where you can neither break through nor pass: no stacked twins, nothing auto-placed inside rock,
   //     nothing parked in the climbing lane of a sticky wall, and bare jelly opens item drops instead of being blocked by them.
   const lanes=await pg.evaluate(()=>{ const bad=[];

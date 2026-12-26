@@ -100,7 +100,7 @@ function drawFeverScreen(dt){ for(let i=JUDGE.length-1;i>=0;i--){ const j=JUDGE[
     ctx.save(); ctx.font='900 22px system-ui'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeStyle='#fffaf0'; ctx.strokeText(tr('feverT')+' '+Math.ceil(FV.t),W/2,H-24); ctx.fillStyle='#f0a020'; ctx.fillText(tr('feverT')+' '+Math.ceil(FV.t),W/2,H-24); ctx.restore(); } }
 
 // ───────── 연쇄 파괴: 빠르게 튄 왁스 조각이 다른 왁스를 깬다. 한 번의 정확한 발사로 탑이 통째로 무너진다
-shatter=(function(_sh){ return function(o,ix,iy,bvx,bvy,opt){ const n0=shards.length; const r=_sh(o,ix,iy,bvx,bvy,opt); for(let i=n0;i<shards.length;i++){ shards[i].chain=1; shards[i].src=o; } return r; }; })(shatter);
+shatter=(function(_sh){ return function(o,ix,iy,bvx,bvy,opt){ const n0=shards.length; const r=_sh(o,ix,iy,bvx,bvy,opt); for(let i=n0;i<shards.length;i++){ shards[i].chain=o.mini?0:1; shards[i].src=o; }   /* 방울 조각은 가벼워서 다른 왁스를 깨지 못한다 */ return r; }; })(shatter);
 function stepChain(){ const f=focus(); let k=0;
   for(const s of shards){ if(!s.chain||s.rest||k>60) continue; const sp=Math.hypot(s.vx,s.vy); if(sp<330) continue; k++;
     for(const o of waxes){ if(!o.alive||o===s.src||o.boss||o.vault||o.type==='plate'||o.type==='cage'||o.kind||Math.abs(o.x-s.x)>140) continue; const hh=o.round?{dx:s.x-o.x,dy:s.y-o.y,r:o.r}:null;
