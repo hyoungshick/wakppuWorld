@@ -3,7 +3,7 @@
 // 오른쪽 끝에는 언제나 큰 초의 성이 보인다. 멀 때는 안개 속의 작은 불빛이고, 다가갈수록 커지고 하늘이 어두워지고 웅웅거림이 커진다.
 // 누르면 바로 넘어간다. 지나온 월드에는 구해 낸 친구가 서 있고, 만나지 않은 보스는 고치로 남아 있다
 'use strict';
-Object.assign(I18N.ko,{jnLeft:n=>'큰 초의 성까지 '+n+'판',jnLast:'큰 초의 성 앞에 왔다!'}); Object.assign(I18N.en,{jnLeft:n=>n+' stage'+(n>1?'s':'')+' to the Great Candle\'s castle',jnLast:'You are at the Great Candle\'s castle!'});
+Object.assign(I18N.ko,{jnLast:'큰 초의 성 앞에 왔다!'}); Object.assign(I18N.en,{jnLast:'You are at the Great Candle\'s castle!'});
 const JN={on:false,t:0,a:0,b:0,done:null,cv:null,raf:0,sh:0}, JN_LEN=3.7, JN_GAP=230;
 const jnIdx=id=>{ for(let w=0;w<5;w++){ const i=ORDER[w].indexOf(id); if(i>=0) return w*5+i; } return -1; };
 const jnY=x=>{ const u=x/JN_GAP; return 210-u*7-Math.sin(u*0.9)*26-Math.sin(u*2.3+1)*9; };   // 뒤로 갈수록 오르막이다
@@ -40,8 +40,8 @@ function jnDraw(){ const c=JN.cv.getContext('2d'), keep=ctx, w=JN.cv.width/JN.d,
     const id=COMPS[PROG.sel]?PROG.sel:'wakppu', land=clamp((go-0.97)/0.03,0,1), jump=go>0&&go<1?Math.abs(Math.sin(go*Math.PI*3))*26:0, tail=t>2.55?Math.abs(Math.sin((t-2.55)*8))*20:0, y=jnY(hx)-34-jump-tail, sl=Math.atan2(jnY(hx+20)-jnY(hx-20),40);
     if(go>0&&go<1) for(let i=0;i<5;i++){ const q=(T*4+i*0.2)%1; c.strokeStyle='rgba(255,255,255,'+0.9*(1-q)+')'; c.lineWidth=4; c.beginPath(); c.moveTo(hx-40-q*50,y-22+i*11); c.lineTo(hx-72-q*60,y-22+i*11); c.stroke(); }
     c.save(); c.translate(hx,y); c.rotate(sl); if(go>0&&go<1){ c.save(); c.translate(0,19); drawBoard(24,SKATE_COL[id]||'#ff86a4',T*20,1); c.restore(); } c.restore(); drawHero(id,hx,y-6,26,{face:near>0.85?'proud':'happy',rot:sl,shadow:false}); c.restore();
-    // 남은 길
-    const left=24-JN.b, tx=left?tr('jnLeft',left):tr('jnLast'), a=clamp((t-0.2)/0.3,0,1)*clamp((JN_LEN-t)/0.25,0,1); c.globalAlpha=a; c.font='900 '+Math.round(23*Math.min(k,w/520))+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.lineJoin='round'; c.lineWidth=8*k; c.strokeStyle='rgba(74,32,84,.92)'; c.strokeText(tx,w/2,h*0.11); c.fillStyle=left<5?'#ffd23f':'#fff'; c.fillText(tx,w/2,h*0.11); c.globalAlpha=1;
+    // 글자는 성 앞에 닿았을 때 한 번만. 얼마나 남았는지는 성의 크기와 하늘빛으로 느끼게 한다
+    if(JN.b===24){ const tx=tr('jnLast'), a=clamp((t-0.2)/0.3,0,1)*clamp((JN_LEN-t)/0.25,0,1); c.globalAlpha=a; c.font='900 '+Math.round(23*Math.min(k,w/520))+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.lineJoin='round'; c.lineWidth=8*k; c.strokeStyle='rgba(74,32,84,.92)'; c.strokeText(tx,w/2,h*0.11); c.fillStyle='#ffd23f'; c.fillText(tx,w/2,h*0.11); c.globalAlpha=1; }
     const wipe=t<0.28?1-t/0.28:t>JN_LEN-0.25?1-(JN_LEN-t)/0.25:0; if(wipe>0){ c.fillStyle='rgba(255,250,240,'+wipe+')'; c.fillRect(0,0,w,h); }
   } finally{ ctx=keep; T=T0; } }
 // 큰 초의 성: 뾰족한 왁스 산 위에 녹아내린 성벽과 창, 한가운데에 큰 초. 가까워지면 얼굴이 보인다
