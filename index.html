@@ -888,7 +888,7 @@ function burstShell(byHit,ix,iy){
 }
 function toShell(x,total,floorY=gY(x)){
   // 이전 벽이나 공중 동작이 새 껍질을 끌어당기지 않게 한다.
-  Object.assign(ball,{on:false,air:0,cling:null,wk:null,wj:null,clingCd:0,kicks:0,dashed:false,dashCd:0,airTap:null,slam:false,glide:false,rockT:-9});
+  Object.assign(ball,{on:false,air:0,cling:null,wk:null,wj:null,clingCd:0,kicks:0,dashed:false,dashCd:0,airTap:null,slam:false,glide:false,hopT:null,hopN:0,hopAt:-9,rockT:-9});
   if(press) press.shellTap=false;
   // 같은 ball 객체를 새 껍질에도 쓴다. 샘으로 돌아갈 때 이전 발사대가 다시 끌어가지 않게 한다.
   if(typeof MECH!=='undefined') for(const L of MECH.launchers) if(L.body){ L.body=null; L.hold=0; }

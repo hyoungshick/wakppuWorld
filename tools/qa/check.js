@@ -672,7 +672,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   const power=await pg.evaluate(()=>{ const bad=[], g=__g, tick=n=>{ for(let i=0;i<n;i++) g.step(1/120); };
     if(document.getElementById('skill')||typeof useSkill!=='undefined'||Object.values(COMPS).some(c=>c.skill)) bad.push('skill system still present');
     g.startLevel('s12'); setComp('torr'); toShell(2000,1); tick(60); ball.vy=-1300; tick(40); g.hold(ball.x); pressStart(); g.up(); if(!ball.slam||ball.vy<1500) bad.push('torr ground pound did not fire');
-    g.startLevel('s12'); setComp('rainbow'); toShell(2000,1); for(const o of waxes) o.alive=false; FOES.length=0; tick(60); ball.vx=620; ball.vy=-900; ball.on=false; tick(30); g.hold(ball.x+300); tick(4); if(!(ball.vy<-200)) bad.push('rainbow does not flap up'); g.up(); tick(1); if(ball.vy>400) bad.push('rainbow dives on release'); { let air=0, k=0; for(;k<1800&&!shellStanding(ball);k++){ if(k%24===12){ if(!press) g.hold(ball.x+200); } else if(k%24===18&&press) g.up(); ball.x=clamp(ball.x,1900,2300); tick(1); } if(press) g.up(); if(k*STEP>8) bad.push('rainbow flies forever '+(k*STEP).toFixed(1)); }
+    g.startLevel('s12'); setComp('rainbow'); toShell(2000,1); tick(60); ball.vy=-900; ball.on=false; tick(30); g.hold(ball.x+100); pressStart(); g.up(); if(ball.vy>-300) bad.push('rainbow tap does not fly');
     g.startLevel('s12'); setComp('wakppu'); toShell(2000,1); tick(30); ball.over=false; for(let k=0;k<shellMax();k++){ ball.inv=0; hurtShell(1); tick(10); } if(g.state!=='shell'||ball.cracks!==0||!MEND.used) bad.push('lantern mend did not save the shell once');
     const have=g.ORDER.flat().filter(i=>/^s\d\d$/.test(i)&&i!=='s11').filter(id=>{ g.startLevel(id); return NOOK.list.length>0; });
     if(have.length<10) bad.push('friend nooks placed in only '+have.length+' stages');
@@ -732,17 +732,17 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       g.hold(ball.x+100); pressStart(); g.step(STEP);
     };
     air('rainbow');
-    if(!(ball.vy<=FLOAT.slow)) bad.push('float did not start');
+    if(!(ball.vy<0)) bad.push('flap did not start');
     cancelPress(); g.step(STEP);
-    if(ball.glide||ball.vy>500) bad.push('cancel triggered a dive');
+    if(ball.vy>500) bad.push('cancel triggered a dive');
     air('rainbow'); setPause(true); setPause(false); g.step(STEP);
-    if(ball.glide||ball.vy>500) bad.push('pause triggered a dive');
+    if(ball.vy>500) bad.push('pause triggered a dive');
     air('rainbow'); GP.held=true; gpGame({x:0,y:0},{b:true},STEP); g.step(STEP);
-    if(ball.glide||ball.vy>500||press) bad.push('pad cancel triggered a dive');
+    if(ball.vy>500||press) bad.push('pad cancel triggered a dive');
     air('rainbow'); g.up(); g.step(STEP);
     if(ball.vy>500) bad.push('normal release dives');
     air('rainbow'); cancelPress(); toShell(2000,1); g.step(STEP);
-    if(ball.glide||ball.vy>0) bad.push('new shell inherited dive');
+    if(ball.glide||ball.hopT!=null||ball.vy>0) bad.push('new shell inherited the flight');
     air('torr');
     if(!ball.slam) bad.push('slam did not start');
     setComp('sparkle');
@@ -821,7 +821,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       const p=airborne(id);
       pointer('pointerdown',...p); pointer('pointerup',...p);
       // a friend with an air move uses it first, even when the shell itself is tapped; the next tap breaks the shell
-      if(id==='sparkle'||id==='torr'){ if(ball.crumb||!(id==='sparkle'?ball.dashed:ball.slam)) bad.push(id+' air move lost to a tap on the shell'); }
+      if(id==='sparkle'||id==='torr'||id==='rainbow'){ if(ball.crumb||!(id==='sparkle'?ball.dashed:id==='torr'?ball.slam:ball.hopN>0)) bad.push(id+' air move lost to a tap on the shell'); }
       else if(!ball.crumb||ball.dashed||ball.slam) bad.push(id+' lost a direct shell tap');
       if(id==='sparkle'){ const q=w2s(ball.x,ball.y); pointer('pointerdown',...q); pointer('pointerup',...q); if(!ball.crumb) bad.push('second tap in the air did not break the shell'); }
     }
@@ -972,7 +972,8 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       const V=[0,1,2,3,4,5].map(()=>({sp:0,len:0,lp:0})); for(const id of ORDER.flat()){ if(!/^s\d\d$/.test(id)) continue; startLevel(id); const v=V[LV.world]; v.sp+=waxes.filter(o=>o.alive&&spikyTop(o)).length; v.lp+=LEAPS.length; v.len+=(LV.exit-LV.start)/1000; } const sp=V.map(v=>v.sp/v.len), lp=V.map(v=>v.lp/v.len); for(let w=2;w<=5;w++) if(!(sp[w]>sp[w-1])) bad.push('spikes do not rise at world '+w+' '+sp.map(x=>x.toFixed(2))); if(!(lp[4]>lp[1]*1.5&&lp[5]>lp[1]*1.3)) bad.push('leaps do not rise '+lp.map(x=>x.toFixed(2))); }
     // 다섯 친구의 싸우는 법은 같다: 누구든 빠르면 이기고, 느리면 다치고, 밟으면 이긴다. 무지개는 떠 있는 동안 금빛이 되지 않는다
     for(const c0 of COMP_ORDER) for(const [m,v] of [['fast',1300],['slow',240],['top',0]]){ startLevel('s12'); setComp(c0); capQ=[]; for(const o of waxes) o.alive=false; FOES.length=0; springs.length=0; toShell(3650,9); for(let i=0;i<60;i++) step(STEP); const o=makeFoe('grunt',3850); o.range=0; ball.inv=0; ball.over=0; if(m==='top'){ ball.x=o.x; ball.y=o.y-170; ball.vy=200; ball.vx=0; ball.on=false; } let hurt=0; for(let i=0;i<240&&o.alive&&!hurt;i++){ if(m==='top') ball.x=o.x; else ball.vx=v; const c1=ball.cracks; step(STEP); if(ball.cracks>c1||state!=='shell'||o.alive&&ball.inv>0) hurt=1; } if(m==='slow'?!hurt:hurt||o.alive) bad.push(c0+' '+m+' meets a monster differently'); }
-    { startLevel('s12'); setComp('rainbow'); capQ=[]; for(const o of waxes) o.alive=false; FOES.length=0; toShell(3600,9); for(let i=0;i<60;i++) step(STEP); Object.assign(ball,{y:gY(3600)-ball.r-230,vx:900,vy:0,on:false,gT:0.3}); let top=0,t=0,gold=0; const y0=ball.y; __g.hold(ball.x+170); for(;t<1200&&!shellStanding(ball);t++){ if(press) press.wx=ball.x+170; step(STEP); top=Math.max(top,y0-ball.y); if(ball.glide&&t>90&&attackOn()) gold=1; } if(press) __g.up(); if(top>60) bad.push('rainbow climbs '+(top|0)); if(t*STEP>4||t*STEP<1.2) bad.push('rainbow float lasts '+(t*STEP).toFixed(1)); if(gold) bad.push('rainbow attacks while floating'); setComp('wakppu'); }
+    { const fly=(tap,vx)=>{ startLevel('s12'); setComp('rainbow'); capQ=[]; for(const o of waxes) o.alive=false; FOES.length=0; springs.length=0; toShell(3600,9); for(let i=0;i<60;i++) step(STEP); Object.assign(ball,{y:gY(3600)-ball.r-120,vx,vy:-200,on:false,gT:0.3}); const y0=ball.y, x0=ball.x; let top=0,t=0,gold=0; for(;t<1400&&!shellStanding(ball);t++){ if(tap&&t%16===0){ __g.hold(ball.x+(t%32?0:120)); if(press){ if(tap===2) press.shellTap=true; pressStart(); } if(press) __g.up(); } step(STEP); top=Math.max(top,y0-ball.y); if(t>70&&ball.glide&&attackOn()) gold=1; } return {top:top|0,sec:+(t*STEP).toFixed(1),dx:ball.x-x0|0,gold,crumb:!!ball.crumb||state!=='shell'||ball.breakT>=0}; };
+      const A=fly(0,600), B1=fly(1,600), C1=fly(2,900); if(B1.top<A.top+120||B1.sec<A.sec+0.7) bad.push('rainbow taps do not fly '+JSON.stringify([A,B1])); if(B1.top>420||B1.sec>3) bad.push('rainbow flies too long '+JSON.stringify(B1)); if(B1.gold||C1.gold) bad.push('rainbow attacks while flying'); if(C1.crumb) bad.push('rapid taps break the rainbow shell'); console.log('rainbow flight',JSON.stringify([A,B1,C1])); setComp('wakppu'); }
     // 최종 보스: 불길은 한 방, 바닥 불은 시간이 갈수록 많이, 마지막 한 방 뒤에는 아무것도 누르지 않아도 어느 친구든 엔딩까지 이어진다
     { const qd=window.__qaDirectBoss; window.__qaDirectBoss=1; startLevel('b5'); setComp('chewy'); capQ=[]; let B=MECH.boss; for(let i=0;i<600&&B.ph!=='idle';i++) step(STEP); const fires=age=>{ RAGE.t0=T-age; B.burn.length=0; B.dir=-1; B.o.x=3300; B.fy=gY(3300); B.go('fire'); toShell(3650,9); let m=0; for(let i=0;i<290;i++){ ball.x=3650; ball.vx=0; ball.inv=1; step(STEP); m=Math.max(m,B.burn.length); } return m; }; const f0=fires(0), f1=fires(125); if(!(f0>=2&&f1>f0+1)) bad.push('floor fire does not grow '+f0+' '+f1); B.burn.length=0; B.dir=1; B.o.x=1600; B.go('fire'); toShell(2000,9); for(let i=0;i<120&&state==='shell';i++) step(STEP); if(state!=='respawn'||DEATH.cause!=='breath') bad.push('fire breath is not deadly '+state);
       for(const c of COMP_ORDER){ startLevel('b5'); setComp(c); capQ=[]; B=MECH.boss; for(let i=0;i<300;i++) step(STEP); toShell(B.o.x-300,9); B.o.hp=0; kingToClash(B); let i=0; for(;i<1200&&B.phase==='clash';i++) step(STEP); if(B.phase!=='wick') bad.push(c+' final blow does not win by itself'); for(i=0;i<120*12&&B.phase==='wick';i++) step(STEP); if(B.phase!=='name') bad.push(c+' victory does not flow into the ending'); } setComp('wakppu'); window.__qaDirectBoss=qd; }
