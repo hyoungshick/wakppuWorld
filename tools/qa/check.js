@@ -21,7 +21,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     // 2. signature scenes are present
     for(const [id,k] of Object.entries(SIGNATURE)){ if(!(LEVELS[id].M.pieces||[]).some(p=>p.k===k)) F('signature '+k+' missing in '+id); }
     // 3. fever fires once per 20-combo and not again without new kills
-    g.startLevel('s12'); for(let i=0;i<60;i++) g.step(1/120); combo=FV_COMBO+1; comboT=2; let fires=0, was=false; for(let i=0;i<120*16;i++){ g.step(1/120); if(FV.on&&!was) fires++; was=FV.on; } if(fires!==1) F('fever fired '+fires+' times'); if(combo!==0) F('combo not reset: '+combo);
+    g.startLevel('s12'); for(let i=0;i<60;i++) g.step(1/120); combo=9; comboT=2; fever=1; let fires=0, was=false; for(let i=0;i<120*16;i++){ g.step(1/120); if(FV.on&&!was) fires++; was=FV.on; } if(fires!==1) F('fever fired '+fires+' times'); if(combo!==0) F('combo not reset: '+combo);
     // 4. on-beat judgement needs a real launch
     g.startLevel('s12'); for(let i=0;i<120;i++) g.step(1/120); ball.y-=400; ball.gT=1; ball.on=false; const p0=GSX.perfects; T=Math.round(T/BEAT)*BEAT; doRelease({depth:DMAX,wx:ball.x+100,hold:0.5}); if(GSX.perfects!==p0) F('on-beat counted without a launch');
     return out; });
@@ -575,7 +575,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
         if(count!==1) bad.push('capture cage not visible exactly once during cutscene');
       }
       if(mode==='pop') gpGame({x:0,y:0,x2:true},{x2:true},STEP);
-      if(mode==='fever'){ combo=20; comboT=2; FV.armed=true; }
+      if(mode==='fever'){ combo=20; comboT=2; fever=1; }
       if(mode==='carryover'){
         // Use actual breakable-wax fragments and a live popper shot at the
         // captured hero's cage, immediately before the helper takes over.
@@ -944,8 +944,8 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       if(press) __g.up(); if(!on) bad.push(id+' ride never starts'); if(state!=='shell'||ball.x<e.end-20) bad.push(id+' '+how+' ride does not finish: '+state+' '+Math.round(ball.x-r.x)); if(ball.cracks>c0) bad.push(id+' '+how+' hurt on the ride'); if(!isFinite(ball.x+ball.y+ball.vx)) bad.push(id+' ride NaN'); }
     // 등급: 완벽하면 S, 엉망이면 C, 더 나쁜 등급은 덮어쓰지 않는다
     startLevel('s12'); Object.assign(GSX,{hurt:0,resp:0,maxCombo:40,trick:1200}); if(rankOf(rankParts(20).reduce((a,p)=>a+p[1],0))!==3) bad.push('perfect run is not S'); Object.assign(GSX,{hurt:5,resp:4,maxCombo:0,trick:0}); if(rankOf(rankParts(900).reduce((a,p)=>a+p[1],0))!==0) bad.push('poor run is not C');
-    // 피버는 드물다: 끝난 뒤 쉬는 동안에는 다시 켜지지 않는다
-    startLevel('s12'); for(let i=0;i<30;i++) step(STEP); combo=FV_COMBO+1; comboT=2; for(let i=0;i<20;i++) step(STEP); if(!FV.on) bad.push('fever does not start'); for(let i=0;i<(FV_SEC+1)/STEP;i++) step(STEP); combo=60; comboT=3; fever=1; for(let i=0;i<40;i++) step(STEP); if(FV.on) bad.push('fever restarts at once');
+    // 피버가 켜지는 까닭은 하나: 게이지가 가득 찼을 때. 예고가 먼저 나오고, 끝나면 빈 게이지에서 다시 모은다
+    startLevel('s12'); for(let i=0;i<30;i++) step(STEP); combo=60; comboT=3; for(let i=0;i<60;i++) step(STEP); if(FV.on||FV.wind>0) bad.push('fever starts without a full gauge'); fever=1; for(let i=0;i<10;i++) step(STEP); if(FV.on||!(FV.wind>0)) bad.push('fever has no lead-in'); for(let i=0;i<FV_WIND/STEP;i++) step(STEP); if(!FV.on) bad.push('fever does not start'); for(let i=0;i<(FV_SEC+0.3)/STEP;i++) step(STEP); if(FV.on||fever>0.5) bad.push('gauge does not restart from empty');
     return bad; });
   R.fail.push(...rides);
   // 30. The lower skyline route must still work after either foe strips the shell.

@@ -780,7 +780,7 @@ function beatNow(){ return AC?(AC.currentTime-beat0)/BEAT:T/BEAT; }
 function beatErr(){ const p=beatNow(), f=p-Math.floor(p); return f>0.5?f-1:f; }
 function beatHit(){
   // 박자에 맞춰 떼면 더 멀리 날아가고, 추임새가 받아 주며, 흥이 오른다
-  const f=focus(); beatStreak++; if(!(FV.rest>0)) fever=Math.min(1,fever+0.14+Math.min(beatStreak,4)*0.02); feverT=T;
+  const f=focus(); beatStreak++; feverGain(0.08+Math.min(beatStreak,4)*0.01);
   bursts.push({x:f.x,y:f.y,t:0,r:84,ring:true,gold:true});
   for(let k=0;k<2;k++) parts.push({x:f.x+rnd(-14,14),y:f.y-20,vx:rnd(-50,50),vy:-rnd(150,230),life:0.9,max:0.9,col:'#e0a33a',size:17,g:120,star:false,note:true});
   say('hey',true); if(AC){ const q=qt()+S16; voice(q+S16,523,0.09,0.08); voice(q+S16*3,784,0.13,0.09); }
@@ -832,7 +832,7 @@ function shatter(o,ix,iy,bvx,bvy,opt){
   bursts.push({x:ix,y:iy,t:0,r:big?150:mid?90:60});
   const k=big?2:mid?1:0;
   sndCrack(k,opt.quiet?0.6:1);
-  if(!opt.quiet){ combo=(comboT>0?combo+1:1); comboT=2; if(combo>=3) say('yahoo'); else if(Math.random()<0.4) say('giggle'); if(combo>=2){ const f=focus(), sp=w2s(f.x,f.y); hud.pop={x:sp[0],y:sp[1]-70*S*cam.z,t:0,n:combo}; } if(AC) bell(Math.min(combo-1,9),qt(),0.17); stop(big?0.1:o.type==='plate'?0.02:mid?0.055:0.04); shake=Math.max(shake,big?14:mid?8:5); fever=Math.min(1,fever+0.05); feverT=T; }
+  if(!opt.quiet){ combo=(comboT>0?combo+1:1); comboT=2; if(combo>=3) say('yahoo'); else if(Math.random()<0.4) say('giggle'); if(combo>=2){ const f=focus(), sp=w2s(f.x,f.y); hud.pop={x:sp[0],y:sp[1]-70*S*cam.z,t:0,n:combo}; } if(AC) bell(Math.min(combo-1,9),qt(),0.17); stop(big?0.1:o.type==='plate'?0.02:mid?0.055:0.04); shake=Math.max(shake,big?14:mid?8:5); feverGain(big?0.05:0.03,o.x,o.y); }
   vib(big?[28,22,46]:mid?[16,18,22]:14);
 }
 function crackStage(o,ix,iy){
@@ -1167,7 +1167,7 @@ function step(dt){
   if(stage.bossWin&&stage.bossWin.pending&&!paused&&!titleOn){
     stage.bossWin.pending=false; clearStage();
   }
-  T+=dt; comboT=Math.max(0,comboT-dt); if(comboT<=0) combo=0; if(T-feverT>2.5) fever=Math.max(0,fever-0.07*dt);
+  T+=dt; comboT=Math.max(0,comboT-dt); if(comboT<=0) combo=0;
   let px=null, depth=0;
   if(press&&state!=='trapped'){ press.hold+=dt; press.wx=s2wx(press.sx); press.pv+=((press.wx-press.pwx)/dt-press.pv)*Math.min(1,dt*20); press.pwx=press.wx; if(lockAt(press.wx)){ if(!press.ticked){press.ticked=true;sndTick();vib(5);bursts.push({x:press.wx,y:gY(press.wx),t:0,r:26,ring:true});} } else press.ticked=false;
     depth=DMAX*(1-Math.exp(-press.hold/0.32)); press.depth=depth; px=press.wx; }
@@ -1603,7 +1603,7 @@ function drawHUD(dt){
   { const nw=otext(String(size),sx+31*u,sy+sh/2,(20+6*hud.sizeBump)*u,danger?'#d9675c':size>=20?'#d58a10':'#4d463e'); otext('/20',sx+33*u+nw,sy+sh/2+3*u,11*u,'#a09482');
     const bx=sx+30*u, bw=sw-42*u, by=sy+sh-6*u; ctx.fillStyle='rgba(107,95,82,.14)'; rr(bx,by,bw,3*u,1.5*u); ctx.fill(); ctx.fillStyle=size>=20?'#f0a02a':'#f2cf62'; rr(bx,by,Math.max(3*u,bw*clamp((size-1)/19,0,1)),3*u,1.5*u); ctx.fill(); }
   // ── 흥: 음표와 막대
-  { const fx=sx+4*u, fy=sy+sh+9*u, fw=sw-4*u, g=fever>0.75; otext('♪',fx+6*u,fy+5*u-(g?3*u*PULSE:u*PULSE),(16+(g?4:1)*PULSE)*u,g?'#e0860f':'#b47aa3','center');
+  { const fx=sx+4*u+(FV.wind>0?Math.sin(T*70)*2.5*u:0), fy=sy+sh+9*u, fw=sw-4*u, g=fever>0.75; otext('♪',fx+6*u,fy+5*u-(g?3*u*PULSE:u*PULSE),(16+(g?6:1)*PULSE+(FV.wind>0?8:0))*u,g?'#e0860f':'#b47aa3','center');
     const bx=fx+16*u, bw=fw-16*u; hud.gauge=[fx,fy,fw,10*u]; ctx.fillStyle='rgba(255,252,246,.9)'; rr(bx-1.5,fy-1.5,bw+3,10*u+3,5*u+1.5); ctx.fill(); ctx.strokeStyle='rgba(107,95,82,.3)'; ctx.lineWidth=1.2; ctx.stroke(); ctx.fillStyle='rgba(107,95,82,.14)'; rr(bx,fy,bw,10*u,5*u); ctx.fill();
     if(fever>0.01){ const gr=ctx.createLinearGradient(bx,0,bx+bw,0); gr.addColorStop(0,'#f2a9c9'); gr.addColorStop(1,g?'#ff9f3a':'#e6bf6a'); ctx.fillStyle=gr; rr(bx,fy,Math.max(10*u,bw*fever),10*u,5*u); ctx.fill();
       if(g){ ctx.fillStyle='rgba(255,255,255,'+(0.55*PULSE)+')'; rr(bx+2,fy+1.5,Math.max(4,bw*fever-4),3*u,1.5*u); ctx.fill(); } } }

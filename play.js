@@ -5,7 +5,7 @@ Object.assign(I18N.ko,{perfectJ:'완벽!',greatJ:'좋아!',feverT:'피버!',chal
 
 // ───────── 스테이지 기록
 const GSX={trick:0,tricks:0,hurt:0,maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0};
-{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{trick:0,tricks:0,hurt:0,maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0}); FV.on=false; FV.armed=true; FV.t=0; FV.rest=0; JUDGE.length=0; _ll(id); placeHidden(LEVELS[id]);
+{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{trick:0,tricks:0,hurt:0,maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0}); FV.on=false; FV.t=0; FV.wind=0; FV.fly.length=0; JUDGE.length=0; _ll(id); placeHidden(LEVELS[id]);
   // 이미 구한 친구는 획득 연출을 다시 거치지 않는다.
   hud.hidShown=stage.hidden; }; }
 // ───────── 스테이지별 특별 도전(세 번째 도장 자리였던 크기 20을 대신한다)
@@ -45,7 +45,7 @@ burstShell=(function(_bs){ return function(byHit,ix,iy){ const b0=stats.broken; 
 // ───────── 박자 판정: PERFECT(±50ms), GREAT(±100ms). 놓쳐도 벌점은 없다
 const JUDGE=[];
 doRelease=(function(_dr){ return function(p){ const dn=_dr(p); if(REL.fired&&REL.g>0){ const f=focus(), k=REL.g===2?'perfectJ':'greatJ'; JUDGE.push({x:f.x,y:f.y-60,t:0,k}); GSX.perfects++;
-      if(!FV.on){ if(!(FV.rest>0)) fever=Math.min(1,fever+(REL.g===2?0.15:0.06)+(LV.id==='tut'?0.2:0)); feverT=T; } BEATLESSON.hits++; PROG.seen.beatOk=Math.min(9,(PROG.seen.beatOk||0)+1); if(LV.id!=='tut') hintOnce('gauge',tr('gaugeHint')); } return dn; }; })(doRelease);
+      feverGain((REL.g===2?0.08:0.04)+(LV.id==='tut'?0.25:0)); BEATLESSON.hits++; PROG.seen.beatOk=Math.min(9,(PROG.seen.beatOk||0)+1); if(LV.id!=='tut') hintOnce('gauge',tr('gaugeHint')); } return dn; }; })(doRelease);
 
 // ───────── 맞았을 때 어떻게 되는가: 실제 충돌 처리(index.html stepBall, 보스 부위의 can)와 같은 규칙
 // ok 깨짐(초록) / weak 금만 가거나 튕김(노랑) / guard 막힘, hurt 내가 다침(빨강) / move 결과를 알 수 없음(흰색)
@@ -75,21 +75,24 @@ function drawPredict(){ if(!press||hitstop>0) return; const pts=predict(); if(!p
 
 // ───────── 콤보 단계와 피버
 // 피버는 한 판에 한두 번뿐인 잔치다(재 보니 달리는 시간의 40%가 피버라 특별하지 않았다, 2026-12-26).
-// 오래 이어 깨거나(FV_COMBO) 게이지를 가득 채워야 켜지고, 끝나면 FV_REST초 동안 다시 켜지지 않는다. 켜진 동안의 볼거리는 party.js
-const FV_SEC=7, FV_COMBO=32, FV_REST=26, FV={on:false,armed:true,t:0,g:0,lastBeat:-1,rest:0};
+// 켜진 동안의 볼거리는 party.js
+const FV_SEC=7, FV_WIND=0.75, FV={on:false,t:0,g:0,lastBeat:-1,wind:0,fly:[]};
+// 켜지는 까닭은 하나뿐이다: 왼쪽 위 ♪ 게이지가 가득 찼을 때. 왁스를 깨거나 박자에 맞추거나 묘기를 하면 음표가 날아가 게이지를 채운다.
+// 게이지를 올리는 곳은 모두 이 함수를 지난다. 피버 동안에는 차지 않고, 끝나면 빈 게이지에서 다시 모은다(그래서 저절로 드물다)
+function feverGain(a,x,y){ if(FV.on||FV.wind>0||titleOn||!LV) return; const o=fever; fever=Math.min(1,fever+a); feverT=T; if(x!=null&&FV.fly.length<9) FV.fly.push({x,y,t:0}); if(AC) for(const k of [0.5,0.75,0.9]) if(o<k&&fever>=k) [0,2,4].forEach((n,i)=>tuned('fx_glock',n+Math.round(k*8),0.05+i*0.06,0.08)); }
 function stepCombo(dt){ const f=focus();
   // 10콤보: 빨라지고 음악 위에 종소리가 얹힌다
   if(combo>=10&&state==='shell'){ const sp=Math.hypot(ball.vx,ball.vy); if(sp<900&&ball.on) ball.vx+=Math.sign(ball.vx||1)*120*dt; }
   if((combo>=10||FV.on)&&AC){ const bi=Math.floor(beatNow()); if(bi!==FV.lastBeat){ FV.lastBeat=bi; const q=qt(); const sc=[0,4,7,9,11,7,4,2]; bell(sc[bi%8]+(FV.on?7:0),q,FV.on?0.09:0.06); } }
   // 15콤보: 둘레의 반짝 조각이 저절로 끌려온다
   if(combo>=15||FV.on) for(const p of pickups){ if(p.alive&&!p.free&&Math.hypot(p.x-f.x,p.y-f.y)<520){ p.free=true; p.t=0.45; p.vx=(f.x-p.x)*1.2; p.vy=(f.y-p.y)*1.2-150; } }
-  // 20콤보: 피버
-  if(combo<FV_COMBO) FV.armed=true;
   // 음악 게이지(♪)가 가득 차도 피버다. 게이지는 박자에 맞춰 뗄 때마다 차고, 피버 동안 줄어들어 남은 시간을 보여 준다
   const full=fever>=0.999&&!stage.cleared&&!titleOn;
-  FV.rest=Math.max(0,(FV.rest||0)-dt);
-  if(!FV.on&&!(FV.rest>0)&&(full||(FV.armed&&combo>=FV_COMBO))&&state==='shell'){ FV.on=true; FV.armed=false; FV.t=FV_SEC; partyStart(); hintOnce('fever',tr('feverHint')); say('yahoo',true); shake=Math.max(shake,8); vib([20,30,20,30,60]); if(AC){ const q=qt(); [0,4,7,12,16].forEach((n,i)=>bell(n,q+i*S16,0.18)); } }
-  if(FV.on){ FV.t-=dt; fever=clamp(FV.t/FV_SEC,0,1)*0.998; if(state!=='shell'||FV.t<=0){ FV.on=false; combo=0; comboT=0; fever=0; FV.rest=FV_REST; partyEnd(state==='shell'); } else { /* 피버는 부수는 힘만 세진다. 무적과 저절로 낫기는 없앴다(가시나 공격에 맞으면 그대로 금이 간다) */
+  for(let i=FV.fly.length-1;i>=0;i--) if((FV.fly[i].t+=dt*1.9)>=1) FV.fly.splice(i,1);
+  // 가득 차면 먼저 게이지가 부르르 떨고, 거기서 음표가 주인공에게 쏟아져 온다. 그다음에 피버가 켜진다
+  if(!FV.on&&!(FV.wind>0)&&full&&state==='shell'){ FV.wind=FV_WIND; hintOnce('fever',tr('feverHint')); vib([12,40,12,40,12]); if(AC) [0,2,4,5,7,9,11].forEach((n,i)=>tuned('fx_glock',n,i*FV_WIND/8,0.13)); }
+  else if(FV.wind>0){ fever=0.999; FV.wind-=dt; if(state!=='shell'||stage.cleared) FV.wind=0; else if(FV.wind<=0){ FV.wind=0; FV.on=true; FV.t=FV_SEC; partyStart(); say('yahoo',true); shake=Math.max(shake,8); vib([20,30,20,30,60]); if(AC){ const q=qt(); [0,4,7,12,16].forEach((n,i)=>bell(n,q+i*S16,0.18)); } } }
+  if(FV.on){ FV.t-=dt; fever=clamp(FV.t/FV_SEC,0,1)*0.998; if(state!=='shell'||FV.t<=0){ FV.on=false; combo=0; comboT=0; fever=0; partyEnd(state==='shell'); } else { /* 피버는 부수는 힘만 세진다. 무적과 저절로 낫기는 없앴다(가시나 공격에 맞으면 그대로 금이 간다) */
       for(const o of waxes){ if(o.alive&&o.type==='thick'&&Math.abs(o.x-ball.x)<o.w/2+ball.r+20&&Math.abs(o.y-ball.y)<o.h/2+ball.r+20) o.hp=1; }
       if(Math.random()<dt*40) parts.push({x:ball.x+rnd(-ball.r,ball.r),y:ball.y+rnd(-ball.r,ball.r),vx:-ball.vx*0.2+rnd(-40,40),vy:rnd(-60,20),life:0.5,max:0.5,col:pick(['#ffd65a','#fff2b0','#ffb84d']),size:rnd(3,6),star:true,g:0}); } } }
 function drawComboTrail(){ if(state!=='shell') return; const lvl=FV.on?3:combo>=10?2:combo>=5?1:0; if(!lvl) return; const tr0=ball.trail||[]; if(tr0.length<3) return;
@@ -100,7 +103,7 @@ function drawFeverScreen(dt){ for(let i=JUDGE.length-1;i>=0;i--){ const j=JUDGE[
     ctx.save(); ctx.globalAlpha=a; ctx.translate(p[0],p[1]); ctx.scale(s,s); ctx.font='900 '+(j.k==='perfectJ'?20:16)+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; ctx.textAlign='center'; ctx.lineWidth=5; ctx.strokeStyle='#fffaf0'; ctx.strokeText(tr(j.k),0,0); ctx.fillStyle=j.k==='perfectJ'?'#f0a020':'#5aa58f'; ctx.fillText(tr(j.k),0,0); ctx.restore(); }
   if(FV.on){ ctx.save(); ctx.globalAlpha=0.35+0.2*PULSE; const g=ctx.createLinearGradient(0,0,W*0.08,0); g.addColorStop(0,'rgba(255,200,80,.9)'); g.addColorStop(1,'rgba(255,200,80,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W*0.08,H); ctx.save(); ctx.translate(W,0); ctx.scale(-1,1); ctx.fillRect(0,0,W*0.08,H); ctx.restore();
     ctx.strokeStyle='rgba(255,240,200,.7)'; ctx.lineWidth=2; for(let i=0;i<10;i++){ const y=(hsh(i*3.3)*H+T*900*(0.6+hsh(i)))%H; ctx.beginPath(); ctx.moveTo(W*0.02,y); ctx.lineTo(W*0.02+40,y); ctx.moveTo(W*0.98,y); ctx.lineTo(W*0.98-40,y); ctx.stroke(); } ctx.restore();
-    ctx.save(); ctx.font='900 22px system-ui'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeStyle='#fffaf0'; ctx.strokeText(tr('feverT')+' '+Math.ceil(FV.t),W/2,H-24); ctx.fillStyle='#f0a020'; ctx.fillText(tr('feverT')+' '+Math.ceil(FV.t),W/2,H-24); ctx.restore(); } }
+} }
 
 // ───────── 연쇄 파괴: 빠르게 튄 왁스 조각이 다른 왁스를 깬다. 한 번의 정확한 발사로 탑이 통째로 무너진다
 shatter=(function(_sh){ return function(o,ix,iy,bvx,bvy,opt){ const n0=shards.length; const r=_sh(o,ix,iy,bvx,bvy,opt); for(let i=n0;i<shards.length;i++){ shards[i].chain=o.mini?0:1; shards[i].src=o; }   /* 방울 조각은 가벼워서 다른 왁스를 깨지 못한다 */ return r; }; })(shatter);

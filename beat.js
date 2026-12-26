@@ -4,8 +4,8 @@
 // 연습 마당의 박자 자리에서는 늘 보이고, 다른 판에서는 박자를 다섯 번 맞출 때까지만 보인다.
 'use strict';
 const BEATLESSON={hits:0,k:0,fly:0,last:0};
-Object.assign(I18N.ko,{gaugeHint:'박자에 맞춰 떼면 ♪가 차올라! 가득 차면 피버!',feverHint:'피버! 단단한 왁스도 한 번에 깨져!',nowBeat:'지금!'});
-Object.assign(I18N.en,{gaugeHint:'Let go on the beat to fill ♪. Full means fever!',feverHint:'Fever! Hard wax breaks in one hit!',nowBeat:'Now!'});
+Object.assign(I18N.ko,{gaugeHint:'깨면 ♪가 차올라! 박자에 맞추면 더 많이!',feverHint:'♪가 가득! 피버다!',nowBeat:'지금!'});
+Object.assign(I18N.en,{gaugeHint:'Break wax to fill ♪! On the beat fills more!',feverHint:'♪ is full! Fever!',nowBeat:'Now!'});
 loadLevel=(function(_l){ return function(){ BEATLESSON.hits=BEATLESSON.k=BEATLESSON.fly=BEATLESSON.last=0; return _l.apply(this,arguments); }; })(loadLevel);
 function inBeatLesson(){ if(!LV||LV.id!=='tut'||stage.cleared||titleOn) return false; const x=focus().x; return x>PRAC.beat[0]-100&&x<PRAC.beat[1]; }
 function beatHelp(){ return inBeatLesson()||(!titleOn&&LV&&!LV.boss&&LV.id!=='tut'&&LV.id!=='s11'&&((PROG.seen||{}).beatOk||0)<5); }

@@ -515,7 +515,7 @@ function shockwave(x,R){ bursts.push({x,y:gY(x),t:0,r:R,ring:true}); puff(x,gY(x
 let BOSS_HIT=-9; function bossHurtFace(){ return T-BOSS_HIT<0.5; }
 function bossHit(B,ix,iy,big){ BOSS_HIT=T;  stop(big?0.12:0.08); shake=Math.max(shake,big?16:10); sndCrack(big?2:1,1); vib(big?[30,20,50]:[18,14,24]); bursts.push({x:ix,y:iy,t:0,r:big?160:90,ring:true,gold:big}); puff(ix,iy,12,'rgba(255,252,244,.95)',260,0.55,7,200); sparkle(ix,iy,big?18:8);
   for(let k=0;k<(big?14:6);k++){ const q=rnd(6,13); pushShard([[-q,-q*0.6],[q,-q*0.4],[q*0.5,q],[-q*0.7,q*0.6]],ix+rnd(-20,20),iy+rnd(-20,20),B.shellCol||'#f3e6d4',B.o.x,B.o.y,rnd(-300,300),-rnd(100,400),0.95); }
-  combo=(comboT>0?combo+1:1); comboT=2; fever=Math.min(1,fever+0.25); feverT=T; if(AC) bell(Math.min(combo+2,9),qt(),0.18); say(big?'yahoo':'giggle'); }
+  combo=(comboT>0?combo+1:1); comboT=2; feverGain(0.12); if(AC) bell(Math.min(combo+2,9),qt(),0.18); say(big?'yahoo':'giggle'); }
 function nope(b,h){ solid(b,h,0.7); sndTock(1); b.inv=Math.max(b.inv,0.15); puff(b.x-h.nx*b.r,b.y-h.ny*b.r,5,'rgba(255,255,255,.9)',140,0.3,4,0); }
 // 마지막 일격 때 기록을 확정한다. 뒤따르는 연출과 결과창은 이 기록을 다시 쓴다.
 function recordBossWin(){
