@@ -13,7 +13,7 @@ const GUARD={
   sparkle:{over:0,hp:2,dodge:0.55,spd:1.3,pull:240,stat:[1,5,2,4]},
   torr:   {over:2,hp:3,          spd:1,   stat:[5,2,5,1]},
   chewy:  {over:1,hp:3,pit:true, spd:1,   stat:[4,3,2,5]},
-  rainbow:{over:1,hp:2,regrow:9, spd:1,   stat:[3,3,3,3]} };
+  rainbow:{over:1,hp:2,regrow:14,spd:1,   stat:[3,3,2,4]} };
 function guardOf(id){ return GUARD[id||COMPID]||GUARD.wakppu; }
 function shellMax(){ return LV&&LV.id==='tut'?3:guardOf().hp; }   // 연습길은 '금이 세 번 가면 깨진다'고 가르친다
 Object.assign(I18N.ko,{overHit:'겉왁스가 막아 줬어!',stTough:'튼튼',stFast:'빠르기',stPow:'힘',stJump:'점프',pitPop:'쫀득! 다시 튀어 올라!',healed:'금이 아물었어!',comboMend:'신난다! 껍질이 단단해졌어!'});
@@ -55,7 +55,7 @@ shatter=(function(_s){ return function(){ const c0=combo, r=_s.apply(this,argume
 sparkleDash=(function(_d){ return function(){ const r=_d.apply(this,arguments); if(r) ball.inv=Math.max(ball.inv,guardOf().dodge||0); return r; }; })(sparkleDash);
 // 쫀득이: 구덩이에 빠져도 구덩이마다 한 번은 바닥을 차고 튀어나온다
 fallPit=(function(_f){ return function(){ const b=ball;
-  if(guardOf().pit&&state==='shell'&&window.DEATH_NEXT!=='time'){ const i=PITS.findIndex(p=>b.x>p.a-80&&b.x<p.b+80), used=b.pitUsed||(b.pitUsed=[]);
+  if(guardOf().pit&&state==='shell'&&!['time','breath'].includes(window.DEATH_NEXT)){ const i=PITS.findIndex(p=>b.x>p.a-80&&b.x<p.b+80), used=b.pitUsed||(b.pitUsed=[]);
     if(i>=0&&!used.includes(i)){ used.push(i); const p=PITS[i], fwd=b.x<p.b+60?p.b+110-b.x:200;
       b.y=p.top+90; b.vy=-1150; b.vx=clamp(fwd/0.8,-900,900); b.on=false; b.gT=0.2; b.launchT=0.6; b.inv=1; b.sq=-0.7; b.cling=b.wk=b.wj=null; b.kicks=0;
       sndBoing(1); puff(b.x,b.y+b.r,16,'rgba(255,200,225,.95)',300,0.6,9,200); bursts.push({x:b.x,y:b.y,t:0,r:120,ring:true}); vib([14,20,14]); say('wow',true); setFace('happy',1); bubble(tr('pitPop'),1.4); return; } }

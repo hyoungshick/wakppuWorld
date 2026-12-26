@@ -13,9 +13,10 @@ const DEATH_TXT={
   cannon:['Hit by a cannonball','포탄에 맞았어'], pellet:['Hit by a cannonball','포탄에 맞았어'], thrower:['Hit by a fire blob','불똥에 맞았어'], blob:['Hit by a fire blob','불똥에 맞았어'],
   guard:['Speared by a guard','창에 찔렸어'], grunt:['Bumped into a soldier','병정과 부딪혔어'], soldier:['Bumped into a soldier','병정과 부딪혔어'],
   hopper:['Bumped into a hopper','뛰는 적과 부딪혔어'], snail:['Bumped into a snail','달팽이와 부딪혔어'], roller:['Hit by a roller','구르는 적에 맞았어'],
+  breath:['Burned up by the fire breath','불길에 휩쓸렸어'], fire:['Touched the burning floor','바닥의 불에 데었어'],
   puddle:['Stepped in hot wax','뜨거운 촛농을 밟았어'], drip:['Hit by a hot wax drop','떨어지는 촛농에 맞았어'], wick:['Burned by a wick','심지 불에 데었어'], boss:['Hit by the boss','보스에게 맞았어'], hit:['Got hit','맞았어'] };
 function deathText(){ const k=DEATH_TXT[DEATH.cause]||DEATH_TXT.hit, ko=LANG==='ko';
-  const base=ko?k[1]:k[0]; if(!DEATH.flesh||['pit','boulder','chaser','dark','rise'].includes(DEATH.cause)) return base;
+  const base=ko?k[1]:k[0]; if(!DEATH.flesh||['pit','boulder','chaser','dark','rise','breath'].includes(DEATH.cause)) return base;
   return ko?'껍질이 깨진 채 '+base:'Without a shell: '+base; }
 function hitCause(){ const h=window.LASTHIT; if(h&&T-h.t<0.4) return h.k; return LV&&LV.boss?'boss':'hit'; }
 function deathStart(cause){

@@ -23,7 +23,7 @@ BOOKS.final=[
     for(let k=0;k<3;k++) bkHills(H*(0.7+k*0.08),['#5a2b58','#42204a','#2c1538'][k],(18-k*4)*u,0.006+k*0.002,k*2+t*0.05);
     // 비탈을 굴러 오르는 다섯 친구의 그림자
     ctx.strokeStyle='#1d0d28'; ctx.fillStyle='#1d0d28'; const Y=x=>H*0.95-(x/W)*H*0.26; ctx.beginPath(); ctx.moveTo(0,H); for(let x=0;x<=W;x+=20) ctx.lineTo(x,Y(x)+Math.sin(x*0.03)*3*u); ctx.lineTo(W,H*1.4); ctx.lineTo(0,H*1.4); ctx.fill();
-    for(let i=4;i>=0;i--){ const x=W*(0.02+0.085*(4-i))+t*W*0.075, hop=Math.abs(Math.sin(t*5+i*0.9))*10*u, y=Y(x)-15*u-hop; bkMallang(x,y,(i?13:16)*u,KFC[i],{shell:true,crack:!i,glow:!i,face:''}); ctx.strokeStyle='rgba(255,190,110,.9)'; ctx.lineWidth=2.4*u; ctx.beginPath(); ctx.arc(x,y,(i?14:17)*u,-1.2,0.5); ctx.stroke(); }
+    for(let i=4;i>=0;i--){ const x=W*(0.02+0.085*(4-i))+t*W*0.075, hop=Math.abs(Math.sin(t*5+i*0.9))*10*u, y=Y(x)-15*u-hop; bkMallang(x,y,(i?13:16)*u,KFC[i],{shell:true,crack:!i,glow:!i,face:''}); }
     kfSparks(36,t,'#ffc26a',true); }},
  {quick:1,floor:'#6e3140',dur:4400,cam:[1.18,1.0,0,-0.8],en:'It was afraid of getting smaller. So it piled up wax, more and more, until it forgot why it was burning.',ko:'작아지는 게 무서웠던 큰 초. 왁스를 모으고 또 모으다가, 왜 불을 켜고 있는지도 잊어버렸어.',snd:()=>{ if(AC){ const q=AC.currentTime; for(let i=0;i<4;i++){ tone(q+0.4+i*0.95,0.16,'sine',62,40,0.3); tone(q+0.62+i*0.95,0.13,'sine',56,38,0.22); } } },
   draw:t=>{ const u=H/300; ctx.fillStyle=vgrad(ctx,0,H,[[0,'#170a20'],[0.6,'#3b1a3c'],[1,'#6e3140']]); ctx.fillRect(0,0,W,H); const x=W/2, by=H*1.35;
