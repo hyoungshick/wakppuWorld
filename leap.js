@@ -10,12 +10,17 @@ const LEAP={every:2900,chain:1500,step:300,up:-640,upHold:-840,inv:1.3}, JETS=[]
 // 월드별 난이도는 이 표 하나로 정한다. 앞에서 뒤로 갈수록 모든 줄이 어려워진다
 //  every 점프 구간 간격, cap 판마다 새로 놓는 점프 구간 수, pit 구덩이 폭, isl 두 구덩이 사이 섬, plate 징검다리 폭, jet 촛농이 솟는 주기, vent 원래 있던 구덩이 가운데 촛농이 솟는 것의 몫, shot 탄을 쏘는 몬스터 사이, gap 몬스터 사이, mob 길이 1,000마다 몬스터 수, spike 가시 몬스터의 몫, pace 몬스터 빠르기
 const HARD=[null,
-  {every:4600,cap:3,pit:175,isl:460,plate:220,jet:3.1,vent:0,shot:20000,gap:760,mob:0.42,spike:0,   pace:0.8},
-  {every:3700,cap:4,pit:215,isl:400,plate:195,jet:2.8,vent:0.2,shot:9000,gap:640,mob:0.55,spike:0.2,pace:0.95},
-  {every:3000,cap:5,pit:272,isl:345,plate:175,jet:2.5,vent:0.55,shot:6000,gap:540,mob:0.72,spike:0.38,pace:1.1},
-  {every:2400,cap:6,pit:308,isl:310,plate:155,jet:2.25,vent:0.8,shot:4200,gap:450,mob:0.86,spike:0.5,pace:1.26},
-  {every:2000,cap:8,pit:342,isl:280,plate:140,jet:2.05,vent:1,shot:3000,gap:380,mob:1.0,spike:0.6,pace:1.42}];
-const hard=()=>HARD[LV&&LV.world]||HARD[1];
+  {every:4600,cap:3,pit:175,isl:460,plate:220,jet:3.1,vent:0,shot:11000,gap:700,mob:0.55,spike:0.14,pace:0.85},
+  {every:3700,cap:4,pit:215,isl:400,plate:195,jet:2.8,vent:0.2,shot:6400,gap:580,mob:0.74,spike:0.32,pace:1.0},
+  {every:3000,cap:5,pit:272,isl:345,plate:175,jet:2.5,vent:0.55,shot:4300,gap:490,mob:0.92,spike:0.46,pace:1.15},
+  {every:2400,cap:6,pit:308,isl:310,plate:155,jet:2.25,vent:0.8,shot:3200,gap:410,mob:1.08,spike:0.56,pace:1.3},
+  {every:2000,cap:8,pit:342,isl:280,plate:140,jet:2.05,vent:1,shot:2400,gap:345,mob:1.25,spike:0.64,pace:1.45},
+  {every:1800,cap:8,pit:352,isl:270,plate:136,jet:1.95,vent:1,shot:2000,gap:320,mob:1.4,spike:0.7,pace:1.52}];
+// 한 월드 안에서도 첫 판에서 끝 판으로 갈수록 다음 월드 쪽으로 조금씩(판마다 0.2) 다가간다. 스무 판이 끊기지 않는 하나의 오르막이 된다. 맨 끝 줄은 5월드의 오르막이 향하는 값이다
+// 맨 처음 판(1-1)에는 가시도 탄도 없다. 1-2부터는 한둘씩 있어서 긴장이 끊기지 않는다
+const HARDM={}; for(let w=1;w<=5;w++) for(let n=1;n<=4;n++){ const A=HARD[w], B=HARD[w+1], o=HARDM['s'+w+n]={}; for(const q in A) o[q]=A[q]+(B[q]-A[q])*(n-1)*0.2; o.cap=Math.round(o.cap); if(w===1&&n===1){ o.spike=0; o.shot=1e9; } }
+const hardAt=(id,w)=>HARDM[id]||HARD[w]||HARD[1];
+const hard=()=>hardAt(LV&&LV.id,(LV&&LV.world)||1);
 const spikyTop=o=>o.kind==='spiky';
 // ───────── 몬스터를 만났을 때. 돌려주는 값이 있으면 다른 충돌 규칙은 보지 않는다
 function foeMeet(o,b,h){ if(o.phs==='fly'||o.dead) return ''; const top=h.ny<-0.3&&b.vy>-120||b.y+b.r*0.35<o.y-(o.r||30)*0.55&&b.vy>60, ix=b.x-h.nx*b.r, iy=b.y-h.ny*b.r;
@@ -26,8 +31,17 @@ function foeMeet(o,b,h){ if(o.phs==='fly'||o.dead) return ''; const top=h.ny<-0.
   foeHurt(o,b,h); if(o.phs==='roll'){ o.phs='dizzy'; o.t=0; } b.inv=Math.max(b.inv,LEAP.inv); return 'done'; }
 // 들이받기: 금빛일 때 부딪히면 깨고 지나간다. 대신 속도가 줄어서, 줄지어 선 것을 한 번에 다 쓸지는 못한다
 function chargeFoe(o,b,ix,iy){ o.pop=0.6; o.hp=0; if(o.kind==='bomber') shatter(o,ix,iy,Math.sign(b.vx||1)*420,-320); else shatter(o,ix,iy,b.vx*0.5,-160); b.vx*=0.66; bursts.push({x:o.x,y:o.y,t:0,r:78,ring:true,gold:true}); stop(0.04); vib([12,12]); sndPong(1); }
-function stompFoe(o,b,ix,iy){ const n=(comboT>0?combo:0)+1; o.pop=0.6; o.hp=0; if(o.kind==='bomber') shatter(o,ix,iy,Math.sign(b.vx||1)*380,-300); else shatter(o,ix,iy,b.vx*0.3,-120);
-  b.vy=press?LEAP.upHold:LEAP.up; b.on=false; b.gT=0.14; b.sq=0.45; b.launchT=0.5; b.dashed=false; bursts.push({x:o.x,y:o.y-(o.r||30)*0.6,t:0,r:84,ring:true,gold:true}); stop(0.045); vib([14,16]); sndPong(1); if(AC) tuned('fx_marimba',Math.min(10,1+n),0,0.2); }
+// 밟은 손맛: 부서지기 전에 0.2초쯤 몬스터가 납작하게 눌린 채로 보이고, 양옆으로 먼지가 터지고, 땅이 푹 꺼지고, 몸도 함께 눌렸다가 튀어 오른다. 이어 밟을수록 커진다
+const SQUASH=[];
+function stompPress(o,x,n){ const g=gY(o.x), low=o.y>g-(o.r||30)*2.2, y=low?g:o.y+(o.r||30)*0.7, k=Math.min(1.6,1+n*0.12); SQUASH.push({o,x:o.x,y,r:o.r||30,t:0,k,low}); if(SQUASH.length>5) SQUASH.shift(); if(low){ const i0=Math.round(o.x/DX); for(let q=-5;q<=5;q++){ const i=i0+q; if(i>1&&i<N-2&&base[i]<1400) d[i]=Math.max(d[i],26*k*Math.pow(Math.cos(q/6*Math.PI/2),2)); } }
+  for(const s of [-1,1]) for(let i=0;i<7;i++) parts.push({x:o.x+s*20,y:y-6,vx:s*rnd(220,560)*k,vy:-rnd(20,170),life:0.42,max:0.42,col:'rgba(255,250,240,.95)',size:rnd(7,14),g:380}); shake=Math.max(shake,8+3*k); }
+stepMech=(function(_s){ return function(dt){ _s.apply(this,arguments); for(let i=SQUASH.length-1;i>=0;i--) if((SQUASH[i].t+=dt)>0.46) SQUASH.splice(i,1); }; })(stepMech);
+loadLevel=(function(_l){ return function(){ SQUASH.length=0; return _l.apply(this,arguments); }; })(loadLevel);
+drawMechFront=(function(_d){ return function(){ for(const q of SQUASH){ const u=q.t/0.46, o=q.o, flat=0.3+0.12*Math.sin(Math.min(1,u*2)*Math.PI), a=clamp((1-u)*3,0,1); ctx.save(); ctx.globalAlpha=a; ctx.translate(q.x,q.y); ctx.scale(1.95*q.k**0.4,flat); ctx.translate(-o.x,-(o.y+q.r)); const p=o.pop; o.pop=1; try{ drawFoe(o); } finally{ o.pop=p; } ctx.restore();
+  /* 눌린 자리에서 양옆으로 퍼지는 굵은 줄과 별 */ ctx.save(); ctx.translate(q.x,q.y-8); ctx.globalAlpha=1-u; ctx.lineCap='round'; for(const [w,c] of [[11,'#fff'],[5,'#ffb52e']]){ ctx.strokeStyle=c; ctx.lineWidth=w*(1-u*0.6); ctx.beginPath(); for(const s of [-1,1]) for(const g of [0.06,0.42,0.8]){ const r0=(46+80*Math.sqrt(u))*q.k, r1=r0+34*(1-u)*q.k; ctx.moveTo(s*Math.cos(g)*r0,-Math.sin(g)*r0); ctx.lineTo(s*Math.cos(g)*r1,-Math.sin(g)*r1); } ctx.stroke(); } ctx.restore(); }
+  return _d.apply(this,arguments); }; })(drawMechFront);
+function stompFoe(o,b,ix,iy){ const n=(comboT>0?combo:0)+1; stompPress(o,ix,n); o.pop=0.6; o.hp=0; if(o.kind==='bomber') shatter(o,ix,iy,Math.sign(b.vx||1)*380,-300); else shatter(o,ix,iy,b.vx*0.3,-120);
+  b.vy=press?LEAP.upHold:LEAP.up; b.on=false; b.gT=0.14; b.sq=0.62; b.launchT=0.5; b.dashed=false; bursts.push({x:o.x,y:o.y-(o.r||30)*0.6,t:0,r:84,ring:true,gold:true}); stop(0.085); vib([26,14,30]); sndThud(1.5); sndSquish(0.9); sndPong(1); if(AC) tuned('fx_marimba',Math.min(10,1+n),0,0.2); }
 // 말랑이도 밟는다: 작은 몸이라도 위에서 내려앉으면 이긴다
 function fleshMeet(q,o,h){ if(!(h.ny<-0.3&&q.vy>-120)||spikyTop(o)||o.phs==='fly') return false; o.hp=0; shatter(o,q.x,q.y+q.r,q.vx*0.3,-120,{quiet:true}); q.vy=LEAP.up; q.on=false; q.gT=0.14; q.sq=0.6; q.inv=Math.max(q.inv,0.2); sndPong(1); vib(14); return true; }
 hitVerdict=(function(_v){ return function(o,b,h){ if(o.type==='soldier'&&!o.boss) return FV.on||!spikyTop(o)&&(h.ny<-0.3||Math.hypot(b.vx,b.vy)*(1+(arguments[3]||b.size||0)*0.02)*(arguments[4]?1.45:1)*SKIN.pw>CHARGE)?'ok':'hurt'; return _v.apply(this,arguments); }; })(hitVerdict);
@@ -70,7 +84,7 @@ function leapMake(kind,a,w){ const H=hard(), L=Math.round(LEAPSET[kind](H)), b=a
     if(kind==='stones'){ const n=2, W=H.plate, gap=(L-n*W)/(n+1); for(let i=0;i<n;i++){ const x=a+gap+i*(W+gap); plat(x,y-14-i*26,W,w>1?{ay:14+w*13,per:3.2,ph:i*0.5}:{}); GA(x+20,x+W-20,3,90,10,y); } if(w>=3) JETS.push({x:a+gap*0.5,top:y,ph:0.4}); }
     else GA(a-70,b+70,7,60,150,y);
     if(kind==='jet') JETS.push({x:(a+b)/2,top:y,ph:(LEAPS.length*0.7)%JET.per});
-    if(kind==='foe') makeFoe(foes,b+330); }
+    if(kind==='foe') makeFoe(foes,b+([330,240,430,540].find(q=>!DASH.some(d=>b+q>d.x-50&&b+q<d.x+d.w+50))||330)); }   // 빠른 길 위에는 세우지 않는다
   LEAPS.push(P); }
 function placeLeaps(){ if(!LV||!/^s\d\d$/.test(LV.id)||LV.bonus) return; const w=LV.world, first=LV.id==='s11', L=LV.exit-LV.start, have=PITS.length, H=hard(), want=first?2:Math.min(H.cap,Math.max(H.cap-2,Math.round(L/H.every)-have)), ord=first?['one','jet']:LEAPORD[w]; let k=first?0:+LV.id[2]-1, x0=LV.start+(first?L*0.5:1700);
   const gap=(LV.exit-1500-x0)/want; for(let i=0;i<want;i++){ const c=x0+gap*(i+0.45); let done=false; for(let q=0;q<ord.length&&!done;q++){ const kind=ord[(k+q)%ord.length], W1=LEAPSET[kind](H); for(let d=0;d<gap*0.62&&!done;d+=60) for(const s of d?[1,-1]:[1]){ const a=Math.round((c+s*d)/DX)*DX; if(!leapFree(a,a+W1)) continue; leapMake(kind,a,w); findPits(); done=true; break; } } if(done) k++; } }
@@ -83,7 +97,7 @@ function thinFoes(){ if(!LV||!/^s\d\d$/.test(LV.id)||LV.id==='s53') return; cons
 // 원래 있던 구덩이에도 촛농이 솟는다. 탈것이나 발판으로 건너는 넓은 것은 그대로 둔다
 function ventPits(){ if(!LV||!/^s\d\d$/.test(LV.id)||LV.bonus) return; let need=0; for(const p of PITS){ const W=p.b-p.a, x=(p.a+p.b)/2; if(W<190||W>480||JETS.some(j=>j.x>p.a-200&&j.x<p.b+200)||onRideWay(p.a-40,p.b+40)||rocks.some(k=>(k.plat||k.plank)&&k.x+k.w>p.a&&k.x<p.b)||LEAPS.some(q=>q.a<p.b&&q.b>p.a&&q.kind!=='one')) continue; need+=hard().vent; if(need<1) continue; need-=1; JETS.push({x,top:p.top,ph:(JETS.length*0.7)%JET.per}); } }
 // 몬스터 수: 판 길이에 맞춘 수(mob)가 되게 모자라면 빈 평지에 세우고, 넘치면 붙어 선 것부터 뺀다. 군단의 행렬(5-3)은 그대로 둔다
-const CREW={1:['grunt','hopper'],2:['snail','hopper','grunt'],3:['roller','thrower','stomper','bomber'],4:['cannon','snail','stomper','flyer'],5:['thrower','guard','cannon','bomber','stomper']};
+const CREW={1:['grunt','hopper','thrower'],2:['snail','thrower','hopper','cannon'],3:['roller','thrower','stomper','bomber','cannon'],4:['cannon','snail','stomper','flyer'],5:['thrower','guard','cannon','bomber','stomper']};
 function evenFoes(){ if(!LV||!/^s\d\d$/.test(LV.id)||LV.bonus||LV.id==='s53') return; const w=LV.world, want=Math.round((LV.exit-LV.start)/1000*hard().mob), live=()=>waxes.filter(o=>o.alive&&o.type==='soldier'&&!o.boss&&!o.hero&&!o.capture).sort((a,b)=>a.x-b.x); let A=live(), k=+LV.id[2];
   while(A.length>want+1){ let bi=-1, bd=1e9; for(let i=1;i<A.length;i++) if(!A[i].keep&&A[i].x-A[i-1].x<bd){ bd=A[i].x-A[i-1].x; bi=i; } if(bi<0) break; const o=A[bi]; o.alive=false; o.gone=true; o.nodraw=true; const i=FOES.indexOf(o); if(i>=0) FOES.splice(i,1); A.splice(bi,1); }
   for(let pass=0;pass<9&&A.length<want;pass++){ const X=[LV.start+1500,...A.map(o=>o.x),LV.exit-700], G=[]; for(let i=1;i<X.length;i++) if(X[i]-X[i-1]>900) G.push([X[i]-X[i-1],(X[i]+X[i-1])/2]); G.sort((a,b)=>b[0]-a[0]); let n=0; for(const [g,x] of G){ if(A.length+n>=want) break; let q=k; while(SHOOTS[CREW[w][q%CREW[w].length]]&&!shotRoom(x)) q++; if(tnPut(CREW[w],x,q)){ k=q+1; n++; } } if(!n) break; A=live(); } }
@@ -91,7 +105,13 @@ function evenFoes(){ if(!LV||!/^s\d\d$/.test(LV.id)||LV.bonus||LV.id==='s53') re
 const SPIKABLE={stomper:1,grunt:1,hopper:1,snail:1,roller:1,guard:1};
 function spikeFoes(){ if(!LV||!/^s\d\d$/.test(LV.id)||LV.bonus) return; const p=hard().spike, A=FOES.filter(o=>o.alive&&!o.boss&&!o.hero&&!o.capture).sort((a,b)=>a.x-b.x); let need=0; const ok=o=>SPIKABLE[o.kind]&&!o.keep&&!PITS.some(q=>o.x>q.a-200&&o.x<q.b+300)&&!returnSpots().some(s=>o.x-s.x>-120&&o.x-s.x<380)&&!onRideWay(o.x-60,o.x+60)&&!A.some(q=>q!==o&&q.alive&&spikyTop(q)&&Math.abs(q.x-o.x)<360);
   for(const o of A.slice()){ need+=p; if(spikyTop(o)){ need-=1; continue; } if(need<1||!ok(o)) continue; need-=1; o.alive=false; o.gone=true; o.nodraw=true; FOES.splice(FOES.indexOf(o),1); const i=waxes.indexOf(o); if(i>=0) waxes.splice(i,1); const n=makeFoe('spiky',o.x); n.range=0; n.prange=0; A.push(n); } }
-startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); const live=BORN.live; BORN.live=false; try{ thinFoes(); placeLeaps(); ventPits(); placeChains(); evenFoes(); spikeFoes(); } finally{ BORN.live=live; } return r; }; })(startLevel);
+// 탄을 쏘는 몬스터의 몫: 자리가 모자라 덜 놓였으면 졸병을 바꿔 채운다. 서로의 사이(shot)와 판마다의 수는 danger.js의 shotRoom이 지킨다. 던지는 것과 대포가 번갈아 나온다
+function shootFoes(){ if(!LV||!/^s\d\d$/.test(LV.id)||LV.bonus||LV.id==='s53') return; let k=+LV.id[2]; for(const o of FOES.filter(o=>o.alive&&!o.boss&&!o.hero&&!o.capture&&!o.keep&&SPIKABLE[o.kind]&&!spikyTop(o)).sort((a,b)=>a.x-b.x)){ if(o.x<LV.start+1500||!shotRoom(o.x)||PITS.some(q=>o.x>q.a-240&&o.x<q.b+320)||onRideWay(o.x-60,o.x+60)||returnSpots().some(s=>o.x-s.x>-200&&o.x-s.x<900)) continue; o.alive=false; o.gone=true; o.nodraw=true; FOES.splice(FOES.indexOf(o),1); const i=waxes.indexOf(o); if(i>=0) waxes.splice(i,1); makeFoe(LV.world>1&&k++%2?'cannon':'thrower',o.x); } }
+// 그래도 가시가 모자란 판(장치가 많아 졸병이 적은 판)에는 빈 평지에 하나씩 새로 세운다. 달려오다 보고 뛸 수 있게 앞을 넉넉히 비운다
+function spikeRoom(x){ const C=MECH.chase, M=LV.M||{}, on=(a,b,p,q)=>a<x+q&&b>x-p; return !(x<LV.start+1500||x>LV.exit-800||C&&C.kind!=='rise'&&C.kind!=='dark'&&on(C.x0,C.x1,500,300)||PITS.some(p=>on(p.a,p.b,320,240))||COLL.some(c=>on(c.a,c.b,300,300))||onRideWay(x-240,x+240)||returnSpots().some(s=>s.x>x-620&&s.x<x+160)||springs.some(s=>Math.abs(s.x-x)<260)||DASH.some(d=>on(d.x,d.x+d.w,760,120))||MECH.drips.some(h=>Math.abs(h.x-x)<240)||MECH.keys.some(k=>Math.abs(k.x-x)<320)||MECH.scales.some(s=>on(s.x,s.gate.x,320,320))||MECH.launchers.some(q=>Math.abs(q.x-x)<420)||(MECH.sticky||[]).some(q=>Math.abs(q.x-x)<520)||MECH.zones.some(z=>on(z.x0??z.a,z.x1??z.b,200,200))||TOY.on&&on(TOY.on.x0,TOY.on.x1,200,200)||M.trap&&Math.abs(M.trap-x)<900||FBALLS.some(o=>o.x-x>-160&&o.x-x<420)||rocks.some(k=>on(k.x,k.x+k.w,300,260)&&k.y+k.h>gY(x)-330)||waxes.some(o=>o.alive&&Math.abs(o.x-x)<(o.type==='soldier'?380:o.float?0:(o.w||60)/2+110))||[-140,-70,70,140].some(d=>Math.abs(gY(x+d)-gY(x))>34)); }
+function fillSpikes(){ if(!LV||!/^s\d\d$/.test(LV.id)||LV.bonus||LV.id==='s53') return; const H=hard(), want=Math.round((LV.exit-LV.start)/1000*H.mob*H.spike*0.7); let have=FOES.filter(o=>o.alive&&spikyTop(o)).length; if(have>=want) return; const P=[]; for(let x=LV.start+1500;x<LV.exit-800;x+=30) if(spikeRoom(x)) P.push(x);
+  while(have<want&&P.length){ let b=0, bd=-1; const S=FOES.filter(o=>o.alive&&spikyTop(o)).map(o=>o.x); for(const x of P){ const d=S.length?Math.min(...S.map(q=>Math.abs(q-x))):1e6-Math.abs(x-(LV.start+LV.exit)/2); if(d>bd){ bd=d; b=x; } } if(bd<520) break; const o=makeFoe('spiky',b); o.range=0; o.prange=0; have++; } }
+startLevel=(function(_s){ return function(){ const r=_s.apply(this,arguments); const live=BORN.live; BORN.live=false; try{ thinFoes(); placeLeaps(); ventPits(); placeChains(); evenFoes(); shootFoes(); spikeFoes(); fillSpikes(); } finally{ BORN.live=live; } return r; }; })(startLevel);
 // ───────── 금빛 혜성: 들이받으면 이기는 빠르기라는 표시. 보드를 타든 벽을 타든 같은 모양으로 보이게 맨 바깥에서 그린다
 drawBall=(function(_d){ return function(){ const k=ATK.k, b=ball; if(ctx!==SKATE_CTX||titleOn||state!=='shell'||k<0.05||FV.on||ITEM.act.star) return _d.apply(this,arguments);
   const r=b.r, a=Math.atan2(b.vy,b.vx), L=r*(2.5+0.35*Math.sin(T*21))*k; ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(a);

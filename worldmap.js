@@ -12,6 +12,7 @@ const WM={n:[],t:0};
 #map #mPath .nd2{position:absolute!important;transform:translate(-50%,-50%)!important;pointer-events:auto;width:clamp(48px,12.5vh,68px);height:clamp(48px,12.5vh,68px);font-size:clamp(14px,3.4vh,19px)}
 #map #mPath .nd2.boss{width:clamp(60px,15.5vh,84px);height:clamp(60px,15.5vh,84px)}
 #map #mPath .nd2.cur{animation:none;box-shadow:0 0 0 5px rgba(255,200,90,.75),0 6px 0 rgba(150,120,90,.25)}
+@media(min-width:701px){ #map #mBonus{top:auto!important;bottom:calc(27vh + env(safe-area-inset-bottom))} }
 #map #mPath .nd2 .st i{width:12px;height:12px}#map #mPath .nd2 .st{gap:0}
 /* Compact controls must not cover the stage buttons or one another. */
 @media(max-width:700px){
@@ -45,11 +46,17 @@ const WM={n:[],t:0};
 }
 
 `; document.head.appendChild(st); }
-function wmPos(i,w){ return [W*(0.13+0.185*i), H*(0.44+0.06*Math.sin(i*1.7+w*1.3)+(i===4?-0.02:0))]; }
-function wmLayout(){ WM.n=[]; let i=0; for(const b of document.querySelectorAll('#mPath .nd2')){ const p=wmPos(i,MAPW); b.style.left=p[0]+'px'; b.style.top=p[1]+'px'; WM.n.push({id:b.dataset.id,x:p[0],y:p[1],lk:b.classList.contains('lk'),cur:b.classList.contains('cur'),boss:b.classList.contains('boss'),done:!!(stBits(b.dataset.id)&1)}); i++; } }
+// 원근: 왼쪽 아래(가까이)에서 오른쪽 위(멀리)로 길이 멀어진다. 땅의 폭과 두께, 단추, 풍경이 모두 wmS 하나로 작아진다
+const WMX=[0.125,0.315,0.485,0.635,0.79], WMY=[0.565,0.51,0.455,0.41,0.365];
+function wmPos(i,w){ const y=W>=700?WMY[i]:0.46+(WMY[i]-0.46)*0.35;   /* 좁은 화면에서는 위쪽 단추와 겹치지 않게 덜 기울인다 */ return [W*WMX[i], H*(y+0.022*Math.sin(i*2.1+w*1.3))]; }
+const wmS=x=>1.22-0.5*clamp(x/W,-0.1,1.1);
+// 길의 가운데 줄: 표시점들을 부드럽게 잇는다
+function wmLine(){ const P=WM.n, A=[[-W*0.12,P[0].y+H*0.05],...P.map(p=>[p.x,p.y]),[W*1.1,P[P.length-1].y-H*0.02]], L=[]; for(let i=1;i<A.length;i++){ const a=A[i-1], b=A[i]; for(let k=0;k<16;k++){ const u=k/16, q=u*u*(3-2*u); L.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*q]); } } L.push(A[A.length-1]); return L; }
+// 가운데 줄에서 위로 up, 아래로 dn 만큼의 띠(먼 쪽일수록 얇다)
+function wmBand(L,up,dn,col){ ctx.fillStyle=col; ctx.beginPath(); for(const p of L) ctx.lineTo(p[0],p[1]+up*wmS(p[0])); for(let i=L.length-1;i>=0;i--) ctx.lineTo(L[i][0],L[i][1]+dn*wmS(L[i][0])); ctx.closePath(); ctx.fill(); }
+function wmLayout(){ WM.n=[]; let i=0; for(const b of document.querySelectorAll('#mPath .nd2')){ const p=wmPos(i,MAPW); b.style.left=p[0]+'px'; b.style.top=p[1]+'px'; b.style.scale=W>=700?(0.74+0.3*(1-i/4)).toFixed(3)*(b.classList.contains('boss')?1.05:1):''; WM.n.push({id:b.dataset.id,x:p[0],y:p[1],lk:b.classList.contains('lk'),cur:b.classList.contains('cur'),boss:b.classList.contains('boss'),done:!!(stBits(b.dataset.id)&1)}); i++; } }
 renderMap=(function(_rm){ return function(){ _rm(); wmLayout(); }; })(renderMap);
 addEventListener('resize',()=>{ if(!document.getElementById('map').hidden) setTimeout(wmLayout,60); });
-function wmCurve(off,draw){ const P=WM.n; if(P.length<2) return; ctx.beginPath(); ctx.moveTo(P[0].x-W*0.2,P[0].y+off+H*0.03); ctx.quadraticCurveTo(P[0].x-W*0.08,P[0].y+off,P[0].x,P[0].y+off); for(let i=1;i<P.length;i++){ const a=P[i-1], b=P[i], mx=(a.x+b.x)/2; ctx.bezierCurveTo(mx,a.y+off,mx,b.y+off,b.x,b.y+off); } const L=P[P.length-1]; ctx.quadraticCurveTo(L.x+W*0.08,L.y+off,L.x+W*0.2,L.y+off+H*0.02); draw(); }
 function wmLandmark(w,x,y,s,k){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
   if(w===1){ if(k%2){ ctx.fillStyle='#fff6ee'; ctx.beginPath(); ctx.roundRect(-7,-46,14,46,5); ctx.fill(); ctx.strokeStyle='#ff9fbf'; ctx.lineWidth=3; for(let q=0;q<4;q++){ ctx.beginPath(); ctx.moveTo(-7,-8-q*10); ctx.lineTo(7,-14-q*10); ctx.stroke(); } const fl=1+Math.sin(WM.t*9+k)*0.15; ctx.fillStyle='rgba(255,220,150,.5)'; ctx.beginPath(); ctx.arc(0,-56,16,0,TAU); ctx.fill(); ctx.fillStyle='#ffb54d'; ctx.beginPath(); ctx.ellipse(0,-56,5*fl,9*fl,0,0,TAU); ctx.fill(); }
     else { ctx.fillStyle='#ffd9c6'; ctx.beginPath(); ctx.roundRect(-34,-30,68,30,8); ctx.fill(); ctx.fillStyle='#fff8f0'; ctx.beginPath(); ctx.roundRect(-38,-38,76,14,7); ctx.fill(); for(let q=0;q<4;q++){ ctx.beginPath(); ctx.roundRect(-30+q*17,-30,8,10+((q*7+k)%3)*6,4); ctx.fill(); } ctx.fillStyle='#ff6f8f'; ctx.beginPath(); ctx.arc(0,-44,7,0,TAU); ctx.fill(); } }
@@ -71,21 +78,18 @@ function wmBoss(w,x,y,s,beaten){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
   ctx.restore(); }
 function drawWorldMap(dt){ WM.t+=dt; const P=WM.n; if(P.length<2) return; const w=MAPW, G=ARTW[w].ground, u=Math.min(W,H*2)/900;
   ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
-  // 떠 있는 땅: 아래 그림자, 몸, 윗면 테두리
-  wmCurve(H*0.16,()=>{ ctx.strokeStyle='rgba(90,60,90,.13)'; ctx.lineWidth=H*0.05; ctx.stroke(); });
-  wmCurve(H*0.085,()=>{ ctx.strokeStyle=G.body[2]; ctx.lineWidth=H*0.13; ctx.stroke(); });
-  wmCurve(H*0.07,()=>{ ctx.strokeStyle=G.body[1]; ctx.lineWidth=H*0.11; ctx.stroke(); });
-  wmCurve(H*0.05,()=>{ ctx.strokeStyle=G.body[0]; ctx.lineWidth=H*0.075; ctx.stroke(); });
-  wmCurve(H*0.012,()=>{ ctx.strokeStyle=G.rim; ctx.lineWidth=H*0.028; ctx.stroke(); });
-  // 길: 지나온 곳은 금빛, 아직 못 간 곳은 점선
-  for(let i=1;i<P.length;i++){ const a=P[i-1], b=P[i], mx=(a.x+b.x)/2, open=!b.lk; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.bezierCurveTo(mx,a.y,mx,b.y,b.x,b.y); ctx.setLineDash(open?[]:[3,13]); ctx.strokeStyle='rgba(120,90,70,.25)'; ctx.lineWidth=9; ctx.stroke(); ctx.strokeStyle=open?(a.done?'#ffcf6a':'#fff3d6'):'rgba(255,255,255,.8)'; ctx.lineWidth=5; ctx.stroke(); } ctx.setLineDash([]);
-  // 사이사이 그 월드의 풍경
-  for(let i=0;i<P.length-1;i++){ const a=P[i], b=P[i+1], x=(a.x+b.x)/2, y=(a.y+b.y)/2-H*0.045-(i%2)*H*0.01; wmLandmark(w,x,y,(0.8+(i%2)*0.2)*u,i); }
-  wmLandmark(w,P[0].x-W*0.085,P[0].y-H*0.03,0.8*u,3); 
+  // 저 멀리 큰 초의 성: 월드가 갈수록 가까워진다. 길 너머, 다른 것이 없는 자리에 혼자 둔다
+  { const n=(w-1)/4, x=W*0.715, y=(P[3].y+P[4].y)/2+H*0.02, s=Math.min((0.13+0.2*n)*Math.min(1,H/390)*clamp(W/700,0.75,1),W<700?Math.max(0.1,(y-112)/415):1); farCandle(x,y,s,{haze:0.6-0.42*n,sky:ARTW[w].sky[1][1]}); }
+  // 떠 있는 땅: 그림자, 몸, 겉켜. 길은 그 위에 얹힌다
+  const L=wmLine(), h=H/390; wmBand(L,34*h,84*h,'rgba(60,30,80,.16)'); wmBand(L,0,70*h,G.body[2]); wmBand(L,0,54*h,G.body[1]); wmBand(L,-12*h,30*h,CRUST.low[w]); wmBand(L,-17*h,18*h,G.rim); wmBand(L,-19*h,-16*h,EDGE_INK[w]);
+  // 길: 지나온 곳은 금빛, 갈 수 있는 곳은 크림빛, 아직 못 간 곳은 점선
+  for(let i=1;i<P.length;i++){ const a=P[i-1], b=P[i], open=!b.lk, Q=L.filter(p=>p[0]>=a.x-1&&p[0]<=b.x+1); if(open){ wmBand(Q,-6*h,8*h,'rgba(90,50,60,.3)'); wmBand(Q,-5*h,6*h,a.done?'#ffc94f':'#fff3d6'); } else Q.forEach((p,k)=>{ if(k%3!==1) return; ctx.fillStyle='rgba(90,60,90,.45)'; ctx.beginPath(); ctx.ellipse(p[0],p[1],5*h*wmS(p[0]),3*h*wmS(p[0]),0,0,TAU); ctx.fill(); }); }
+  // 사이사이 그 월드의 풍경: 길 뒤에 셋만. 성이 보이는 자리(넷째와 보스 사이)는 비워 둔다
+  for(let i=0;i<3;i++){ const a=P[i], b=P[i+1], x=(a.x+b.x)/2; wmLandmark(w,x,(a.y+b.y)/2-13*h*wmS(x),0.92*u*wmS(x),i); }
   // 길 끝의 보스
-  const B=P[P.length-1]; wmBoss(w,Math.min(B.x+W*0.087,W-38*u),B.y+H*0.045,0.8*u,B.done);
+  const B=P[P.length-1]; wmBoss(w,Math.min(B.x+W*0.092,W-38*u),B.y+H*0.012,0.74*u,B.done);
   // 지금 갈 곳에 서 있는 주인공
-  const cur=P.find(q=>q.cur)||P.slice().reverse().find(q=>!q.lk)||P[0], hop=Math.abs(Math.sin(WM.t*3))*9*u, nr=Math.min(34,Math.max(24,H*0.0625));
+  const cur=P.find(q=>q.cur)||P.slice().reverse().find(q=>!q.lk)||P[0], hop=Math.abs(Math.sin(WM.t*3))*9*u, nr=Math.min(34,Math.max(24,H*0.0625))*(W>=700?wmS(cur.x)*0.92:1);
   { const id=COMPS[PROG.sel]?PROG.sel:'wakppu'; if(WM.who!==id){ WM.tada=WM.who?0:9; WM.who=id; } WM.tada=(WM.tada??9)+dt; const y=cur.y-nr-22*u-hop; tadaBack(cur.x,y,17*u,WM.tada,COMPS[id].ring); bkMallang(cur.x,y,17*u*tadaScale(WM.tada),id,{shell:true,face:'happy',sq:(1-hop/(9*u))*0.1}); }
   ctx.restore(); }
 { const mapEl=document.getElementById('map'); const _r=render; render=function(dt){ _r(dt); if(!mapEl.hidden&&!(typeof VIL!=='undefined'&&VIL.on)&&!(typeof BOOK!=='undefined'&&BOOK.on)){ ctx.setTransform(DPR,0,0,DPR,0,0); drawWorldMap(dt); } }; }

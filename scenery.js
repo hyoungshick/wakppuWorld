@@ -101,11 +101,11 @@ function drawScaleGate(s){ const M=MAT[matW()], p=s.pan, g=s.gate, cx=p.x+p.w/2,
   const n=Math.min(s.need,12), sz=state==='shell'||state==='flesh'?curSize():0; for(let i=0;i<n;i++) glitMini(cx+(i-(n-1)/2)*11,p.y+12,sz>i);
   // 갈대 문
   // 수액이 차는 만큼 들썩이고, 올라갈 때는 잠깐 길게 늘었다가 멈추며 출렁인다
-  const tease=s.open?0:fl, x=g.x+(tease>0.05?Math.sin(T*34)*1.6*tease:0), y=g.y-(tease>0.05?Math.abs(Math.sin(T*8))*9*tease:0), w=g.w, h=g.h-(s.lift?26:0); lotus(x+w/2,y-4,fl,23);
-  ctx.fillStyle='rgba(40,40,60,.13)'; rr(x+6,y+8,w,h,10); ctx.fill(); ctx.fillStyle=vg(y,y+h,'#cfe093','#7da05e'); rr(x,y,w,h,12); ctx.fill();
+  const tease=s.open?0:fl, x=g.x+(tease>0.05?Math.sin(T*34)*1.6*tease:0), y=g.y-(tease>0.05?Math.abs(Math.sin(T*8))*9*tease:0), w=g.w, y1=gY(g.x+w/2)+5, h=Math.min(g.h-(s.lift?26:0),Math.max(60,y1-y)); lotus(x+w/2,y-4,fl,25);   // 문 밑은 땅에서 끝난다. 꼭대기에는 연꽃 하나만 둔다
+  ctx.fillStyle=vg(y,y+h,'#cfe093','#7da05e'); rr(x,y,w,h,12); ctx.fill(); ctx.strokeStyle='#3f6f3a'; ctx.lineWidth=3.4; ctx.stroke();
   ctx.strokeStyle='rgba(84,120,60,.42)'; ctx.lineWidth=2.4; ctx.beginPath(); for(let q=x+11;q<x+w-4;q+=10){ ctx.moveTo(q,y+10); ctx.lineTo(q,y+h-4); } ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.38)'; rr(x+4,y+10,5,h-24,2.5); ctx.fill();
   for(let q=y+30;q<y+h-20;q+=74){ ctx.strokeStyle='#4f9f74'; ctx.lineWidth=7; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x-2,q); ctx.quadraticCurveTo(x+w/2,q+9,x+w+2,q-2); ctx.stroke(); leafAt(x+w-2,q-2,18,7,-0.5,'#7fd08a'); }
-  for(const d of [0.2,0.5,0.8]){ ctx.strokeStyle='#7da05e'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x+w*d,y+6); ctx.lineTo(x+w*d,y-10); ctx.stroke(); ctx.fillStyle='#a9745a'; ctx.beginPath(); ctx.roundRect(x+w*d-4,y-30-(d===0.5?8:0),8,24,4); ctx.fill(); } }
+}
 
 // ───────── 발사대: 나팔꽃처럼 입을 벌리고 쏠 쪽을 본다. 빨려 들어가면 볼록해졌다가 뱉는다
 const TRUMPET=[null,['#ffb3c6','#ff8fab','#fff3f0'],['#ffb0d6','#e885bd','#fff0f8'],['#c4b8ff','#9a8cf0','#f4f0ff'],['#ffc08a','#f59a68','#fff4e2'],['#ffd98a','#d9a14e','#fffaf0']];

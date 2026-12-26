@@ -2,14 +2,15 @@
 // 빠르게 구르면 웬만한 적은 부서진다. 그래서 위에서 떨어지는 공격(박쥐 내리꽂기, 불똥, 쿵쿵이 내려찍기),
 // 날아오는 탄, 가까이 가면 터지는 폭탄을 길 위에 고르게 둔다. 피하려면 속도를 늦추거나 뛰어야 한다.
 'use strict';
-const DANGER_SET={1:['hopper','flyer','grunt'],2:['snail','flyer','hopper','thrower'],3:['stomper','roller','bomber','flyer','thrower'],
+const DANGER_SET={1:['hopper','flyer','thrower','grunt'],2:['snail','thrower','flyer','cannon','hopper'],3:['stomper','thrower','roller','bomber','flyer','cannon'],
   4:['stomper','flyer','snail','cannon','spiky'],5:['stomper','bomber','spiky','flyer','cannon']};
 // 총을 쏘는 적은 한 판에 몇 명만. 총알이 여기저기서 날아오면 굴러가는 재미가 끊긴다.
 // 어디서 온 적이든(판에 적어 둔 것, 섞어 넣은 것, 새로 깐 것) 이 규칙 하나를 지난다: 서로 shotGap(leap.js 난이도 표의 shot) 안에는 두지 않고, 판 길이에 맞춘 수를 넘지 않는다.
 const SHOOTS={cannon:1,thrower:1}, shotGap=()=>hard().shot, CALM={1:['grunt','hopper'],2:['snail','hopper'],3:['roller','grunt'],4:['snail','grunt'],5:['guard','grunt']};
 const shooters=()=>FOES.filter(o=>o.alive&&!o.gone&&SHOOTS[o.kind]);
-const shotRoom=x=>{ const S=shooters(); return S.length<Math.max(LV.world>1?1:0,Math.floor(LEN/hard().shot*0.8))&&S.every(o=>Math.abs(o.fx-x)>=shotGap()); };
-function thinShooters(w){ const all=shooters().sort((a,b)=>a.fx-b.fx), keep=[], max=Math.max(LV.world>1?1:0,Math.floor(LEN/hard().shot*0.8)); let n=0;
+const shotMax=()=>LV.id==='s11'?0:Math.max(1,Math.floor(LEN/hard().shot*0.8));
+const shotRoom=x=>{ const S=shooters(); return S.length<shotMax()&&S.every(o=>Math.abs(o.fx-x)>=shotGap()); };
+function thinShooters(w){ const all=shooters().sort((a,b)=>a.fx-b.fx), keep=[], max=shotMax(); let n=0;
   for(const o of all){ const last=keep[keep.length-1]; if(o.keep||(keep.length<max&&(!last||o.fx-last.fx>=shotGap()))){ keep.push(o); continue; }
     const x=o.fx, c=CALM[w]||CALM[1]; o.alive=false; o.nodraw=true; o.gone=true; for(const A of [waxes,FOES]){ const i=A.indexOf(o); if(i>=0) A.splice(i,1); } makeFoe(c[n++%c.length],x); }
   return n; }
