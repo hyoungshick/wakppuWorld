@@ -26,8 +26,8 @@ stepRespawn=(function(_s){ return function(dt){
 }; })(stepRespawn);
 // 시계: 남은 시간을 보여 준다
 window.parTick=(function(){ let last=''; return function(){ const c=document.getElementById('parclock'); if(!c) return; const lim=LV&&TIME_LIMIT[LV.id];
-  const show=!titleOn&&!!lim&&!uiEl.hidden; c.style.display=show?'block':'none'; if(!show) return;
+  const show=!titleOn&&!!lim&&!uiEl.hidden; const near=show&&(stage.cleared||tlLeft()<=60); c.style.display=near?'block':'none'; if(!near) return;   // 1분이 남았을 때부터만 보인다
   const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'), el=tickSeconds(T-stage.t0), par=parOf(LV);
-  const left=stage.cleared?(TL.frozen!=null?TL.frozen:0):Math.max(0,tlLeft()), lightning=(stage.cleared?(stage.clearSec||0):el)<=par;
-  const txt=(lightning?'⚡ ':'⏱ ')+fmt(Math.ceil(left)); if(txt!==last){ last=txt; c.textContent=txt; }
+  const left=stage.cleared?(TL.frozen!=null?TL.frozen:0):Math.max(0,tlLeft());
+  const txt='⏱ '+fmt(Math.ceil(left)); if(txt!==last){ last=txt; c.textContent=txt; }
   c.style.color=left<=30?'#e0605a':'#5d4a40'; c.style.transform=left<=30&&!stage.cleared&&((T*(left<=10?4:2))|0)%2?'scale(1.12)':'none'; }; })();

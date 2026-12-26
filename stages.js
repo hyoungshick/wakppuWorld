@@ -530,7 +530,7 @@ function bossDefeat(B,comp){ if(B.dead) return; B.dead=true;
   for(const o of waxes) if(o.boss) o.alive=false;
   const x=B.o.x, y=B.o.y;
   confetti(60); bursts.push({x,y,t:0,r:260,ring:true,gold:true}); sparkle(x,y,40); stop(0.2); shake=Math.max(shake,22); sndBurst(); vib([40,30,80]);
-  if(comp){ if(!PROG.comps.includes(comp)) PROG.comps.push(comp); saveProg(); const c=COMPS[comp]; friends.push({x,y,vx:0,vy:-520,r:34,col:c.in,t:0,hops:0,sq:0,sung:false,notes:[0,2,4,7,9].slice(0,4)}); stage.cols.push(c.in); }
+  if(comp){ if(!PROG.comps.includes(comp)) PROG.comps.push(comp); saveProg(); /* 이미 그 친구로 싸우고 있으면 둘이 되지 않게 다른 친구가 나온다 */ const who=palAt(comp,COMPID)||comp, c=COMPS[who]; friends.push({x,y,vx:0,vy:-520,r:34,col:c.in,hero:who,t:0,hops:0,sq:0,sung:false,notes:[0,2,4,7,9].slice(0,4)}); stage.cols.push(who); }
   recordBossWin();
   story('defeat'); const run=RUN; runLater(comp?3.6:2,()=>{
     if(RUN!==run||titleOn||!LV||!LV.boss||stage.cleared) return;

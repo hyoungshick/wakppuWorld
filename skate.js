@@ -42,12 +42,12 @@ function skateStep(dt){ const S1=SKATE, b=ball, sp=Math.abs(b.vx||0), ok=skateOk
     const tk=near&&S1.brk<0&&sp<1000&&!rail?clamp((1000-sp)/170,0,1):0; S1.tk+=(tk-S1.tk)*Math.min(1,dt*8); const o=Math.floor(S1.tp/Math.PI); S1.tp=(S1.tp+dt*TAU*(1.5+sp/900))%(TAU*40); if(S1.tk>0.5&&Math.floor(S1.tp/Math.PI)!==o){ skateDust(b.x+S1.dir*b.r*0.7,y,1,-S1.dir*80); if(AC) fxPlay('fx_tock',0.17,o%2?1.35:1.75); }
     S1.wh+=((near&&sp>1650&&S1.brk<0?1:0)-S1.wh)*Math.min(1,dt*6);
     if(near){ if(S1.air>0.22){ if(AC) fxPlay('fx_wood',0.42,1.25); if(S1.trick&&(S1.tdone||S1.flip>0.7)){ bursts.push({x:b.x,y,t:0,r:120,ring:true,gold:true}); sparkle(b.x,y,12); skateDust(b.x,y,5,-S1.dir*120); setFace('happy',0.8); vib([10,16]); if(AC){ tuned('fx_glock',5,qt(),0.09); tuned('fx_glock',8,qt()+0.06,0.09); }
-          if(!S1.chain&&(T-S1.said>3.2||T<S1.said)){ S1.said=T; JUDGE.push({x:b.x,y:b.y-80,t:0,k:{kick:'skKick',spin:'skSpin',grab:'skGrab',flip:'skFlip'}[S1.trick]}); } }
+          if(!S1.chain&&(T-S1.said>3.2||T<S1.said)){ S1.said=T;  } }
           if(S1.chain) skateBank(!S1.trick||S1.tdone||S1.flip>0.7); }
       S1.air=0; S1.flip=0; S1.trick=''; S1.tdone=false; const tilt=g-S1.dir*(S1.brk>=0?0.4*Math.min(1,S1.brk*9):0.2*S1.wh); S1.tilt+=(tilt-S1.tilt)*Math.min(1,dt*20); const bx=b.x-S1.dir*b.r*0.8;
       if(S1.brk>=0){ if(Math.random()<dt*70) skateDust(bx,y,1,S1.dir*200); if(Math.random()<dt*40) parts.push({x:bx,y:y-2,vx:S1.dir*rnd(80,300),vy:-rnd(30,160),life:0.3,max:0.3,col:pick(['#ffd65a','#ff9a4a']),size:rnd(3,5),g:700,star:true}); }
       else if(Math.random()<dt*(rail?120:sp>1000?34:12)) parts.push({x:bx,y:y-3,vx:-S1.dir*rnd(40,rail?420:240),vy:-rnd(30,rail?260:190),life:0.36,max:0.36,col:pick(['#ffd65a','#fff3c4','#ffab5c']),size:rnd(2.5,rail?7:5),g:700,star:true});
-      if(rail){ S1.rail=(S1.rail||0)+dt; if(S1.rail>0.16&&S1.rail-dt<=0.16&&(T-S1.said>3.2||T<S1.said)){ S1.said=T; JUDGE.push({x:b.x,y:b.y-80,t:0,k:'skGrind'}); if(AC) noise(AC.currentTime,0.3,'bandpass',3400,7,0.05); } } else S1.rail=0;
+      if(rail){ S1.rail=(S1.rail||0)+dt; if(S1.rail>0.16&&S1.rail-dt<=0.16&&(T-S1.said>3.2||T<S1.said)){ S1.said=T;  if(AC) noise(AC.currentTime,0.3,'bandpass',3400,7,0.05); } } else S1.rail=0;
       S1.tick+=sp*dt; if(S1.tick>330){ S1.tick=0; if(AC) fxPlay('fx_tick',0.16,0.75+(sp/6000)); } }
     else { S1.air+=dt; S1.rail=0; if(!S1.mine&&S1.air>0.2&&S1.air-dt<=0.2) skateTrick(); if(S1.air>0.3&&S1.air-dt<=0.3&&LV&&/^s/.test(LV.id)) hintOnce('skateTrick',tr('skHint')); if(S1.trick){ S1.flip=Math.min(1,S1.flip+dt/TRICK_T[S1.trick]); if(S1.flip>=1&&!S1.tdone){ S1.tdone=true; if(S1.mine) S1.trick=''; } }
       S1.tilt+=(clamp(b.vy/2600,-0.32,0.3)*S1.dir-S1.tilt)*Math.min(1,dt*9); } }

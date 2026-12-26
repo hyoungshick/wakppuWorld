@@ -56,7 +56,7 @@ STORY_GAME.tut={
   jump:['A ledge! Press the ground in front, then let go. Hold longer to fly higher!','턱이 있어! 앞쪽 땅을 꾹 눌렀다가 떼 봐. 오래 누를수록 높이 떠!'],
   smash:['Ram the wax fast and it breaks! Wax blocks never hurt you.','왁스에 빠르게 부딪히면 깨져! 왁스 덩어리는 부딪혀도 아프지 않아.'],
   launch:['Wax up high? Launch yourself and crash into it!','높이 떠 있는 왁스는 튀어 올라서 들이받아!'],
-  beat:['Hear the beat? Hold, and let go when the ring touches you. You fly farther!','음악에 맞춰 볼까? 꾹 누르고 있다가 고리가 몸에 닿을 때 떼 봐. 더 멀리 뛰어!'],
+  beat:['See the rainbow ball ahead? Smash it!','저 앞에 무지개 왁뿌볼이 보여? 부딪쳐서 깨 봐!'],
   fever:['You smashed the rainbow ball. Fever time! Even hard wax breaks in one hit.','무지개 왁뿌볼을 깼네. 피버 타임! 단단한 왁스도 한 번에 깨져!'],
   spring:['Another spring! It mends cracks, and you start again here if you fall.','또 샘이야! 금 간 껍질을 고쳐 주고, 쓰러지면 여기서 다시 시작해.'],
   glow:['Roll fast and you glow gold! Glowing means you are strong enough to attack.','빠르게 구르면 몸이 금빛으로 반짝여! 반짝일 때가 공격할 수 있는 때야.'],

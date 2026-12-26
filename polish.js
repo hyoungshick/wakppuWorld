@@ -6,7 +6,7 @@ Object.assign(I18N.ko,{panHint:'뒤의 저울 발판에 올라가 봐!',gExit:'�
 applyLang=(function(_al){ return function(){ _al(); syncSet(); }; })(applyLang);
 
 // ───────── 목표 세 줄: 스테이지에 들어갈 때, 쉬는 창, 지도 카드에서 같은 모양으로 보여 준다
-const PROGK={s11:['combo',10],s12:['burst',5],s22:['beat',5],s31:['combo',15],s34:['beat',8],s41:['combo',12],s42:['burst',4],s51:['beat',6],s53:['combo',20]};
+const PROGK={s11:['combo',10],s12:['burst',5],s22:['fever',2],s31:['combo',15],s34:['fever',2],s41:['combo',12],s42:['burst',4],s51:['fever',2],s53:['combo',20]};
 function stageTitle(id){ const L=LEVELS[id], w=L.world||1, i=ORDER[w-1].indexOf(id); const n=nm(L.name)||''; return L.boss?(bossKnown(id)?n:'???'):(/^\d-\d/.test(n)?n:w+'-'+(i+1)+' '+n); }
 const GI={exit:'<svg viewBox="0 0 24 24"><path d="M6 3v18" stroke="#8a7a68" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4h11l-3 4 3 4H6z" fill="#f08a7a"/></svg>',
   chal:'<svg viewBox="0 0 24 24"><path d="M12 2.5l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.4l-5.8 3.4 1.5-6.4L2.8 9.1l6.5-.6z" fill="#ffc94a" stroke="#e0a020" stroke-width="1.2" stroke-linejoin="round"/></svg>',
@@ -14,7 +14,7 @@ const GI={exit:'<svg viewBox="0 0 24 24"><path d="M6 3v18" stroke="#8a7a68" stro
 // live=true면 지금 판의 진행, 아니면 저장된 도장
 function goalsHTML(id,live){ const L=LEVELS[id], b=stBits(id), here=live&&LV&&LV.id===id; let rows;
   if(L.boss) rows=[[GI.exit,tr('gBoss'),'',b&1],[GI.chal,tr('gBossA'),'',b&2],[GI.hid,tr('gBossB'),'',b&4]];
-  else { const c=chalOf(id), pk=PROGK[id]; let cp=''; if(here&&pk){ const v=pk[0]==='combo'?GSX.maxCombo:pk[0]==='burst'?GSX.burstBest:GSX.perfects; cp=Math.min(v,pk[1])+'/'+pk[1]; }
+  else { const c=chalOf(id), pk=PROGK[id]; let cp=''; if(here&&pk){ const v=pk[0]==='combo'?GSX.maxCombo:pk[0]==='burst'?GSX.burstBest:GSX.fevers; cp=Math.min(v,pk[1])+'/'+pk[1]; }
     const hb=here?(stage.hidBits|0):hidBitsOf(id), hn=pop3(hb);
     rows=[[GI.exit,tr('gExit'),'',b&1],[GI.chal,nm(c.l),cp,(b&2)||(here&&PROGK[id]&&c.t())],[GI.hid,tr('gHid'),hn+'/3',(b&4)||hn>=3]]; }
   return rows.map(r=>'<div class="gr'+(r[3]?' ok':'')+'"><i>'+r[0]+'</i><span>'+r[1]+'</span><b>'+(r[3]?'✓':r[2])+'</b></div>').join(''); }
@@ -44,10 +44,10 @@ function goalsHTML(id,live){ const L=LEVELS[id], b=stBits(id), here=live&&LV&&LV
 `; document.head.appendChild(st); }
 const goalEl=document.createElement('div'); goalEl.id='goalcard'; document.body.appendChild(goalEl);
 let goalTok=0;
-function showGoals(id,ms){ const tok=++goalTok; goalEl.innerHTML='<h4>'+stageTitle(id)+'</h4>'+goalsHTML(id,true); goalEl.classList.add('in'); setTimeout(()=>{ if(tok===goalTok) goalEl.classList.remove('in'); },ms||3200); }
+function showGoals(id,ms,brief){ const tok=++goalTok; goalEl.innerHTML='<h4>'+stageTitle(id)+'</h4>'+(brief?'':goalsHTML(id,true)); goalEl.classList.add('in'); setTimeout(()=>{ if(tok===goalTok) goalEl.classList.remove('in'); },ms||3200); }
 const POL={chalT:0,chalWas:false,resp:[],sadT:-1,lastState:'',cliffT:0};
 { const _ll=loadLevel; loadLevel=function(id){ _ll(id); goalEl.classList.remove('in'); goalTok++; POL.resp=[]; POL.sadT=-1; POL.chalWas=true;
-    const first=id==='s11'&&!(stBits('s11')&1); if((id!=='play'&&id!=='tut')&&!first&&!titleOn) duringRun(500,()=>{ if(!BOOK.on) showGoals(id); });
+    const first=id==='s11'&&!(stBits('s11')&1); if((id!=='play'&&id!=='tut')&&!first&&!titleOn) duringRun(500,()=>{ if(!BOOK.on) showGoals(id,2200,true); });   /* 시작할 때는 판 이름만. 세 목표는 쉬기 화면과 지도에서 본다 */
     POL.chalWas=!!(LEVELS[id]&&!LEVELS[id].boss&&(id!=='play'&&id!=='tut')&&PROGK[id]&&chalOf(id).t()); }; }
 // 쉬는 창에 목표
 { const pc=document.getElementById('pcard'), g=document.createElement('div'); g.id='pgoals'; pc.insertBefore(g,pc.children[1]||null);

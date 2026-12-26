@@ -6,7 +6,7 @@
 'use strict';
 const PARTY={k:0,cut:0,t:0,end:9}; loadLevel=(function(_l){ return function(){ Object.assign(PARTY,{k:0,cut:0,t:0,end:9}); return _l.apply(this,arguments); }; })(loadLevel);
 const PCOL=['#ff9fc8','#ffd27a','#a5ebc0','#9fd0ff','#cdb0ff'];
-function partyStart(){ PARTY.cut=0.62; PARTY.t=0; stop(0.16); slowT=Math.max(slowT,0.5); shake=Math.max(shake,14); vib([30,30,60,30,90]); const b=ball; for(const r of [160,300,460]) bursts.push({x:b.x,y:b.y,t:0,r,ring:true,gold:true}); confetti(60); sparkle(b.x,b.y,40); setFace('happy',2); if(AC){ fxPlay('fx_burst',1,0.9); [0,2,4,5,7,9].forEach((n,i)=>tuned('fx_glock',n,0.1+i*0.055,0.17)); tone(AC.currentTime,0.6,'sine',90,420,0.2); } }
+function partyStart(){ GSX.fevers++; PARTY.cut=0.62; PARTY.t=0; stop(0.16); slowT=Math.max(slowT,0.5); shake=Math.max(shake,14); vib([30,30,60,30,90]); const b=ball; for(const r of [160,300,460]) bursts.push({x:b.x,y:b.y,t:0,r,ring:true,gold:true}); confetti(60); sparkle(b.x,b.y,40); setFace('happy',2); if(AC){ fxPlay('fx_burst',1,0.9); [0,2,4,5,7,9].forEach((n,i)=>tuned('fx_glock',n,0.1+i*0.055,0.17)); tone(AC.currentTime,0.6,'sine',90,420,0.2); } }
 function partyEnd(alive){ PARTY.end=0; if(!alive||!LV) return; const b=ball; for(const r of [220,420]) bursts.push({x:b.x,y:b.y,t:0,r,ring:true,gold:true}); shake=Math.max(shake,16); vib([40,30,80]); confetti(40); if(AC){ fxPlay('fx_burst',1,0.8); fxPlay('fx_thud',0.9,0.8); [9,7,5,4,2,0].forEach((n,i)=>tuned('fx_glock',n,i*0.05,0.13)); }
   let n=0; for(const o of waxes) if(partyCan(o)&&Math.hypot(o.x-b.x,o.y-b.y)<460){ const dx=o.x-b.x, dy=o.y-b.y, d=Math.hypot(dx,dy)||1; o.hp=0; shatter(o,o.x,o.y,dx/d*420,dy/d*320-120,{quiet:n++>3}); } }
 // 저울, 금고, 보스처럼 판의 얼개를 이루는 것은 건드리지 않는다

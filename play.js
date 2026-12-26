@@ -4,8 +4,8 @@ Object.assign(I18N.en,{perfectJ:'PERFECT',greatJ:'GREAT',feverT:'FEVER!',chalPfx
 Object.assign(I18N.ko,{perfectJ:'완벽!',greatJ:'좋아!',feverT:'피버!',chalPfx:'도전'});
 
 // ───────── 스테이지 기록
-const GSX={trick:0,tricks:0,hurt:0,maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0};
-{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{trick:0,tricks:0,hurt:0,maxCombo:0,burstBest:0,perfects:0,resp:0,manual:0,caught:0}); FV.on=false; FV.t=0; FV.wind=0; FV.call=null; FV.src=null; FV.n=0; FV.len=0; JUDGE.length=0; _ll(id); placeHidden(LEVELS[id]);
+const GSX={trick:0,tricks:0,hurt:0,maxCombo:0,burstBest:0,perfects:0,fevers:0,resp:0,manual:0,caught:0};
+{ const _ll=loadLevel; loadLevel=function(id){ Object.assign(GSX,{trick:0,tricks:0,hurt:0,maxCombo:0,burstBest:0,perfects:0,fevers:0,resp:0,manual:0,caught:0}); FV.on=false; FV.t=0; FV.wind=0; FV.call=null; FV.src=null; FV.n=0; FV.len=0; JUDGE.length=0; _ll(id); placeHidden(LEVELS[id]);
   // 이미 구한 친구는 획득 연출을 다시 거치지 않는다.
   hud.hidShown=stage.hidden; }; }
 // ───────── 스테이지별 특별 도전(세 번째 도장 자리였던 크기 20을 대신한다)
@@ -16,18 +16,18 @@ const CHAL={
   s13:{l:L2c('Break 80% of the paving','포장 길 80% 깨기'),t:()=>{ let a=0,b=0; for(const o of waxes) if(o.type==='plate'){ a++; if(!o.alive) b++; } return a>0&&b/a>=0.8; }},
   s14:{l:L2c('Never caught by the wax','촛농에 안 잡히기'),t:()=>GSX.caught===0},
   s21:{l:L2c('No respawn','한 번도 안 쓰러지기'),t:()=>GSX.resp===0},
-  s22:{l:L2c('5 on-beat launches','박자 맞춰 5번 쏘기'),t:()=>GSX.perfects>=5},
+  s22:{l:L2c('Two fevers','피버 두 번'),t:()=>GSX.fevers>=2},
   s23:{l:L2c('Open every gate','저울 문 모두 열기'),t:()=>MECH.scales.length>0&&MECH.scales.every(s=>s.open)},
   s24:{l:L2c('Never caught by the swamp','늪에 안 잡히기'),t:()=>GSX.caught===0},
   s31:{l:L2c('15 combo','15연속 격파'),t:()=>GSX.maxCombo>=15},
   s32:{l:L2c('No respawn','한 번도 안 쓰러지기'),t:()=>GSX.resp===0},
   s33:{l:L2c('No fall','한 번도 안 떨어지기'),t:()=>GSX.resp===0},
-  s34:{l:L2c('8 on-beat launches','박자 맞춰 8번 쏘기'),t:()=>GSX.perfects>=8},
+  s34:{l:L2c('Two fevers','피버 두 번'),t:()=>GSX.fevers>=2},
   s41:{l:L2c('12 combo','12연속 격파'),t:()=>GSX.maxCombo>=12},
   s42:{l:L2c('4 wax in one burst','한 번 터뜨려 왁스 4개 깨기'),t:()=>GSX.burstBest>=4},
   s43:{l:L2c('Light every candle','몽당초 모두 켜기'),t:()=>MECH.candles.length>0&&MECH.candles.every(c=>c.lit)},
   s44:{l:L2c('Outrun the dark','어둠에 안 잡히기'),t:()=>GSX.caught===0},
-  s51:{l:L2c('6 on-beat launches','박자 맞춰 6번 쏘기'),t:()=>GSX.perfects>=6},
+  s51:{l:L2c('Two fevers','피버 두 번'),t:()=>GSX.fevers>=2},
   s52:{l:L2c('No respawn','한 번도 안 쓰러지기'),t:()=>GSX.resp===0},
   s53:{l:L2c('20 combo','20연속 격파'),t:()=>GSX.maxCombo>=20},
   s54:{l:L2c('No respawn','한 번도 안 쓰러지기'),t:()=>GSX.resp===0} };
@@ -44,8 +44,8 @@ burstShell=(function(_bs){ return function(byHit,ix,iy){ const b0=stats.broken; 
 
 // ───────── 박자 판정: PERFECT(±50ms), GREAT(±100ms). 놓쳐도 벌점은 없다
 const JUDGE=[];
-doRelease=(function(_dr){ return function(p){ const dn=_dr(p); if(REL.fired&&REL.g>0){ const f=focus(), k=REL.g===2?'perfectJ':'greatJ'; JUDGE.push({x:f.x,y:f.y-60,t:0,k}); GSX.perfects++;
-      feverGain(REL.g===2?0.08:0.04); BEATLESSON.hits++; PROG.seen.beatOk=Math.min(9,(PROG.seen.beatOk||0)+1); } return dn; }; })(doRelease);
+doRelease=(function(_dr){ return function(p){ const dn=_dr(p); if(REL.fired&&REL.g>0){ GSX.perfects++;
+      feverGain(REL.g===2?0.08:0.04); } return dn; }; })(doRelease);
 
 // ───────── 맞았을 때 어떻게 되는가: 실제 충돌 처리(index.html stepBall, 보스 부위의 can)와 같은 규칙
 // ok 깨짐(초록) / weak 금만 가거나 튕김(노랑) / guard 막힘, hurt 내가 다침(빨강) / move 결과를 알 수 없음(흰색)

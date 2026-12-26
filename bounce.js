@@ -13,7 +13,7 @@ function jbLaunched(m){ const f=focus(); if(m.perfect){ JB.streak++; JB.starT=T;
     if(AC){ const t=AC.currentTime; bell(7+Math.min(JB.streak,4),t,0.13); bell(11+Math.min(JB.streak,4),t+0.05,0.1); tone(t,0.1,'square',400,900,0.04); } vib(14); shake=Math.max(shake,4);
     for(let i=0;i<12;i++){ const a=i/12*TAU; parts.push({x:ball.x+Math.cos(a)*ball.r,y:ball.y+ball.r,vx:Math.cos(a)*300,vy:Math.sin(a)*120-80,life:0.45,max:0.45,col:i%2?'#ffd65a':'#fff',size:rnd(4,8),g:200,star:true}); }
     if(JB.streak>=3){ JB.streak=0; jbChain(f.x,f.y); } }
-  else { JB.streak=0; JUDGE.push({x:f.x,y:f.y-80,t:0,k:'jbGood'}); if(AC) bell(5,AC.currentTime,0.09); } }
+  else { JB.streak=0; if(AC) bell(5,AC.currentTime,0.09); } }
 stepMech=(function(_s){ return function(dt){ _s(dt); if(!LV||state!=='shell'){ if(!JB.wasOn||JB.pending||JB.streak||!JB.used) resetBounce(); return; } const b=ball;
   if(!b.on){ JB.airT+=dt; JB.airVy=Math.max(JB.airVy,b.vy); }
   if(b.on&&!JB.wasOn){ if(JB.airT>0.35&&JB.airVy>380){ JB.landT=T; JB.landVy=JB.airVy; JB.used=false; if(press&&JB.airT>0.5) hintOnce('jb',tr('jbHint'));

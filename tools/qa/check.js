@@ -967,6 +967,14 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     startLevel('s12'); for(const o of waxes) o.alive=false; FOES.length=0; toShell(1000,8); for(let i=0;i<60;i++) step(STEP); ball.y=gY(1000)-ball.r-60; ball.vy=200; ball.on=false; ball.gT=0.5; doRelease({wx:ball.x+100,depth:DMAX*0.8,hold:0.5}); let up=0; for(let i=0;i<60;i++){ step(STEP); up=Math.min(up,ball.vy); } if(up>-350) bad.push('early release is lost '+up);
     return bad; });
   R.fail.push(...rides);
+  // 같은 친구가 한 화면에 둘 나오지 않는다: 보스에게서 구한 친구로 바꾼 뒤의 지도, 여정, 결과 화면, 다시 이긴 싸움터
+  const twins=await pg.evaluate(()=>{ const bad=[], sel=PROG.sel, comps=PROG.comps.slice(), d=drawHero, bk=stBits; let L=[]; drawHero=function(id){ L.push(id); return d.apply(this,arguments); }; const dup=t=>{ const q=L.filter((c,i)=>L.indexOf(c)!==i); if(q.length) bad.push(t+' shows '+[...new Set(q)]+' twice'); if(!L.length) bad.push(t+' draws no hero'); L=[]; };
+    try{ stBits=()=>7; const W1=BOSS_COMP; for(const b of ['b1','b2','b3','b4']){ const id=W1[b], w=+b[1]; PROG.comps=COMP_ORDER.slice(); PROG.sel=id; L=[]; const c=document.createElement('canvas').getContext('2d'), k=ctx; ctx=c; try{ drawHero(id,0,0,20,{}); wmBoss(w,0,0,1,true); } finally{ ctx=k; } dup('map after '+b);
+        Object.assign(JN,{t:0.9,a:w*5-1,b:w*5,cv:JN.cv}); JN.cv.width=844; JN.cv.height=390; JN.d=1; L=[]; jnDraw(); dup('journey after '+b);
+        startLevel(b); capQ=[]; setComp('wakppu'); toShell(LV.start+100,5); for(let i=0;i<30;i++) step(STEP); bossDefeat(MECH.boss,id); if(!stage.cols.includes(id)) bad.push(b+' freed friend is missing from the party'); setComp(id); RES.cel={t:0,cols:stage.cols.slice()}; L=[]; drawCelebration(1/60); dup('result after '+b);
+        startLevel(b); capQ=[]; setComp(id); toShell(LV.start+100,5); for(let i=0;i<30;i++) step(STEP); bossDefeat(MECH.boss,id); const F=friends.concat(MECH.boss.die?MECH.boss.die.held:[]).filter(q=>q.hero); if(!F.length||F.some(q=>q.hero===COMPID)) bad.push(b+' replay frees a twin'); } }
+    finally{ drawHero=d; stBits=bk; PROG.sel=sel; PROG.comps=comps; JN.t=0; RES.cel=null; setComp('wakppu'); saveProg(); } return bad; });
+  R.fail.push(...twins);
   // 쓰러진 값: 반짝이를 흘리고, 주우면 되찾고, 빈손이면 처음부터. 보스와 1-1에는 쓰지 않는다
   const spill=await pg.evaluate(()=>{ const bad=[], tick=n=>{ for(let i=0;i<n;i++) step(STEP); };
     const fall=m=>{ const P=PITS[0]; toShell(P.a-260,m); tick(60); ball.x=P.a+120; ball.y=gY(P.a-60)+300; ball.vy=300; for(let i=0;i<240&&state!=='respawn';i++) step(STEP); tick(1); };
