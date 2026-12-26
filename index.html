@@ -1420,18 +1420,16 @@ function drawBall(dt){
   if(b.idle>20){ ctx.fillStyle='rgba(110,98,86,.7)'; ctx.font='600 '+(r*0.4)+'px system-ui'; ctx.fillText('z',r*0.75,-r*0.85-Math.sin(T*2)*4); }
   // 왁스 껍질: 가운데는 비쳐 보이고 가장자리로 갈수록 두껍고 뿌옇다
   const bk=b.breakT>=0?b.breakT/BRK_T:0; if(bk>0) ctx.translate(Math.sin(T*95)*bk*2.2,Math.cos(T*83)*bk*1.6);
-  const cs=(1+(1-b.coat)*0.22)*(1+bk*bk*0.1); ctx.save(); ctx.globalAlpha=b.coat; ctx.scale(cs,cs); ctx.rotate(b.ang);
+  const cs=(1+(1-b.coat)*0.22)*(1+bk*bk*0.1); ctx.save(); ctx.globalAlpha=b.coat; ctx.scale(cs,cs);
   const g=ctx.createRadialGradient(0,0,r*0.3,0,0,r); g.addColorStop(0,'rgba(255,248,234,.05)'); g.addColorStop(0.52,'rgba(255,246,230,.07)'); g.addColorStop(1,'rgba(248,232,204,.98)');   /* 가운데는 맑게: 얼굴이 흐려지지 않는다 */
   ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fillStyle=b.inv>0&&((T*14)|0)%2?'rgba(255,255,255,.42)':g; ctx.fill();
   ctx.strokeStyle='#fdf3e2'; ctx.lineWidth=r*0.13; ctx.beginPath(); ctx.arc(0,0,r*0.93,0,TAU); ctx.stroke();   // 도톰한 왁스 테
-  // 흘러내리다 굳은 촛농
-  ctx.fillStyle='#fbf0dc'; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=1.5;
-  for(const a of [0.5,2.3,3.5,5.2]){ ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(0,-r*0.985,r*0.2,r*0.085,0,0,TAU); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(r*0.1,-r*0.86,r*0.07,r*0.1,0.3,0,TAU); ctx.fill(); ctx.restore(); }
+  // 흘러내리다 굳은 촛농: 공의 앞뒤를 돌아 나온다(turn.js)
+  waxSpots(r,b.ang,false); waxSpots(r,b.ang,true);
   ctx.strokeStyle='rgba(255,255,255,.98)'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.stroke();
   ctx.strokeStyle='rgba(140,118,92,.38)'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.arc(0,0,r+1.6,0,TAU); ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(0,0,r*0.86,0,TAU); ctx.stroke();
-  ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=r*0.1; ctx.lineCap='round'; ctx.beginPath(); ctx.arc(0,0,r*0.9,-2.45,-1.75); ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(Math.cos(-1.45)*r*0.9,Math.sin(-1.45)*r*0.9,r*0.045,0,TAU); ctx.fill();
+  waxLight(r); ctx.rotate(b.ang);   // 빛은 제자리에, 도장과 금은 껍질과 함께 구른다
   // 도장: 글자 없는 문양
   ctx.save(); ctx.rotate(2.2); ctx.translate(0,-r*0.9); ctx.strokeStyle='rgba(196,112,104,.7)'; ctx.fillStyle='rgba(196,112,104,.75)'; ctx.lineWidth=1.2; const sr=r*0.085;
   ctx.beginPath(); ctx.arc(0,0,sr,0,TAU); ctx.stroke();
@@ -1442,7 +1440,7 @@ function drawBall(dt){
     if(bk>0){ ctx.strokeStyle='rgba(255,214,120,'+(0.35+0.5*bk)+')'; ctx.lineWidth=7+bk*7; for(const c of b.crk) for(const l of c.lines){ ctx.beginPath(); ctx.moveTo(l[0][0]*r,l[0][1]*r); for(let i=1;i<l.length;i++)ctx.lineTo(l[i][0]*r,l[i][1]*r); ctx.stroke(); } }
     for(const pass of [0,1]){ ctx.strokeStyle=pass?'rgba(255,255,255,.98)':(bk>0?'rgba(255,190,90,.95)':SKIN.crack); ctx.lineWidth=pass?1.6+fl*2:4.2+fl*5; for(const c of b.crk) for(const l of c.lines){ ctx.beginPath(); ctx.moveTo(l[0][0]*r,l[0][1]*r); for(let i=1;i<l.length;i++)ctx.lineTo(l[i][0]*r,l[i][1]*r); ctx.stroke(); } } }
   if(b.crumb) drawCrumb(b,r);
-  ctx.restore(); ctx.restore();
+  ctx.restore(); heroFront(b,r); ctx.restore();
 }
 function drawDrop(q,face){
   // 말랑한 몸: 둘레의 점마다 늘어남(앞쪽이 더 뾰족하게)과 출렁임을 더하고, 땅에 닿은 아래쪽은 바닥에 퍼지게 눌러 그린다
@@ -1537,7 +1535,7 @@ function render(dt){
     const o={x:ball.x,y:ball.y,w:130,h:140,col:'#efe4d4',type:'block',cr:[[[-65,-20],[-30,-8],[-12,-30],[6,-6],[20,-22]],[[6,-6],[10,20],[30,34]]].concat(trap.cr),pop:(1+Math.sin(T*9)*0.012)*trap.pop*(1+tk*tk*0.06),round:false}; drawWax(o);
     if(tk>0){ ctx.save(); ctx.translate(o.x,o.y); ctx.scale(o.pop,o.pop); ctx.strokeStyle='rgba(140,110,80,'+(0.15+0.25*tk)+')'; ctx.lineWidth=2.6; ctx.lineJoin='round'; for(const l of o.cr){ ctx.beginPath(); ctx.moveTo(l[0][0],l[0][1]); for(let i=1;i<l.length;i++)ctx.lineTo(l[i][0],l[i][1]); ctx.stroke(); } ctx.strokeStyle='#fff'; ctx.lineWidth=1.6; for(const l of o.cr){ ctx.beginPath(); ctx.moveTo(l[0][0],l[0][1]); for(let i=1;i<l.length;i++)ctx.lineTo(l[i][0],l[i][1]); ctx.stroke(); } ctx.restore(); }
     ctx.globalAlpha=0.6+tk*0.4; eyes(ball.x,ball.y+6,34,tk>0?'shock':((T*0.5)%1)>0.9?'sleep':'',0,0,false); ctx.globalAlpha=1; ctx.restore(); }
-  if(typeof STK!=='undefined') STK++; for(const fr of friends){ if(fr.t<0)continue; ctx.save(); ctx.translate(fr.x,fr.y); ctx.globalAlpha=clamp((5.2-fr.t)*2,0,1); ctx.scale(1+fr.sq*0.25,1-fr.sq*0.25); ctx.beginPath(); ctx.arc(0,0,fr.r,0,TAU); ctx.fillStyle=fr.col; ctx.fill(); ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-5,-7,5,3,-0.5,0,TAU); ctx.fill(); eyes(0,-2,fr.r*1.1,'happy',0,0,false); ctx.restore();
+  if(typeof STK!=='undefined') STK++; for(const fr of friends){ if(fr.t<0)continue; ctx.save(); ctx.translate(fr.x,fr.y); ctx.globalAlpha=clamp((5.2-fr.t)*2,0,1); ctx.scale(1+fr.sq*0.25,1-fr.sq*0.25); ctx.beginPath(); ctx.arc(0,0,fr.r,0,TAU); ctx.fillStyle=fr.col; ctx.fill(); ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-5,-7,5,3,-0.5,0,TAU); ctx.fill(); FYAW=clamp((fr.vx||0)/200,-1,1)*0.5; eyes(0,-2,fr.r*1.1,'happy',0,0,false); FYAW=0; ctx.restore();
     if(fr.sung&&fr.t<2.4){ ctx.fillStyle='rgba(110,98,86,'+clamp(2.4-fr.t,0,1)*0.8+')'; ctx.font='600 16px system-ui'; ctx.fillText('♪',fr.x+14+Math.sin(T*5)*3,fr.y-26-fr.t*14); } }
   if(typeof STK!=='undefined') STK--;
   for(const s of shards){ ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.ang); ctx.globalAlpha=Math.min(1,s.life*2)*s.alpha; ctx.beginPath(); ctx.moveTo(s.pts[0][0],s.pts[0][1]); for(let i=1;i<s.pts.length;i++)ctx.lineTo(s.pts[i][0],s.pts[i][1]); ctx.closePath(); ctx.fillStyle=s.col; ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=1.2; ctx.stroke(); ctx.restore(); }
@@ -1778,6 +1776,8 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="surprise.js"></script>
 <script src="herolook.js"></script>
 <script src="rides.js"></script>
+<script src="turn.js"></script>
+<script src="spill.js"></script>
 <script src="party.js"></script>
 <script src="rank.js"></script>
 <script src="journey.js"></script>

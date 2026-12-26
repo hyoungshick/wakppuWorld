@@ -27,10 +27,12 @@ eyes=(function(_e){ return function(x,y,r,mode,lx,ly,blink){ if(!PROTAG||titleOn
 // ───────── 3. 적: 돌아설 때 몸이 홀쭉해졌다가 반대쪽을 보고, 맞거나 뛰면 출렁이고, 걸을 때 뒤뚱거린다
 const FEELF=new WeakMap();
 function foeFeel(o){ let q=FEELF.get(o); if(!q){ q={p:o.pop||1,v:0,d:o.dir||-1,t:0,y:0,al:o.alertT,hx:o.x}; FEELF.set(o,q); } return q; }
-function stepFoeFeel(dt){ const f=focus(); for(const o of FOES){ if(!o.alive||Math.abs(o.x-cam.x)>1300) continue; const q=foeFeel(o), dir=o.dir<0?-1:1; let tg=o.pop||1;
+function stepFoeFeel(dt){ const f=focus(); for(const o of FOES){ if(!o.alive||Math.abs(o.x-cam.x)>1300) continue; const q=foeFeel(o), dir=o.dir<0?-1:1; let tg=o.pop||1; q.yd=(q.yd==null?dir:q.yd)+(dir-(q.yd==null?dir:q.yd))*(1-Math.exp(-dt*10));
     if(dir!==q.d){ q.t+=dt; tg=0.8; if(q.t>0.075){ q.d=dir; q.t=0; } } else q.t=0; if((o.pop||1)>1.07) q.h=0.4; else q.h=Math.max(0,(q.h||0)-dt);
     q.v+=((tg-q.p)*900-q.v*19)*dt; q.p=clamp(q.p+q.v*dt,0.7,q.h>0?1.42:1.06); if(!(q.h>0)&&q.p>=1.06&&q.v>0) q.v=0;   /* 1.07이 넘으면 아픈 얼굴이 된다. 맞은 직후에만 넘는다 */
      q.sp=(q.sp||0)+((Math.abs(o.x-q.hx)/dt)-(q.sp||0))*Math.min(1,dt*8); q.hx=o.x; foeSound(o,q,f); } }
+// 몬스터가 바라보는 쪽(-1~1): 돌아설 때 옆으로 붙은 얼굴과 더듬이가 정면을 거쳐 반대쪽으로 미끄러진다
+function foeTurn(o){ const q=FEELF.get(o); const v=q&&q.yd!=null&&!titleOn?q.yd:o.dir<0?-1:1; return o.kind==='snail'?(v<0?-1:1)*Math.max(0.42,Math.abs(v)):v; }   // 달팽이는 몸 전체를 좌우로 뒤집어 그리므로 너무 얇아지지 않게 한다
 const WADDLE={grunt:[7,0.07],spiky:[9,0.035],bomber:[9,0.08],thrower:[6.4,0.06],guard:[5,0.03],snail:[3,0.025]};
 drawMonster=(function(_d){ return function(o){ const q=FEELF.get(o); if(!q||titleOn) return _d.apply(this,arguments); const p0=o.pop, d0=o.dir, w=WADDLE[o.kind], mv=clamp((q.sp||0)/40,0,1);
   o.pop=q.p+(o.kind==='flyer'||o.kind==='ghost'?0:0.014*Math.sin(T*3.1+(o.ph||0)*2)); o.dir=q.d; ctx.save();

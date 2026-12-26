@@ -123,14 +123,15 @@ function stepMonsters(dt){ const f=focus(), fx=f.x, fy=f.y; for(let i=BLAST.leng
 // ───────── 얼굴: 모두 화가 나 있다. 흰자 위로 굵은 눈썹이 가운데로 내려오고, 송곳니가 있다
 function mFace(o,x,y,s,opt){ opt=opt||{}; const f=focus(), lx=clamp((f.x-o.x)/260,-1,1), ly=clamp((f.y-o.y)/260,-1,1), hurt=o.pop>1.07, er=s*(opt.eye||0.2), sep=s*(opt.sep||0.36);
   ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
-  for(const sgn of (opt.one?[0]:[-1,1])){ const cx=x+sgn*sep, cy=y;
-    if(hurt){ ctx.strokeStyle=M_INK; ctx.lineWidth=s*0.08; ctx.beginPath(); ctx.moveTo(cx-(sgn||1)*er,cy-er); ctx.lineTo(cx+(sgn||1)*er*0.6,cy); ctx.lineTo(cx-(sgn||1)*er,cy+er); ctx.stroke(); continue; }
+  const ya=foeTurn(o)*0.42; x+=Math.sin(ya)*s*0.1;
+  for(const sgn of (opt.one?[0]:[-1,1])){ const bp=opt.one?[0,1]:onBall(sgn*sep/s,ya), cx=x+(opt.one?0:bp[0]*s), cy=y; ctx.save(); if(!opt.one){ ctx.translate(cx,0); ctx.scale(clamp(bp[1],0.5,1.1),1); ctx.translate(-cx,0); }
+    if(hurt){ ctx.strokeStyle=M_INK; ctx.lineWidth=s*0.08; ctx.beginPath(); ctx.moveTo(cx-(sgn||1)*er,cy-er); ctx.lineTo(cx+(sgn||1)*er*0.6,cy); ctx.lineTo(cx-(sgn||1)*er,cy+er); ctx.stroke(); ctx.restore(); continue; }
     ctx.fillStyle=opt.glow||'#fffaf2'; ctx.beginPath(); ctx.ellipse(cx,cy,er*(opt.one?1.5:1),er*(opt.one?1.4:1.1),0,0,TAU); ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=s*0.045; ctx.stroke();
     ctx.fillStyle=opt.pupil||M_INK; ctx.beginPath(); ctx.ellipse(cx+lx*er*0.42,cy+ly*er*0.35+er*0.12,er*(opt.slit?0.18:0.5),er*(opt.slit?0.75:0.6),0,0,TAU); ctx.fill();
     // 눈 위를 덮는 눈꺼풀(찡그림)
     if(!opt.one){ ctx.fillStyle=opt.skin||'#f2e6d2'; ctx.beginPath(); ctx.moveTo(cx-er*1.3,cy-er*1.25); ctx.lineTo(cx+er*1.3,cy-er*1.25); ctx.lineTo(cx+er*1.3,cy-er*(sgn>0?0.85:0.2)); ctx.lineTo(cx-er*1.3,cy-er*(sgn>0?0.2:0.85)); ctx.closePath(); ctx.fill(); }
     ctx.strokeStyle=M_INK; ctx.lineWidth=s*(opt.brow||0.11); ctx.beginPath(); if(opt.one){ ctx.moveTo(cx-er*1.6,cy-er*1.8); ctx.lineTo(cx,cy-er*1.1); ctx.lineTo(cx+er*1.6,cy-er*1.8); }
-    else { ctx.moveTo(cx+sgn*er*1.35,cy-er*1.75); ctx.lineTo(cx-sgn*er*0.95,cy-er*0.95); } ctx.stroke(); }
+    else { ctx.moveTo(cx+sgn*er*1.35,cy-er*1.75); ctx.lineTo(cx-sgn*er*0.95,cy-er*0.95); } ctx.stroke(); ctx.restore(); }
   const my=y+s*(opt.my||0.42), mw=s*(opt.mw||0.3); ctx.strokeStyle=M_INK; ctx.lineWidth=s*0.075; ctx.fillStyle='#5a2a36';
   if(opt.mouth==='grin'){ ctx.beginPath(); ctx.moveTo(x-mw*1.3,my-s*0.06); ctx.quadraticCurveTo(x,my+s*0.3,x+mw*1.3,my-s*0.06); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle='#fff';
     for(let i=0;i<5;i++){ const tx=x-mw*1.1+i*mw*0.55; ctx.beginPath(); ctx.moveTo(tx-mw*0.18,my-s*0.05); ctx.lineTo(tx+mw*0.18,my-s*0.05); ctx.lineTo(tx,my+s*0.06); ctx.fill(); } }
@@ -146,7 +147,7 @@ function flame(x,y,s){ const fl=1+Math.sin(T*15+x)*0.1; const g=ctx.createRadial
 function body(path,c1,c2,x,y,r){ const g=ctx.createLinearGradient(x,y-r,x,y+r); g.addColorStop(0,c1); g.addColorStop(1,c2); path(); ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=2.6; ctx.stroke(); }
 
 // ───────── 그리기 (각자 원점은 몸 가운데)
-function drawMonster(o){ const r=o.r, d=o.dir<0?-1:1; ctx.save(); ctx.translate(o.x,o.y); const p=o.pop||1; ctx.scale(p,2-p); const k=o.kind;
+function drawMonster(o){ const r=o.r, d=foeTurn(o); ctx.save(); ctx.translate(o.x,o.y); const p=o.pop||1; ctx.scale(p,2-p); const k=o.kind;
   if(k==='grunt'){ // 몽당초 몸통에 흘러내린 촛농, 머리에 불붙은 심지. 뚜벅뚜벅 걷는다
     const st=Math.sin(T*7+o.ph), w=r*0.82, h=r*1.0; ctx.fillStyle=M_INK; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(s*w*0.5,h+(s*st>0?-4:0),r*0.26,r*0.15,0,0,TAU); ctx.fill(); }
     body(()=>{ ctx.beginPath(); ctx.moveTo(-w,h*0.9); ctx.lineTo(-w*0.95,-h*0.75); ctx.quadraticCurveTo(-w*0.5,-h*1.05,0,-h*0.92); ctx.quadraticCurveTo(w*0.5,-h*1.05,w*0.95,-h*0.75); ctx.lineTo(w,h*0.9); ctx.quadraticCurveTo(0,h*1.05,-w,h*0.9); ctx.closePath(); },'#fffaf0',o.col,0,0,r);

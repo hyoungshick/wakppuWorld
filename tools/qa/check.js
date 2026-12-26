@@ -518,7 +518,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     bossDefeat(MECH.boss,'torr'); openMap(2); __g.startLevel('s12');
     if(saved().st.b2?.b!==1||entries('b2').at(-1)?.ok!==1) bad.push('leaving after victory lost the win');
 
-    fallPit(); ticks(200); TL.start=T-TIME_LIMIT.s12; ticks(200);
+    toShell(LV.start,12); fallPit(); ticks(200); TL.start=T-TIME_LIMIT.s12; ticks(200);
     if(PLOG_CUR.falls!==2) bad.push('missed pit or timeout in play log');
     const falls=PLOG_CUR.falls;
     burstShell(false); loseFlesh(drops[0]);
@@ -948,6 +948,15 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     startLevel('s12'); for(let i=0;i<30;i++) step(STEP); combo=60; comboT=3; for(let i=0;i<60;i++) step(STEP); if(FV.on||FV.wind>0) bad.push('fever starts without a full gauge'); fever=1; for(let i=0;i<10;i++) step(STEP); if(FV.on||!(FV.wind>0)) bad.push('fever has no lead-in'); for(let i=0;i<FV_WIND/STEP;i++) step(STEP); if(!FV.on) bad.push('fever does not start'); for(let i=0;i<(FV_SEC+0.3)/STEP;i++) step(STEP); if(FV.on||fever>0.5) bad.push('gauge does not restart from empty');
     return bad; });
   R.fail.push(...rides);
+  // 쓰러진 값: 반짝이를 흘리고, 주우면 되찾고, 빈손이면 처음부터. 보스와 1-1에는 쓰지 않는다
+  const spill=await pg.evaluate(()=>{ const bad=[], tick=n=>{ for(let i=0;i<n;i++) step(STEP); };
+    const fall=m=>{ const P=PITS[0]; toShell(P.a-260,m); tick(60); ball.x=P.a+120; ball.y=gY(P.a-60)+300; ball.vy=300; for(let i=0;i<240&&state!=='respawn';i++) step(STEP); tick(1); };
+    startLevel('s34'); capQ=[]; MECH.chase=null; for(const o of waxes) o.alive=false; FOES.length=0; const run=RUN; fall(12); const S=pickups.filter(p=>p.spill); if(S.length!==5||respawn.keep!==7) return ['spill count '+S.length+' keep '+(respawn&&respawn.keep)]; tick(360); if(RUN!==run||ball.size+S.filter(p=>p.alive).length<12||ball.size>10) bad.push('spill respawn '+ball.size); if(S.some(p=>PITS.some(q=>p.x>q.a&&p.x<q.b))) bad.push('spilled sparkle lost or over a pit');
+    toShell(S[0].x-60,12-S.filter(p=>p.alive).length); for(let i=0;i<360;i++){ ball.vx=300; step(STEP); } if(ball.size<11) bad.push('spill cannot be recovered: '+ball.size); fall(1); tick(360); if(RUN===run||state!=='shell'&&state!=='flesh'||Math.abs(focus().x-LV.start)>200) bad.push('empty hands do not restart the stage'); if(!MERCY.pit[0]) bad.push('restart forgets the help');
+    // 몸의 방향: 달리는 쪽을 보고, 돌아설 때 정면을 지나며, 초상은 정면이다
+    startLevel('s12'); for(const o of waxes) o.alive=false; FOES.length=0; toShell(1200,8); tick(80); for(let i=0;i<90;i++){ ball.vx=400; step(STEP); } if(!(YAW.a>0.3)) bad.push('does not face right '+YAW.a); let mid=false; for(let i=0;i<120;i++){ ball.vx=-400; step(STEP); if(Math.abs(YAW.a)<0.12) mid=true; } if(!(YAW.a<-0.3)||!mid) bad.push('turn skips the front view'); const c=ctx; ctx=document.createElement('canvas').getContext('2d'); if(yawNow()!==0) bad.push('portrait is turned'); ctx=c;
+    return bad; });
+  R.fail.push(...spill);
   // 30. The lower skyline route must still work after either foe strips the shell.
   const skyline=await pg.evaluate(()=>{
     const bad=[]; let count=0;
@@ -1002,7 +1011,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       if(tlLeft()>TIME_LIMIT[id]||tlLeft()<TIME_LIMIT[id]-1) bad.push(id+' wrong clock after fall');
     }
     startLevel('s12');
-    TL.start=T-TIME_LIMIT.s12+12;
+    toShell(LV.start,12); TL.start=T-TIME_LIMIT.s12+12;
     fallPit(); ticks(190);
     if(tlLeft()<10||tlLeft()>12||PLOG_CUR.falls!==1) bad.push('ordinary fall changed time limit');
     TL.start=T-TIME_LIMIT.s12;

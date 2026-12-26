@@ -27,7 +27,7 @@ Object.assign(TWISTS,{
   // 3-2 커다란 구슬 굴리기: 구슬 위에 올라타 앞의 것을 다 깔아뭉갠다
   r32:{tb:t=>{ t.flat(RIDE_LEAD).down(700,110).flat(200).up(300,50).flat(150).down(700,130).flat(1100); }, fill:x=>{ spring(x+140); const a=x+RIDE_LEAD; rideRail('marble',a,rideAlong(a,a+2050,188),{v:620,crush:78,h:188,land:a+2420,up:170}); for(let i=0;i<8;i++){ const q=a+330+i*215; if(i%3===2) tower(q,3,50,40); else block(q,52,58+(i%2)*16); } rideLand(a+2440); }},
   // 3-3 골짜기를 가로지르는 유리관
-  r33:{tb:t=>{ t.flat(RIDE_LEAD).down(420,320).flat(1300).up(420,300).flat(900); }, fill:x=>{ spring(x+140); const a=x+RIDE_LEAD, y=gY(a-60), P=[[a-70,y-6]]; for(let i=1;i<=80;i++){ const u=i/80; P.push([a-70+u*2300,y-60*Math.min(1,u*6)-Math.sin(u*TAU*2.5)*120*Math.sin(u*Math.PI)]); } rideRail('tube',a-70,P,{v:960,land:a+2430,up:120}); GL(a+500,a+1700,6); rideLand(a+2460); }},
+  r33:{tb:t=>{ t.flat(RIDE_LEAD).down(420,320).flat(1300).up(420,300).flat(900); }, fill:x=>{ spring(x+140); const a=x+RIDE_LEAD, y=gY(a-60), P=[[a-70,y-6]]; for(let i=1;i<=80;i++){ const u=i/80; P.push([a-70+u*2300,y-60*Math.min(1,u*6)-Math.sin(u*TAU*2.5)*120*Math.sin(u*Math.PI)]); } rideRail('tube',a-70,P,{v:960,inside:true,land:a+2430,up:120}); GL(a+500,a+1700,6); rideLand(a+2460); }},
   // 3-4 수정 썰매
   r34:{tb:t=>{ t.flat(RIDE_LEAD); for(let i=0;i<3;i++) t.down(620,170).up(150,46).flat(50); t.down(400,90).flat(1100); }, fill:x=>{ spring(x+140); const a=x+RIDE_LEAD; rideRail('sled',a-40,rideAlong(a-40,a+2700,60,3),{v:900,crush:52,land:a+3080,up:170}); for(let i=0;i<7;i++) block(a+300+i*345,48,62); rideLand(a+3100); }},
   // 4-1 커다란 버섯 네 송이

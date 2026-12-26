@@ -24,7 +24,7 @@ function heroFeet(b,r,on,y0){ const sp=Math.abs(b.vx||0), d=(b.vx||0)<0?-1:1, fw
   for(const s of [-1,1]){ const a=HERO.ph+(s>0?Math.PI:0), mv=Math.min(1,sp/60); heroNub(s*r*0.34+Math.cos(a)*d*r*0.2*mv,y0-Math.max(0,Math.sin(a))*r*0.2*mv,fw,fh,-Math.max(0,Math.sin(a))*0.4*d*mv); } }
 // 손발은 껍질보다 먼저 그려 뒤에서 나온 것처럼 보인다
 function heroBack(b,r){ if(titleOn) return; const on=b.on||b.gT<0.06, P=heroPose(b,on), o=1+0.06*Math.min(2,b.overK||0); if(typeof gearBack==='function') gearBack(0,0,r,b);
-  for(let i=0;i<2;i++){ { const e=1-Math.exp(-(HERO.dt||0.016)*17); HERO.hx[i]+=(P[i][0]-HERO.hx[i])*e; HERO.hy[i]+=(P[i][1]-HERO.hy[i])*e; } heroNub(HERO.hx[i]*r*1.02*o,HERO.hy[i]*r*o,r*0.17*LIMB[COMPID][0],r*0.15*LIMB[COMPID][0]); }
+  for(let i=0;i<2;i++){ { const e=1-Math.exp(-(HERO.dt||0.016)*17); HERO.hx[i]+=(P[i][0]-HERO.hx[i])*e; HERO.hy[i]+=(P[i][1]-HERO.hy[i])*e; } if(nearHand()!==i) handAt(i,b,r,o); }
   heroFeet(b,r,on,r*0.98*o); }
 function heroBackDrop(q,cx,cy,R){ if(titleOn) return; const on=q.gT<0.1; if(typeof gearBack==='function'&&q===drops[0]){ ctx.save(); ctx.translate(cx,cy); gearBack(0,0,R,q); ctx.restore(); }
   const P=heroPose(q,on), wx=1+Math.max(0,1-q.flat)*0.5+(on?0.12:0); ctx.save(); ctx.translate(cx,cy); for(let i=0;i<2;i++) heroNub(P[i][0]*R*wx*0.98,P[i][1]*R*q.flat+R*0.05,R*0.17*LIMB[COMPID][0],R*0.15*LIMB[COMPID][0]); ctx.translate(0,on?Math.min(R,gY(q.x)-cy)-R*0.98:0); heroFeet(q,R,on,R*0.96); ctx.restore(); }

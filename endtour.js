@@ -74,7 +74,7 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); if(!TOUR.on||TOU
   // 네 월드의 대장은 친구를 가둔 왁스였다. 깨져서 친구가 나왔으니 여기에는 없다. 남은 것은 작아진 큰 초뿐이다
   if(TOUR.i>=4&&TOUR.boss>x0-200&&TOUR.boss<x1+200) drawKing({x:TOUR.boss,y:gY(TOUR.boss)+4,s:0.42,mood:'happy',fl:0.8,glow:0.7,crown:true,lean:Math.sin(t*3.3)*0.07,sq:Math.sin(t*6.6)*0.02});
   // 뒤따르는 네 친구
-  COMP_ORDER.slice(1).forEach((c,i)=>{ const x=ball.x-82*(i+1), home=TOUR.i===i, j=home?Math.abs(Math.sin(t*3.3-0.5*(i+1)))*62:Math.max(0,Math.sin(t*3.3-0.5*(i+1)))*(18+i*3);   /* 제 월드에 온 친구는 신이 나서 높이 뛴다 */ drawHero(c,x,gY(clamp(x,0,LEN))-28-j,29,{face:'happy',shell:true,rot:Math.sin(t*3.3-i)*0.08,lift:j/29}); }); }; })(drawMechFront);
+  COMP_ORDER.slice(1).forEach((c,i)=>{ const x=ball.x-82*(i+1), home=TOUR.i===i, j=home?Math.abs(Math.sin(t*3.3-0.5*(i+1)))*62:Math.max(0,Math.sin(t*3.3-0.5*(i+1)))*(18+i*3);   /* 제 월드에 온 친구는 신이 나서 높이 뛴다 */ drawHero(c,x,gY(clamp(x,0,LEN))-28-j,29,{face:'happy',shell:true,rot:Math.sin(t*3.3-i)*0.08,lift:j/29,yaw:clamp((ball.vx||0)/200,-1,1)*0.4+Math.sin(t*1.7-i)*0.1}); }); }; })(drawMechFront);
 // 마지막 장면: 다 함께 모인 밤. 가운데에는 작아진 큰 초
 function tourFinal(t){ const u=H/300; kfNight(1); teStars(60,T,0.5); fwDraw(u);
   for(let i=0;i<14;i++){ const p=(t*0.06+hsh(i*3.3))%1; teLantern(W*(0.03+0.072*i)+Math.sin(T+i)*9*u,H*(0.72-0.7*p),6*u,['#ffcf7a','#ffb7c8','#ffe6a0'][i%3],Math.min(1,p*5)*(1-p)); }
