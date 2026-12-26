@@ -344,7 +344,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   // 16-4. puffers: at any speed they land the ball on the ledge, the two climbing stages never go quiet, nothing automatic blocks the flight
   const puffs=await pg.evaluate(()=>{ const bad=[]; for(const id of ['s24','s54']){ __g.startLevel(id); const N=PUFFS.length; if(N<9) bad.push(id+' puffers '+N); if(waxes.filter(o=>o.pane).length<18) bad.push(id+' has few chimes');
       if(NOOK.list.some(k=>onPuffWay(k.x-200,k.x+200))) bad.push(id+' nook on a puffer path');
-      const xs=[LV.start,...waxes.filter(o=>o.alive).map(o=>o.x),...PUFFS.map(p=>p.x),LV.exit].sort((a,b)=>a-b); for(let i=1;i<xs.length;i++) if(xs[i]-xs[i-1]>900) bad.push(id+' empty road at '+Math.round(xs[i-1]));
+      const xs=[LV.start,...waxes.filter(o=>o.alive).map(o=>o.x),...PUFFS.map(p=>p.x),...PITS.flatMap(p=>[p.a,p.b]),LV.exit].sort((a,b)=>a-b); for(let i=1;i<xs.length;i++) if(xs[i]-xs[i-1]>900) bad.push(id+' empty road at '+Math.round(xs[i-1]));
       for(let i=0;i<N;i++) for(const v of [150,900]){ __g.startLevel(id); MECH.chase=null; const q=PUFFS[i]; springs.length=0; for(const o of waxes) if(!o.mini) o.alive=false; toShell(q.x-90,8); ball.on=true; let k=0; for(let t=0;t<700;t++){ ball.inv=9; if(!q.n) ball.vx=v; __g.step(1/120); if(q.n&&k++>10&&ball.on) break; } if(!q.n) bad.push(id+' puffer '+i+' did not fire'); else if(Math.abs(ball.x-q.land)>260||   /* 높은 데서 내려오면 한 번 통 튀고 멎는다 */ Math.abs(gY(q.land)-ball.y-ball.r)>40) bad.push(id+' puffer '+i+' at '+v+' misses by '+Math.round(ball.x-q.land)); } } return bad; });
   R.fail.push(...puffs);
   // 16-5. skateboard: every friend gets it at top speed, it goes away when slow, never appears in portraits, and it changes nothing about how the ball moves
@@ -377,7 +377,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   R.fail.push(...lanes);
   // 18. The wax monster cannot walk on air across a pit, and Cloud Wings held on keys or a pad do not carry the shell off the top of the screen.
   const air=await pg.evaluate(()=>{ const bad=[], ticks=n=>{ for(let i=0;i<n;i++) step(STEP); };
-    __g.startLevel('s14'); ticks(60); if(state==='trapped') breakOut(); const c=MECH.chase, P=PITS[PITS.length-1];
+    __g.startLevel('s14'); ticks(60); if(state==='trapped') breakOut(); const c=MECH.chase, P=PITS.filter(p=>p.b<c.x1-300).pop();
     toShell(P.b+300,3); Object.assign(c,{active:true,t:5,intro:9,emerge:1,front:P.a-300,cp:P.a-800,spd:300});
     for(let i=0;i<120*6&&state!=='respawn';i++){ ball.x=P.b+300; ball.vx=0; step(STEP); } if(state==='respawn'||!c.fall) bad.push('wax monster crossed a pit on air');
     __g.startLevel('s23'); ticks(60); if(state==='trapped') breakOut(); toShell(3500,3); ticks(60); ITEM.act.wing=8; __g.hold(ball.x+150); let up=0;
@@ -983,7 +983,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     // 낮은 벽: 보통 몸도 왕찐빵도 뛰면 위로 넘는다
     for(const big of [0,1]){ startLevel('s12'); capQ=[]; for(const o of waxes) if(!o.float) o.alive=false; FOES.length=0; const k=rocks.find(q=>q.low&&!q.house); toShell(k.x-420,9); for(let i=0;i<30;i++) step(STEP); if(big) giveItem(ball.x,ball.y,'giant'); for(let i=0;i<60;i++) step(STEP); let over=0,t=0; for(;t<840&&ball.x<k.x+k.w+ball.r;t++){ if(shellStanding(ball)){ if(!press) __g.hold(ball.x+200); press.wx=ball.x+200; const d=k.x-ball.x-ball.r; if(d<110&&d>8) __g.up(); } ball.inv=1; if(Math.abs(ball.x-k.x)<30&&ball.y<k.y) over=1; step(STEP); } if(press) __g.up(); if(t>=840||!over) bad.push((big?'giant':'normal')+' body cannot jump over a low wall'); }
     // 시간: 쓰러지면 처음부터 다시 센다
-    startLevel('s34'); capQ=[]; MECH.chase=null; toShell(LV.start+300,8); T+=120; const l0=tlLeft(); die0: { fallPit(); for(let i=0;i<600&&state!=='shell'&&state!=='flesh'||i<5;i++) step(STEP); } if(!(l0<100&&tlLeft()>TIME_LIMIT.s34-6)) bad.push('clock is not reset after a fall '+l0+' '+tlLeft());
+    startLevel('s34'); capQ=[]; MECH.chase=null; toShell(LV.start+300,8); T+=TIME_LIMIT.s34-40; const l0=tlLeft(); die0: { fallPit(); for(let i=0;i<600&&state!=='shell'&&state!=='flesh'||i<5;i++) step(STEP); } if(!(l0<100&&tlLeft()>TIME_LIMIT.s34-6)) bad.push('clock is not reset after a fall '+l0+' '+tlLeft());
     // 엄지: 화면 어디를 눌러도 굴러오고, 떼면 뛴다. 조금 일찍 떼어도 착지할 때 뛴다
     for(const sx of [0.6,0.75,0.95]){ startLevel('s12'); capQ=[]; for(const o of waxes) o.alive=false; FOES.length=0; FBALLS.length=0; toShell(1000,8); for(let i=0;i<60;i++) step(STEP); cam.x=1200; cam.z=1; const X=W*sx; press={id:1,sx:X,sy:0,sx0:X,sy0:0,t0:0,hold:0,moved:true,wx:reachWx(s2wx(X)),pwx:0,pv:0,depth:0,mergeT:0,ticked:false,vibT:0}; press.pwx=press.wx; for(let i=0;i<96;i++){ cam.x=ball.x+200; step(STEP); } if(!(ball.vx>120)) bad.push('press at '+sx+' does not pull '+ball.vx); const p=press; press=null; let g=ball.gT; doRelease(p); if(g<0.13&&!REL.fired) bad.push('press at '+sx+' does not launch'); }
     startLevel('s12'); for(const o of waxes) o.alive=false; FOES.length=0; toShell(1000,8); for(let i=0;i<60;i++) step(STEP); ball.y=gY(1000)-ball.r-60; ball.vy=200; ball.on=false; ball.gT=0.5; doRelease({wx:ball.x+100,depth:DMAX*0.8,hold:0.5}); let up=0; for(let i=0;i<60;i++){ step(STEP); up=Math.min(up,ball.vy); } if(up>-350) bad.push('early release is lost '+up);
@@ -1443,7 +1443,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       if(!o){ bad.push(id+' missing vault'); continue; }
       for(const q of waxes) if(q.mini) q.alive=false;   // 길 위의 방울이 조준을 가로채지 않게
       toShell(o.x-175,10);
-      Object.assign(ball,{y:o.y-20,vx:2000,vy:0,launchT:0.6,air:0.4});
+      Object.assign(ball,{y:Math.min(o.y-20,gY(o.x-175)-ball.r-24),vx:2000,vy:0,launchT:0.6,air:0.4});   // 비탈이면 땅에 닿지 않게 띄운다
       step(STEP);
       if((ball.aim===o)!==(comp==='torr')) bad.push(id+' wrong vault target for '+comp);
       for(let i=0;i<10;i++) step(STEP);

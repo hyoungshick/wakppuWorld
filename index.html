@@ -446,8 +446,8 @@ function buildPlay(){
 }
 function build11(){
   springs.push({x:900},{x:4300},{x:9800},{x:13150},{x:18800},{x:24700});
-  // 깨어나는 곳: 오른쪽으로 반짝이가 이어지고, 왼쪽 구석에는 숨은 친구가 있다. 속살로는 부수지 못하니 샘에서 껍질을 입고 돌아와야 한다
-  cage(170,0); glit(310,40); glit(400,40);
+  // 깨어나는 곳: 오른쪽으로 반짝이가 이어지고, 왼쪽 구석에는 숨은 친구가 있다. 처음 만나는 친구라 말랑한 몸으로 닿기만 해도 풀려난다(soft)
+  cage(170,0,{soft:true,thr:40}); glit(310,40); glit(400,40);
   arc(640,820,3,40,0);
   // 첫 내리막과 첫 굳덩이: 내리막의 속도로 들이받으면 부서진다
   arc(1280,1720,5,44,0); soldier(2090,{range:24});
@@ -759,7 +759,7 @@ const LEAD=['e5 . g5 . c6 . g5 . e5 . . . g5 . . .','e5 . a5 . c6 . a5 . e5 . . 
 const BASS=[0,3,6,8,11,14];
 function playStep(i,t){
   const s=i%16, bar=(i>>4)%4, ch=CH[bar], lv=Math.max(fever,Math.min(1,(curSize()-1)/12));
-  if(titleOn&&titleSrc) return;
+  if(titleOn&&titleSrc||stage.cleared) return;   // 판이 끝나 음악이 멎으면 이 예비 박자도 멎는다(전에는 결과 화면에서 혼자 탁탁 쳤다)
   if(bgm){ if(fever>0.5&&(s===4||s===12)) noise(t,0.05,'bandpass',1700,1.2,0.06+fever*0.05,mus); if(fever>0.75&&s%2===1) noise(t,0.01,'highpass',8500,0.7,0.02,mus); return; }
   if(s%4===0) tone(t,0.09,'sine',130,46,0.13+lv*0.07,mus);                      // 북: 박마다
   if(s%4===2) noise(t,0.018,'highpass',7000,0.7,0.03+lv*0.02,mus);              // 엇박
@@ -1030,7 +1030,7 @@ function stepDrops(dt){
       let ft=1; const gyq=gY(q.x); for(const k of rocks){ if(k.h>1000)continue; if(q.x>k.x-q.r*1.25&&q.x<k.x+k.w+q.r*1.25){ const avail=gyq-(k.y+k.h); if(avail>4&&avail<q.r*2) ft=Math.min(ft,clamp(avail/(q.r*2),0.28,1)); } }
       q.flat+=(ft-q.flat)*Math.min(1,dt*14); }
     mechDrop(q,dt);
-    for(const o of waxes){ if(!o.alive||o.type==='plate'||o.mini||Math.abs(o.x-q.x)>(o.boss?520:200))continue; const h=hitTest(q,o); if(!h)continue; if(o.type==='ibox'&&typeof openItemBox==='function'){ openItemBox(o,q.vx); continue; } if(o.type==='soldier'&&!o.boss&&fleshMeet(q,o,h)) continue; solid(q,h,0.1); if(o.bounceFlesh){ q.vy=-1150; q.vx=(Math.sign(q.x-o.x)||1)*240; sndBoing(1); continue; } if(o.frost){ freeze(q); continue; } if(o.type==='soldier'||o.harm){ const dir=h.nx>=0?1:-1; if(q.inv<=0){ o.pop=1.1; window.LASTHIT={k:o.kind||(o.type==='soldier'?'soldier':'hit'),t:T}; hurtFlesh(q,dir); if(state!=='flesh')return; } else { q.vx=dir*260; q.vy=-300; } } }
+    for(const o of waxes){ if(!o.alive||o.type==='plate'||o.mini||Math.abs(o.x-q.x)>(o.boss?520:200))continue; const h=hitTest(q,o); if(!h)continue; if(o.type==='ibox'&&typeof openItemBox==='function'){ openItemBox(o,q.vx); continue; } if(o.type==='soldier'&&!o.boss&&fleshMeet(q,o,h)) continue; if(o.soft){ o.hp=0; shatter(o,q.x,q.y,q.vx,-160); continue; } solid(q,h,0.1); if(o.bounceFlesh){ q.vy=-1150; q.vx=(Math.sign(q.x-o.x)||1)*240; sndBoing(1); continue; } if(o.frost){ freeze(q); continue; } if(o.type==='soldier'||o.harm){ const dir=h.nx>=0?1:-1; if(q.inv<=0){ o.pop=1.1; window.LASTHIT={k:o.kind||(o.type==='soldier'?'soldier':'hit'),t:T}; hurtFlesh(q,dir); if(state!=='flesh')return; } else { q.vx=dir*260; q.vy=-300; } } }
     q.sq*=Math.exp(-7*dt); q.x=clamp(q.x,40,LEN-50);
   }
   // 왁스 샘
@@ -1092,7 +1092,7 @@ function stepFriends(dt){
   for(let i=friends.length-1;i>=0;i--){ const f=friends[i]; f.t+=dt; if(f.t<0)continue;
     f.vy+=G*0.8*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; const gy=gY(f.x)-f.r; f.sq*=Math.exp(-8*dt);
     if(f.y>gy){ f.y=gy; f.sq=0.7; f.hops++; if(!f.sung){f.sung=true;singName(f);}
-      if(f.hops<=3){f.vx=0;f.vy=-360;} else {f.vx=-190;f.vy=-330;} sndSquish(0.35); }
+      if(f.hops<=3){f.vx=0;f.vy=-360;} else {f.vx=-190;f.vy=-330;} if(f.hops<=3) sndSquish(0.35); }
     if(f.t>5.2||f.x<60) friends.splice(i,1);
   }
 }
@@ -1584,12 +1584,9 @@ function drawHUD(dt){
   ctx.fillStyle='#fffaf0'; ctx.beginPath(); ctx.arc(pcx,pcy,pr+4*u,0,TAU); ctx.fill();
   ctx.strokeStyle=danger&&((T*5)|0)%2?'#d9675c':'rgba(107,95,82,.45)'; ctx.lineWidth=(danger?3:2)*u; ctx.stroke();
   // 초상은 지금 몸과 같은 모습, 그 옆의 알은 남은 횟수(tiers.js)
-  tierBody(pcx,pcy+2.5*u,pr*0.8,T-hud.hurtT<0.7?'shock':(ball.face||(fever>0.75?'happy':danger?'shy':''))); tierPips(L+pr*2+22*u,Tp+48*u,u);
-  // ── 크기: 반짝이 아이콘과 숫자. 많이 모으면 커지고, 쓰러지면 흘린다. 채워야 할 목표처럼 보이지 않게 /20과 막대를 없앴다
-  hud.sizeBump*=Math.exp(-8*dt);
-  const sx=pcx+pr+12*u, sy=Tp+6*u, sh=30*u, sw=(48+String(size).length*13)*u; panel(sx,sy,sw,sh);
-  hud.sizeIcon=[sx+16*u,sy+sh/2]; glitIcon(sx+16*u,sy+sh/2,9.5*u*(1+0.4*hud.sizeBump),Math.sin(T*1.3)*0.3);
-  otext(String(size),sx+31*u,sy+sh/2,(20+6*hud.sizeBump)*u,danger?'#d9675c':'#4d463e');
+  tierBody(pcx,pcy+2.5*u,pr*0.8,T-hud.hurtT<0.7?'shock':(ball.face||(fever>0.75?'happy':danger?'shy':''))); tierPips(L+pr*2+22*u,Tp+29*u,u);
+  // 반짝이를 모으면 몸이 커지고 힘이 세진다. 몸에 바로 보이므로 숫자는 적지 않는다. 주운 반짝이는 초상으로 날아가 테두리를 한 번 빛낸다
+  hud.sizeBump*=Math.exp(-8*dt); hud.sizeIcon=[pcx,pcy]; if(hud.sizeBump>0.03){ ctx.strokeStyle='rgba(255,207,74,'+hud.sizeBump+')'; ctx.lineWidth=5*u; ctx.beginPath(); ctx.arc(pcx,pcy,pr+(5+5*hud.sizeBump)*u,0,TAU); ctx.stroke(); }
   // ── 가운데 위: 출구까지 갈 길, 샘과 출구 등불, 내 자리
   if(LV.exit){ const tw=clamp(W*0.3,160,320*u), tx=W/2-tw/2, ty=Tp+17*u, th=9*u, f=focus(), pg=clamp((f.x-LV.start)/(LV.exit-LV.start),0,1);
     panel(tx,ty,tw,th); ctx.fillStyle='#f2cf62'; rr(tx,ty,Math.max(th,tw*pg),th,th/2); ctx.fill();
@@ -1668,6 +1665,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="setpieces.js"></script>
 <script src="twists.js"></script>
 <script src="ridemap.js"></script>
+<script src="longer.js"></script>
 <script src="stages.js"></script>
 <script src="comps.js"></script>
 <script src="crumble.js"></script>

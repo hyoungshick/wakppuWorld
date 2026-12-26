@@ -15,8 +15,10 @@
     // 다. 왁스 요새
     [18200,1240],[19300,1244],[19700,1190],[20000,1186],
     // 라. 마을 어귀
-    [20400,1200],[22000,1330],[23400,1332]);
-  L.cps=cps; L.len=23400; L.exit=22900; L.marks=[[3000,'wall'],[15100,'view']];
+    [20400,1200],[22000,1330],[22700,1332]);
+  // 마. 배운 것 되짚기: 골짜기에서 밟기, 턱 오르고 미끄러지기, 도약대. 다른 판과 같은 구간(longer.js)을 이어 붙인다
+  EXT_W=1; const tb=TB(1332), X0=22700, E11=['dips','stairslide','skijump']; tb.sc(E11).flat(1700); for(const p of tb.P.slice(1)) cps.push([p[0]+X0,p[1]]);
+  L.cps=cps; L.len=Math.ceil(X0+tb.x); L.exit=L.len-500; L.marks=[[3000,'wall'],[15100,'view']];
   L.build=(function(_b){ return function(){ _b();
     // 뒷부분의 옛 물건을 걷어 낸다
     const cut=x=>x>KEEP-150; for(const o of waxes.slice()) if(cut(o.x)){ o.alive=false; const i=waxes.indexOf(o); if(i>=0) waxes.splice(i,1); }
@@ -49,6 +51,7 @@
     springs.push({x:19850});
     GA(20100,22500,16,46,24); for(let k=0;k<3;k++){ const x=21000+k*150; RINGS.push({x,y:gY(x)-90-Math.sin(k/2*Math.PI)*60,t:0,hit:0}); }
     orb(21800,120,30,{friend:1});
+    for(const q of tb.M.scenes) SCENES[q.k].fill(X0+q.x0,1);
   }; })(L.build); }
 
 // ════════ 1-1 첫 장면: 멀리 산꼭대기의 큰 초를 한 번 비춘다 ════════

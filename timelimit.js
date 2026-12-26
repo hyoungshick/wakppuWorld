@@ -5,6 +5,8 @@
 // 제한 시간은 봇이 깬 시간(중앙값)의 세 배쯤으로, 2분 30초에서 6분 사이로 정했다. 1-1과 보스 판에는 없다.
 'use strict';
 const TIME_LIMIT={"s12":170,"s13":150,"s14":150,"s21":330,"s22":200,"s23":150,"s24":240,"s31":150,"s32":150,"s33":150,"s34":150,"s41":270,"s42":150,"s43":150,"s44":150,"s51":150,"s52":270,"s53":210,"s54":200};
+// 위 숫자는 판을 늘리기 전(exit0)의 길이로 잰 것이라, 늘어난 길이만큼 같은 비율로 늘린다
+for(const id in TIME_LIMIT){ const L=LEVELS[id]; if(L&&L.exit0) TIME_LIMIT[id]=Math.min(420,Math.round(TIME_LIMIT[id]*(L.exit-L.start)/(L.exit0-L.start)/10)*10); }
 const TL={start:0,hurry:false,lastTick:-1,frozen:null};
 // 세 가지 시간을 따로 둔다: 남은 제한 시간(TL, 쓰러질 때마다 다시 셈), 판 전체 시간(stage.t0부터), 공식 깬 시간(stage.clearSec). 깨는 순간 남은 시간을 얼린다.
 if(typeof DEATH_TXT!=='undefined') DEATH_TXT.time=['Time ran out','시간이 다 됐어'];

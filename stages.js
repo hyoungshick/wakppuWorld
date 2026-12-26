@@ -19,8 +19,8 @@ function worldOf(id){ for(let w=0;w<5;w++) if(ORDER[w].includes(id)) return w+1;
 function nextOf(id){ for(let w=0;w<5;w++){ const i=ORDER[w].indexOf(id); if(i>=0) return i<4?ORDER[w][i+1]:(w<4?ORDER[w+1][0]:null); } return null; }
 
 // 스테이지 등록
-function defStage(id,name,o){ const w=worldOf(id); EXT_W=w; EXT_ID=id; const tb=o.terrain(); const cps=cpsOf(tb,800);
-  LEVELS[id]=Object.assign({world:w,name,len:Math.ceil(tb.x+800),cps,start:o.start||420,exit:o.boss?null:Math.round(tb.x-420),respawn:false,burst:true,lift:[0,0],tap:null,music:MUSIC[w],M:tb.M,build:()=>o.build(tb.M,tb)},o);
+function defStage(id,name,o){ const w=worldOf(id); EXT_W=w; EXT_ID=id; const tb=o.terrain(), exit0=tb.x-420; if(LONGER[id]) tb.sc(LONGER[id]).flat(1100); const cps=cpsOf(tb,800);   // 뒤에 잇는 구간은 longer.js
+  LEVELS[id]=Object.assign({world:w,name,len:Math.ceil(tb.x+800),cps,start:o.start||420,exit:o.boss?null:Math.round(tb.x-420),exit0,respawn:false,burst:true,lift:[0,0],tap:null,music:MUSIC[w],M:tb.M,build:()=>o.build(tb.M,tb)},o);
   LEVELS[id].build=()=>{ o.build(tb.M,tb); fillExt(tb.M,w); }; delete LEVELS[id].terrain; }
 function cluster0(x){ tower(x-40,2,50,40); orb(x+50,150,28); }
 function ringArc(x,n,up,amp,gap){ const y0=gY(x); for(let k=0;k<n;k++){ const xx=x+k*(gap||150); RINGS.push({x:xx,y:y0-up-Math.sin(n>1?k/(n-1)*Math.PI:0)*(amp||60),t:0,hit:0}); } }
