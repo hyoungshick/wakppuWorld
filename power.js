@@ -44,7 +44,7 @@ stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on; _sb(dt);
   if(COMPID==='rainbow'){
     if(puActive('wing')){ b.glide=false; return; }
     const up=updraftAt(b.x,b.y);
-    if(press&&!b.on&&b.gT>0.1){ if(b.vy>150||up){ b.glide=true; } if(up){ b.vy=Math.max(b.vy-3600*dt,-560); if(b.y>up.top+40) b.vx+=((up.x-b.x)*4-b.vx)*Math.min(1,dt*3); else b.vx+=(320-b.vx)*Math.min(1,dt*4); if(Math.random()<dt*30) parts.push({x:b.x+rnd(-b.r,b.r),y:b.y+b.r,vx:rnd(-20,20),vy:rnd(60,140),life:0.5,max:0.5,col:'rgba(255,255,255,.8)',size:rnd(4,7)}); } }
+    if(press&&!b.on&&b.gT>0.1){ if(up){ b.glide=true; } if(up){ b.vy=Math.max(b.vy-3600*dt,-560); if(b.y>up.top+40) b.vx+=((up.x-b.x)*4-b.vx)*Math.min(1,dt*3); else b.vx+=(320-b.vx)*Math.min(1,dt*4); if(Math.random()<dt*30) parts.push({x:b.x+rnd(-b.r,b.r),y:b.y+b.r,vx:rnd(-20,20),vy:rnd(60,140),life:0.5,max:0.5,col:'rgba(255,255,255,.8)',size:rnd(4,7)}); } }
     if(b.on||!press) b.glide=false; } }; })(stepBall);
 
 // 취소, 포커스 상실, 일시정지는 손을 뗀 입력이 아니다. 실제 활공 종료에서만 급강하한다.
