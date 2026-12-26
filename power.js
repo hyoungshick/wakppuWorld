@@ -49,7 +49,7 @@ stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on; _sb(dt);
 
 // 취소, 포커스 상실, 일시정지는 손을 뗀 입력이 아니다. 실제 활공 종료에서만 급강하한다.
 doRelease=(function(release){ return function(p){
-  const b=ball, dive=COMPID==='rainbow'&&state==='shell'&&b.glide&&!b.on&&!p.buffered&&!puActive('wing');
+  const b=ball, dive=false&&b.glide&&!b.on&&!p.buffered&&!puActive('wing');
   const dn=release(p);
   if(dive){
     b.glide=false;
@@ -92,7 +92,7 @@ drawBall=(function(_db){ return function(dt){ const r0=_db.apply(this,arguments)
   const c=SKIN.ring||'#6fc6ab', g=ctx.createRadialGradient(0,0,r*0.55,0,0,r); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(1,c); ctx.globalAlpha=0.32*rimA+0.08; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill(); ctx.globalAlpha=1;
   shellRim(COMPID,r,rimA,b.ang);
   // 굴러도 늘 위를 보는 표식(갑옷을 입으면 갑옷 위에 얹는다: tiers.js)
-  if(state!=='shell'||tierShown()!=='over') charTop(r,COMPID==='wakppu'&&MEND.used);
+  if(state==='shell'&&tierShown()==='over') tierCoat(b); else charTop(r,COMPID==='wakppu'&&MEND.used);
   ctx.restore(); return r0; }; })(drawBall);
 // 교체 샘은 받게 될 친구, 일반 샘은 지금 친구의 표식을 보여 준다.
 drawSpring=(function(_d){ return function(s){ _d(s); if(titleOn||s.rescue) return; const y=springY(s); ctx.save(); ctx.globalAlpha*=s.used?0.35:0.85; drawEmblem(s.comp||COMPID,s.x,y-72+Math.sin(T*2+s.x)*5,11); ctx.restore(); }; })(drawSpring);

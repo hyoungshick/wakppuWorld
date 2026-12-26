@@ -184,7 +184,7 @@ function stepDrips(dt){ const bp=beatNow();
 function scald(h){ puff(ball.x,ball.y-ball.r,10,'rgba(255,240,225,.9)',140,0.7,6,-120); noise(AC?AC.currentTime:0,0.3,'bandpass',2400,0.8,0.14); hurtShell(Math.sign(ball.vx)||1,h.x,h.y); }
 
 // ───────── 저울 발판: 큰 껍질의 무게로 누르면 저편의 문이 열린다
-function scale(x,need,gateX,gateH){ const gy=gY(x); const pan={x:x-80,y:gy-3,w:160,h:30,pan:true}; rocks.push(pan);
+function scale(x,need,gateX,gateH){ gateH=Math.min(gateH,212);   /* 저울로 열거나, 그냥 뛰어넘거나 */ const gy=gY(x); const pan={x:x-80,y:gy-3,w:160,h:30,pan:true}; rocks.push(pan);
   const gate={x:gateX-24,y:gY(gateX)-gateH,w:48,h:gateH+40,gate:true}; rocks.push(gate);
   const s={x,need,pan,gate,y0:pan.y,gy0:gate.y,down:0,hold:0,open:false,wob:0}; MECH.scales.push(s); return s; }
 function stepScales(dt){ for(const s of MECH.scales){ // 껍질이 벗겨진 속살도 무게는 같다: 속살로 지나가도 문이 열려야 막히지 않는다
@@ -266,7 +266,7 @@ function leftTop(x){ let y=gY(x); for(const r of rocks){ if(r.x<=x&&r.x+r.w>=x&&
 function clickSnd(n){ if(!AC) return; const t=AC.currentTime; tone(t,0.012,'square',n?2200-n*120:2600,0,0.08); noise(t,0.01,'highpass',6000,0.7,0.16); tone(t,0.03,'triangle',n?520:780,0,0.07); }
 
 // ───────── 박자 스위치: 박자에 맞춰 오르내리는 문
-function beatGate(x,w,hUp,period,phase){ const gy=gY(x); const r={x:x-w/2,y:gy-hUp,w,h:hUp+60,bgate:true}; rocks.push(r); const g={x,w,hUp,rock:r,period:period||2,phase:phase||0,state:-1,yUp:gy-hUp,yDown:gy-8}; MECH.gates.push(g); return g; }
+function beatGate(x,w,hUp,period,phase){ hUp=Math.min(hUp,212);   /* 박자에 맞춰 지나거나, 뛰어넘거나 */ const gy=gY(x); const r={x:x-w/2,y:gy-hUp,w,h:hUp+60,bgate:true}; rocks.push(r); const g={x,w,hUp,rock:r,period:period||2,phase:phase||0,state:-1,yUp:gy-hUp,yDown:gy-8}; MECH.gates.push(g); return g; }
 function stepGates(dt){ const bp=beatNow(); for(const g of MECH.gates){ const s=Math.floor(bp/g.period+g.phase)%2; if(s!==g.state){ if(g.state>=0&&Math.abs(g.x-focus().x)<900){ clickSnd(s?1:2); } g.state=s; }
     const tgt=s?Math.max(gY(g.x-g.w/2-20),gY(g.x+g.w/2+20))+3:g.yUp; g.rock.y+=(tgt-g.rock.y)*Math.min(1,dt*18);
     if(state==='shell'&&!s){ const r=g.rock; if(ball.x>r.x-ball.r&&ball.x<r.x+r.w+ball.r&&ball.y>r.y&&ball.y<r.y+r.h){ ball.y=r.y-ball.r; ball.vy=Math.min(ball.vy,-300); } } } }

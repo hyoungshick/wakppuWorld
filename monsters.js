@@ -163,13 +163,12 @@ function drawMonster(o){ const r=o.r, d=foeTurn(o); ctx.save(); ctx.translate(o.
     const w=r*1.15, h=r*0.75; ctx.fillStyle='#e9b98a'; for(let i=0;i<5;i++){ const a=Math.PI*(1.12+i*0.19), sx=Math.cos(a)*w*0.85, sy=Math.sin(a)*h*0.95+h*0.2; ctx.save(); ctx.translate(sx,sy); ctx.rotate(a+Math.PI/2); ctx.beginPath(); ctx.moveTo(-8,4); ctx.lineTo(0,-r*0.75); ctx.lineTo(8,4); ctx.closePath(); ctx.fillStyle='#fff2dc'; ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=2.4; ctx.stroke(); ctx.restore(); }
     body(()=>{ ctx.beginPath(); ctx.moveTo(-w,h); ctx.bezierCurveTo(-w*1.05,-h*0.6,w*1.05,-h*0.6,w,h); ctx.closePath(); },'#fff6e8',o.col,0,0,r); ctx.fillStyle=M_INK; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(s*w*0.55,h+2,r*0.22,r*0.12,0,0,TAU); ctx.fill(); }
     drawCracksOf(o); mFace(o,d*r*0.35,h*0.25,r*0.75,{skin:'#fff6e8'}); }
-  else if(k==='snail'){ // 몸은 민달팽이, 등껍질에 가시. 눈은 더듬이 끝에서 노려본다
+  else if(k==='snail'){ // 몸은 민달팽이, 등껍질은 매끈하다(밟을 수 있으니 가시를 그리지 않는다). 눈은 더듬이 끝에서 노려본다
     const bob=Math.sin(T*3+o.ph)*2; ctx.save(); ctx.scale(-d,1);
     body(()=>{ ctx.beginPath(); ctx.moveTo(-r*1.5,r*0.95); ctx.quadraticCurveTo(-r*1.7,r*0.1,-r*1.05,-r*0.1+bob); ctx.quadraticCurveTo(-r*0.6,r*0.25,-r*0.2,r*0.6); ctx.lineTo(r*1.25,r*0.95); ctx.closePath(); },'#d6f2e4','#9fd8bd',0,0,r);
     for(const s of [-1,1]){ ctx.strokeStyle=M_INK; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-r*1.15+s*5,-r*0.05+bob); ctx.lineTo(-r*1.35+s*9,-r*0.7+bob); ctx.stroke(); }
     ctx.translate(r*0.25,0); const g=ctx.createRadialGradient(-r*0.2,-r*0.3,2,0,0,r); g.addColorStop(0,'#fff6e6'); g.addColorStop(0.5,'#ffc99a'); g.addColorStop(1,'#d9c19a'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r*0.95,0,TAU); ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=2.6; ctx.stroke();
     ctx.strokeStyle='rgba(120,80,50,.6)'; ctx.lineWidth=3; ctx.beginPath(); for(let a=0;a<TAU*2.2;a+=0.2){ const rr2=r*0.8*(1-a/(TAU*2.4)); ctx.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2); } ctx.stroke();
-    for(let i=0;i<4;i++){ const a=Math.PI*(1.15+i*0.23); ctx.save(); ctx.translate(Math.cos(a)*r*0.92,Math.sin(a)*r*0.92); ctx.rotate(a+Math.PI/2); ctx.beginPath(); ctx.moveTo(-6,2); ctx.lineTo(0,-r*0.45); ctx.lineTo(6,2); ctx.closePath(); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=2; ctx.stroke(); ctx.restore(); }
     drawCracksOf(o); ctx.restore();
     mFace(o,d*r*1.35,-r*0.8+bob,r*0.42,{one:true,skin:'#d6f2e4',my:0.95,eye:0.38}); }
   else if(k==='roller'){ // 공벌레: 평소에는 마디진 등에 다리 여럿, 굴러올 때는 마디진 공

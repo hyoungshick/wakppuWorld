@@ -35,7 +35,7 @@ function guard(x,extra){ const o=foe('guard',x,extra); o.shield=1;
 
 function stepFoes(dt){ const f=focus(), fx=f.x;
   for(const o of FOES){ if(!o.alive){ if(o.kind!=='grunt'){ o.x0=o.fx; o.phs=o.kind==='stomper'?'up':'idle'; } continue; } o.t+=dt; const gy=gY(o.x);
-    if(o.kind==='hopper'){ const P=o.sq?2.1:1.25, q=0.6875/P, u=((o.t+o.ph)%P)/P, air=u<q?Math.sin(u/q*Math.PI):0;   /* 문지기는 한 번 뛰고 나서 더 오래 헐떡인다 */ const was=o.yy; o.yy=air*150; if(was>8&&o.yy<=8){ o.pop=1.22; if(Math.abs(o.x-fx)<700) sndThud(0.25); puff(o.x,gy,3,'rgba(255,248,236,.7)',60,0.3,4,100); } if(was<=1&&o.yy>1) o.pop=0.82;
+    if(o.kind==='hopper'){ const P=1.25, q=0.6875/P, u=((o.t+o.ph)%P)/P, air=u<q?Math.sin(u/q*Math.PI):0; const was=o.yy; o.yy=air*150; if(was>8&&o.yy<=8){ o.pop=1.22; if(Math.abs(o.x-fx)<700) sndThud(0.25); puff(o.x,gy,3,'rgba(255,248,236,.7)',60,0.3,4,100); } if(was<=1&&o.yy>1) o.pop=0.82;
       o.y=gy-o.r-o.yy; o.dir=Math.sign(fx-o.x)||-1; }
     else if(o.kind==='snail'){ o.x+=o.dir*26*dt; if(Math.abs(o.x-o.fx)>o.prange){ o.x=o.fx+Math.sign(o.x-o.fx)*o.prange; o.dir*=-1; } o.y=gY(o.x)-o.r; }
     else if(o.kind==='grunt'){ o.y=gy-o.r; }

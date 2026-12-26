@@ -118,11 +118,11 @@ function GL(x0,x1,n,up){ arc(x0,x1,n,up==null?46:up,0); }
 function GA(x0,x1,n,up,peak,base){ const k0=pickups.length; arc(x0,x1,n,up,peak); if(base!=null) for(let i=k0;i<pickups.length;i++){ const p=pickups[i]; p.base=base; p.y=base-p.home[1]; } }
 function spring(x,extra){ const s=Object.assign({x},extra||{}); springs.push(s); return s; }
 // 납작하게 늘어난 속살만 지나가는 낮은 틈
-function roof(x,w){ const gy=gY(x); rocks.push({x,y:gy-430,w,h:430-46,low:true,house:true}); }
+function roof(x,w){ const gy=gY(x); rocks.push({x,y:gy-168,w,h:168-46,low:true,house:true}); }   // 위로 뛰어넘거나 밑으로 납작하게
 // 둥글게 선 왁스: 한가운데서 터뜨리면 한꺼번에 무너진다. 가운데 바닥에는 표시를 그린다
 function plaza(x){ const P={x}; (window.PLAZAS=window.PLAZAS||[]).push(P);
   block(x-170,50,60); tower(x-100,3,46,38); orb(x-40,170,28,{friend:1}); orb(x+45,190,28,{loot:1}); tower(x+105,3,46,38); block(x+170,50,60); orb(x-130,230,26); orb(x+130,240,26,{friend:1}); }
-function lowGap(x,w){ w=w||40; const gy=gY(x); rocks.push({x:x-w/2,y:gy-760,w,h:760-46,low:true}); }
+function lowGap(x,w){ w=w||40; const gy=gY(x); rocks.push({x:x-w/2,y:gy-168,w,h:168-46,low:true}); }   // 하늘까지 닿아 있던 것을 한 번 뛰면 넘는 높이로 낮췄다. 몸이 커도 위로 넘으면 된다
 // 터뜨리기 자리: 가운데서 톡 쳐서 터뜨리면 둘레가 한꺼번에 부서진다
 function cluster(x,big){ tower(x-110,3,52,40); orb(x,150,30,{friend:1}); orb(x+115,175,28,{loot:1}); block(x+100,48,58); if(big){ orb(x-60,250,28,{friend:1}); block(x-210,50,64); } }
 
@@ -226,7 +226,7 @@ defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
     .down(1300,160).mark('fin').flat(1300); return t; },
   build(M){ spring(300); GL(500,900,3);
     // 첫 벽: 껍질로는 못 넘는 높은 벽. 톡 쳐서 속살이 되어 붙어 오른다. 벽 위에 샘
-    const wall1=(x,h,top)=>{ const gy=gY(x); stickyWall(x,gy-h,h+60,60); rocks.push({x:x+60,y:gy-h,w:260,h:h+60}); if(top) spring(x+190,{y:gy-h}); return gy-h; };
+    const wall1=(x,h,top)=>{ h=Math.min(h,205); /* 껍질째 뛰어도 넘는 높이 */ const gy=gY(x); stickyWall(x,gy-h,h+60,60); rocks.push({x:x+60,y:gy-h,w:260,h:h+60}); if(top) spring(x+190,{y:gy-h}); return gy-h; };
     at(M.w1-500,()=>story('wall')); wall1(M.w1,240); GL(M.w1-200,M.w1-40,2); orb(M.w1+190,gY(M.w1)-gY(M.w1)+300,28);
     spring(M.sp1); GL(M.sp1+250,M.sp1+520,3);   // 껍질을 벗고 붙어야 하는 벽 앞이라 몬스터를 두지 않는다(벗자마자 맞아서 되풀이해 쓰러졌다)
     wall1(M.w2,280); hid(M.w2+190,340); GL(M.w2+400,M.w2+900,4); spring(M.sp2);
@@ -234,7 +234,7 @@ defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
     wall1(M.w4,330); spring(M.w4+520); orb(M.w4-160,380,30,{friend:1}); hid(M.w4+190,430);
     GL(M.w4+700,M.w4+1200,4); spring(M.sp4); soldier(M.sp4+250,{range:30}); soldier(M.sp4+420,{range:30,ph:0});
     wall1(M.w5,320); spring(M.w5+520); GL(M.w5+500,M.w5+1200,5); spring(M.sp5); waxField(M.sp5+90,M.sp5+300,9,10); tower(M.sp5+400,3,56,42); GL(M.sp5+200,M.sp5+1100,6);
-    { const gy=gY(M.tw), H=440; const ledge=plateau(M.tw,H,1300,true); spring(M.tw+200,{y:ledge.y}); GA(M.tw+260,M.tw+1300,10,0,50,gy-H-50); cage(M.tw+700,H+210,{y:gy-H-210}); spring(M.tw+1100,{y:ledge.y});
+    { const gy=gY(M.tw), H=205; const ledge=plateau(M.tw,H,1300,true); spring(M.tw+200,{y:ledge.y}); GA(M.tw+260,M.tw+1300,10,0,50,gy-H-50); cage(M.tw+700,H+210,{y:gy-H-210}); spring(M.tw+1100,{y:ledge.y});
       orb(M.tw-150,420,30,{loot:2});
       // 내리꽂는 자리: 높이에서 떨어진 충격으로 한꺼번에 깨진다
       spring(M.dropx+60); thick(M.dropx+240,100,130,3,{friend:2,loot:2}); orb(M.dropx+120,200,30,{friend:1}); orb(M.dropx+380,230,30,{loot:1}); spring(M.dropx+560); }
@@ -274,7 +274,7 @@ defStage('s23',{en:'Swamp Scales',ko:'늪 위의 저울'},{
     GL(M.s1-620,M.s1-90,7,40); scale(M.s1,6,M.s1+500,260); thick(M.s1+760,90,120,2,{friend:2});
     spring(M.sp1); GA(M.sp1+100,M.sp1+500,6,50,30); GL(M.s2-520,M.s2-90,6,40); scale(M.s2,9,M.s2+600,300); GL(M.s2+700,M.s2+1000,3); hid(M.s2+300,330);
     spring(M.sp2); dripper(M.sp2+300,280,2,0); GA(M.sp2+100,M.s3-100,6,50,30); GL(M.s3-520,M.s3-90,6,40); scale(M.s3,11,M.s3+520,300);
-    stickyWall(M.w1,gY(M.w1)-300,360,56); rocks.push({x:M.w1+56,y:gY(M.w1)-300,w:240,h:360}); orb(M.w1+180,520,30,{friend:1}); spring(M.sp3); zone('slow',M.sp3+100,M.sp3+400);
+    stickyWall(M.w1,gY(M.w1)-205,265,56); rocks.push({x:M.w1+56,y:gY(M.w1)-205,w:240,h:265}); orb(M.w1+180,520,30,{friend:1}); spring(M.sp3); zone('slow',M.sp3+100,M.sp3+400);
     GA(M.sp3+100,M.s4-100,6,50,30); GL(M.s4-520,M.s4-90,6,40); scale(M.s4,13,M.s4+550,320); hid(M.s4+800,0); thick(M.s4+800,96,120,3,{friend:0});
     spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+300,M.sp4+1500,7);
     // 쌍둥이 저울: 저울 사이 길에 왁스 덩이가 넉넉하다

@@ -29,7 +29,7 @@ function stepPowerups(dt){ const b=ball; const sh=state==='shell';
       b.vx+=(tvx-b.vx)*k; b.vy+=(tvy-b.vy)*k-G*dt; if(Math.random()<dt*20) puff(b.x+rnd(-b.r,b.r),b.y+b.r,1,'rgba(255,255,255,.9)',60,0.5,8,-40); } }
   else if(puActive('wing')&&!b.on&&b.vy>260) b.vy=260;
   // 왕 찐빵: 닿는 왁스를 으깬다
-  if(puActive('giant')){ let n=0; for(const o of waxes){ if(!o.alive||o.boss||o.vault||o.type==='ibox') continue; const foe=o.type==='soldier', half=o.round?o.r:Math.max(o.w||0,o.h||0)/2, d=Math.hypot(o.x-b.x,o.y-b.y); if(d>b.r+(foe?half+16:half*0.8)||foe&&o.sq&&!sqSoft(o)) continue;
+  if(puActive('giant')){ let n=0; for(const o of waxes){ if(!o.alive||o.boss||o.vault||o.type==='ibox') continue; const foe=o.type==='soldier', half=o.round?o.r:Math.max(o.w||0,o.h||0)/2, d=Math.hypot(o.x-b.x,o.y-b.y); if(d>b.r+(foe?half+16:half*0.8)) continue;
       o.hp=0; shatter(o,o.x,o.y,(o.x-b.x)*3,-260,{quiet:n++>1}); shake=Math.max(shake,6); }
     if(b.on&&Math.abs(b.vy)<5&&PU.giantLand!==true){ PU.giantLand=true; } }
   // 왁스 탄: 박자마다 한 발

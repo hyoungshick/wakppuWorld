@@ -408,7 +408,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     const bad=[], tick=n=>{ for(let i=0;i<n;i++) step(STEP); };
     for(const id of ['s21','s23']){
       startLevel(id);
-      const blocks=rocks.filter(k=>!k.sticky&&k.w>=250&&k.h>=300&&k.y+k.h>gY(k.x)-10);
+      const blocks=rocks.filter(k=>!k.sticky&&k.w>=250&&k.h>=150&&k.y+k.h>gY(k.x)-10);
       const sites=springs.filter(s=>blocks.some(k=>s.x>k.x&&s.x<k.x+k.w)).map(s=>s.x);
       if(id==='s21'&&sites.length!==2) bad.push(id+' missing raised springs');
       for(const x of sites){
@@ -672,7 +672,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   const power=await pg.evaluate(()=>{ const bad=[], g=__g, tick=n=>{ for(let i=0;i<n;i++) g.step(1/120); };
     if(document.getElementById('skill')||typeof useSkill!=='undefined'||Object.values(COMPS).some(c=>c.skill)) bad.push('skill system still present');
     g.startLevel('s12'); setComp('torr'); toShell(2000,1); tick(60); ball.vy=-1300; tick(40); g.hold(ball.x); pressStart(); g.up(); if(!ball.slam||ball.vy<1500) bad.push('torr ground pound did not fire');
-    g.startLevel('s12'); setComp('rainbow'); toShell(2000,1); tick(60); ball.vy=-1300; tick(80); g.hold(ball.x+300); tick(40); const gv=ball.vy; g.up(); tick(1); if(gv>260||ball.vy<900) bad.push('rainbow glide or dive failed');
+    g.startLevel('s12'); setComp('rainbow'); toShell(2000,1); for(const o of waxes) o.alive=false; FOES.length=0; tick(60); ball.vx=620; ball.vy=-900; ball.on=false; tick(30); g.hold(ball.x+300); tick(4); if(!(ball.vy<-200)) bad.push('rainbow does not flap up'); g.up(); tick(1); if(ball.vy>400) bad.push('rainbow dives on release'); { let air=0, k=0; for(;k<1800&&!shellStanding(ball);k++){ if(k%24===12){ if(!press) g.hold(ball.x+200); } else if(k%24===18&&press) g.up(); ball.x=clamp(ball.x,1900,2300); tick(1); } if(press) g.up(); if(k*STEP>8) bad.push('rainbow flies forever '+(k*STEP).toFixed(1)); }
     g.startLevel('s12'); setComp('wakppu'); toShell(2000,1); tick(30); ball.over=false; for(let k=0;k<shellMax();k++){ ball.inv=0; hurtShell(1); tick(10); } if(g.state!=='shell'||ball.cracks!==0||!MEND.used) bad.push('lantern mend did not save the shell once');
     const have=g.ORDER.flat().filter(i=>/^s\d\d$/.test(i)&&i!=='s11').filter(id=>{ g.startLevel(id); return NOOK.list.length>0; });
     if(have.length<10) bad.push('friend nooks placed in only '+have.length+' stages');
@@ -732,7 +732,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       g.hold(ball.x+100); pressStart(); g.step(STEP);
     };
     air('rainbow');
-    if(!ball.glide) bad.push('glide did not start');
+    if(!(ball.vy<200)) bad.push('flap did not start');
     cancelPress(); g.step(STEP);
     if(ball.glide||ball.vy>500) bad.push('cancel triggered a dive');
     air('rainbow'); setPause(true); setPause(false); g.step(STEP);
@@ -740,7 +740,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     air('rainbow'); GP.held=true; gpGame({x:0,y:0},{b:true},STEP); g.step(STEP);
     if(ball.glide||ball.vy>500||press) bad.push('pad cancel triggered a dive');
     air('rainbow'); g.up(); g.step(STEP);
-    if(ball.vy<900) bad.push('normal release lost dive');
+    if(ball.vy>500) bad.push('normal release dives');
     air('rainbow'); cancelPress(); toShell(2000,1); g.step(STEP);
     if(ball.glide||ball.vy>0) bad.push('new shell inherited dive');
     air('torr');
@@ -962,14 +962,13 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     // 피버가 켜지는 까닭은 하나: 무지개 왁뿌볼. 판마다 두 개가 막히지 않은 자리에 있고, 흥이나 연속 격파로는 켜지지 않는다
     for(const id of ORDER.flat()){ startLevel(id); const want=/^s/.test(id)?id==='s11'?1:2:0; if(FBALLS.length!==want) bad.push(id+' rainbow balls '+FBALLS.length); for(const o of FBALLS) if(o.x<LV.start+400||o.x>LV.exit-200||PITS.some(p=>o.x>p.a-60&&o.x<p.b+60)) bad.push(id+' rainbow ball misplaced'); }
     startLevel('s12'); for(let i=0;i<30;i++) step(STEP); combo=60; comboT=3; feverGain(5); for(let i=0;i<60;i++) step(STEP); if(FV.on||FV.wind>0) bad.push('fever starts without the rainbow ball'); { const o=FBALLS[0]; toShell(o.x-160,8); ball.vx=600; let k=0; while(!FV.on&&k++<360) step(STEP); if(!FV.on) bad.push('rainbow ball gives no fever'); const t=FV.t; stats.broken+=3; FV.t-=2; const u=FV.t; step(STEP); if(!(FV.t>u+0.4)) bad.push('breaking wax does not extend fever'); let c=0; while(FV.on&&c++<2400){ if(c%20===0) stats.broken+=2; step(STEP); } if(c*STEP>FV_MAX+0.5) bad.push('fever never ends'); }
-    // 길목: 문지기가 문을 지킨다. 껍질을 쓴 동안은 세게 쳐도, 파편이 튀어도 깨지지 않고, 빈틈에는 살짝만 쳐도 깨지며, 모두 물리치면 문이 열린다
-    let nsq=0; for(const id of ORDER.flat()){ startLevel(id); if(!/^s/.test(id)&&SQUADS.length) bad.push(id+' has a squad'); nsq+=SQUADS.length?1:0; for(const s of SQUADS){ if(s.foes.length<2||s.foes.some(o=>!o.alive||o.x<s.x0||o.x>s.gx)) bad.push(id+' squad is not in place'); if(PITS.some(p=>p.b>s.x0-600&&p.a<s.gx+100)) bad.push(id+' squad by a pit'); if(!springs.some(q=>q.x>s.x0-460&&q.x<s.x0+200)) bad.push(id+' squad has no spring'); if(!rocks.includes(s.rock)) bad.push(id+' squad door missing'); if(FBALLS.some(o=>o.x>s.x0-200&&o.x<s.gx)) bad.push(id+' rainbow ball in the arena'); } } if(nsq<16) bad.push('only '+nsq+' stages have squads');
-    startLevel('s12'); { const s=SQUADS[0], o=s.foes.find(q=>q.kind==='grunt'), ram=()=>{ toShell(o.x-o.r-ball.r-6,12); ball.inv=0; ball.vx=1200; for(let i=0;i<12;i++) step(STEP); }; for(const q of s.foes) if(q!==o) { q.act='rest'; q.kind='grunt'; shatter(q,q.x,q.y,0,0); } if(sqLeft(s)!==1) bad.push('open gatekeeper survives');
-      o.act='wait'; o.at=9; ram(); if(!o.alive) bad.push('shelled gatekeeper breaks when rammed'); o.act='wait'; o.at=9; shatter(o,o.x,o.y,0,0); if(!o.alive) bad.push('shelled gatekeeper breaks from debris'); { const z=SQUADS[1].foes.find(q=>q.kind!=='bomber'&&!sqSoft(q)); if(z){ FV.on=true; FV.t=3; shatter(z,z.x,z.y,0,0); FV.on=false; if(z.alive) bad.push('fever does not break a gatekeeper'); } }
-      toShell(s.gx-60,8); for(let i=0;i<120;i++){ ball.vx=900; ball.inv=1; step(STEP); } if(ball.x>s.gx+10) bad.push('door can be passed'); o.act='rest'; o.at=9; toShell(o.x-o.r-ball.r-6,8); ball.vx=260; for(let i=0;i<40&&o.alive;i++) step(STEP); if(o.alive) bad.push('open gatekeeper does not break'); for(let i=0;i<150;i++) step(STEP); if(!s.open||rocks.includes(s.rock)) bad.push('door does not open');
-      const q=SQUADS[1]; if(q){ q.t=TIRE+1; if(q.foes.some(z=>!sqSoft(z))) bad.push('tired gatekeeper is still shelled'); } }
-    // 갇히지 않는다: 문만 밀고 있어도 지친 문지기가 다가와 끝내 열리고, 문지기가 입구를 막아 싸움이 시작되지 않는 일이 없다
-    for(const [id,q] of [['s12',0],['s22',1],['s41',0]]){ startLevel(id); capQ=[]; MECH.chase=null; const s=SQUADS[q]; s.foes.forEach(o=>{ o.x=o.x0=s.x0-200; }); step(STEP); if(s.foes.some(o=>o.x<s.x0+100&&o.kind!=='flyer')) bad.push(id+' gatekeeper blocks the entrance'); toShell(s.x0-240,12); step(STEP); step(STEP); if(!s.on) bad.push(id+' fight does not start at the entrance'); let k=0; for(;k<120*75&&!s.open;k++){ if(state==='shell'){ if(ball.x<s.gx-80) ball.vx=Math.max(ball.vx,260); ball.inv=1; ball.cracks=0; } step(STEP); } if(!s.open) bad.push(id+' door never opens when only pushed: '+s.foes.filter(o=>o.alive).map(o=>o.kind+Math.round(o.x-s.x0)+o.phs)); }
+    // 막지 않는다: 판마다 뛸 거리(구덩이나 밟을 몬스터)가 있고, 땅에 붙어 길을 막는 바위와 천장, 저울 문은 한 번 뛰면 넘는 높이다
+    for(const id of ORDER.flat()){ startLevel(id); if(!/^s\d\d$/.test(id)) continue; const pits=PITS.length+LEAPS.length, foes=waxes.filter(o=>o.alive&&o.type==='soldier'&&!spikyTop(o)).length; if(pits+foes<4) bad.push(id+' has nothing to jump '+pits+'/'+foes); for(const p of LEAPS) for(const [x0,x1] of p.pits) if(!PITS.some(q=>q.a<x1&&q.b>x0)) bad.push(id+' leap has no pit'); for(const p of LEAPS) for(const s of returnSpots()) if(s.x>p.a-100&&s.x<p.b+100) bad.push(id+' return spot by a leap'); for(const g of MECH.scales) if(g.gateH>240) bad.push(id+' scale gate too tall '+g.gateH); for(const o of waxes) if(o.alive&&o.type==='soldier'&&PITS.some(p=>o.x>p.a&&o.x<p.b)&&!onRideWay(o.x-10,o.x+10)&&o.kind!=='flyer') bad.push(id+' monster in a pit'); }
+    // 밟기: 위에서 내려앉으면 이기고 튀어 오른다. 옆에서 부딪히면 빨라도 다친다. 가시는 밟아도 다친다. 피버면 어디로 부딪혀도 이긴다
+    { const meet=(kind,top,fv)=>{ startLevel('s12'); capQ=[]; for(const o of waxes) o.alive=false; FOES.length=0; let fx=2000; while(PITS.some(p=>p.b>fx-500&&p.a<fx+500)||rocks.some(k=>k.x+k.w>fx-400&&k.x<fx+400)||Math.abs(gY(fx-200)-gY(fx+100))>30) fx+=40; springs.length=0; const o=makeFoe(kind,fx); o.range=0; for(let i=0;i<3;i++) step(STEP); if(top){ toShell(o.x,8); ball.y=o.y-150; ball.vy=300; ball.vx=0; } else { toShell(o.x-o.r-ball.r-20,8); ball.vx=1300; } ball.on=false; ball.inv=0; if(fv){ FV.on=true; FV.t=3; } const c=ball.cracks; let up=0; for(let i=0;i<60&&o.alive&&ball.cracks===c;i++){ if(top) ball.x=o.x; step(STEP); } up=ball.vy; const r={dead:!o.alive,hurt:ball.cracks!==c||state!=='shell',up}; FV.on=false; return r; };
+      let r=meet('grunt',true); if(!r.dead||r.hurt||r.up>-300) bad.push('stomp fails '+JSON.stringify(r)); r=meet('grunt',false); if(r.dead||!r.hurt) bad.push('side hit does not hurt '+JSON.stringify(r)); r=meet('spiky',true); if(r.dead||!r.hurt) bad.push('spiky can be stomped '+JSON.stringify(r)); r=meet('grunt',false,true); if(!r.dead||r.hurt) bad.push('fever does not break a monster '+JSON.stringify(r)); }
+    // 낮은 벽: 보통 몸도 왕찐빵도 뛰면 위로 넘는다
+    for(const big of [0,1]){ startLevel('s12'); capQ=[]; for(const o of waxes) if(!o.float) o.alive=false; FOES.length=0; const k=rocks.find(q=>q.low&&!q.house); toShell(k.x-420,9); for(let i=0;i<30;i++) step(STEP); if(big) giveItem(ball.x,ball.y,'giant'); for(let i=0;i<60;i++) step(STEP); let over=0,t=0; for(;t<840&&ball.x<k.x+k.w+ball.r;t++){ if(shellStanding(ball)){ if(!press) __g.hold(ball.x+200); press.wx=ball.x+200; const d=k.x-ball.x-ball.r; if(d<110&&d>8) __g.up(); } ball.inv=1; if(Math.abs(ball.x-k.x)<30&&ball.y<k.y) over=1; step(STEP); } if(press) __g.up(); if(t>=840||!over) bad.push((big?'giant':'normal')+' body cannot jump over a low wall'); }
     // 시간: 쓰러지면 처음부터 다시 센다
     startLevel('s34'); capQ=[]; MECH.chase=null; toShell(LV.start+300,8); T+=120; const l0=tlLeft(); die0: { fallPit(); for(let i=0;i<600&&state!=='shell'&&state!=='flesh'||i<5;i++) step(STEP); } if(!(l0<100&&tlLeft()>TIME_LIMIT.s34-6)) bad.push('clock is not reset after a fall '+l0+' '+tlLeft());
     // 엄지: 화면 어디를 눌러도 굴러오고, 떼면 뛴다. 조금 일찍 떼어도 착지할 때 뛴다

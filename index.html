@@ -978,6 +978,7 @@ function stepBall(dt){
   for(const o of waxes){
     if(!o.alive||o.type==='plate'||Math.abs(o.x-b.x)>(o.boss?520:260))continue;
     const h=hitTest(b,o); if(!h)continue;
+    if(o.type==='soldier'&&!o.boss&&foeMeet(o,b,h)){ if(state!=='shell')return; continue; }   // 밟으면 이기고 옆에서 부딪히면 다친다(leap.js)
     if(o.onHit){ const r=o.onHit(b,h,pw); if(r!=='default'){ if(state!=='shell')return; continue; } }
     const vn=b.vx*h.nx+b.vy*h.ny;
     if(pw>o.thr&&(vn<-60||(o.type==='soldier'&&vn<0))){
@@ -1029,7 +1030,7 @@ function stepDrops(dt){
       let ft=1; const gyq=gY(q.x); for(const k of rocks){ if(k.h>1000)continue; if(q.x>k.x-q.r*1.25&&q.x<k.x+k.w+q.r*1.25){ const avail=gyq-(k.y+k.h); if(avail>4&&avail<q.r*2) ft=Math.min(ft,clamp(avail/(q.r*2),0.28,1)); } }
       q.flat+=(ft-q.flat)*Math.min(1,dt*14); }
     mechDrop(q,dt);
-    for(const o of waxes){ if(!o.alive||o.type==='plate'||o.mini||Math.abs(o.x-q.x)>(o.boss?520:200))continue; const h=hitTest(q,o); if(!h)continue; if(o.type==='ibox'&&typeof openItemBox==='function'){ openItemBox(o,q.vx); continue; } solid(q,h,0.1); if(o.bounceFlesh){ q.vy=-1150; q.vx=(Math.sign(q.x-o.x)||1)*240; sndBoing(1); continue; } if(o.frost){ freeze(q); continue; } if(o.type==='soldier'||o.harm){ const dir=h.nx>=0?1:-1; if(q.inv<=0){ o.pop=1.1; window.LASTHIT={k:o.kind||(o.type==='soldier'?'soldier':'hit'),t:T}; hurtFlesh(q,dir); if(state!=='flesh')return; } else { q.vx=dir*260; q.vy=-300; } } }
+    for(const o of waxes){ if(!o.alive||o.type==='plate'||o.mini||Math.abs(o.x-q.x)>(o.boss?520:200))continue; const h=hitTest(q,o); if(!h)continue; if(o.type==='ibox'&&typeof openItemBox==='function'){ openItemBox(o,q.vx); continue; } if(o.type==='soldier'&&!o.boss&&fleshMeet(q,o,h)) continue; solid(q,h,0.1); if(o.bounceFlesh){ q.vy=-1150; q.vx=(Math.sign(q.x-o.x)||1)*240; sndBoing(1); continue; } if(o.frost){ freeze(q); continue; } if(o.type==='soldier'||o.harm){ const dir=h.nx>=0?1:-1; if(q.inv<=0){ o.pop=1.1; window.LASTHIT={k:o.kind||(o.type==='soldier'?'soldier':'hit'),t:T}; hurtFlesh(q,dir); if(state!=='flesh')return; } else { q.vx=dir*260; q.vy=-300; } } }
     q.sq*=Math.exp(-7*dt); q.x=clamp(q.x,40,LEN-50);
   }
   // 왁스 샘
@@ -1766,8 +1767,9 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="turn.js"></script>
 <script src="sit.js"></script>
 <script src="reach.js"></script>
-<script src="squad.js"></script>
+<script src="leap.js"></script>
 <script src="tiers.js"></script>
+<script src="fly.js"></script>
 <script src="feverball.js"></script>
 <script src="breath.js"></script>
 <script src="bossaim.js"></script>

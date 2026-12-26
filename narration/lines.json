@@ -264,18 +264,6 @@
   "text": "굳어 있던 말랑이들도 하나둘 껍질을 깨고 제 이름을 노래했어."
  },
  {
-  "key": "nar_en_9095fc9a",
-  "lang": "en",
-  "where": "book.outro.5",
-  "text": "The Mallang land is singing again."
- },
- {
-  "key": "nar_ko_8632ff6c",
-  "lang": "ko",
-  "where": "book.outro.5",
-  "text": "말랑이 나라에 다시 노래가 울려 퍼져."
- },
- {
   "key": "nar_en_6fd465ec",
   "lang": "en",
   "where": "book.true.0",
@@ -588,18 +576,6 @@
   "text": "작아지기 싫어서 모은 왁스가 오히려 제 불꽃을 덮어 버린 거야."
  },
  {
-  "key": "nar_en_3bfe7c86",
-  "lang": "en",
-  "where": "b5.tap.0",
-  "text": "This time, break your own shell."
- },
- {
-  "key": "nar_ko_2a6f73fa",
-  "lang": "ko",
-  "where": "b5.tap.0",
-  "text": "이번엔 네 껍질을 직접 깨."
- },
- {
   "key": "nar_en_547651aa",
   "lang": "en",
   "where": "b5.start.0",
@@ -708,28 +684,28 @@
   "text": "높이 떠 있는 왁스는 튀어 올라서 들이받아!"
  },
  {
-  "key": "nar_en_c8d424ff",
+  "key": "nar_en_a1ee307c",
   "lang": "en",
   "where": "tut.beat.0",
-  "text": "Hear the beat? Hold, and let go when the ring touches you. The ♪ gauge fills up!"
+  "text": "See the rainbow ball ahead? Smash it!"
  },
  {
-  "key": "nar_ko_6a5ef68d",
+  "key": "nar_ko_f080d5ee",
   "lang": "ko",
   "where": "tut.beat.0",
-  "text": "음악에 맞춰 볼까? 꾹 누르고 있다가 고리가 몸에 닿을 때 떼 봐. 왼쪽 위 ♪ 게이지가 차올라!"
+  "text": "저 앞에 무지개 왁뿌볼이 보여? 부딪쳐서 깨 봐!"
  },
  {
-  "key": "nar_en_980e4cf5",
+  "key": "nar_en_b92cc7ac",
   "lang": "en",
   "where": "tut.fever.0",
-  "text": "The gauge is full. Fever time! Even hard wax breaks in one hit."
+  "text": "You smashed the rainbow ball. Fever time! Even hard wax breaks in one hit."
  },
  {
-  "key": "nar_ko_857aba2f",
+  "key": "nar_ko_b340bf9f",
   "lang": "ko",
   "where": "tut.fever.0",
-  "text": "게이지가 가득 찼어. 피버 타임! 단단한 왁스도 한 번에 깨져!"
+  "text": "무지개 왁뿌볼을 깼네. 피버 타임! 단단한 왁스도 한 번에 깨져!"
  },
  {
   "key": "nar_en_8409f61c",
@@ -744,28 +720,28 @@
   "text": "또 샘이야! 금 간 껍질을 고쳐 주고, 쓰러지면 여기서 다시 시작해."
  },
  {
-  "key": "nar_en_91651928",
+  "key": "nar_en_dcf53a3d",
   "lang": "en",
   "where": "tut.glow.0",
-  "text": "Roll fast and you glow gold! Glowing means you are strong enough to attack."
+  "text": "A monster ahead! Jump and land on its head."
  },
  {
-  "key": "nar_ko_30be8227",
+  "key": "nar_ko_355bf279",
   "lang": "ko",
   "where": "tut.glow.0",
-  "text": "빠르게 구르면 몸이 금빛으로 반짝여! 반짝일 때가 공격할 수 있는 때야."
+  "text": "저 앞에 몬스터가 있어! 뛰어올라서 머리를 밟아 봐."
  },
  {
-  "key": "nar_en_1a7be8a2",
+  "key": "nar_en_915781dc",
   "lang": "en",
   "where": "tut.soldier.0",
-  "text": "A wax soldier! Glowing, you smash it. Not glowing, it cracks your shell. Check the mark above it!"
+  "text": "Stomp from above and you win. Bump into its side and you get hurt!"
  },
  {
-  "key": "nar_ko_145b87e0",
+  "key": "nar_ko_20e33db5",
   "lang": "ko",
   "where": "tut.soldier.0",
-  "text": "왁스 병정이야! 반짝일 때 부딪히면 이기고, 반짝이지 않을 때 부딪히면 내가 다쳐. 머리 위 표시를 봐!"
+  "text": "위에서 밟으면 이기고, 옆에서 부딪히면 내가 다쳐!"
  },
  {
   "key": "nar_en_a75b30e7",
