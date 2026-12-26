@@ -7,12 +7,12 @@
 //  바닥 불: 불길, 던진 불덩이, 덮치기가 지나간 자리에 불이 붙는다. 싸움이 길어질수록 더 많이, 더 오래 탄다(kingHeat). 그 땅을 꾹 누르면 꺼진다
 //  불길: 맞으면 한 방에 쓰러진다. 숨거나 뛰어넘어야 한다
 //  결판: 마지막 한 방이 들어가면 그대로 이긴다. 대왕의 몸에서 빛이 새어 나오고 왕관의 초가 하나씩 튀다가 통째로 터진다(손댈 것은 없다. 친구마다 다르게 움직이던 '다 함께 꾹'은 없앴다)
-//  마지막: 두꺼운 왁스 덩이 속에 작은 불꽃이 묻혀 있다. 세 번 들이받아 겉왁스를 깨면 이름이 풀려난다
+//  마지막: 터진 자리에 작은 초와 꺼져 가는 불꽃만 남는다. 주인공이 저절로 다가가 곁에 서면 이름이 풀려나고 엔딩으로 이어진다
 // 눌러서 막지 못해도 공격 뒤에는 짧은 틈이 늘 생긴다(벽에 부딪힘, 헐떡임, 땅에 박힘). 잘 눌러 만든 틈은 더 길고, 한 번에 두 겹이 깨진다.
 'use strict';
 const KING={dent:30,lo:1120,hi:3680,charge:560,reach:1300,burn:4.2};
-Object.assign(I18N.ko,{k5Trip:'달려온다! 앞쪽 땅을 꾹 눌러 발을 빠뜨려!',k5Hit:'지금이야! 들이받아!',k5Fire:'맞으면 끝장! 땅을 꾹 눌러 숨어!',k5Catch:'그림자 아래를 꾹 눌러 받아 내!',k5Toss:'지금 놓아! 하늘로 날려 버려!',k5Wow:'걸렸다!',k5Wax:'왁스를 들이받아 불꽃을 꺼내 줘!'});
-Object.assign(I18N.en,{k5Trip:'Here it comes! Press the ground ahead to trip it!',k5Hit:'Now! Ram it!',k5Fire:'One hit and you are done! Press the ground and hide!',k5Catch:'Press under the shadow and catch it!',k5Toss:'Let go! Fling it to the sky!',k5Wow:'Gotcha!',k5Wax:'Ram the wax and free the little flame!'});
+Object.assign(I18N.ko,{k5Trip:'달려온다! 앞쪽 땅을 꾹 눌러 발을 빠뜨려!',k5Hit:'지금이야! 들이받아!',k5Fire:'맞으면 끝장! 땅을 꾹 눌러 숨어!',k5Catch:'그림자 아래를 꾹 눌러 받아 내!',k5Toss:'지금 놓아! 하늘로 날려 버려!',k5Wow:'걸렸다!'});
+Object.assign(I18N.en,{k5Trip:'Here it comes! Press the ground ahead to trip it!',k5Hit:'Now! Ram it!',k5Fire:'One hit and you are done! Press the ground and hide!',k5Catch:'Press under the shadow and catch it!',k5Toss:'Let go! Fling it to the sky!',k5Wow:'Gotcha!'});
 delete LEVELS.b5.story.tap;
 Object.assign(LEVELS.b5.story,{start:{en:['The Great Candle King!'],ko:['큰 초 대왕이다!']},tip:{en:['Your weapon is the ground. Press it!'],ko:['우리의 무기는 땅이야. 꾹 눌러!']},
   fire:{en:['Its armor cracked! Now it breathes fire!'],ko:['갑옷에 금이 갔어! 이제 불을 뿜는다!']},leap:{en:['It is going to jump on us!'],ko:['뛰어올라 내려찍으려나 봐!']}});
@@ -27,7 +27,7 @@ bpRedef('b5',M=>{ for(const x of [360,1450,2500,3550]) spring(x); GL(700,1000,3)
   const B={o,cx,phase:'fight',ph:'sky',t:0,dir:-1,off:0,vy:0,fy:gY(cx)-1300,lean:0,sq:0,mouth:0,fl:1,n:0,down:0,flip:0,hands:{l:{x:-190,y:-150,rot:0},r:{x:190,y:-150,rot:0}},shellCol:'#e8b47c',burn:[],small:0,face:{x:cx,y:0,r:120},
     left(){ return [B.phase==='fight'?Math.max(0,o.hp)+1:B.phase==='clash'?1:0,9]; },
     act(){ return o.hp>=5?1:o.hp>=3?2:3; },
-    hint(){ if(B.phase==='wick') return B.t>1.6?'k5Wax':null; if(B.phase!=='fight') return null; if(B.ph==='down') return 'k5Hit'; if(B.ph==='chargeW'||B.ph==='charge') return 'k5Trip'; if(B.ph==='fireW'||B.ph==='fire') return 'k5Fire'; if(B.ph==='caught') return 'k5Toss'; if(B.ph==='up'||B.ph==='aim'||B.ph==='drop'||B.ph==='pounceW'||B.ph==='pounce') return 'k5Catch'; return null; },
+    hint(){ if(B.phase!=='fight') return null; if(B.ph==='down') return 'k5Hit'; if(B.ph==='chargeW'||B.ph==='charge') return 'k5Trip'; if(B.ph==='fireW'||B.ph==='fire') return 'k5Fire'; if(B.ph==='caught') return 'k5Toss'; if(B.ph==='up'||B.ph==='aim'||B.ph==='drop'||B.ph==='pounceW'||B.ph==='pounce') return 'k5Catch'; return null; },
     go(ph){ B.ph=ph; B.t=0; },
     open(win,why,big){ B.go('down'); B.down=win; B.why=why; B.big=!!big; if(big) kingWow(B); bpWin(win); if(AC) bell(9,AC.currentTime,0.1); },
     next(){ const a=B.act(), L=a===1?['charge','lob','pounce','charge']:a===2?['fire','pounce','lob','charge','fire']:['leap','fire','lob','pounce','fire'], k=L[B.n++%L.length]; if(k==='charge'){ B.dir=Math.sign(focus().x-o.x)||1; B.go('chargeW'); bpTele(1); kingRoar(0.6); } else if(k==='fire'){ B.dir=Math.sign(focus().x-o.x)||1; B.go('fireW'); bpTele(1.15); kingWhoosh(1.1); if(!stage.seen.fire) kingSay('fire'); } else if(k==='pounce'){ B.go('pounceW'); bpTele(0.95); kingRoar(0.4); } else if(k==='leap'){ B.go('leapW'); bpTele(0.65); if(!stage.seen.leap) kingSay('leap'); } else { B.go('lob'); B.shot=0; bpTele(0.6); } },
@@ -101,34 +101,14 @@ function kingClash(B,dt){ const o=B.o, t=B.t; if(state==='flesh') toShell(focus(
   if(Math.random()<dt*(10+50*k)) parts.push({x:o.x+rnd(-90,90),y:B.fy-rnd(40,300),vx:rnd(-300,300),vy:rnd(-420,-60),life:0.7,max:0.7,col:pick(['#fff2b4','#ffd95a','#ffb93f']),size:rnd(6,13),g:200,star:true});
   if(t>FALL.end){ o.x=B.kx; kingBreak(B); } }
 function kingBreak(B){ const o=B.o, u=B.side; for(let i=0;i<12;i++) shardsCircle(o.x+rnd(-120,120),B.fy-rnd(30,340),rnd(34,60),['#fff1d2','#f2c188','#ff9fb8','#8fc6ff'][i%4],o.x,B.fy-160,rnd(-600,600)-u*260,-rnd(260,820)); confetti(140); FBCOL.forEach((c,i)=>{ for(let q=0;q<7;q++){ const a=-Math.PI*(0.08+0.84*(q+i/6)/7), v=rnd(520,1100); parts.push({x:o.x,y:B.fy-180,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1.5,max:1.5,col:c,size:rnd(9,17),g:420,star:true}); } }); for(const R of [620,820]) bursts.push({x:o.x,y:B.fy-170,t:0,r:R,ring:true,gold:R<700}); bursts.push({x:o.x,y:B.fy-170,t:0,r:460,ring:true,gold:true}); bursts.push({x:o.x,y:B.fy-170,t:0,r:280,ring:true}); sparkle(o.x,B.fy-180,50); sndBurst(); sndCrack(2,0.7); sndTinkle(); vib([60,30,120]); stop(0.3); shake=Math.max(shake,26); slowT=Math.max(slowT,1.3); B.flash=1;
-  ball.vx=u*340; ball.vy=-620; if((ball.x-o.x)*u<220) ball.x=o.x+u*220; o.alive=false; B.wax=3; B.waxCd=0.6; B.waxT=0; B.waxK=0; B.wcr=[]; B.cx=o.x; B.phase='wick'; B.calm=true; B.go('calm'); if(press) cancelPress(); kingCalm(); fever=0; combo=0; comboT=0; PROG.ended=true; recordBossWin(); kingSay('wick'); }
+  ball.vx=u*340; ball.vy=-620; if((ball.x-o.x)*u<220) ball.x=o.x+u*220; o.alive=false; B.cx=o.x; B.phase='wick'; B.calm=true; B.go('calm'); if(press) cancelPress(); kingCalm(); fever=0; combo=0; comboT=0; PROG.ended=true; recordBossWin(); kingSay('wick'); }
 function kingCalm(){ RAGE.on=false; if(typeof bgm!=='undefined'&&bgm&&bgm.src&&AC) bgm.src.playbackRate.setTargetAtTime(1,AC.currentTime,0.3); if(AC&&mus) mus.gain.setTargetAtTime(0.22,AC.currentTime,0.6); }
 // ───────── 왁스가 다 깨지고 남은 것은 작은 초와 꺼져 가는 불꽃
 function kingEnd(B,dt){ const f=focus(); B.small+=(1-B.small)*Math.min(1,dt*2.6); B.fy+=(gY(B.cx)-B.fy)*Math.min(1,dt*8); B.o.x=B.cx;
-  if(B.phase==='wick'){ if(B.t>4.2&&!B.saidWhy){ B.saidWhy=true; story('why'); } kingWax(B,dt); }
-  if(B.phase==='name'&&state==='shell'){ const q=ball.x-B.cx, s=Math.sign(q)||1; if(Math.abs(q)<112) ball.vx+=s*900*dt; else if(Math.abs(q)>124) ball.vx+=(-s*clamp((Math.abs(q)-124)*3,90,420)-ball.vx)*Math.min(1,dt*3); else ball.vx*=1-Math.min(1,dt*6); }
+  if(B.phase==='wick'){ if(state==='flesh') toShell(f.x,Math.max(8,curSize())); if(press) cancelPress(); if(B.t>4.2&&!B.saidWhy){ B.saidWhy=true; story('why'); } if(B.t>8){ if(state==='shell') ball.vy=Math.min(ball.vy,-260); setFace('happy',9); finaleName(B); } }
+  if((B.phase==='wick'||B.phase==='name')&&state==='shell'){ const q=ball.x-B.cx, s=Math.sign(q)||1, far=B.phase==='wick'&&B.t<3?300:124; if(Math.abs(q)<112) ball.vx+=s*900*dt; else if(Math.abs(q)>far) ball.vx+=(-s*clamp((Math.abs(q)-far)*3,60,420)-ball.vx)*Math.min(1,dt*3); else ball.vx*=1-Math.min(1,dt*6); }
   if(B.phase==='name'){ B.nameT=(B.nameT||0)+dt; if(B.nameT>4.6) startEnding(B); } }
-// 작은 불꽃을 묻은 바깥 왁스: 눈에 띄게 두꺼운 덩이. 어느 친구든 굴러와 부딪히면 한 겹씩 갈라지고, 세 번이면 깨진다
-const WAXR=138; const waxAt=B=>({x:B.cx,y:gY(B.cx)-WAXR+10});
-function kingWax(B,dt){ const c=waxAt(B); B.waxT+=dt; B.waxCd=Math.max(0,B.waxCd-dt); B.waxK*=Math.exp(-7*dt); if(state==='flesh') toShell(focus().x,Math.max(8,curSize())); if(state!=='shell') return; const b=ball, dx=b.x-c.x, dy=b.y-c.y, D=Math.hypot(dx,dy)||1, lim=WAXR+b.r;
-  if(D<lim){ const nx=dx/D, ny=Math.min(0,dy/D), rel=-(b.vx*nx+b.vy*ny); b.x=c.x+dx/D*lim; if(dy<0) b.y=c.y+dy/D*lim; if(rel>0){ b.vx+=nx*rel; b.vy+=ny*rel; } if(rel>130&&!(B.waxCd>0)){ b.vx=(Math.sign(dx)||1)*430; b.vy=Math.min(b.vy,-430); b.on=false; b.gT=0.1; kingWaxHit(B,c.x+nx*WAXR,c.y+ny*WAXR); if(B.phase!=='wick') return; } }
-  if(b.x<c.x-900) b.vx=Math.max(b.vx,200); if(b.x>c.x+900) b.vx=Math.min(b.vx,-200);
-  if(B.waxT>14){ kingWaxHit(B,c.x+rnd(-60,60),c.y-WAXR*0.7); } }   // 한참 부딪히지 못하면 속의 불꽃이 스스로 한 겹 녹인다
-function kingWaxHit(B,x,y){ const c=waxAt(B); B.wax--; B.waxCd=0.45; B.waxT=0; B.waxK=1; const a=Math.atan2(y-c.y,x-c.x); B.wcr.push([a,hsh(a*9)]); shardsCircle(x,y,34,'#ffe3b0',c.x,c.y,Math.cos(a)*300,-rnd(200,420)); bursts.push({x,y,t:0,r:150,ring:true,gold:true}); sndCrack(2,1.15-B.wax*0.1); sndPop(4); stop(0.09); shake=Math.max(shake,12); vib([24,16,30]); if(AC){ const q=AC.currentTime; bell(8-B.wax*2,q,0.18); bell(12-B.wax*2,q+0.06,0.13); } if(B.wax<=0) kingFree(B); }
-function kingFree(B){ if(B.phase!=='wick') return; const c=waxAt(B); B.wax=0; setFace('happy',9); for(let i=0;i<10;i++){ const a=i/10*TAU; shardsCircle(c.x+Math.cos(a)*70,c.y+Math.sin(a)*70,34,['#ffe3b0','#fff4dc','#f2c188'][i%3],c.x,c.y,Math.cos(a)*520,Math.sin(a)*420-260); } bursts.push({x:c.x,y:c.y,t:0,r:320,ring:true,gold:true}); confetti(60); sndBurst(); finaleName(B); }
-// 왁스 덩이 그리기: 뒤(불꽃을 감싼 빛과 속)와 앞(반투명한 겉, 굵은 테두리, 금)
-function kingWaxDraw(B){ const c=waxAt(B), R=WAXR*(1+0.05*B.waxK), j=B.waxK*Math.sin(T*70)*8+(B.waxT>11?Math.sin(T*40)*2.5:0), n=3-B.wax; ctx.save(); ctx.translate(c.x+j,c.y);
-  const P=q=>{ ctx.beginPath(); for(let i=0;i<=90;i++){ const a=i/90*TAU, w=R*q*(1+0.028*Math.sin(a*5+1)+0.018*Math.sin(a*9)); i?ctx.lineTo(Math.cos(a)*w,Math.sin(a)*w):ctx.moveTo(w,0); } ctx.closePath(); };
-  P(1); ctx.fillStyle='rgba(255,190,110,.34)'; ctx.fill(); ctx.save(); ctx.clip(); for(const [w,c] of [[0.6,'rgba(244,168,92,.45)'],[0.44,'#eda65f'],[0.2,'#d98645']]){ P(1); ctx.strokeStyle=c; ctx.lineWidth=R*w; ctx.stroke(); } ctx.strokeStyle='rgba(255,244,214,.75)'; ctx.lineWidth=7; ctx.beginPath(); ctx.arc(0,0,R*0.765,0,TAU); ctx.stroke(); ctx.fillStyle='rgba(150,80,50,.22)'; ctx.beginPath(); ctx.ellipse(0,R*0.98,R*0.95,R*0.26,0,0,TAU); ctx.fill(); ctx.restore();
-  // 위에서 흘러 굳은 촛농
-  ctx.fillStyle='#fff1d0'; ctx.strokeStyle=M_INK; ctx.lineWidth=5; ctx.lineJoin='round'; ctx.beginPath(); const Q=a=>[Math.cos(a)*R*1.01,Math.sin(a)*R*1.01]; ctx.moveTo(...Q(Math.PI*1.12)); for(let i=0;i<=20;i++) ctx.lineTo(...Q(Math.PI*(1.12+0.76*i/20))); const L=[34,62,28,54,24,48]; const x0=R*0.94, w=x0*2/6; for(let i=0;i<6;i++){ const x=x0-i*w, l=L[i], y=-Math.sqrt(Math.max(0,R*R-Math.min(R*R,x*x)))*0.55-10; ctx.bezierCurveTo(x-w*0.1,y+l,x-w*0.35,y+l+12,x-w*0.5,y+l+12); ctx.bezierCurveTo(x-w*0.65,y+l+12,x-w*0.9,y+l,x-w,-Math.sqrt(Math.max(0,R*R-Math.min(R*R,(x-w)*(x-w))))*0.55-10); } ctx.closePath(); ctx.fill(); ctx.stroke();
-  P(1); ctx.strokeStyle=M_INK; ctx.lineWidth=8; ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.95)'; ctx.beginPath(); ctx.ellipse(-R*0.62,-R*0.3,R*0.09,R*0.2,0.45,0,TAU); ctx.fill();
-  // 금: 부딪힌 자리에서 가운데로 뻗고, 틈으로 불빛이 샌다
-  for(const [a,h] of B.wcr) for(let s=-2;s<=2;s++){ ctx.beginPath(); let x=Math.cos(a)*R, y=Math.sin(a)*R; ctx.moveTo(x,y); for(let i=1;i<=5;i++){ const q=a+Math.PI+s*0.36+(hsh(h*50+i*3+s)-0.5)*0.9; x+=Math.cos(q)*R*0.2; y+=Math.sin(q)*R*0.2; ctx.lineTo(x,y); } ctx.strokeStyle=M_INK; ctx.lineWidth=11; ctx.stroke(); ctx.strokeStyle='#fff0a8'; ctx.lineWidth=5; ctx.stroke(); }
-  ctx.restore();
-  // 남은 겹
-  if(B.t>1.6){ const y=c.y-R-54-Math.abs(Math.sin(T*4))*12, side=Math.sign(ball.x-c.x)||-1, ax=c.x+side*(R+44+Math.abs(Math.sin(T*5))*18); ctx.save(); ctx.strokeStyle=M_INK; ctx.lineJoin='round'; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(c.x+(i-1)*34,y,12,0,TAU); ctx.fillStyle=i<B.wax?'#ffb95e':'rgba(255,255,255,.55)'; ctx.lineWidth=4; ctx.fill(); ctx.stroke(); } ctx.translate(ax,c.y+20); ctx.scale(-side,1); ctx.beginPath(); ctx.moveTo(30,0); ctx.lineTo(-4,-28); ctx.lineTo(-4,-12); ctx.lineTo(-34,-12); ctx.lineTo(-34,12); ctx.lineTo(-4,12); ctx.lineTo(-4,28); ctx.closePath(); ctx.fillStyle='#ffcf4a'; ctx.strokeStyle='#fff'; ctx.lineWidth=11; ctx.stroke(); ctx.strokeStyle='#8a5a1c'; ctx.lineWidth=4; ctx.stroke(); ctx.fill(); ctx.restore(); } }
-function candleTip(B){ return {x:B.cx,y:(B.small!=null?B.fy:gY(B.cx))-(B.phase==='wick'?130:178)}; }
+function candleTip(B){ return {x:B.cx,y:(B.small!=null?B.fy:gY(B.cx))-178}; }
 // 화낼 때까지의 시계는 결판이 시작되면 멈춘다
 stepMech=(function(_s){ return function(dt){ const B=MECH.boss; if(LV&&LV.id==='b5'&&B&&B.phase&&B.phase!=='fight'){ RAGE.t0+=dt; if(RAGE.on&&left5()<=0) RAGE.t0=T-RAGE_AT.b5-RAGE.lose*0.3; } return _s(dt); }; })(stepMech);
 function left5(){ return rageLeft()+RAGE.lose; }
@@ -171,8 +151,8 @@ function kingDraw(B){ const o=B.o, p=B.ph, live=B.phase==='fight'||B.phase==='cl
   ctx.save(); if(live&&gy+B.off>gy+4){ ctx.beginPath(); ctx.moveTo(o.x-420,gy-1400); for(let x=o.x-420;x<=o.x+420;x+=20) ctx.lineTo(x,gY(clamp(x,0,LEN))+4); ctx.lineTo(o.x+420,gy-1400); ctx.closePath(); ctx.clip(); }
   const L=B.hands.l, R=B.hands.r, blink=B.ph==='down'&&B.t>B.down-0.7&&((T*12)|0)%2;
   if(live){ drawKing({x:o.x,y:B.fy,armor:B.phase==='clash'?0:3-B.act(),crack:B.phase==='clash'?1:clamp((8-o.hp)/7,0,1),lean:B.lean,sq:B.sq,mouth:B.mouth,fl:B.fl,wind:B.wind,mood:B.mood,flip:B.flip,lx:clamp((focus().x-o.x)/300,-1,1),ly:0.4,hl:L,hr:R,feet:B.flip?null:B.feet,lift:B.flip?0:B.lift||0}); if(blink){ ctx.strokeStyle='rgba(255,120,80,.8)'; ctx.lineWidth=6; ctx.beginPath(); ctx.ellipse(o.x,B.fy-170,150,190,0,0,TAU); ctx.stroke(); } }
-  else { const s=B.phase==='wick'?lerp(0.6,0.4,B.small):0.5; drawKing({x:B.cx,y:B.fy,s,mood:B.mood,fl:B.fl*(B.phase==='name'||B.phase==='ending'?1.3:1),glow:B.phase==='name'?0.9:0.4,tear:B.phase==='wick',lx:clamp((focus().x-B.cx)/300,-1,1),sq:Math.sin(T*3)*0.02});
-    if(B.phase==='wick') kingWaxDraw(B); }
+  else { const s=lerp(0.9,0.5,B.small); drawKing({x:B.cx,y:B.fy,s,mood:B.mood,fl:B.fl*(B.phase==='name'||B.phase==='ending'?1.3:1),glow:B.phase==='name'?0.9:0.4,tear:B.phase==='wick',lx:clamp((focus().x-B.cx)/300,-1,1),sq:Math.sin(T*3)*0.02});
+    }
   ctx.restore();
   if(p==='fire'&&B.phase==='fight') kingBreath(B);
   if(B.phase==='clash') kingFallDraw(B);
@@ -194,7 +174,7 @@ chaseCam=(function(_c){ return function(dt,f){ _c(dt,f); const B=MECH.boss; if(t
 // 결전의 하늘: 평소의 파스텔 하늘에 붉은 노을과 불티를 덮는다. 대왕이 화낼수록, 막이 넘어갈수록 짙어진다
 drawBackdrop=(function(_d){ return function(k,hz){ _d.apply(this,arguments); const B=MECH.boss; if(titleOn||!LV||LV.id!=='b5'||!B||!B.phase) return; const a=(B.phase==='fight'||B.phase==='clash'?1:1-B.small)*(0.62+0.1*B.act()); if(a<0.02) return; ctx.save(); ctx.globalAlpha=Math.min(0.92,a); const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#2a1044'); g.addColorStop(0.5,'#8a2f55'); g.addColorStop(0.85,'#f0714a'); g.addColorStop(1,'#ffb25e'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); ctx.globalAlpha=a; for(let i=0;i<34;i++){ const p=(T*(0.06+0.09*hsh(i*3.7))+hsh(i))%1; ctx.fillStyle=i%3?'#ffc26a':'#ff8a4a'; ctx.globalAlpha=a*Math.sin(p*Math.PI)*0.8; ctx.beginPath(); ctx.arc(W*hsh(i*7.1)+Math.sin(T+i)*16,H*(1-p),1.2+2*hsh(i*2.9),0,TAU); ctx.fill(); } ctx.restore(); }; })(drawBackdrop);
 // 안내 줄에서 '지금!'에 해당하는 말은 금빛으로(bossui.js)
-const GOHINT=['b2Hit','b2Core','k5Hit','k5Toss','k5Wax'];
+const GOHINT=['b2Hit','b2Core','k5Hit','k5Toss'];
 // 결판과 그 뒤에는 몸을 톡 쳐도 껍질이 터지지 않는다
 startSelfBurst=(function(_f){ return function(){ const B=MECH.boss; if(LV&&LV.id==='b5'&&B&&B.phase&&B.phase!=='fight') return; return _f.apply(this,arguments); }; })(startSelfBurst);
 // 판을 떠나면 낮췄던 음악을 되돌린다

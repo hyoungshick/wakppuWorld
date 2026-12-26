@@ -2304,6 +2304,62 @@
    "pitchVar": 0.03,
    "source": "music/firework.py: GlobeRun's boom (life_boom recipe and Kenney CC0 sample) with modelled crack, air, echo and stars",
    "lazy": true
+  },
+  "nar_en_2f1c6f28": {
+   "files": [
+    "nar_en_2f1c6f28.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_en_a1ee307c": {
+   "files": [
+    "nar_en_a1ee307c.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_en_b92cc7ac": {
+   "files": [
+    "nar_en_b92cc7ac.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_en_fddd4b5a": {
+   "files": [
+    "nar_en_fddd4b5a.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_ko_b340bf9f": {
+   "files": [
+    "nar_ko_b340bf9f.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_ko_b418b846": {
+   "files": [
+    "nar_ko_b418b846.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_ko_dcc2e9bb": {
+   "files": [
+    "nar_ko_dcc2e9bb.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
+  },
+  "nar_ko_f080d5ee": {
+   "files": [
+    "nar_ko_f080d5ee.mp3"
+   ],
+   "gain": 1,
+   "lazy": true
   }
  }
 }

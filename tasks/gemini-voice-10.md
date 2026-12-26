@@ -1,6 +1,6 @@
 # Task gemini-voice-10: four rewritten Practice Path lines
 
-Status: delivered
+Status: wired (2026-12-26). All 8 recordings are leveled to the earlier narration, encoded and in audio/manifest.json.
 Assigned to: Gemini
 Branch: `gemini/voice-10` (create it from `main`)
 Deliver to: `audio/inbox/voice/` and `tasks/gemini-voice-10-report.md`

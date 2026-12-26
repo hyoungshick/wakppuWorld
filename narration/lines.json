@@ -612,18 +612,6 @@
   "text": "뛰어올라 내려찍으려나 봐!"
  },
  {
-  "key": "nar_en_3956f600",
-  "lang": "en",
-  "where": "b5.clash.0",
-  "text": "This is it. All together!"
- },
- {
-  "key": "nar_ko_79aa3d99",
-  "lang": "ko",
-  "where": "b5.clash.0",
-  "text": "마지막이야. 다 함께!"
- },
- {
   "key": "nar_en_67e7874e",
   "lang": "en",
   "where": "tut.roll.0",

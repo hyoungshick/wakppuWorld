@@ -530,7 +530,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     __g.startLevel('b5'); delete PROG.st.b5; PROG.ended=false;
     kingSmash(); ticks(30);
     if(!saved().ended||!(saved().st.b5?.b&1)) bad.push('final victory not persisted');
-    ticks(120*20); if(MECH.boss&&MECH.boss.phase!=='name'&&!stage.cleared) bad.push('name never came back: '+MECH.boss.phase);
+    ticks(120*20); if(MECH.boss&&!['name','ending'].includes(MECH.boss.phase)&&!stage.cleared) bad.push('name never came back: '+MECH.boss.phase);
     if(BOOK.on){ BOOK.done=null; bookEnd(); }
     openMap(5);
     if(entries('b5').at(-1)?.ok!==1) bad.push('final victory logged as a loss');
@@ -732,7 +732,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       g.hold(ball.x+100); pressStart(); g.step(STEP);
     };
     air('rainbow');
-    if(!(ball.vy<200)) bad.push('flap did not start');
+    if(!(ball.vy<=FLY.slow)) bad.push('flap did not start');
     cancelPress(); g.step(STEP);
     if(ball.glide||ball.vy>500) bad.push('cancel triggered a dive');
     air('rainbow'); setPause(true); setPause(false); g.step(STEP);
@@ -822,6 +822,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       pointer('pointerdown',...p); pointer('pointerup',...p);
       // a friend with an air move uses it first, even when the shell itself is tapped; the next tap breaks the shell
       if(id==='sparkle'||id==='torr'){ if(ball.crumb||!(id==='sparkle'?ball.dashed:ball.slam)) bad.push(id+' air move lost to a tap on the shell'); }
+      else if(id==='rainbow'){ if(ball.crumb||TAIL.t>0.1) bad.push('rainbow air tap does not swing the tail'); }
       else if(!ball.crumb||ball.dashed||ball.slam) bad.push(id+' lost a direct shell tap');
       if(id==='sparkle'){ const q=w2s(ball.x,ball.y); pointer('pointerdown',...q); pointer('pointerup',...q); if(!ball.crumb) bad.push('second tap in the air did not break the shell'); }
     }
@@ -970,6 +971,12 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     // 난이도: 표의 모든 줄이 월드 순서로 어려워지고, 실제로 놓인 가시와 구덩이도 앞 월드보다 뒤 월드가 많다
     { const up=(f,n)=>{ for(let w=2;w<=5;w++) if(!(f(HARD[w])>f(HARD[w-1]))) bad.push('difficulty table '+n+' does not rise at world '+w); }; up(h=>h.pit,'pit'); up(h=>-h.isl,'isl'); up(h=>-h.plate,'plate'); up(h=>-h.jet,'jet'); up(h=>-h.gap,'gap'); up(h=>h.vent,'vent'); up(h=>-h.shot,'shot'); up(h=>h.mob,'mob'); up(h=>h.spike,'spike'); up(h=>h.pace,'pace');
       const V=[0,1,2,3,4,5].map(()=>({sp:0,len:0,lp:0})); for(const id of ORDER.flat()){ if(!/^s\d\d$/.test(id)) continue; startLevel(id); const v=V[LV.world]; v.sp+=waxes.filter(o=>o.alive&&spikyTop(o)).length; v.lp+=LEAPS.length; v.len+=(LV.exit-LV.start)/1000; } const sp=V.map(v=>v.sp/v.len), lp=V.map(v=>v.lp/v.len); for(let w=2;w<=5;w++) if(!(sp[w]>sp[w-1])) bad.push('spikes do not rise at world '+w+' '+sp.map(x=>x.toFixed(2))); if(!(lp[4]>lp[1]*1.5&&lp[5]>lp[1]*1.3)) bad.push('leaps do not rise '+lp.map(x=>x.toFixed(2))); }
+    // 무지개 꼬리: 땅에서 톡 치면 둘레의 몬스터가 쓰러지고 가시는 남는다. 나는 동안에는 몸이 빨라도 부딪히면 다친다
+    { startLevel('s12'); setComp('rainbow'); capQ=[]; for(const o of waxes) o.alive=false; FOES.length=0; toShell(3700,9); for(let i=0;i<60;i++) step(STEP); const L=makeFoe('grunt',ball.x-105), R=makeFoe('grunt',ball.x+105), S0=makeFoe('spiky',ball.x+150); for(const o of [L,R,S0]) o.range=o.prange=0; ball.inv=9; __g.hold(ball.x+60); for(let i=0;i<8;i++) step(STEP); __g.up(); for(let i=0;i<40;i++) step(STEP); if(L.alive||R.alive) bad.push('rainbow tail misses'); if(!S0.alive) bad.push('rainbow tail breaks spikes');
+      startLevel('s12'); setComp('rainbow'); capQ=[]; for(const o of waxes) o.alive=false; FOES.length=0; toShell(3500,9); for(let i=0;i<60;i++) step(STEP); const o=makeFoe('grunt',4000); o.range=0; Object.assign(ball,{y:gY(3700)-150,x:3700,vx:1300,vy:0,on:false,gT:0.3,flapped:true,inv:0,over:0}); TAIL.t=9; const n0=ball.cracks; let k=0; for(;k<60&&o.alive&&!(ball.inv>0);k++){ ball.y=o.y; ball.vy=0; ball.vx=1300; ball.flapped=true; step(STEP); } if(!o.alive||!(ball.inv>0)) bad.push('flying rainbow still rams '+o.alive+ball.cracks); setComp('wakppu'); }
+    // 최종 보스: 불길은 한 방, 바닥 불은 시간이 갈수록 많이, 마지막 한 방 뒤에는 아무것도 누르지 않아도 어느 친구든 엔딩까지 이어진다
+    { const qd=window.__qaDirectBoss; window.__qaDirectBoss=1; startLevel('b5'); setComp('chewy'); capQ=[]; let B=MECH.boss; for(let i=0;i<600&&B.ph!=='idle';i++) step(STEP); const fires=age=>{ RAGE.t0=T-age; B.burn.length=0; B.dir=-1; B.o.x=3300; B.fy=gY(3300); B.go('fire'); toShell(3650,9); let m=0; for(let i=0;i<290;i++){ ball.x=3650; ball.vx=0; ball.inv=1; step(STEP); m=Math.max(m,B.burn.length); } return m; }; const f0=fires(0), f1=fires(125); if(!(f0>=2&&f1>f0+1)) bad.push('floor fire does not grow '+f0+' '+f1); B.burn.length=0; B.dir=1; B.o.x=1600; B.go('fire'); toShell(2000,9); for(let i=0;i<120&&state==='shell';i++) step(STEP); if(state!=='respawn'||DEATH.cause!=='breath') bad.push('fire breath is not deadly '+state);
+      for(const c of COMP_ORDER){ startLevel('b5'); setComp(c); capQ=[]; B=MECH.boss; for(let i=0;i<300;i++) step(STEP); toShell(B.o.x-300,9); B.o.hp=0; kingToClash(B); let i=0; for(;i<1200&&B.phase==='clash';i++) step(STEP); if(B.phase!=='wick') bad.push(c+' final blow does not win by itself'); for(i=0;i<120*12&&B.phase==='wick';i++) step(STEP); if(B.phase!=='name') bad.push(c+' victory does not flow into the ending'); } setComp('wakppu'); window.__qaDirectBoss=qd; }
     // 낮은 벽: 보통 몸도 왕찐빵도 뛰면 위로 넘는다
     for(const big of [0,1]){ startLevel('s12'); capQ=[]; for(const o of waxes) if(!o.float) o.alive=false; FOES.length=0; const k=rocks.find(q=>q.low&&!q.house); toShell(k.x-420,9); for(let i=0;i<30;i++) step(STEP); if(big) giveItem(ball.x,ball.y,'giant'); for(let i=0;i<60;i++) step(STEP); let over=0,t=0; for(;t<840&&ball.x<k.x+k.w+ball.r;t++){ if(shellStanding(ball)){ if(!press) __g.hold(ball.x+200); press.wx=ball.x+200; const d=k.x-ball.x-ball.r; if(d<110&&d>8) __g.up(); } ball.inv=1; if(Math.abs(ball.x-k.x)<30&&ball.y<k.y) over=1; step(STEP); } if(press) __g.up(); if(t>=840||!over) bad.push((big?'giant':'normal')+' body cannot jump over a low wall'); }
     // 시간: 쓰러지면 처음부터 다시 센다
