@@ -9,9 +9,6 @@ for(const ev of ['pointerdown','keydown','touchstart']) document.addEventListene
   const tick=()=>{ ring(); if(!rung&&document.getElementById('hsIntro')) setTimeout(tick,120); }; setTimeout(tick,300); }
 
 // ───────── 2. 목표 문구: '다시 시작 없이' 대신 게임의 다른 목표(촛농에 안 잡히기, 한 번도 안 떨어지기)와 같은 말투로
-const NODOWN=L2c('Never go down','한 번도 안 쓰러지기');
-for(const k in CHAL) if(CHAL[k].l&&CHAL[k].l.ko==='다시 시작 없이') CHAL[k].l=NODOWN;
-chalOf=(function(_c){ return function(id){ const c=_c(id); if(c.l&&c.l.ko==='다시 시작 없이') c.l=NODOWN; return c; }; })(chalOf);
 Object.assign(I18N.ko,{gBossA:'한 번도 안 쓰러지기',noFall:'한 번도 안 쓰러지기'}); Object.assign(I18N.en,{gBossA:'Never go down',noFall:'Never go down'});
 
 // ───────── 3. 동료마다 늘 가진 힘(전용 스킬과 게이지 없이 늘 켜져 있다. 이름과 설명은 power.js에서 마무리한다)

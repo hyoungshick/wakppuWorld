@@ -37,7 +37,7 @@ const rideSnd=(q,v)=>{ if(AC) q.forEach((n,i)=>tuned('fx_marimba',n,0.02+i*0.05,
 function rideOn(r){ const b=ball; Object.assign(RD,{on:r,t:0,s:0,h:0,hv:0,v:0,y:b.y,k:0,x0:b.x,y0:b.y,lp:press,tap:9,pull:0,i:0,got:0,x:b.x}); r.t=0; r.use++; RD.fly=null; b.stick=null; b.breakT=-1; b.crumb=null; b.launchT=0; setFace('happy',1.2); hintOnce('ride_'+(r.inside?'tube':r.kind),tr(r.inside?'rd_tube':'rd_'+r.kind)); vib([10,20,16]); puff(b.x,b.y,8,'rgba(255,250,240,.9)',200,0.4,6,100); rideSnd([0,2,4]); if(AC) fxPlay('fx_boing',0.5,1.15); }
 function rideOff(vx,vy,big){ const b=ball, r=RD.on; RD.on=null; r.cool=T+1.4; r.off=T; b.vx=vx; b.vy=vy; b.on=false; b.gT=9; b.puffT=T+0.4; b.inv=Math.max(b.inv,0.6); b.sq=0.4; if(big){ say('yahoo',true); setFace('happy',1.3); confetti(24); bursts.push({x:b.x,y:b.y,t:0,r:200,ring:true,gold:true}); shake=Math.max(shake,8); vib([20,20,50]); rideSnd([4,5,7,9],0.16); if(AC) fxPlay('fx_whoosh',0.7,1); } if(RD.got>=8) bubble(tr('rdN',RD.got),1.4); }
 const RD_HOP=0.36;   // 올라타는 데 걸리는 시간
-const rideGood=()=>{ GSX.trick+=100; JUDGE.push({x:ball.x,y:ball.y-60,t:0,k:'perfectJ'}); };
+const rideGood=()=>{ JUDGE.push({x:ball.x,y:ball.y-60,t:0,k:'perfectJ'}); };
 function rideStep(dt){ const r=RD.on, b=ball, held=!!press, px=b.x, py=b.y; if(press&&press!==RD.lp) RD.tap=0; else RD.tap+=dt; const tapped=press&&press!==RD.lp; RD.lp=press; RD.t+=dt; b.inv=Math.max(b.inv,0.2); b.air=0; b.gT=0.5; b.on=false; b.launchT=0; let x=b.x, y=b.y, done=null;
   // 그네에서 그네로 나는 동안: 정해 둔 길을 그대로 난다
   if(RD.fly){ const F=RD.fly; F.t+=dt; x=F.x+F.A.vx*F.t; y=F.y+F.A.vy*F.t+G*F.t*F.t/2; RD.k=99; if(F.t>=F.A.t) done=()=>{ const n=RD.got; rideOn(r.next); RD.got=n; }; }

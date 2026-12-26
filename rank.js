@@ -1,12 +1,12 @@
 // ════════ 등급: 잘 달린 만큼 알아준다 ════════
-// 깨기만 해도 통과는 되고, 잘하는 사람에게는 S가 기다린다. 다섯 가지를 더해 백 점: 안 맞기 30, 안 쓰러지기 20, 이어 깨기 20, 묘기 15, 빠르기 15
+// 깨기만 해도 통과는 되고, 잘하는 사람에게는 S가 기다린다. 네 가지를 더해 백 점: 안 맞기 35, 안 쓰러지기 20, 이어 깨기 25, 빠르기 20
 // S 85 / A 65 / B 40 / C. 가장 좋은 등급만 남고 지도에 붙는다. 한 월드의 네 판이 모두 S면 그 월드에서 황금 보드를 탄다
 'use strict';
 const RANKS=['C','B','A','S'], RANK_COL={S:['#ffd23f','#e08a00'],A:['#ff8fb4','#c23a70'],B:['#7cc4ff','#2f6fb8'],C:['#a9d9a0','#4e8a52']};
-Object.assign(I18N.ko,{rkHit:'안 맞기',rkFall:'안 쓰러지기',rkCombo:'이어 깨기',rkTrick:'묘기',rkFast:'빠르기',rkGold:'이 월드 모두 S! 황금 보드를 탄다'});
-Object.assign(I18N.en,{rkHit:'No hits',rkFall:'No falls',rkCombo:'Combo',rkTrick:'Tricks',rkFast:'Speed',rkGold:'All S in this world! You ride the golden board'});
+Object.assign(I18N.ko,{rkHit:'안 맞기',rkFall:'안 쓰러지기',rkCombo:'이어 깨기',rkFast:'빠르기',rkGold:'이 월드 모두 S! 황금 보드를 탄다'});
+Object.assign(I18N.en,{rkHit:'No hits',rkFall:'No falls',rkCombo:'Combo',rkFast:'Speed',rkGold:'All S in this world! You ride the golden board'});
 hurtShell=(function(_h){ return function(){ const b=ball, c=b.cracks, s=state, o=b.over||0; const r=_h.apply(this,arguments); if(b.cracks>c||state!==s||(b.over||0)<o) GSX.hurt++; return r; }; })(hurtShell);
-function rankParts(sec){ const par=parOf(LV); return [['rkHit',Math.max(0,30-GSX.hurt*10),30],['rkFall',Math.max(0,20-GSX.resp*10),20],['rkCombo',Math.round(20*Math.min(1,GSX.maxCombo/30)),20],['rkTrick',Math.round(15*Math.min(1,GSX.trick/900)),15],['rkFast',Math.round(15*clamp(1-(sec-par)/par,0,1)),15]]; }
+function rankParts(sec){ const par=parOf(LV); return [['rkHit',Math.max(0,35-GSX.hurt*9),35],['rkFall',Math.max(0,20-GSX.resp*10),20],['rkCombo',Math.round(25*Math.min(1,GSX.maxCombo/30)),25],['rkFast',Math.round(20*clamp(1-(sec-par)/par,0,1)),20]]; }
 function rankOf(p){ return p>=85?3:p>=65?2:p>=40?1:0; }
 const rankGot=id=>{ const v=PROG.rank&&PROG.rank[id]; return Number.isInteger(v)&&v>=0&&v<4?v:-1; };
 function goldBoard(w){ w=w||(LV&&LV.world)||1; return ORDER[w-1].filter(i=>i[0]==='s'&&i!=='s11').every(i=>rankGot(i)===3); }

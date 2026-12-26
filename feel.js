@@ -90,7 +90,11 @@ function drawGiftBall(o){ const D=ITEMDEF[o.ik]||{col:'#ffd98a'}, f=focus(), nea
   ctx.fillStyle='rgba(255,255,255,.95)'; ctx.beginPath(); ctx.ellipse(-r*0.42,-r*0.48,r*0.24,r*0.12,-0.7,0,TAU); ctx.fill(); ctx.beginPath(); ctx.arc(-r*0.66,-r*0.12,r*0.07,0,TAU); ctx.fill();
   if(near>0.35&&knock>0.4){ ctx.strokeStyle='rgba(122,70,48,.8)'; ctx.lineWidth=3; for(const q of [-1,1]) for(let i=0;i<2;i++){ ctx.beginPath(); ctx.arc(0,0,r+9+i*7,q<0?Math.PI-0.35:-0.35,q<0?Math.PI+0.35:0.35); ctx.stroke(); } }
   ctx.restore(); }
-function pickItem(){ const ks=Object.keys(ITEMDEF), tot=ks.reduce((a,k)=>a+ITEMDEF[k].w,0); let r=Math.random()*tot, k=ks[0]; for(const q of ks){ r-=ITEMDEF[q].w; if(r<=0){ k=q; break; } } return k; }
+// 선물은 둘뿐이다. 새 조작을 배우지 않아도 되고, 세지는 일은 피버에게만 맡긴다(열 가지였을 때는 무엇이 나왔는지 알기도 전에 끝났다)
+//  비눗방울 코팅  한 번 막아 준다      자석 사탕  목숨 노릇을 하는 반짝이를 끌어온다
+const GIFTS=['shield','magnet'];
+let GIFT_N=0;
+function pickItem(){ return GIFTS[GIFT_N++%GIFTS.length]; }
 function giveItem(x,y,fixed){ const k=fixed||pickItem();
   const D=ITEMDEF[k]; ITEM.fx.push({k,x,y,t:0}); sparkle(x,y,20); bursts.push({x,y,t:0,r:120,ring:true,gold:true}); vib([12,20,30]);
   if(AC){ const q=AC.currentTime; [0,4,7,12,16].forEach((n,i)=>bell(n+2,q+i*0.06,0.13)); }
@@ -125,15 +129,14 @@ function stepItems(dt){
 stepBall=(function(_sb){ return function(dt){ if(!ITEM.act.star) return _sb(dt); const K=SKIN, pw=K.pw; K.pw=pw*3; try{ return _sb(dt); } finally{ K.pw=pw; } /* 도중에 친구가 바뀌어도 힘을 올린 바로 그 친구를 되돌린다 */ }; })(stepBall);
 // 비눗방울 코팅: 한 번 막는다
 hurtShell=(function(_h){ return function(nx,ix,iy){ const b=ball; if(b.shield&&b.inv<=0){ b.shield=false; b.inv=1; b.vx=nx*300; b.vy=-380; for(let i=0;i<16;i++){ const a=i/16*TAU; parts.push({x:b.x+Math.cos(a)*b.r,y:b.y+Math.sin(a)*b.r,vx:Math.cos(a)*240,vy:Math.sin(a)*240,life:0.5,max:0.5,col:'rgba(180,220,255,.9)',size:rnd(5,9)}); } sndPop(6); vib(20); return; } return _h.apply(this,arguments); }; })(hurtShell);
-{ const _ll=loadLevel; loadLevel=function(id){ ITEM.act={}; ITEM.fx=[]; ball.shield=false; RINGS.length=0; _ll(id); if(LV&&/^s\d\d$/.test(id)&&id!=='s11') placeExtras(); }; }
+{ const _ll=loadLevel; loadLevel=function(id){ ITEM.act={}; ITEM.fx=[]; ball.shield=false; GIFT_N=0; RINGS.length=0; _ll(id); if(LV&&/^s\d\d$/.test(id)&&id!=='s11') placeExtras(); }; }
 
 // ───────── 4. 속도감: 부스트 고리, 바람 소리
 const RINGS=[];
 function placeExtras(){ const M=LV.M; if(!M||!M.pieces) return; const R=rngOf('extra'+LV.id);
   for(const p of M.pieces){ const mid=(p.x0+p.x1)/2, r=R();
     const free=!/tunnel|mine|pit/.test(p.k)&&!waxes.some(o=>o.alive&&Math.abs(o.x-mid)<120&&!o.float);
-    if(r<0.3&&free) itemBox(mid,170);
-    else if(r>0.55){ // 내리막이나 평지 끝에 고리 세 개를 활처럼
+    if(r>0.55){ // 내리막이나 평지 끝에 고리 세 개를 활처럼
       const x0=p.x0+(p.x1-p.x0)*0.55; for(let i=0;i<3;i++){ const x=x0+i*150; RINGS.push({x,y:gY(x)-90-Math.sin(i/2*Math.PI)*70,t:0,hit:0}); } } }
   // 판마다 상자가 적어도 둘
   for(const p of M.pieces){ if(waxes.filter(o=>o.type==='ibox').length>=2) break; const mid=(p.x0+p.x1)/2; if(/tunnel|mine|pit/.test(p.k)||rockNear(mid,170,240)||waxes.some(o=>o.alive&&Math.abs(o.x-mid)<200)) continue; if(p.x0>3000) itemBox(mid,170); } }
@@ -170,4 +173,4 @@ drawMechScreen=(function(_d){ return function(){ _d(); parTick(); stepWind(); co
       ctx.strokeStyle=D.col; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x+18,y,20,-Math.PI/2,-Math.PI/2+TAU*frac); ctx.stroke();
       drawItemArt(k,x+18,y,left!=null&&left<2?15+2.5*Math.sin(T*18):16,{w:6}); x+=48; }
     ctx.restore(); }; })(drawMechScreen);
-window.__g.ITEM=ITEM; window.__g.giveItem=k=>{ const d=ITEMDEF; const w={}; for(const q in d) w[q]=d[q].w; for(const q in d) d[q].w=q===k?1:0; giveItem(focus().x,focus().y-80); for(const q in d) d[q].w=w[q]; };
+window.__g.ITEM=ITEM; window.__g.giveItem=k=>giveItem(focus().x,focus().y-80,k);

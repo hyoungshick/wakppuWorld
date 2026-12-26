@@ -700,7 +700,7 @@ function showEndCard(){ capQ=[]; capNext(true); const el=document.getElementById
 // ════════ 진행, 결과, 다음 스테이지 ════════
 loadBest=function(){ const id=LV?LV.id:'s11', s=PROG.st[id]||{}; return {v:s.b||0,t:s.t||0}; };
 saveBest=function(got,sec){ const id=LV.id, o=loadBest(); const now=o.v|(got[0]?1:0)|(got[1]?2:0)|(got[2]?4:0), best=!o.t||sec<o.t; PROG.st[id]={b:now,t:best?sec:o.t}; saveProg(); showBest(); return {newBits:now&~o.v,best:best&&!!o.t,first:!o.v}; };
-showBest=function(){ let n=0,tot=0; for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; tot+=3; n+=nStamps(stBits(id)); } const e=document.getElementById('best11'); if(e) e.textContent=n+'/'+tot; };
+showBest=function(){ let n=0,tot=0; for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; tot+=2; n+=nStamps(stBits(id)); } const e=document.getElementById('best11'); if(e) e.textContent=n+'/'+tot; };
 function worldStamps(w){ let n=0; for(const id of ORDER[w-1]) if(id[0]!=='b') n+=nStamps(stBits(id)); return n; }
 function unlocked(id){ if(UNLOCK_ALL) return true; const w=worldOf(id), i=ORDER[w-1].indexOf(id);
   if(w>1&&!(stBits(ORDER[w-2][4])&1)) return false;
@@ -708,7 +708,7 @@ function unlocked(id){ if(UNLOCK_ALL) return true; const w=worldOf(id), i=ORDER[
   return !!(stBits(ORDER[w-1][i-1])&1); }
 buildRoute=function(){ const w=LV.world||1, ids=ORDER[w-1]; let h='';
   ids.forEach((id,i)=>{ const done=!!(stBits(id)&1), cur=id===LV.id, nx=!done&&unlocked(id); if(i) h+='<div class="ln'+(done?' done':'')+'"></div>'; h+='<div class="nd'+(done||cur?' done':nx?' next':'')+(i===4?' boss':'')+'">'+(i===4?'<svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 18l2-10 4 5 2-8 2 8 4-5 2 10z" fill="'+(done?'#e0860f':'#c9b9a2')+'"/></svg>':w+'-'+(i+1))+'</div>'; });
-  const need=Math.max(0,7-worldStamps(w)); h+='<small>'+(LV.boss?nm(BOSSNAME[LV.id]):tr('stamps')+' '+worldStamps(w)+'/12')+'</small>'; document.getElementById('route').innerHTML=h; };
+  const need=Math.max(0,7-worldStamps(w)); h+='<small>'+(LV.boss?nm(BOSSNAME[LV.id]):tr('stamps')+' '+worldStamps(w)+'/8')+'</small>'; document.getElementById('route').innerHTML=h; };
 { // 결과 화면의 버튼: 다음, 다시 하기, 지도
   const bt=document.getElementById('rbtns'); const nx=document.createElement('button'); nx.className='main'; nx.id='bNext'; nx.innerHTML='<i class="nx"></i><span data-t="next">Next</span>'; bt.insertBefore(nx,bt.firstChild);
   document.getElementById('bAgain').classList.remove('main');
@@ -717,6 +717,7 @@ buildRoute=function(){ const w=LV.world||1, ids=ORDER[w-1]; let h='';
   const tt=document.getElementById('bToTitle'); tt.querySelector('span').dataset.t='map'; tt.onclick=()=>openMap(); }
 const _showResult=showResult;
 showResult=function(got,sec){ _showResult(got,sec);
+  document.getElementById('st1').style.display=LV.boss?'':'none';   // 가운데 도장은 보스에게만 있다
   const lab=LV.boss?[nm(BOSSNAME[LV.id]),tr('noFall'),tr('fast')]:null;
   document.querySelector('#st0 b').textContent=lab?lab[0]:tr('goal');
   if(lab){ document.getElementById('st1l').textContent=lab[1]; document.getElementById('st2l').textContent=lab[2]; }
@@ -798,7 +799,7 @@ function renderMap(){ const w=MAPW; let h='';
     if(i) p+='<div class="ln2"></div>';
     const c=WCOL[w]; p+='<button class="nd2'+(boss?' boss':'')+(lk?' lk':'')+(id===cur?' cur':'')+'" data-id="'+id+'" style="background:radial-gradient(circle at 35% 30%,#fffdf7,'+c[0]+' 55%,'+c[1]+')">'
       +(boss?'<svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 18l2-10 4 5 2-8 2 8 4-5 2 10z" fill="'+((b&1)?'#e0860f':'#8a7a68')+'"/></svg>':'<span>'+w+'-'+(i+1)+'</span>')
-      +(boss?'':'<div class="st">'+[0,1,2].map(j=>'<i class="'+(b>>j&1?'on':'')+'"></i>').join('')+'</div>')
+      +(boss?'':'<div class="st">'+[0,2].map(j=>'<i class="'+(b>>j&1?'on':'')+'"></i>').join('')+'</div>')
       +(lk?'<span class="lock"><svg width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="#8a7a68"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#8a7a68" stroke-width="2.4"/></svg></span>':'')+'</button>'; });
   document.getElementById('mPath').innerHTML=p;
   const need=Math.max(0,7-worldStamps(w)); document.getElementById('mHint').textContent='';

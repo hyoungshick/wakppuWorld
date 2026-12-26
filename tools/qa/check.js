@@ -948,7 +948,10 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       const p=railAt(r,RD.s), v=rideFit(), up=(ball.x-p.x)*p.nx+(ball.y-p.y)*p.ny+(r.skin==='sled'?58:97), R0=r.skin==='sled'?29*v*1.06:rim*v; if(!(up-ball.r*0.45>R0-6&&up-ball.r<R0)) bad.push(id+' size '+m+' does not sit in the seat: '+[up,R0,ball.r].map(Math.round)); }
     startLevel('s14'); capQ=[]; MECH.chase=null; MECH.events.length=0; { const r=RIDES[0]; toShell(r.x-20,8); ball.vx=300; let L=0; for(let i=0;i<900&&!(L&&!RD.on);i++){ step(STEP); if(RD.on&&RD.t>0.6){ L=1; if(Math.abs(RB.rot)>1.1){ bad.push('upside down on the slide '+RB.rot.toFixed(2)); break; } } } if(!L) bad.push('slide seat test: no ride'); }
     // 등급: 완벽하면 S, 엉망이면 C, 더 나쁜 등급은 덮어쓰지 않는다
-    startLevel('s12'); Object.assign(GSX,{hurt:0,resp:0,maxCombo:40,trick:1200}); if(rankOf(rankParts(20).reduce((a,p)=>a+p[1],0))!==3) bad.push('perfect run is not S'); Object.assign(GSX,{hurt:5,resp:4,maxCombo:0,trick:0}); if(rankOf(rankParts(900).reduce((a,p)=>a+p[1],0))!==0) bad.push('poor run is not C');
+    startLevel('s12'); Object.assign(GSX,{hurt:0,resp:0,maxCombo:40}); if(rankOf(rankParts(20).reduce((a,p)=>a+p[1],0))!==3) bad.push('perfect run is not S'); Object.assign(GSX,{hurt:5,resp:4,maxCombo:0}); if(rankOf(rankParts(900).reduce((a,p)=>a+p[1],0))!==0) bad.push('poor run is not C');
+    // 덜어 낸 것이 돌아오지 않게: 선물은 두 가지뿐이고, 도장은 둘, 떠 있는 보드에서 톡 쳐도 친구의 공중 기술이 먹지 않는 일이 없다
+    for(const id of ORDER.flat()){ if(!/^s/.test(id)) continue; startLevel(id); const B=waxes.filter(o=>o.alive&&o.type==='ibox'); if(B.some(o=>!GIFTS.includes(o.ik))) bad.push(id+' has a retired gift'); if(id!=='s11'&&(B.length<1||B.length>6)) bad.push(id+' gifts '+B.length); if((goalsHTML(id,true).match(/class="gr/g)||[]).length!==2) bad.push(id+' goals are not two'); }
+    startLevel('s31'); capQ=[]; setComp('sparkle'); toShell(1500,8); for(const o of waxes) o.alive=false; FOES.length=0; for(let i=0;i<80;i++){ ball.vx=1400; step(STEP); } ball.y-=260; ball.vy=-200; ball.on=false; for(let i=0;i<30;i++) step(STEP); ball.dashed=false; ball.dashCd=0; __g.hold(ball.x+60); pressStart(); if(press) __g.up(); if(!ball.dashed) bad.push('air tap on the board does not reach the double jump'); setComp('wakppu');
     // 피버가 켜지는 까닭은 하나: 무지개 왁뿌볼. 판마다 두 개가 막히지 않은 자리에 있고, 흥이나 연속 격파로는 켜지지 않는다
     for(const id of ORDER.flat()){ startLevel(id); const want=/^s/.test(id)?id==='s11'?1:2:0; if(FBALLS.length!==want) bad.push(id+' rainbow balls '+FBALLS.length); for(const o of FBALLS) if(o.x<LV.start+400||o.x>LV.exit-200||PITS.some(p=>o.x>p.a-60&&o.x<p.b+60)) bad.push(id+' rainbow ball misplaced'); }
     startLevel('s12'); for(let i=0;i<30;i++) step(STEP); combo=60; comboT=3; feverGain(5); for(let i=0;i<60;i++) step(STEP); if(FV.on||FV.wind>0) bad.push('fever starts without the rainbow ball'); { const o=FBALLS[0]; toShell(o.x-160,8); ball.vx=600; let k=0; while(!FV.on&&k++<360) step(STEP); if(!FV.on) bad.push('rainbow ball gives no fever'); const t=FV.t; stats.broken+=3; FV.t-=2; const u=FV.t; step(STEP); if(!(FV.t>u+0.4)) bad.push('breaking wax does not extend fever'); let c=0; while(FV.on&&c++<2400){ if(c%20===0) stats.broken+=2; step(STEP); } if(c*STEP>FV_MAX+0.5) bad.push('fever never ends'); }
@@ -1107,8 +1110,6 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
         for(let i=0;i<4;i++) step(STEP);
         if(state!=='respawn'||GSX.resp!==1||PLOG_CUR.falls!==1||GSX.caught!==Number(mode==='caught'))
           bad.push(id+' wrong chase counters '+mode);
-        if(['s14','s24','s44'].includes(id)&&chalOK()!==(mode!=='caught')) bad.push(id+' wrong escape stamp '+mode);
-        if(id==='s54'&&chalOK()) bad.push('5-4 no-respawn challenge ignored '+mode);
       }
     }
     startLevel('s12');

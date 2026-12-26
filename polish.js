@@ -1,12 +1,11 @@
 // ════════ 다듬기: 목표를 미리 보여 주기, 지도의 스테이지 카드, 구한 친구 표시, 상황별 표정, 언어 일관성 ════════
 'use strict';
-Object.assign(I18N.en,{panHint:'Roll back onto the scale pan!',gExit:'Reach the exit',gHid:'Rescue hidden friends',gBossA:'No respawn',gBossB:'Under 2 minutes',gBoss:'Defeat the boss',play:'Play',bestT:'Best',chalDone:'Challenge complete!',again2:'Let\'s try again!',goals:'Goals'});
-Object.assign(I18N.ko,{panHint:'뒤의 저울 발판에 올라가 봐!',gExit:'출구 도착',gHid:'숨은 친구 구하기',gBossA:'한 번도 안 쓰러지기',gBossB:'2분 안에',gBoss:'보스 물리치기',play:'시작',bestT:'최고 기록',chalDone:'도전 성공!',again2:'다시 해 보자!',goals:'목표'});
+Object.assign(I18N.en,{panHint:'Roll back onto the scale pan!',gExit:'Reach the exit',gHid:'Rescue hidden friends',gBossA:'No respawn',gBossB:'Under 2 minutes',gBoss:'Defeat the boss',play:'Play',bestT:'Best',again2:'Let\'s try again!',goals:'Goals'});
+Object.assign(I18N.ko,{panHint:'뒤의 저울 발판에 올라가 봐!',gExit:'출구 도착',gHid:'숨은 친구 구하기',gBossA:'한 번도 안 쓰러지기',gBossB:'2분 안에',gBoss:'보스 물리치기',play:'시작',bestT:'최고 기록',again2:'다시 해 보자!',goals:'목표'});
 // 설정 창의 소리, 진동 글자가 언어를 바꾼 직후에도 따라오게
 applyLang=(function(_al){ return function(){ _al(); syncSet(); }; })(applyLang);
 
 // ───────── 목표 세 줄: 스테이지에 들어갈 때, 쉬는 창, 지도 카드에서 같은 모양으로 보여 준다
-const PROGK={s11:['combo',10],s12:['burst',5],s22:['fever',2],s31:['combo',15],s34:['fever',2],s41:['combo',12],s42:['burst',4],s51:['fever',2],s53:['combo',20]};
 function stageTitle(id){ const L=LEVELS[id], w=L.world||1, i=ORDER[w-1].indexOf(id); const n=nm(L.name)||''; return L.boss?(bossKnown(id)?n:'???'):(/^\d-\d/.test(n)?n:w+'-'+(i+1)+' '+n); }
 const GI={exit:'<svg viewBox="0 0 24 24"><path d="M6 3v18" stroke="#8a7a68" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4h11l-3 4 3 4H6z" fill="#f08a7a"/></svg>',
   chal:'<svg viewBox="0 0 24 24"><path d="M12 2.5l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.4l-5.8 3.4 1.5-6.4L2.8 9.1l6.5-.6z" fill="#ffc94a" stroke="#e0a020" stroke-width="1.2" stroke-linejoin="round"/></svg>',
@@ -14,9 +13,9 @@ const GI={exit:'<svg viewBox="0 0 24 24"><path d="M6 3v18" stroke="#8a7a68" stro
 // live=true면 지금 판의 진행, 아니면 저장된 도장
 function goalsHTML(id,live){ const L=LEVELS[id], b=stBits(id), here=live&&LV&&LV.id===id; let rows;
   if(L.boss) rows=[[GI.exit,tr('gBoss'),'',b&1],[GI.chal,tr('gBossA'),'',b&2],[GI.hid,tr('gBossB'),'',b&4]];
-  else { const c=chalOf(id), pk=PROGK[id]; let cp=''; if(here&&pk){ const v=pk[0]==='combo'?GSX.maxCombo:pk[0]==='burst'?GSX.burstBest:GSX.fevers; cp=Math.min(v,pk[1])+'/'+pk[1]; }
+  else {
     const hb=here?(stage.hidBits|0):hidBitsOf(id), hn=pop3(hb);
-    rows=[[GI.exit,tr('gExit'),'',b&1],[GI.chal,nm(c.l),cp,(b&2)||(here&&PROGK[id]&&c.t())],[GI.hid,tr('gHid'),hn+'/3',(b&4)||hn>=3]]; }
+    rows=[[GI.exit,tr('gExit'),'',b&1],[GI.hid,tr('gHid'),hn+'/3',(b&4)||hn>=3]]; }
   return rows.map(r=>'<div class="gr'+(r[3]?' ok':'')+'"><i>'+r[0]+'</i><span>'+r[1]+'</span><b>'+(r[3]?'✓':r[2])+'</b></div>').join(''); }
 { const st=document.createElement('style'); st.textContent=`
 .gr{display:flex;align-items:center;gap:8px;font:800 13.5px/1.2 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#5d4f58;padding:4px 0;word-break:keep-all;text-align:left}
@@ -45,10 +44,9 @@ function goalsHTML(id,live){ const L=LEVELS[id], b=stBits(id), here=live&&LV&&LV
 const goalEl=document.createElement('div'); goalEl.id='goalcard'; document.body.appendChild(goalEl);
 let goalTok=0;
 function showGoals(id,ms,brief){ const tok=++goalTok; goalEl.innerHTML='<h4>'+stageTitle(id)+'</h4>'+(brief?'':goalsHTML(id,true)); goalEl.classList.add('in'); setTimeout(()=>{ if(tok===goalTok) goalEl.classList.remove('in'); },ms||3200); }
-const POL={chalT:0,chalWas:false,resp:[],sadT:-1,lastState:'',cliffT:0};
-{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); goalEl.classList.remove('in'); goalTok++; POL.resp=[]; POL.sadT=-1; POL.chalWas=true;
-    const first=id==='s11'&&!(stBits('s11')&1); if((id!=='play'&&id!=='tut')&&!first&&!titleOn) duringRun(500,()=>{ if(!BOOK.on) showGoals(id,2200,true); });   /* 시작할 때는 판 이름만. 세 목표는 쉬기 화면과 지도에서 본다 */
-    POL.chalWas=!!(LEVELS[id]&&!LEVELS[id].boss&&(id!=='play'&&id!=='tut')&&PROGK[id]&&chalOf(id).t()); }; }
+const POL={resp:[],sadT:-1,lastState:'',cliffT:0};
+{ const _ll=loadLevel; loadLevel=function(id){ _ll(id); goalEl.classList.remove('in'); goalTok++; POL.resp=[]; POL.sadT=-1;
+    const first=id==='s11'&&!(stBits('s11')&1); if((id!=='play'&&id!=='tut')&&!first&&!titleOn) duringRun(500,()=>{ if(!BOOK.on) showGoals(id,2200,true); });   /* 시작할 때는 판 이름만. 목표는 쉬기 화면과 지도에서 본다 */ }; }
 // 쉬는 창에 목표
 { const pc=document.getElementById('pcard'), g=document.createElement('div'); g.id='pgoals'; pc.insertBefore(g,pc.children[1]||null);
   setPause=(function(_sp){ return function(v){ if(v){ goalEl.classList.remove('in'); goalTok++; } if(v&&LV&&(LV.id!=='play'&&LV.id!=='tut')&&!titleOn&&!stage.cleared){ g.innerHTML=goalsHTML(LV.id,true); g.style.display=''; } _sp(v); }; })(setPause); }
@@ -71,7 +69,6 @@ const POL={chalT:0,chalWas:false,resp:[],sadT:-1,lastState:'',cliffT:0};
 
 // ───────── 도전 성공 알림, 상황별 표정
 function stepPolish(dt){ if(!LV||titleOn||stage.cleared) return; const f=focus();
-  POL.chalT-=dt; if(POL.chalT<=0){ POL.chalT=0.25; if(!LV.boss&&PROGK[LV.id]){ const ok=!!chalOf(LV.id).t(); if(ok&&!POL.chalWas){ POL.chalWas=true; bubble('★ '+tr('chalDone'),2); if(AC){ const q=qt(); [4,7,11,14].forEach((n,i)=>bell(n,q+i*S16,0.15)); } vib([10,20,30]); showGoals(LV.id,2200); } } }
   // 떠 있는 왁스 위에 가만히 얹혀 땅을 눌러도 못 움직이는 상황을 풀어 준다
   { const bs=state==='shell'?[ball]:state==='flesh'?drops:[]; for(const q of bs){ if(q.stick||q.frz>0||MECH.captured) continue; if(q.gT>1.1&&Math.hypot(q.vx,q.vy)<30){ q.perch=(q.perch||0)+dt; if(q.perch>0.5){ q.perch=0; q.vx=(SK.dir||1)*280; q.vy=-240; } } else q.perch=0; } }
   // 저울 발판을 뛰어넘어 닫힌 문 앞에 서 있으면 발판을 알려 준다

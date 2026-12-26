@@ -54,8 +54,8 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1);
       ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(b.r*0.9,-b.r*0.9,b.r*1.3,-b.r*0.2); ctx.quadraticCurveTo(b.r*0.8,b.r*0.1,0,0); ctx.fill(); ctx.stroke(); ctx.restore(); } }
     if(ITEM.act.dash){ ctx.strokeStyle='rgba(255,190,60,.7)'; ctx.lineWidth=4; const dir=Math.sign(b.vx)||1; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(b.x-dir*(b.r+8),b.y-b.r*0.5+i*b.r*0.5); ctx.lineTo(b.x-dir*(b.r+40+i*10),b.y-b.r*0.5+i*b.r*0.5); ctx.stroke(); } } } }; })(drawMechFront);
 
-// 상자 놓기: 2200쯤 달릴 때마다 하나(다섯에서 아홉). 세 번에 두 번은 달리다 스치면 열리는 낮은 상자
-function placeBoxes(){ if(!LV||LV.boss||LV.bonus||(LV.id==='play'||LV.id==='tut')) return; const x0=(LV.start||400)+1100, x1=(LV.exit||LEN)-900, all=()=>waxes.filter(o=>o.alive&&o.type==='ibox'), want=clamp(Math.round((x1-x0)/2200),5,9);
+// 상자 놓기: 5200쯤 달릴 때마다 하나(셋에서 다섯). 세 번에 두 번은 달리다 스치면 열리는 낮은 상자
+function placeBoxes(){ if(!LV||LV.boss||LV.bonus||(LV.id==='play'||LV.id==='tut')) return; const x0=(LV.start||400)+1100, x1=(LV.exit||LEN)-900, all=()=>waxes.filter(o=>o.alive&&o.type==='ibox'), want=clamp(Math.round((x1-x0)/5200),3,5);
   const pitAt=x=>(typeof PITS!=='undefined')&&PITS.some(P=>x>P.a-250&&x<P.b+250), step=(x1-x0)/want; let put=all().length;
   for(let i=0;i<want&&put<want;i++){ const mid=x0+step*(i+0.5); if(all().some(o=>Math.abs(o.x-mid)<step*0.45)) continue;
     for(const d of [0,0.12,-0.12,0.24,-0.24,0.36,-0.36,0.46,-0.46]){ const x=mid+d*step, up=i%3===1?165:78;
