@@ -2,7 +2,7 @@
 const {chromium}=(()=>{ try{ return require('playwright'); }catch(_){ return require('/opt/npm-tools/node_modules/playwright'); } })();
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await b.newPage({viewport:{width:844,height:390}});p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto('file://'+require('path').resolve(__dirname,'../../../index.html')+'?unlock=1');await p.waitForTimeout(600);
-const r=await p.evaluate(()=>{const g=__g,out={}; for(const [id,k] of [['s43','skiffs'],['s52','ferry2'],['s54','skiffs']]){ out[id]={};
+const r=await p.evaluate(()=>{const g=__g,out={}; const targets=[]; for(const w of ORDER) for(const id of w){ const ms=(LEVELS[id].M&&LEVELS[id].M.scenes)||[]; for(const k of ['skiffs','ferry2']) if(ms.some(s=>s.k===k)) targets.push([id,k]); } for(const [id,k] of targets){ out[id]={};
   for(const mode of ['slow','cruise','fast','jump']){ let ok=0,n=12; for(let i=0;i<n;i++){ g.startLevel(id); const S=g.LV.M.scenes.filter(s=>s.k===k).pop(); for(const o of waxes) if(o.x>S.x0-600&&o.x<S.x1+400&&o.type!=='cage') o.alive=false; FOES.length=0; toShell(S.x0+150,1); for(let q=0;q<i*22;q++) g.step(1/120); if(g.state!=='shell'){n--;i--;if(n<3)break;continue;} const v={slow:260,cruise:480,fast:800,jump:420}[mode]; ball.x=S.x0+170; ball.y=gY(ball.x)-ball.r; ball.vx=v; ball.vy=0; let cd=0,dead=false;
       for(let t=0;t<120*14;t++){ const f=g.state==='shell'?ball:g.drops[0]; if(g.state==='respawn'){dead=true;break;} if(!f) break; if(f.x>S.x1-260){ok++;break;}
         if(ball.on&&Math.abs(ball.vx)<v) ball.vx+=1400/120;   // 땅과 발판 위에서 그 빠르기를 지킨다

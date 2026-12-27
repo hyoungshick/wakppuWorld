@@ -12,6 +12,7 @@ stepChase=(function(_s){ return function(dt){ const c=MECH.chase; if(!c||!CH_SID
   // 이미 탈출선을 넘었다면 같은 틱에 붙잡히지 않는다.
   if(alive&&f.x>c.x1){ c.done=true; story('safe'); return; }
   if(c.hold>0){ c.hold-=dt; return; }
+  if(!alive&&!c.fall) return;
   if(alive&&lastSp&&lastSp.x>c.cp&&lastSp.x<c.x1) c.cp=lastSp.x;
   // 솟아오르는 동안은 거의 움직이지 않는다
   if(c.intro<2.2){ c.intro+=dt; c.emerge=Math.min(1,c.intro/1.6); shake=Math.max(shake,3+4*(1-c.emerge)); if(((c.intro*6)|0)!==(((c.intro-dt)*6)|0)) vib(6); c.front=Math.max(c.front+60*dt,Math.min(f.x-1250,c.front+1600*dt)); c.spd=clamp(f.vx||0,0,1200); return; }   // 다 솟기 전에 주인공이 멀리 가 버리면 보이는 거리까지 함께 흘러온다

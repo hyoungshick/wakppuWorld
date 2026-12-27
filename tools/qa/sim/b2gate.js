@@ -10,9 +10,9 @@ const GAME='file://'+require('path').resolve(__dirname,'../../../index.html')+'?
     const sx=side==='L'?300:3300; toShell(sx,8); ball.inv=99; ball.size=20; ball.r=shellR(20);
     for(let i=0;i<60*6;i++){ ball.x=sx; ball.vx=0; __g.step(1/60); } o.x=side==='L'?B.lim()[0]:B.lim()[1]; B.ph='open'; B.t=0;
     const parked=o.x|0;
-    // 벽 꼭대기에서 안쪽으로 넘어간다
-    const wx=side==='L'?590:3070, gy=gY(wx); ball.x=wx; ball.y=gy-560-ball.r; ball.vx=side==='L'?260:-260; ball.vy=0; ball.cling=null;
-    let minIn=1e9; for(let i=0;i<60*2.5;i++){ __g.step(1/60); }
+    // 입구 쪽에서 싸움터 안으로 굴러 들어간다(양끝 녹색 벽은 bossparts.js에서 제거됨)
+    const wx=side==='L'?590:3070, gy=gY(wx); ball.x=wx; ball.y=gy-ball.r; ball.vx=side==='L'?260:-260; ball.vy=0; ball.on=true; ball.cling=null;
+    for(let i=0;i<60*1.2;i++){ __g.step(1/60); }
     return {parked,ballX:ball.x|0,state:state,boss:o.x|0,R:o.r|0}; },side);
   out.push(side+' '+JSON.stringify(r)); }
   await pg.evaluate(()=>{ window.__qaDirectBoss=1; __g.startLevel('b2'); const B=MECH.boss; for(const a of B.arms) a.alive=false; B.ph='creep'; toShell(300,8); });
