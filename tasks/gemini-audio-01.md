@@ -1,6 +1,6 @@
 # Task gemini-audio-01: first audio pass
 
-Status: open
+Status: wired (2026-12-15). Voices are wired in `audio/manifest.json`; the music and fanfare were later rebuilt in `music/score.py`. Do not restart this task.
 Assigned to: Gemini
 Branch: `gemini/audio-01` (create it from `main`)
 Deliver to: `audio/inbox/` and `tasks/gemini-audio-01-report.md`
