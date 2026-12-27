@@ -1,6 +1,7 @@
 {
  "book.js": 5,
  "bossrun.js": 2,
+ "endtour.js": 2,
  "feel.js": 1,
  "friends.js": 4,
  "gamepad.js": 2,
@@ -10,6 +11,6 @@
  "narr.js": 5,
  "padctl.js": 2,
  "polish.js": 1,
- "stages.js": 5,
+ "stages.js": 8,
  "worldmap.js": 1
 }

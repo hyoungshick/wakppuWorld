@@ -223,6 +223,8 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
         if(did) cd=120; }
       if(!B.dead) bad.push(id+' not beaten through its openings in 240 s (left '+B.left()[0]+')');
       const L=g.BPLOG; if(L.tele.length&&Math.min(...L.tele)<0.5) bad.push(id+' telegraph '+Math.min(...L.tele)+' s'); if(L.win.length&&Math.min(...L.win)<1) bad.push(id+' opening '+Math.min(...L.win)+' s'); }
+    g.startLevel('b1'); ball.inv=1; bpSmash(ball,{nx:1,ny:0,d:1}); if(DMG!==1) bad.push('bpSmash leaked DMG='+DMG);
+    g.startLevel('b2'); { const B=g.MECH.boss; for(const a of B.arms) a.alive=false; B.ph='creep'; B.t=0.95; B.tl=1; B.combo=0; const _gl=bpGlow; let gk=0; bpGlow=(x,y,r,k)=>{ gk=k; return _gl(x,y,r,k); }; try{ RIG.b2(B); } finally{ bpGlow=_gl; } if(!(gk>0)) bad.push('b2 creep glow not drawn (k='+gk+')'); }
     return bad; });
   R.fail.push(...bp);
   // 14. Controls and recovery. Use the actual collision step and DOM listeners.
