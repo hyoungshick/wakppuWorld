@@ -737,7 +737,7 @@ clearStage=function(){
 const _loadLevel=loadLevel;
 loadLevel=function(id){ resetMech(); const L=LEVELS[id]; TH=THEMES[L.world||1]||THEMES[1]; if(!L.lift) L.lift=[0,0];
   if(LV&&LV.music!==L.music&&bgm) stopBgm();
-  _loadLevel(id); MECH.pitY=L.pitY||1600;
+  _loadLevel(id);
   if(L.boss) LV.tap=null;
   if(id!=='s11'&&(id!=='play'&&id!=='tut')){ setComp(PROG.sel&&PROG.comps.includes(PROG.sel)?PROG.sel:'wakppu'); toShell(L.start,1); stage.wore=true; } else setComp('wakppu');
   stage.noFall=true; story('start'); if(AC){ startBgm(); if(id==='b5') ensureS('sting_name'); } };

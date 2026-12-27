@@ -36,7 +36,7 @@ const seed0=+(process.argv[2]||1), only=process.argv[3]?process.argv[3].split(',
         if(state==='reshell'){ n++; if(n===600) bad('stuck in reshell'); } else n=0;
         const f=focus(); if(![f.x,f.y,cam.x,cam.y,cam.z,ball.vx,ball.vy].every(isFinite)) { bad('NaN f/cam at i='+i+' state '+state); break; }
         if(playing&&(f.x<-200||f.x>LEN+200)) bad('out of bounds x '+(f.x|0));
-        if(playing&&f.y>(MECH.pitY||1600)+3000) bad('fell far below y '+(f.y|0));
+        if(playing&&f.y>fallLine(f)+600) bad('fell far below y '+(f.y|0));
         if(cam.z<0.2||cam.z>2.5) bad('cam.z '+cam.z.toFixed(2));
       }
       return [...new Set(out)]; },{id,seed0});

@@ -86,8 +86,8 @@ function TB(y){ const P=[[0,y]]; let x=0; const M={};
 function cpsOf(tb,tail){ const P=tb.P.slice(); P.push([tb.x+(tail||600),tb.y]); return P; }
 
 // ───────── 기믹 상태 (스테이지마다 새로 만든다)
-const MECH={zones:[],sticky:[],chase:null,drips:[],hot:[],marbles:[],chutes:[],launchers:[],candles:[],keys:[],gates:[],scales:[],events:[],boss:null,pitY:1600,captured:null,ending:null,dark:0,finale:null};
-function resetMech(){ Object.assign(MECH,{zones:[],sticky:[],chase:null,drips:[],hot:[],marbles:[],chutes:[],launchers:[],candles:[],keys:[],gates:[],scales:[],events:[],boss:null,pitY:1600,captured:null,ending:null,dark:0,finale:null}); }
+const MECH={zones:[],sticky:[],chase:null,drips:[],hot:[],marbles:[],chutes:[],launchers:[],candles:[],keys:[],gates:[],scales:[],events:[],boss:null,captured:null,ending:null,dark:0,finale:null};
+function resetMech(){ Object.assign(MECH,{zones:[],sticky:[],chase:null,drips:[],hot:[],marbles:[],chutes:[],launchers:[],candles:[],keys:[],gates:[],scales:[],events:[],boss:null,captured:null,ending:null,dark:0,finale:null}); }
 function zoneAt(x){ for(const z of MECH.zones) if(x>=z.x0&&x<=z.x1) return z; return null; }
 function zoneType(x){ const z=zoneAt(x); return z?z.type:''; }
 // 땅의 성질: slow(끈적 웅덩이), bouncy(튕기는 바닥), ice(미끄러운 구슬 비탈), cold(식어서 굳은 땅)
@@ -159,7 +159,13 @@ function stepChase(dt){ const c=MECH.chase; if(!c||c.done||MECH.captured) return
 function caught(){ const c=MECH.chase; const f=focus(); puff(f.x,f.y,18,c.kind==='dark'?'rgba(60,50,70,.8)':'rgba(255,200,130,.9)',300,0.7,8,200); sndGone(); vib([30,40,30]); hud.hurtT=T;
   respawn={t:0,x:f.x,y:f.y,moved:false,keep:curSize(),to:c.cp}; drops=[]; state='respawn'; if(press){ press=null; pressStop(); }
   c.t=0; if(c.kind==='rise') c.front=gY(c.cp)+600; else c.front=c.cp-820; }
-function fallPit(){ const f=focus(); puff(f.x,Math.min(f.y,MECH.pitY),10,'rgba(255,255,255,.8)',200,0.6,6,100); sndGone(); vib([20,30,20]); hud.hurtT=T;
+// 여기서는 어디까지 떨어지면 낙사인가. 떨어지는 것은 모두(플레이어, 구슬, 쓰러진 자리 표시) 이 함수에만 묻는다
+//  구덩이 안이면 그 구덩이의 낮은 가장자리에서 560 아래. 판마다 땅 높이가 달라서, 고정된 높이로 재면 높은 곳의 구덩이 바닥에 산 채로 갇힌다(s24, s54)
+//  구덩이 밖이면 판이 정한 바닥(LV.pitY: 절벽을 오르내려 둘레 땅으로는 잴 수 없는 판), 없으면 둘레에서 가장 높은 땅에서 560 아래
+const FALL_DEPTH=560;
+function fallLine(f){ const p=typeof PITS!=='undefined'&&PITS.find(q=>f.x>q.a-60&&f.x<q.b+60); if(p) return p.low+FALL_DEPTH; if(LV&&LV.pitY) return LV.pitY;
+  let rim=1e9; for(let dx=-900;dx<=900;dx+=100) rim=Math.min(rim,gB(clamp(f.x+dx,0,LEN))); return rim+FALL_DEPTH; }
+function fallPit(){ const f=focus(); puff(f.x,Math.min(f.y,fallLine(f)),10,'rgba(255,255,255,.8)',200,0.6,6,100); sndGone(); vib([20,30,20]); hud.hurtT=T;
   respawn={t:0,x:f.x,y:f.y,moved:false,keep:curSize()};
   if(state==='shell'&&ball.cracks>0) respawn.damage={cracks:ball.cracks,crk:ball.crk.slice()};
   drops=[]; state='respawn'; if(press){ press=null; pressStop(); } }
@@ -221,7 +227,7 @@ function stepMarbles(dt){ const f=focus();
     for(const q of state==='shell'?[ball]:state==='flesh'?drops:[]) marbleMeet(m,q);
     // 골에 고여 멈춘 구슬은 잠시 뒤 작아지며 사라진다(길을 메우지 않게)
     m.idle=m.on&&sp<70?(m.idle||0)+dt:0; if(m.idle>4){ m.r-=16*dt; if(m.r<3){ MECH.marbles.splice(i,1); continue; } }
-    if(m.x<20||m.x>(N-1)*DX-20||m.y>MECH.pitY||Math.abs(m.x-f.x)>2600||m.t>40) MECH.marbles.splice(i,1); } }
+    if(m.x<20||m.x>(N-1)*DX-20||m.y>fallLine(m)||Math.abs(m.x-f.x)>2600||m.t>40) MECH.marbles.splice(i,1); } }
 
 // ───────── 심지 병사: 뾰족한 심지 창이 향한 쪽에서 들이받으면 내 껍질에 금이 간다. 옆이나 위, 뒤에서 맞혀야 한다
 function wick(x,dir,extra){ const o=soldier(x,Object.assign({range:30,col:'#ece2d3'},extra||{})); o.wick=dir||-1;
@@ -283,7 +289,7 @@ function stepMech(dt){
   if(MECH.finale&&MECH.finale.step) MECH.finale.step(dt);
   // 동료 샘: 그 샘에서 껍질을 입거나 지나가면 함께 들어가는 동료가 바뀐다
   // 바닥 없는 골짜기
-  if((state==='shell'||state==='flesh')){ const f=focus(); if(LV&&LV.pitY){ const pit=typeof PITS!=='undefined'&&PITS.find(p=>f.x>p.a&&f.x<p.b&&f.y>p.low+560); if(pit){ const y0=MECH.pitY; MECH.pitY=pit.low+560; fallPit(); MECH.pitY=y0; } else if(f.y>MECH.pitY) fallPit(); } else { let rim=1e9; for(let dx=-900;dx<=900;dx+=100) rim=Math.min(rim,gB(clamp(f.x+dx,0,LEN))); if(f.y>rim+560){ MECH.pitY=rim+560; fallPit(); } } }
+  if(state==='shell'||state==='flesh'){ const f=focus(); if(f.y>fallLine(f)) fallPit(); }
   if(LV.dark) MECH.dark+=((MECH.chase&&MECH.chase.active&&!MECH.chase.done?1:0.35)-MECH.dark)*Math.min(1,dt*2);
 }
 

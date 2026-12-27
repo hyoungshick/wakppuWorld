@@ -223,7 +223,9 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
         if(did) cd=120; }
       if(!B.dead) bad.push(id+' not beaten through its openings in 240 s (left '+B.left()[0]+')');
       const L=g.BPLOG; if(L.tele.length&&Math.min(...L.tele)<0.5) bad.push(id+' telegraph '+Math.min(...L.tele)+' s'); if(L.win.length&&Math.min(...L.win)<1) bad.push(id+' opening '+Math.min(...L.win)+' s'); }
-    for(const pid of ['s24','s54']){ g.startLevel(pid); const P=PITS.find(p=>gY((p.a+p.b)/2)<MECH.pitY); if(P){ toShell((P.a+P.b)/2,6); ball.y=P.low+200; ball.vx=0; ball.vy=400; for(let i=0;i<180&&state==='shell';i++) g.step(1/120); if(state==='shell'&&ball.y>P.low+560) bad.push(pid+' pit softlock at '+Math.round(ball.x)); } }
+    // 모든 판의 모든 구덩이: 껍질이든 말랑이든 빠지면 3초 안에 낙사로 끝난다(바닥에 산 채로 갇히지 않는다)
+    for(const pid of ORDER.flat()){ g.startLevel(pid); const n=PITS.length; for(let k=0;k<n;k++) for(const st of ['shell','flesh']){ g.startLevel(pid); const p=PITS[k]; if(!p) continue; const x=(p.a+p.b)/2; PLATS.length=0; waxes.length=0; JETS.length=0; MECH.chase=null; toShell(x,6); ball.x=x; ball.y=p.low+150; ball.vx=0; ball.vy=300; if(st==='flesh'){ state='flesh'; drops=[mkDrop(x,p.low+150,0,300,1)]; }
+        for(let i=0;i<360&&state===st;i++) g.step(1/120); const f=focus(); if(state===st&&f.x>p.a&&f.x<p.b) bad.push(pid+' '+st+' trapped alive in the pit at '+Math.round(x)+' y '+Math.round(f.y)); } }
     g.startLevel('b1'); ball.inv=1; bpSmash(ball,{nx:1,ny:0,d:1}); if(DMG!==1) bad.push('bpSmash leaked DMG='+DMG);
     g.startLevel('b2'); { const B=g.MECH.boss; for(const a of B.arms) a.alive=false; B.ph='creep'; B.t=0.95; B.tl=1; B.combo=0; const _gl=bpGlow; let gk=0; bpGlow=(x,y,r,k)=>{ gk=k; return _gl(x,y,r,k); }; try{ RIG.b2(B); } finally{ bpGlow=_gl; } if(!(gk>0)) bad.push('b2 creep glow not drawn (k='+gk+')'); }
     return bad; });

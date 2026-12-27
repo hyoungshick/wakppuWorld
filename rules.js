@@ -41,7 +41,7 @@ function sndFall(){ if(!AC) return; const t=AC.currentTime;
   [7,5,4,2,0].forEach((n,i)=>{ bell(n,t+wait+i*BEAT/2,0.1); tone(t+wait+i*BEAT/2,0.18,'square',SCALE[n]/2,0,0.025); }); }
 function sndBack(){ if(!AC) return; const t=AC.currentTime; [0,4,7].forEach((n,i)=>bell(n+2,t+i*0.05,0.11)); tone(t,0.15,'sine',300,900,0.1); }
 fallPit=(function(_f){ return function(){ const f=focus(); _f(); sndFall(); stop(0.05); shake=Math.max(shake,9); vib([40,30,80]);
-  FALLFX.t=0; FALLFX.x=f.x; FALLFX.y=Math.min(f.y,MECH.pitY||f.y); }; })(fallPit);
+  FALLFX.t=0; FALLFX.x=f.x; FALLFX.y=Math.min(f.y,fallLine(f)); }; })(fallPit);
 const FALLFX={t:9,x:0,y:0};
 // 떨어진 자리에서 작아지며 사라지는 모습
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); if(FALLFX.t<0.6){ const k=FALLFX.t/0.6, r=34*(1-k);
