@@ -44,18 +44,20 @@ bpRedef('b5',M=>{ for(const x of [360,1450,2500,3550]) spring(x); GL(700,1000,3)
 function kingWow(B){ const f=focus(); sparkle(f.x,f.y-20,12); combo=(comboT>0?combo+1:1); comboT=2; bubble(tr('k5Wow'),1.1); if(AC){ const t=AC.currentTime; [0,4,7,12].forEach((n,i)=>bell(n+5,t+i*0.05,0.12)); } }
 function kingLand(B,power){ shake=Math.max(shake,16); sndThud(1); kingDust(B.o.x,18); vib([30,20,50]); if(power) shockwave(B.o.x,power); }
 function kingDust(x,n){ puff(x-90,gY(x-90),n,'rgba(255,240,214,.9)',300,0.6,12,160); puff(x+90,gY(x+90),n,'rgba(255,240,214,.9)',300,0.6,12,160); }
+// 싸움터 밖에 내려앉았으면 걸어서 돌아온다(끝으로 한순간에 옮겨지지 않는다)
+function kingShift(o,dx,dt){ const nx=o.x+dx, c=clamp(nx,KING.lo,KING.hi); o.x=c===nx?nx:o.x+clamp(c-o.x,-520*dt,520*dt); }
 function kingFight(B,dt){ const o=B.o, f=focus(), gy=gY(o.x), dx=f.x-o.x, rest=B.act()===3?0.38:B.act()===2?0.5:0.62; const ground=()=>{ B.fy+=(gY(o.x)+B.off-B.fy)*Math.min(1,dt*16); };
   if(B.ph==='sky'){ B.vy+=G*dt; B.fy+=B.vy*dt; if(B.fy>=gy){ B.fy=gy; B.vy=0; kingLand(B); B.go('roar'); kingRoar(1); story('tip'); } }
   else if(B.ph==='roar'){ ground(); if(B.t<0.9){ shake=Math.max(shake,5); if(state==='shell'&&ball.on&&Math.abs(dx)<700) ball.vx+=Math.sign(dx||1)*520*dt; } if(B.t>1.25) B.go('idle'); }
-  else if(B.ph==='idle'){ B.off*=1-Math.min(1,dt*8); ground(); B.dir=Math.sign(dx)||B.dir; const want=Math.abs(dx)<430?-B.dir:Math.abs(dx)>640?B.dir:0; o.x=clamp(o.x+want*230*dt,KING.lo,KING.hi); if(B.t>rest) B.next(); }
+  else if(B.ph==='idle'){ B.off*=1-Math.min(1,dt*8); ground(); B.dir=Math.sign(dx)||B.dir; const want=Math.abs(dx)<430?-B.dir:Math.abs(dx)>640?B.dir:0; kingShift(o,want*230*dt,dt); if(B.t>rest) B.next(); }
   else if(B.ph==='chargeW'){ ground(); if(B.t<0.6) B.dir=Math.sign(dx)||B.dir; if(B.t>0.88){ B.go('charge'); B.stepT=0; } }
   else if(B.ph==='charge'){ o.x+=B.dir*(KING.charge+(8-o.hp)*18)*Math.min(1,0.4+B.t*2)*dt; ground(); B.stepT-=dt; if(B.stepT<=0){ B.stepT=0.24; sndThud(0.8); shake=Math.max(shake,5); puff(o.x-B.dir*80,gy,5,'rgba(255,240,214,.85)',160,0.4,9,120); }
     // 앞발이 닿는 자리의 땅이 눌려 있으면 고꾸라진다
     const foot=o.x+B.dir*70; if(pressAt(foot,190)||pressAt(o.x+B.dir*20,190)){ B.go('trip'); B.x0=o.x; sndGoo(1); sndBoing(1); if(state==='shell'){ ball.inv=Math.max(ball.inv,1); if(Math.abs(ball.x-o.x)<190){ ball.vx=(Math.sign(ball.x-o.x)||B.dir)*420; ball.vy=Math.min(ball.vy,-260); } } combo=(comboT>0?combo+1:1); comboT=2; }
-    else if((B.dir<0&&o.x<=KING.lo)||(B.dir>0&&o.x>=KING.hi)||B.t>2.6){ o.x=clamp(o.x,KING.lo,KING.hi); kingLand(B); bossWave(o.x,{dir:-B.dir,from:150,v:560,life:1.5}); B.open(2,'wall'); } }
+    else if((B.dir<0&&o.x<=KING.lo)||(B.dir>0&&o.x>=KING.hi)||B.t>2.6){ kingLand(B); bossWave(o.x,{dir:-B.dir,from:150,v:560,life:1.5}); B.open(2,'wall'); } }
   else if(B.ph==='trip'){ B.off+=(46-B.off)*Math.min(1,dt*10); ground(); o.x=B.x0+B.dir*40*Math.min(1,B.t/0.4); if(B.t>0.5){ kingLand(B); B.open(3.4,'trip',true); } }
   else if(B.ph==='down'){ if(B.why==='flung'){ B.off=0; } ground(); if(B.t>B.down){ kingUp(B); B.go('idle'); } }
-  else if(B.ph==='hurt'){ B.kick*=Math.exp(-3*dt); o.x=clamp(o.x+B.kick*dt,KING.lo,KING.hi); B.off*=Math.exp(-8*dt); ground(); if(B.t>0.75){ kingUp(B); if(B.turn){ B.turn=false; B.go('roar'); kingRoar(1); B.n=0; } else B.go('idle'); } }
+  else if(B.ph==='hurt'){ B.kick*=Math.exp(-3*dt); kingShift(o,B.kick*dt,dt); B.off*=Math.exp(-8*dt); ground(); if(B.t>0.75){ kingUp(B); if(B.turn){ B.turn=false; B.go('roar'); kingRoar(1); B.n=0; } else B.go('idle'); } }
   else if(B.ph==='lob'){ ground(); B.dir=Math.sign(dx)||B.dir; const n=(B.act()===1?3:4)+(kingHeat()>0.6?1:0); if(B.t>0.6+B.shot*0.42&&B.shot<n){ const T0=1.05, sx=o.x+B.dir*70, sy=B.fy-300, tx=f.x+(B.shot-(n-1)/2)*170, vx=clamp((tx-sx)/T0,-620,620), vy=(gY(clamp(tx,0,LEN))-sy)/T0-450*T0; shoot(sx,sy,vx,vy,'blob'); B.shot++; B.sq=0.08; } if(B.t>0.9+n*0.42) B.go('idle'); }
   else if(B.ph==='fireW'){ ground(); if(B.t<0.8) B.dir=Math.sign(dx)||B.dir; if(B.t>1.15){ B.go('fire'); kingWhoosh(2.1); kingRoar(0.7); } }
   else if(B.ph==='fire'){ ground(); shake=Math.max(shake,3); const len=KING.reach*Math.min(1,B.t/0.55), ax=dx*B.dir; if(B.t<2.2&&ax>60&&ax<len+90){ const low=dentAt(f.x)>KING.dent, high=f.y<gY(f.x)-150; if(!low&&!high){ kingScorch(B); } else if(low&&!B.hid){ B.hid=true; } }
@@ -67,8 +69,8 @@ function kingFight(B,dt){ const o=B.o, f=focus(), gy=gY(o.x), dx=f.x-o.x, rest=B
   else if(B.ph==='aim'){ if(B.t<0.55) B.tx+=clamp(f.x-B.tx,-520*dt,520*dt); B.tx=clamp(B.tx,KING.lo-200,KING.hi+200); o.x=B.tx; B.fy=gy-1700; if(B.t>1.15){ B.go('drop'); B.vy=1500; kingWhoosh(0.4); } }
   else if(B.ph==='drop'){ B.vy+=G*2*dt; B.fy+=B.vy*dt; if(B.fy>=gY(o.x)-30) kingTouch(B); }
   // 덮치기: 웅크린 동안 주인공을 노려보고, 뛰는 순간 떨어질 자리가 정해진다
-  else if(B.ph==='pounceW'){ ground(); B.dir=Math.sign(dx)||B.dir; B.tx=clamp(f.x+(f.vx||0)*0.25,KING.lo-150,KING.hi+150); if(B.t>0.42){ B.go('pounce'); B.x0=o.x; B.y0=B.fy; sndBoing(1); kingWhoosh(0.55); kingDust(o.x,14); } }
-  else if(B.ph==='pounce'){ const k=Math.min(1,B.t/0.62), e=k; o.x=lerp(B.x0,B.tx,e); B.fy=lerp(B.y0,gY(B.tx),e)-Math.sin(k*Math.PI)*430; if(k>=1) kingTouch(B); }
+  else if(B.ph==='pounceW'){ ground(); B.dir=Math.sign(dx)||B.dir; B.tx=clamp(f.x+(f.vx||0)*0.25,KING.lo-150,KING.hi+150); if(B.t>0.42){ B.go('pounce'); B.x0=o.x; B.y0=B.fy; B.dur=Math.max(0.62,Math.abs(B.tx-o.x)/2300);   /* 멀리 뛸수록 오래 난다. 늘 0.62초면 먼 곳에는 눈에 보이지 않는 빠르기로 내려앉는다 */ sndBoing(1); kingWhoosh(0.55); kingDust(o.x,14); } }
+  else if(B.ph==='pounce'){ const k=Math.min(1,B.t/B.dur), e=k; o.x=lerp(B.x0,B.tx,e); B.fy=lerp(B.y0,gY(B.tx),e)-Math.sin(k*Math.PI)*430; if(k>=1) kingTouch(B); }
   else if(B.ph==='caught'){ B.off=0; B.fy=gY(o.x)+20; B.sq=0.12+0.04*Math.sin(B.t*30);
     // 손을 떼면 눌렸던 땅이 튕겨 올린다. 오래 붙들고 있어도 땅이 못 버티고 튕긴다
     if((!press&&B.t>0.08)||B.t>2.4){ B.go('flung'); B.vy=-1750; B.spin=0; sndPong(1); sndBoing(1); kingDust(o.x,16); bursts.push({x:o.x,y:gY(o.x),t:0,r:240,ring:true,gold:true}); shake=Math.max(shake,14); sndTinkle(); say('yahoo',true); combo=(comboT>0?combo+1:1); comboT=2; } }
@@ -84,7 +86,7 @@ function kingTouch(B){ const o=B.o; if(pressAt(o.x,210)){ B.go('caught'); B.fy=g
 const kingHeat=()=>clamp((T-RAGE.t0)/(RAGE_AT.b5*0.8),0,1);   // 0에서 1로: 싸움이 길어진 만큼
 function kingIgnite(B,x){ const h=kingHeat(); if(x<760||x>4040||springs.some(q=>Math.abs(q.x-x)<150)||B.burn.some(q=>Math.abs(q.x-x)<120&&q.t<q.life-0.5)) return; if(B.burn.length>3+Math.round(h*7)) B.burn.shift(); B.burn.push({x,w:56,t:0,life:KING.burn+h*5}); }
 // 불길을 맞으면 껍질이 남아 있어도 한 방에 쓰러진다. 한 번 내뿜는 불에는 한 번만
-function kingScorch(B){ if(B.hot||victoryConfirmed()||ITEM.act.star||state!=='shell'&&state!=='flesh') return; B.hot=true; const f=focus(); puff(f.x,f.y,20,'rgba(70,50,60,.85)',240,0.8,12,-120); for(let i=0;i<18;i++) parts.push({x:f.x,y:f.y,vx:rnd(-260,260)+B.dir*160,vy:rnd(-380,-60),life:0.7,max:0.7,col:i%2?'#ffb93f':'#ff7a2c',size:rnd(6,13),g:300}); sndBurst(); shake=Math.max(shake,16); BPLOG.hurts++; window.DEATH_NEXT='breath'; fallPit(); }
+function kingScorch(B){ if(B.hot||victoryConfirmed()||ITEM.act.star||state!=='shell'&&state!=='flesh') return; B.hot=true; const f=focus(); puff(f.x,f.y,20,'rgba(70,50,60,.85)',240,0.8,12,-120); for(let i=0;i<18;i++) parts.push({x:f.x,y:f.y,vx:rnd(-260,260)+B.dir*160,vy:rnd(-380,-60),life:0.7,max:0.7,col:i%2?'#ffb93f':'#ff7a2c',size:rnd(6,13),g:300}); sndBurst(); shake=Math.max(shake,16); BPLOG.hurts++; dieOf('breath'); }
 function kingBurn(B,dt){ if(B.phase==='fight') while(PUDDLE.length) kingIgnite(B,PUDDLE.pop().x);   /* 던진 불덩이가 떨어진 자리에도 불이 붙는다 */
   for(let i=B.burn.length-1;i>=0;i--){ const q=B.burn[i], E=q.life; q.t+=dt; if(B.phase!=='fight') q.t=Math.max(q.t,E-0.4);
     if(q.t<E-0.4&&pressAt(q.x,150)){ q.t=E-0.35; puff(q.x,gY(q.x)-10,10,'rgba(255,255,255,.8)',150,0.6,12,-120); if(AC) noise(AC.currentTime,0.35,'highpass',3200,0.7,0.14); sparkle(q.x,gY(q.x)-20,6); }

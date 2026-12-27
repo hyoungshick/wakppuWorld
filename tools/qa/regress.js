@@ -37,7 +37,11 @@ test('timer lint', __filename, ['--lint-timers'], 1, () => {
   return [!over.length, over.length ? 'use runLater for in-stage delays (core.js): ' + over.join(', ') : 'ok'];
 });
 // 1-2. 판을 다시 시작해도 처음 시작한 것과 같은 상태인지(이전 판 상태 잔류 검사)
-test('fresh restart state', path.join(SIM, 'freshstate.js'), [quick ? 'tut,s12,b2,s44' : 'tut,s11,s12,s14,s23,s34,b2,s44,b5,x2'], 20, o => [/FRESH OK/.test(o), lines(o).filter(l => !/^FRESH/.test(l)).slice(0, 6).join(' | ') || 'same']);
+// 되풀이되던 짜임새를 막는 설계 규칙, 그리고 아직 모르는 버그를 찾는 마구 놀기(laws.js의 법칙을 한 번이라도 어기면 실패)
+test('design lint', path.join(QA, 'lint.js'), [], 1, o => [/LINT OK/.test(o), lines(o).slice(-4).join(' / ').slice(0, 300)]);
+test('laws hold', path.join(SIM, 'lawtest.js'), [], 2, o => [/LAWTEST OK/.test(o), lines(o).slice(0, 4).join(' / ').slice(0, 300)]);
+test('world laws', path.join(SIM, 'soak.js'), ['all', quick ? '1500' : '500', String(1 + (Date.now() / 864e5 | 0) % 9999)], quick ? 8 : 25, o => [/SOAK OK/.test(o), lines(o).slice(-4).join(' / ').slice(0, 400)]);
+test('fresh restart state', path.join(SIM, 'freshstate.js'), [quick ? 'tut,s12,b2,s44' : 'tut,x2,all'], 20, o => [/FRESH OK/.test(o), lines(o).filter(l => !/^FRESH/.test(l)).slice(0, 6).join(' | ') || 'same']);
 test('smooth frames', path.join(SIM, 'smooth.js'), [], 3, o => [/SMOOTH OK/.test(o), lines(o).filter(l => /^\{/.test(l)).join(' ')]);
 test('never stops', path.join(SIM, 'guard.js'), [], 3, o => [/GUARD OK/.test(o), o.slice(0,200)]);
 test('bomber runs at player', path.join(SIM, 'bomber.js'), [], 3, o => [/BOMBER OK/.test(o), (o.match(/BOMBER.*/) || ['no result'])[0].slice(0, 200)]);

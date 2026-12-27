@@ -165,6 +165,9 @@ function caught(){ const c=MECH.chase; const f=focus(); puff(f.x,f.y,18,c.kind==
 const FALL_DEPTH=560;
 function fallLine(f){ const p=typeof PITS!=='undefined'&&PITS.find(q=>f.x>q.a-60&&f.x<q.b+60); if(p) return p.low+FALL_DEPTH; if(LV&&LV.pitY) return LV.pitY;
   let rim=1e9; for(let dx=-900;dx<=900;dx+=100) rim=Math.min(rim,gB(clamp(f.x+dx,0,LEN))); return rim+FALL_DEPTH; }
+// 몬스터가 내려앉거나 겨눌 수 있는 땅의 높이. 구덩이 위에서는 바닥이 아니라 가장자리 높이다
+const pitAt=x=>typeof PITS!=='undefined'&&PITS.find(q=>x>q.a&&x<q.b);
+function landY(x){ const p=pitAt(x); return p?Math.min(gY(x),p.low):gY(x); }
 function fallPit(){ const f=focus(); puff(f.x,Math.min(f.y,fallLine(f)),10,'rgba(255,255,255,.8)',200,0.6,6,100); sndGone(); vib([20,30,20]); hud.hurtT=T;
   respawn={t:0,x:f.x,y:f.y,moved:false,keep:curSize()};
   if(state==='shell'&&ball.cracks>0) respawn.damage={cracks:ball.cracks,crk:ball.crk.slice()};
@@ -231,9 +234,6 @@ function stepMarbles(dt){ const f=focus();
 
 // ───────── 심지 병사: 뾰족한 심지 창이 향한 쪽에서 들이받으면 내 껍질에 금이 간다. 옆이나 위, 뒤에서 맞혀야 한다
 function wick(x,dir,extra){ const o=soldier(x,Object.assign({range:30,col:'#ece2d3'},extra||{})); o.wick=dir||-1;
-  o.onHit=(b,h,pw)=>{ const front=(b.x-o.x)*o.wick>0&&h.ny>-0.5;
-    if(front&&b.inv<=0){ solid(b,h,0.5); b.vx=Math.sign(b.x-o.x)*380; b.vy=-420; o.pop=1.15; sparkle(o.x+o.wick*o.r*1.6,o.y,5); hurtShell(Math.sign(b.x-o.x),b.x-h.nx*b.r,b.y-h.ny*b.r); return 'done'; }
-    return 'default'; };
   return o; }
 // 서리 병사: 속살로 닿으면 얼어붙어 한동안 늘어나지 못한다. 껍질로 돌진하면 부서진다
 function frost(x,extra){ const o=soldier(x,Object.assign({range:40,col:'#e3eef8',fill:'#a9d4f5',top:''},extra||{})); o.frost=true; return o; }

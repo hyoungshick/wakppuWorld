@@ -8,7 +8,7 @@ const JEL={k:0,v:0,vy:0,sq:0,on:true,lid:0,blink:false,face:'',pop:0,st:0,sa:0,s
 loadLevel=(function(_l){ return function(){ Object.assign(JEL,{k:0,v:0,vy:0,sq:0,on:true,lid:0,blink:false,face:'',pop:0,st:0,sa:0,step:-1,land:-9,foe:-9,alert:-9,ft:-9,air:0,fall:0}); return _l.apply(this,arguments); }; })(loadLevel);
 ballSq=function(){ return JEL.k; };
 // 부딪힌 힘(b.sq가 튀어 오른 만큼)은 스프링을 한 번 때린다. 그 뒤로는 눌림, 늘어남, 눌림이 저절로 이어지며 잦아든다
-function stepJelly(dt){ const b=ball, J=JK[COMPID]||JK.wakppu; if(state!=='shell'){ JEL.k=JEL.v=0; JEL.vy=b.vy; JEL.sq=b.sq; return; }
+function stepShellSpring(dt){ const b=ball, J=JK[COMPID]||JK.wakppu; if(state!=='shell'){ JEL.k=JEL.v=0; JEL.vy=b.vy; JEL.sq=b.sq; return; }
   const w=Math.sqrt(J[0]), hit=b.sq-(JEL.sq||0); if(Math.abs(hit)>0.08) JEL.v+=clamp(hit,-1,1)*0.42*w; JEL.sq=b.sq;
   let tg=press&&press.depth?squatOf()*0.36*(COMPID==='torr'?0.72:COMPID==='chewy'?1.12:1):0; if(tg>0.24) tg+=0.012*Math.sin(T*34)*squatOf();   // 꾹 누를수록 납작하게 웅크리고, 끝까지 누르면 바르르 떤다 if(b.on&&!press&&Math.abs(b.vx)<60) tg=0.022*Math.sin(T*2.7);   // 가만히 있을 때의 숨
   if(typeof IDL!=='undefined') tg+=IDL.k;
@@ -70,5 +70,5 @@ function foeSound(o,q,f){ if(!AC||titleOn||(state!=='shell'&&state!=='flesh')) r
   else if((o.kind==='hopper'||o.kind==='thrower')&&(q.y||0)>8&&(o.yy||0)<=8&&hasS('fx_boing')){ JEL.foe=T; sndAt(o.x,()=>fxPlay('fx_boing',0.32*nr,o.kind==='hopper'?1.75:2.1)); }
   q.y=o.yy||0; }
 
-step=(function(_s){ return function(dt){ const r=_s.apply(this,arguments); if(!LV||titleOn) return r; stepJelly(dt); stepFace(dt); stepFoeFeel(dt); if(state==='shell'||state==='flesh'){ const f=focus(); stepFoot(f); stepLand(f); } return r; }; })(step);
+step=(function(_s){ return function(dt){ const r=_s.apply(this,arguments); if(!LV||titleOn) return r; stepShellSpring(dt); stepFace(dt); stepFoeFeel(dt); if(state==='shell'||state==='flesh'){ const f=focus(); stepFoot(f); stepLand(f); } return r; }; })(step);
 render=(function(_r){ return function(dt){ HERO.dt=dt||0.016; rollSet(); return _r.apply(this,arguments); }; })(render);

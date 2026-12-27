@@ -1,5 +1,5 @@
 // ════════ 악당들: 월드마다 생김새와 움직임이 다른 왁스 병사 ════════
-// 모두 soldier를 바탕으로 하고(부딪치면 아프고, 세게 치면 깨진다), 움직임과 약점만 저마다 다르다
+// 여기에는 움직임과 생김새만 있다. 부딪혔을 때 누가 이기는지는 모든 몬스터가 똑같이 leap.js의 foeMeet 하나로 정한다
 'use strict';
 let FOES=[];
 const FOEINFO={
@@ -15,23 +15,23 @@ function foeHurt(o,b,h){ solid(b,h,0.5); b.vx=(Math.sign(b.x-o.x)||1)*380; b.vy=
 function foeBreak(o,b,h){ o.thr=-1; return 'default'; }
 function plainHurt(o,b,h){ solid(b,h,0.45); o.pop=1.12; if(b.inv<=0) hurtShell(Math.sign(b.x-o.x)||1,b.x-h.nx*b.r,b.y-h.ny*b.r); return 'done'; }
 
-// 1 통통 촛농: 제자리에서 통통 뛴다. 내려앉을 때 밑에 있으면 아프다. 땅에 있을 때 치면 깨진다
-function hopper(x,extra){ const o=foe('hopper',x,extra); o.onHit=(b,h,pw)=>{ if(o.yy>20&&h.ny>0.4) return foeHurt(o,b,h); return pw>SOLDIER_THR*0.7?foeBreak(o,b,h):'default'; }; return o; }
-// 2 왁스 달팽이: 천천히 기어 다닌다. 머리 쪽은 아프고, 등의 껍데기를 위나 뒤에서 치면 깨진다
+// 1 통통 촛농: 제자리에서 통통 뛴다
+function hopper(x,extra){ const o=foe('hopper',x,extra); return o; }
+// 2 왁스 달팽이: 천천히 기어 다닌다
 function snail(x,extra){ const o=foe('snail',x,Object.assign({range:160},extra||{})); o.dir=-1;
-  o.onHit=(b,h,pw)=>{ const front=(b.x-o.x)*o.dir>0&&h.ny>-0.5; if(front) return foeHurt(o,b,h); if(pw>SOLDIER_THR*0.45||h.ny<-0.5) return foeBreak(o,b,h); return plainHurt(o,b,h); }; return o; }
-// 3 구슬 굴림이: 가까이 오면 굴러서 달려든다. 벽이나 언덕에 부딪치면 어지러워하는데, 그때는 살짝만 쳐도 깨진다
+  return o; }
+// 3 구슬 굴림이: 가까이 오면 굴러서 달려든다. 벽이나 언덕, 구덩이 끝에 닿으면 어지러워한다
 function roller(x,extra){ const o=foe('roller',x,extra); o.spin=0;
-  o.onHit=(b,h,pw)=>{ if(o.phs==='dizzy') return foeBreak(o,b,h); if(o.phs==='roll'&&pw<SOLDIER_THR*1.25){ o.phs='dizzy'; o.t=0; return foeHurt(o,b,h); } return 'default'; }; return o; }
-// 4 솜털 박쥐: 공중에서 흔들리다 아래로 덮친다. 아래에서 쏘아 올려 맞히면 깨진다
+  return o; }
+// 4 솜털 박쥐: 공중에서 흔들리다 아래로 덮친다
 function flyer(x,up,extra){ const o=foe('flyer',x,extra); o.up=up||210; o.float=false;
-  o.onHit=(b,h,pw)=>{ if(o.phs==='dive'&&(h.ny>0.35||o.ty!=null&&h.ny>-0.4&&pw<SOLDIER_THR*1.35)) return foeHurt(o,b,h); if(h.ny<-0.2||pw>SOLDIER_THR*0.6) return foeBreak(o,b,h); return plainHurt(o,b,h); }; return o; }
-// 5 키캡 쿵쿵이: 위에 떠 있다가 밑에 오면 쿵 내려찍는다. 내려와 있을 때 옆에서 치면 깨진다
+  return o; }
+// 5 키캡 쿵쿵이: 위에 떠 있다가 밑에 오면 쿵 내려찍는다
 function stomper(x,up,extra){ const o=foe('stomper',x,Object.assign({r:44},extra||{})); o.up=up||250; o.yy=o.up; o.phs='up';
-  o.onHit=(b,h,pw)=>{ if(o.phs==='slam'&&h.ny>0.3) return foeHurt(o,b,h); if(o.phs==='down'&&pw>SOLDIER_THR*0.5) return foeBreak(o,b,h); if(o.phs==='down') return plainHurt(o,b,h); return foeHurt(o,b,h); }; return o; }
-// 6 박자 경비: 박자에 맞춰 방패를 올렸다 내린다. 방패가 내려가 있을 때 치면 깨진다
+  return o; }
+// 6 박자 경비: 박자에 맞춰 방패를 올렸다 내린다
 function guard(x,extra){ const o=foe('guard',x,extra); o.shield=1;
-  o.onHit=(b,h,pw)=>{ const front=(b.x-o.x)*o.dir>0; if(front&&o.shield>0.5){ solid(b,h,0.9); b.vx=Math.sign(b.x-o.x)*520; b.vy=-380; o.pop=1.1; clickSnd&&clickSnd(1); sparkle(o.x+o.dir*o.r,o.y,4); return 'done'; } return pw>SOLDIER_THR*0.55?foeBreak(o,b,h):'default'; }; return o; }
+  return o; }
 
 function stepFoes(dt){ const f=focus(), fx=f.x;
   for(const o of FOES){ if(!o.alive){ if(o.kind!=='grunt'){ o.x0=o.fx; o.phs=o.kind==='stomper'?'up':'idle'; } continue; } o.t+=dt; const gy=gY(o.x);
@@ -47,8 +47,8 @@ function stepFoes(dt){ const f=focus(), fx=f.x;
       else if(o.phs==='back'){ o.x+=(o.fx-o.x)*Math.min(1,dt*1.2); o.spin-=Math.sign(o.fx-o.x)*dt*4; if(Math.abs(o.x-o.fx)<10){ o.phs='idle'; } }
       o.y=gY(o.x)-o.r; }
     else if(o.kind==='flyer'){ const base=gY(o.fx)-o.up;
-      if(o.phs==='idle'){ o.x=o.fx+Math.sin(o.t*1.1+o.ph)*70; o.y=base+Math.sin(o.t*2.3)*14; if(Math.abs(fx+(f.vx||0)*0.4-o.x)<(gY(fx)-f.y>150?300:190)&&(f.y>o.y+60||gY(fx)-f.y>150&&f.y>o.y-260)&&o.t>(o.sky?0.4:1.2)){ o.phs='dive'; o.t=0; o.tx=fx+(f.vx||0)*0.45; const hi=gY(fx)-f.y>150; o.ty=hi?clamp(f.y+(f.vy||0)*0.25+300*0.25*0.25,base-240,gY(fx)-o.r):null; } }
-      else if(o.phs==='dive'){ const k=Math.min(1,o.t/0.5); o.x+=(o.tx-o.x)*Math.min(1,dt*4); o.y=base+((o.ty??gY(o.x)-o.r)-base)*Math.sin(k*Math.PI*0.5);   /* 공중에 떠 있는 상대는 그 높이로 덮친다 */ if(o.t>0.55){ o.phs='rise'; o.t=0; o.rx=o.x; o.ry=o.y; } }
+      if(o.phs==='idle'){ o.x=o.fx+Math.sin(o.t*1.1+o.ph)*70; o.y=base+Math.sin(o.t*2.3)*14; if(Math.abs(fx+(f.vx||0)*0.4-o.x)<(gY(fx)-f.y>150?300:190)&&(f.y>o.y+60||gY(fx)-f.y>150&&f.y>o.y-260)&&o.t>(o.sky?0.4:1.2)){ o.phs='dive'; o.t=0; o.tx=fx+(f.vx||0)*0.45; const hi=landY(fx)-f.y>150; o.ty=hi?clamp(f.y+(f.vy||0)*0.25+300*0.25*0.25,base-240,landY(fx)-o.r):landY(o.tx)-o.r; o.y0d=o.y;   /* 내려갈 자리의 높이는 덮치기 시작할 때 한 번만 정한다 */ } }
+      else if(o.phs==='dive'){ const k=Math.min(1,o.t/0.5); o.x+=(o.tx-o.x)*Math.min(1,dt*4); { const y0=o.y0d; const to=y0+(o.ty-y0)*Math.sin(k*Math.PI*0.5); o.y=Math.min(to,landY(o.x)-o.r); }   /* 공중에 떠 있는 상대는 그 높이로 덮친다 */ if(o.t>0.55){ o.phs='rise'; o.t=0; o.rx=o.x; o.ry=o.y; } }
       // 되오르기: 떠난 자리(rx, ry)에서 맴도는 자리까지 시간으로 정한다. 지금 y에 조금씩 더하면, 병사를 땅에 붙이는 규칙(stepWax)이 매번 지워서 바닥에 있다가 순간이동했다
       else if(o.phs==='rise'){ const k=Math.min(1,o.t/1.15), e=k*k*(3-2*k); o.x=o.rx+(o.fx+Math.sin(o.ph)*70-o.rx)*e; o.y=o.ry+(base-o.ry)*e; if(k>=1){ o.phs='idle'; o.t=0; } } }
     else if(o.kind==='stomper'){ const top=o.up;

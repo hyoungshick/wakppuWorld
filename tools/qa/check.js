@@ -726,12 +726,12 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     ball.cracks=1; giveItem(ball.x,ball.y,'shield'); hurtShell(1);
     if(ball.shield||MEND.used||ball.cracks!==1) bad.push('shield must absorb damage before lantern mend');
     for(const damage of [1,2]){
-      setup('wakppu'); ball.cracks=shellMax()-1; DMG=damage; hurtShell(1);
+      setup('wakppu'); ball.cracks=shellMax()-1; withHit(damage,()=>hurtShell(1));
       if(state!=='shell'||ball.cracks||!MEND.used||DMG!==1) bad.push('lantern missed lethal hit of '+damage);
-      for(let i=0;i<2;i++){ ball.inv=0; DMG=shellMax(); hurtShell(1); }   // 금이 없는 껍질은 한 번에 깨지지 않으므로 두 번
+      for(let i=0;i<2;i++){ ball.inv=0; withHit(shellMax(),()=>hurtShell(1)); }   // 금이 없는 껍질은 한 번에 깨지지 않으므로 두 번
       if(state!=='flesh') bad.push('lantern prevented a second break');
     }
-    setup('wakppu'); DMG=2; hurtShell(1);
+    setup('wakppu'); withHit(2,()=>hurtShell(1));
     if(ball.cracks!==shellMax()-1||MEND.used) bad.push('nonlethal hit spent lantern');
     const air=id=>{
       setup(id); Object.assign(ball,{y:gY(ball.x)-480,vy:350,gT:0.5,on:false});

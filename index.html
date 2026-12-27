@@ -711,7 +711,6 @@ function sndOuch(){ if(!AC)return; const t=AC.currentTime; tone(t,0.16,'sine',62
 function sndGone(){ if(!AC)return; const t=AC.currentTime; tone(t,0.26,'sine',520,150,0.22); for(let i=0;i<4;i++) tone(t+0.05+i*0.04,0.03,'sine',700-i*90,500-i*70,0.1); }
 function sndBuild(k){ if(!AC)return; const t=AC.currentTime; tone(t,0.03,'triangle',1300+k*420,700+k*260,0.22+k*0.03); noise(t,0.014,'bandpass',3600+k*700,3,0.28); for(let i=0;i<2+k;i++) noise(t+0.02+Math.random()*0.05,0.008,'bandpass',rnd(3000,8000),4,0.14); }
 function sndBurst(){ if(!AC)return; const t=AC.currentTime; sndCrack(2,1.1); tone(t,0.16,'sine',260,820,0.26); tone(t+0.05,0.2,'sine',520,1300,0.12); sndTinkle(); const q=qt(); bell(4,q,0.2); bell(7,q+S16,0.18); bell(9,q+S16*2,0.2); }
-function sndBoing(v){ if(!AC)return; const t=AC.currentTime; const o=AC.createOscillator(), g=AC.createGain(), l=AC.createOscillator(), lg=AC.createGain(); o.type='sine'; o.frequency.setValueAtTime(190,t); o.frequency.exponentialRampToValueAtTime(420+v*260,t+0.16); l.frequency.value=22; lg.gain.value=26; l.connect(lg).connect(o.frequency); env(g,t,0.01,0.18*v+0.05,0.26); o.connect(g).connect(sfx); o.start(t); l.start(t); o.stop(t+0.34); l.stop(t+0.34); }
 function sndStretch(dn){ if(!AC||T-stretchT<0.11)return; stretchT=T; const t=AC.currentTime; const fl=noise(t,0.1,'bandpass',260+dn*500,4,0.05+dn*0.06); tone(t,0.1,'sine',150+dn*140,170+dn*170,0.04+dn*0.04); }
 // ── 초롱이 목소리: 모음마다 다른 울림(포먼트)을 거친 높고 짧은 옹알이. 말하는 동안 입이 열린다
 const VOW={a:[900,1500],e:[640,2200],i:[400,2700],o:[640,1050],u:[440,950]};
@@ -1048,7 +1047,7 @@ function stepWax(dt){
     if(o.boss) continue;
     o.pop+=(1-o.pop)*Math.min(1,dt*12);
     if(o.type==='plate'){ o.y=gY(o.x); continue; }
-    if(o.type==='soldier'){ o.x=o.x0+Math.sin(T*0.9+o.ph)*o.range; o.y=gY(o.x)-o.r; continue; }
+    if(o.type==='soldier'){ if(o.kind&&o.kind!=='grunt') continue;   /* 스스로 움직이는 몬스터의 자리는 그 몬스터의 코드만 정한다(foes.js, monsters.js) */ o.x=o.x0+Math.sin(T*0.9+o.ph)*o.range; o.y=gY(o.x)-o.r; continue; }
     if(o.float){ o.y=o.y0+Math.sin(T*1.6+o.ph)*7; continue; }
     if(o.support&&!o.support.alive&&!o.falling){ o.falling=true; o.vy=0; }
     if(o.falling){ o.vy+=G*dt; o.y+=o.vy*dt; if(o.y+o.h/2>=gY(o.x)){ shatter(o,o.x,o.y+o.h/2,rnd(-60,60),-o.vy*0.25,{quiet:true}); } }
@@ -1776,6 +1775,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="stars.js"></script>
 <script src="journey.js"></script>
 <script src="endtour.js"></script>
+<script src="laws.js"></script>
 <script src="core.js"></script>
 <script>
 // 스테이지의 지형, 적, 아이템과 시작 처리가 모두 등록된 뒤 바로가기 주소를 연다.

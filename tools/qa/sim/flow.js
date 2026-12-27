@@ -14,7 +14,7 @@ const GAME='file://'+require('path').resolve(__dirname,'../../../index.html')+'?
   const next=await pg.evaluate(()=>{ const b=document.getElementById('bNext'); if(b&&b.getClientRects().length){ b.click(); return true; } return false; }); await pg.waitForTimeout(1500); await st('next('+next+')');
   // 2) death → tap skip → respawn; pause → spring; restart
   await pg.evaluate(()=>{ __g.startLevel('s21'); }); await pg.waitForTimeout(300); await pg.evaluate(()=>{ if(state==='trapped') breakOut(); toShell(3000,2); }); await pg.waitForTimeout(600);
-  await pg.evaluate(()=>{ window.DEATH_NEXT='hit'; fallPit(); }); await pg.waitForTimeout(350); await pg.mouse.click(300,200); const t0=Date.now(); await pg.waitForFunction(()=>state==='shell',{timeout:4000}).catch(()=>{}); console.log('skip→shell ms',Date.now()-t0); await st('after skip');
+  await pg.evaluate(()=>{ dieOf('hit'); }); await pg.waitForTimeout(350); await pg.mouse.click(300,200); const t0=Date.now(); await pg.waitForFunction(()=>state==='shell',{timeout:4000}).catch(()=>{}); console.log('skip→shell ms',Date.now()-t0); await st('after skip');
   await pg.click('#bPause'); await pg.waitForTimeout(300); await st('paused'); await pg.click('#bSpring'); await pg.waitForTimeout(500); await st('spring');
   await pg.click('#bPause'); await pg.waitForTimeout(200); await pg.click('#bRestart'); await pg.waitForTimeout(600); await st('restart');
   // 3) boss defeat → result → new friend dialog (fresh progress for comps)

@@ -14,7 +14,7 @@ function bpWin(s){ BPLOG.win.push(+s.toFixed(2)); }
 const BOSS_JK=1.35;
 function bpJ(b,h){ const vn=b.vx*h.nx+b.vy*h.ny; return Math.max(0,-vn)*(1+b.size*0.02)*(b.launchT>0&&!b.on?1.45:1)*SKIN.pw*BOSS_JK; }
 function bpPart(o){ const p=addWax(bossBase(Object.assign({type:'boss',round:true,float:true,thr:1e9,hp:1},o))); p.cr=[]; p.vx=0; p.vy=0; p.flash=0; return p; }
-function bpSpring(p,tx,ty,k,d,dt){ p.vx+=((tx-p.x)*k-p.vx*d)*dt; p.vy+=((ty-p.y)*k-p.vy*d)*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; }
+function bpSpring(p,tx,ty,k,d,dt){ p.vx+=((tx-p.x)*k-p.vx*d)*dt; p.vy+=((ty-p.y)*k-p.vy*d)*dt; { const v=Math.hypot(p.vx,p.vy); if(v>2600){ p.vx*=2600/v; p.vy*=2600/v; } }   /* 멀리 있는 팔이 눈에 보이지 않는 속도로 끌려오지 않게 */ p.x+=p.vx*dt; p.y+=p.vy*dt; }
 function bpOuch(b,h){ solid(b,h,0.6); if(b.inv<=0) hurtShell(h.nx>=0?1:-1,b.x-h.nx*b.r,b.y-h.ny*b.r); return 'done'; }
 function bpNope(p,b,h){ nope(b,h); p.flash=1; if(typeof bossWhy==='function') bossWhy(p,b,h); return 'done'; }
 function bpBreak(B,p,big){ p.alive=false; BPLOG.hits++; if(p.round) shardsCircle(p.x,p.y,p.r,p.col,p.x,p.y,0,-200); else shardsRect(p,p.x,p.y,0,-200); bossHit(B,p.x,p.y,big); }
@@ -41,7 +41,7 @@ stepMech=(function(_s){ return function(dt){ _s.apply(this,arguments); if(!BWAVE
 loadLevel=(function(_l){ return function(){ BWAVE.length=0; return _l.apply(this,arguments); }; })(loadLevel);
 drawMechFront=(function(_d){ return function(){ _d.apply(this,arguments); for(const w of BWAVE){ const h=waveH(w), y=gY(w.x), W0=clamp((LV&&LV.world)||1,1,5); if(h<2) continue; ctx.save(); ctx.translate(w.x,y+3); ctx.scale(w.s,1); ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(-58,0); ctx.quadraticCurveTo(-22,-h*0.35,2,-h*0.95); ctx.quadraticCurveTo(12,-h*1.25,34,-h*1.02); ctx.quadraticCurveTo(18,-h*0.82,20,-h*0.5); ctx.quadraticCurveTo(24,-h*0.15,40,0); ctx.closePath(); ctx.fillStyle=CRUST.low[W0]; ctx.fill(); ctx.strokeStyle=M_INK; ctx.lineWidth=4; ctx.stroke(); ctx.strokeStyle='#fff'; ctx.lineWidth=5; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(-18,-h*0.42); ctx.quadraticCurveTo(0,-h*0.9,18,-h*1.0); ctx.stroke(); ctx.restore(); } }; })(drawMechFront);
 // 큰 공격(돌진, 내려찍기, 덮치기)은 세 칸이다. 성한 껍질은 그래도 한 번에 깨지지 않는다(rules.js)
-function bpSmash(b,h){ DMG=3; const r=bpOuch(b,h); DMG=1; return r; }
+function bpSmash(b,h){ return withHit(3,()=>bpOuch(b,h)); }
 
 // ───────── 1. 풍선 대장: 풍선 셋, 곤돌라, 대장, 방패가 한 몸으로 난다 ─────────
 // 하늘: 높이 떠서 탄을 부채꼴로 흩뿌리다가 낮게 내려와 스쳐 지나간다. 낮을 때 아래에서 쏘아 풍선을 하나씩 터뜨린다.
@@ -168,7 +168,7 @@ bpRedef('b2',M=>{ spring(300); spring(3300); /* 싸움터 양끝에 있던 녹�
       else if(B.ph==='open'){ B.open=Math.min(1,B.open+dt*4); B.squash+=(1-B.squash)*dt*5; if(B.t>BT.open){ B.ph='creep'; B.t=0; } }
       if(state==='shell'&&B.ph==='hop'&&B.vy>0&&!damageImmune(ball)&&Math.hypot(ball.x-o.x,ball.y-o.y)<R+ball.r-10){
         const dir=Math.sign(ball.x-o.x)||1;
-        DMG=3; hurtShell(dir,ball.x,ball.y-ball.r); DMG=1;
+        withHit(3,()=>hurtShell(dir,ball.x,ball.y-ball.r));
         ball.vy=-900; ball.vx=dir*500;
       }
       for(const n of nodes){ const tx=o.x+Math.cos(n.a)*R*(2-B.squash)*1.0, ty=o.y+Math.sin(n.a)*R*0.92*B.squash+(Math.sin(n.a)>0?0:Math.sin(T*5+n.a*3)*5); n.vx+=((tx-n.x)*160-n.vx*9)*dt; n.vy+=((ty-n.y)*160-n.vy*9)*dt; n.x+=n.vx*dt; n.y+=n.vy*dt; const gyn=gY(n.x); if(n.y>gyn){ n.y=gyn; n.vy=0; } }
@@ -341,8 +341,8 @@ bpRedef('b4',M=>{ spring(300); spring(3300); GL(700,1000,3); GL(2600,2900,3);
         else if(p.st==='wind'){ p.tx+=clamp(f.x-p.tx,-260*dt,260*dt); bpSpring(p,p.tx,gY(p.tx)-440,100,12,dt); if(p.t>BT.hand){ p.st='slam'; p.t=0; p.vy=1000; } }
         else if(p.st==='slam'){ p.vy+=G*2.2*dt; p.y+=p.vy*dt; p.x+=(p.tx-p.x)*Math.min(1,dt*10); if(p.y+p.r>=gY(p.x)){ p.y=gY(p.x)-p.r*0.7; p.st='stuck'; p.t=0; shockwave(p.x,220); bossWave(p.x,{life:0.9}); sndThud(1); bpWin(BT.handStuck); } }
         else if(p.st==='stuck'){ if(p.t>BT.handStuck){ p.st='back'; p.t=0; } }
-        else if(p.st==='sweepw'){ bpSpring(p,p.from,gY(p.from)-55,90,12,dt); if(p.t>BT.sweep){ p.st='sweep'; p.t=0; p.sv=(p.from<1800?1:-1)*BT.sweepV; } }
-        else if(p.st==='sweep'){ p.x+=p.sv*dt; /* 쓸기 속도는 따로 둔다. 스프링이 vx를 고쳐 쓰면 손이 바닥에서 영영 멈춘다 */ p.y=gY(p.x)-55+Math.sin(p.t*20)*4; if(p.x<700||p.x>2900){ p.st='tired'; p.t=0; bpWin(BT.tired); } }
+        else if(p.st==='sweepw'){ bpSpring(p,p.from,gY(p.from)-55,90,12,dt); if(p.t>BT.sweep&&(Math.abs(p.y-gY(p.x)+55)<70||p.t>BT.sweep+0.6)){ /* 손이 바닥에 닿은 다음에 쓴다 */ p.st='sweep'; p.t=0; p.sv=(p.from<1800?1:-1)*BT.sweepV; } }
+        else if(p.st==='sweep'){ p.x+=p.sv*dt; /* 쓸기 속도는 따로 둔다. 스프링이 vx를 고쳐 쓰면 손이 바닥에서 영영 멈춘다 */ p.y+=(gY(p.x)-55+Math.sin(p.t*20)*4-p.y)*Math.min(1,dt*14); if(p.x<700||p.x>2900){ p.st='tired'; p.t=0; bpWin(BT.tired); } }
         else if(p.st==='tired'){ p.y+=(gY(p.x)-p.r*0.8-p.y)*Math.min(1,dt*6); if(p.t>BT.tired){ p.st='back'; p.t=0; } }
         else if(p.st==='clapw'){ bpSpring(p,B.cx+p.s*400,B.cy-10,100,12,dt); if(p.t>BT.clap){ p.st='clap'; p.t=0; } }
         else if(p.st==='clap'){ p.x+=(B.cx+p.s*52-p.x)*Math.min(1,dt*14); p.y+=(B.cy-10-p.y)*Math.min(1,dt*14);

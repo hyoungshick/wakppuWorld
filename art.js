@@ -99,7 +99,6 @@ let AW=ARTW[1];
 const ARTC={key:'',layers:[],vig:null,vkey:''}; let ART_W=0;
 const HAZE=[0.32,0.15,0];
 function skyTint(){ return (AW.sky[2]&&AW.sky[2][1])||'#ffffff'; }
-function mixHex(a,b,t){ const p=parseInt(a.slice(1),16), q=parseInt(b.slice(1),16), f=s=>Math.round((p>>s&255)*(1-t)+(q>>s&255)*t); return 'rgb('+f(16)+','+f(8)+','+f(0)+')'; }
 function artPrep(){ const wi=ART_W||(LV&&LV.world)||1, R2=Math.min(2,DPR)*S, key=wi+':'+R2.toFixed(3);
   AW=ARTW[wi]||ARTW[1]; if(ARTC.key===key) return; ARTC.key=key; ARTC.layers=[]; ARTC.base=[]; ARTC.sky=null;
   for(let i=0;i<AW.layers.length;i++){ const L=AW.layers[i], cv2=document.createElement('canvas'); cv2.width=Math.max(1,Math.round(L.w*R2)); cv2.height=Math.max(1,Math.round(L.h*R2)); const c=cv2.getContext('2d'); c.scale(R2,R2); L.draw(c,L.w,L.h,mul32(wi*100+i*7+3));
@@ -145,7 +144,6 @@ function gcPos(hz){ const n=gcNear(), s=(0.46+0.34*n+0.78*n*n)*Math.min(1.2,Math
 // 큰 초의 모습은 이 함수 하나로 그린다(판의 배경, 월드 지도, 여정이 모두 쓴다). 산과 성벽이 한 덩어리, 그 위에 초 하나. 세 덩어리뿐이다
 // 멀리 있는 것은 반투명하게 그리지 않고 하늘빛을 섞은 불투명한 색으로 칠한다. 반투명하면 조각이 서로 비쳐 겹쳐 보인다
 // y는 산자락, 꼭대기 불꽃은 y-400*s 쯤. o: haze 0(가까이)~1(아주 멀리), sky 섞을 하늘색, b 비출 때 밝기
-function mixHex(a,b,u){ const h=s=>{ const n=parseInt(s.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; }, p=h(a), q=h(b); return 'rgb('+p.map((v,i)=>Math.round(v+(q[i]-v)*u)).join()+')'; }
 function farCandle(x,y,s,o){ const c=ctx, hz=clamp(o.haze,0,1), b=o.b||0, M=(col,k)=>mixHex(col,o.sky,hz*(k??1)), fl=1+Math.sin(T*7)*0.06+0.2*b; c.save(); c.translate(x,y); c.scale(s,s); c.lineJoin=c.lineCap='round';
   const R=(150+90*(1-hz)+60*b)*(1+0.03*Math.sin(T*2.2)), g=c.createRadialGradient(0,-372,4,0,-372,R); g.addColorStop(0,'rgba(255,206,120,'+(0.6+0.3*b)+')'); g.addColorStop(0.5,'rgba(255,190,110,.2)'); g.addColorStop(1,'rgba(255,190,110,0)'); c.fillStyle=g; c.beginPath(); c.arc(0,-372,R,0,TAU); c.fill();
   const ink=(w)=>{ if(hz>0.62||o.plain) return; c.strokeStyle=M('#4a2450',1); c.lineWidth=w; c.stroke(); };

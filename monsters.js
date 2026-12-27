@@ -32,21 +32,17 @@ const PROJ=[], PUDDLE=[];
 
 // ───────── 새 몬스터 다섯
 function spiky(x,extra){ const o=foe('spiky',x,Object.assign({range:120},extra||{})); o.dir=-1;
-  o.onHit=(b,h,pw)=>{ if(h.ny<-0.35) return foeHurt(o,b,h);                       // 위에서 내려앉으면 가시에 찔린다
-    if(pw>SOLDIER_THR*0.85) return foeBreak(o,b,h); return foeHurt(o,b,h); }; return o; }
+  return o; }
 function cannon(x,extra){ const o=foe('cannon',x,Object.assign({r:34},extra||{})); o.aim=-Math.PI*0.9; o.cd=1.6+rnd(0,1);
-  o.onHit=(b,h,pw)=>{ if(pw>SOLDIER_THR*1.15) return foeBreak(o,b,h); return plainHurt(o,b,h); }; return o; }
+  return o; }
 function thrower(x,extra){ const o=foe('thrower',x,Object.assign({range:140},extra||{})); o.cd=1.5+rnd(0,1); o.hold=0;
-  o.onHit=(b,h,pw)=>pw>SOLDIER_THR*0.6?foeBreak(o,b,h):'default'; return o; }
+  return o; }
 // 심지 폭탄: 플레이어를 보면 웅크려 불을 붙이고(crouch), 플레이어에게 달려와(run) 바로 앞에서 덮치듯 뛰어(leap) 내려앉자마자 터진다(land).
 // 규칙은 하나다. 폭탄은 언제나 플레이어 쪽으로만 움직이고, 닿을 거리에 왔을 때만 터진다. 멀어지면 불을 끄고 돌아다니므로 엉뚱한 곳에서 혼자 터져 없어지지 않는다.
 // 떨어질 자리에 터지는 범위가 미리 그려진다. 물러서거나 뛰어넘어 피하거나, 힘껏 쳐서 날리면(fly) 처음 부딪힌 곳에서 터져 둘레의 왁스와 적을 쓸어 준다. 되친 폭탄은 친 사람을 다치게 하지 않는다.
 const BOMB={see:480,lose:900,high:260,crouch:0.36,run:330,acc:900,near:190,low:200,leap:0.46,land:0.3,R:150,safe:false};
 function bomber(x,extra){ const o=foe('bomber',x,extra); o.fuse=-1; o.phs='walk'; o.v=0;
-  o.onHit=(b,h,pw)=>{ if(o.phs==='fly') return 'done';
-    if(pw>SOLDIER_THR*0.9&&(b.inv<=0||ITEM.act.star)){ bombFly(o,(b.vx||o.dir)*0.9+Math.sign(b.vx||-o.dir)*220,-460); solid(b,h,0.5); sndThud(0.5); sparkle(o.x,o.y,8); return 'done'; }
-    if(o.phs==='run'||o.phs==='leap'||o.phs==='land'){ o.fuse=0; solid(b,h,0.3); return 'done'; }   // 달려든 폭탄은 몸에 닿는 순간 터진다
-    if(o.phs==='walk') bombLight(o); return plainHurt(o,b,h); };
+  o.onHit=()=>'done';   // 튕겨 날아가는 동안에는 부딪히지 않는다. 그 밖의 부딪힘은 foeMeet(leap.js)이 정한다
   o.can=(J,h,b,pw)=>o.phs==='fly'?'move':(pw!=null?pw:J)>SOLDIER_THR*0.9?'ok':'hurt'; return o; }   // 다른 적과 같이 금빛으로 빠를 때만 쳐낸다
 function bombFly(o,vx,vy){ o.phs='fly'; o.bt=0; o.fuse=1.1; o.vx=vx; o.vy=vy; }
 function bombLight(o){ o.phs='crouch'; o.bt=0; o.alertT=T; o.v=0; }
@@ -88,7 +84,7 @@ function drawBombZone(o){ if(o.kind!=='bomber'||!o.alive||(o.phs!=='leap'&&o.phs
   ctx.save(); ctx.translate(x,y-2); ctx.fillStyle='rgba(255,90,70,'+(fl?0.34:0.16)+')'; ctx.beginPath(); ctx.ellipse(0,0,R,R*0.2,0,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,90,70,.34)'; ctx.beginPath(); ctx.ellipse(0,0,R*k,R*0.2*k,0,0,TAU); ctx.fill();
   ctx.strokeStyle='rgba(235,60,50,.9)'; ctx.lineWidth=4; ctx.setLineDash([12,8]); ctx.lineDashOffset=-T*50; ctx.beginPath(); ctx.ellipse(0,0,R,R*0.2,0,0,TAU); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
 function ghost(x,up,extra){ const o=foe('ghost',x,Object.assign({r:30},extra||{})); o.float=true; o.up=up||140; o.gx=x; o.gy=gY(x)-o.up; o.shy=0;
-  o.onHit=(b,h,pw)=>{ if(o.shy>0.6&&pw>SOLDIER_THR*0.5) return foeBreak(o,b,h); if(o.shy>0.6) return 'done'; return foeHurt(o,b,h); }; return o; }
+  return o; }
 
 // ───────── 움직임
 function boom(x,y,R){ shake=Math.max(shake,12); vib([30,20,40]); sndThud(1); if(typeof sndCrack==='function') sndCrack(2,1);

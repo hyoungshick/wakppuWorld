@@ -9,7 +9,9 @@ heart=function(){ return {alive:false}; };
 for(let i=ITEMS.length-1;i>=0;i--) if(ITEMS[i].k==='heart') ITEMS.splice(i,1);
 
 // 2. 공격 세기
-let DMG=1, HITREST=0;   // HITREST: 겉왁스가 막고 남은 보스 공격의 칸 수
+// 지금 이 공격의 세기. 이 파일 밖에서는 바꾸지 않는다. withHit 안에서만 살아 있고, 막히든 오류가 나든 끝나면 반드시 원래대로 돌아온다(값이 남아 다음 공격이 세지던 버그가 거듭되었다)
+let DMG=1;
+function withHit(dmg,fn){ const was=DMG; DMG=dmg; try{ return fn(); } finally{ DMG=was; } }
 // 별을 얻은 프레임에는 아직 stepItems가 inv를 갱신하지 않았을 수 있다.
 // 피격 기록과 방어막 처리보다 먼저 무적 여부를 확인한다.
 // 보스의 마지막 일격부터 결과 창까지는 stage.cleared가 아직 거짓일 수 있다.
@@ -17,7 +19,7 @@ function victoryConfirmed(){ return stage.cleared||!!stage.bossWin; }
 function damageImmune(body){ return victoryConfirmed()||body.inv>0||!!ITEM.act.star; }
 const FOE_DMG={spiky:2,stomper:2,ghost:2,bomber:2,guard:1,grunt:1,hopper:1,snail:1,roller:1,flyer:1,cannon:1,thrower:1};
 // 피해 처리 순서: 1 무적이면 끝 → 2 비눗방울 코팅이면 통째로 막고 끝 → 3 깨질 때 등불 수선 → 4 세기만큼 금 → 5 소리와 진동(원래 처리)
-hurtShell=(function(_h){ return function(nx,ix,iy){ let d=HITREST||((LV&&LV.boss&&DMG<2)?2:DMG); HITREST=0; DMG=1; if(state==='shell'&&ball.cracks===0&&d>shellMax()-1) d=shellMax()-1;   /* 금이 없는 껍질은 한 번에 깨지지 않는다 */   /* 보스의 공격은 모두 두 칸 */ const b=ball;
+hurtShell=(function(_h){ return function(nx,ix,iy,rest){ let d=rest||((LV&&LV.boss&&DMG<2)?2:DMG);   /* rest: 겉왁스가 막고 남은 칸 수 */ if(state==='shell'&&ball.cracks===0&&d>shellMax()-1) d=shellMax()-1;   /* 금이 없는 껍질은 한 번에 깨지지 않는다 */   /* 보스의 공격은 모두 두 칸 */ const b=ball;
   if(damageImmune(b)) return;
   if(b.shield) return _h(nx,ix,iy);
   if(state==='shell'&&b.cracks+d>=shellMax()&&typeof lanternMend==='function'&&lanternMend('hit')){
@@ -26,10 +28,9 @@ hurtShell=(function(_h){ return function(nx,ix,iy){ let d=HITREST||((LV&&LV.boss
   if(d>1){ const extra=Math.min(shellMax()-1-b.cracks,d-1); const a=ix!==undefined?Math.atan2(iy-b.y,ix-b.x)-b.ang:rnd(TAU);
     for(let i=0;i<extra;i++){ b.crk.push(mkCrack(a+(i+1)*0.9,true)); } b.cracks+=Math.max(0,extra); }
   return _h(nx,ix,iy); }; })(hurtShell);
-foeHurt=(function(_f){ return function(o,b,h){ DMG=FOE_DMG[o.kind]||1; if(o.kind==='stomper'&&o.phs==='slam') DMG=2; const r=_f(o,b,h); DMG=1; return r; }; })(foeHurt);
-plainHurt=(function(_f){ return function(o,b,h){ DMG=FOE_DMG[o.kind]||1; const r=_f(o,b,h); DMG=1; return r; }; })(plainHurt);
-boom=(function(_f){ return function(x,y,R){ DMG=2; const r=_f(x,y,R); DMG=1; return r; }; })(boom);
-{ const _w=wick; wick=function(x,dir,extra){ const o=_w(x,dir,extra); const _o=o.onHit; o.onHit=(b,h,pw)=>{ DMG=2; const r=_o(b,h,pw); DMG=1; return r; }; return o; }; }
+foeHurt=(function(_f){ return function(o,b,h){ return withHit(o.kind==='stomper'&&o.phs==='slam'?2:FOE_DMG[o.kind]||1,()=>_f(o,b,h)); }; })(foeHurt);
+plainHurt=(function(_f){ return function(o,b,h){ return withHit(FOE_DMG[o.kind]||1,()=>_f(o,b,h)); }; })(plainHurt);
+boom=(function(_f){ return function(x,y,R){ return withHit(2,()=>_f(x,y,R)); }; })(boom);
 // 속살은 한 번 맞으면 끝(별 껍질 중엔 괜찮다)
 hurtFlesh=(function(_h){ return function(q,dir){ if(damageImmune(q)) return; q.m=1; return _h(q,dir); }; })(hurtFlesh);
 

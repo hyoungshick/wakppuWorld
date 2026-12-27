@@ -12,3 +12,6 @@ Claude (Anthropic) writes and maintains the game code. Gemini's role in this rep
 4. Do not name existing games, franchises, composers, or artists in generation prompts, and do not imitate a specific existing song. The sound must be original.
 5. Keep every raw generation you deliver, along with the exact prompt and model ID that produced it, so Claude can reproduce or regenerate it.
 6. When finished, fill in the task's report file, set the task to `Status: delivered`, commit, and push the branch.
+
+## 설계 규칙
+코드를 고치기 전에 README.md의 "설계 규칙"을 읽고 지킨다. `node tools/qa/lint.js`와 `node tools/qa/regress.js --quick`이 모두 통과해야 PR을 올린다.

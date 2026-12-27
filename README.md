@@ -477,3 +477,21 @@ node tools/stage11.js
 
 - 웹: main에 올리면 GitHub Pages로 배포됩니다(`.github/workflows/pages.yml`). 저장소를 공개로 두고, 저장소 설정에서 Pages의 Source를 GitHub Actions로 한 번 정해 두어야 합니다. 주소는 https://hyoungshick.github.io/wakppuWorld/ 입니다.
 - 안드로이드: main에 올리면 디버그 서명 APK를 빌드해 Releases의 `android-latest`에 올립니다(`.github/workflows/android.yml`, Capacitor 9, 가로 고정, 목표 API 36).
+
+## 설계 규칙 (사람과 AI 모두 지킨다)
+
+버그 이력을 모아 보니 같은 원인이 모습만 바꿔 되풀이되었다. 그래서 하나씩 고치는 대신 원인마다 규칙과 자동 검사를 하나씩 두었다.
+
+| 되풀이된 원인 | 규칙 | 지키는 곳 |
+|---|---|---|
+| 상태에 들어가서 나오지 못함, 순간이동, 말없이 사라짐, 벽 속에 갇힘 | 움직이는 것은 모두 `laws.js`의 법칙을 지킨다. 오래 머물러도 되는 새 상태를 만들면 `LAW_REST`에 적는다 | `laws.js`, `sim/soak.js` |
+| 한 몸의 자리를 두 곳이 정함 | 스스로 움직이는 몬스터(`kind`)의 자리는 그 몬스터의 코드만 정한다 | `index.html`의 `stepWax` |
+| 고정된 높이와 견줌 | 낙사는 `fallLine(f)`, 몬스터가 디딜 땅은 `landY(x)`에 묻는다 | `lint.js` |
+| 전역 변수로 값을 넘기다 샘 | 피해 세기는 `withHit(세기, ()=>...)`, 구덩이가 아닌 쓰러짐은 `dieOf(까닭)` | `lint.js` |
+| 같은 규칙을 여러 곳에 적음 | 몬스터와 부딪힌 결과는 `leap.js`의 `foeMeet` 하나로 정한다 | `lint.js` |
+| 파일끼리 이름이 겹쳐 조용히 덮어씀 | 전역 이름은 하나뿐이어야 한다 | `lint.js` |
+| 이전 판의 상태가 남음 | 판마다 비울 상태는 `core.js`의 `RUN_STATE`에 적는다 | `sim/freshstate.js` |
+
+- 버그를 고칠 때는 위 표의 어느 원인인지 먼저 찾는다. 없는 원인이면 규칙과 검사를 한 줄 더한다.
+- `laws.js`가 게임 중에 바로잡아 주더라도 검사에서는 실패로 본다. 법칙을 어긴 코드를 고친다.
+- 합치기 전에 `node tools/qa/regress.js --quick`이 모두 통과해야 한다.

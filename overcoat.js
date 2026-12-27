@@ -40,8 +40,8 @@ step=(function(_s){ return function(dt){ _s(dt); const b=ball, was=b.overS, G1=g
     if(G1.spd>1&&press&&b.on){ const v=Math.abs(b.vx), lim=760; if(v>90&&v<lim&&Math.sign(press.wx-b.x)===Math.sign(b.vx)) b.vx*=1+(G1.spd-1)*dt*3; } }
   const n=state==='shell'?overN():0; b.overK=(b.overK||0)+(n-(b.overK||0))*Math.min(1,dt*9); }; })(step);
 hurtShell=(function(_h){ return function(nx,ix,iy){ const b=ball; if(!overN()||state!=='shell'||b.shield||damageImmune(b)) return _h.apply(this,arguments);
-  const boss=!!(LV&&LV.boss), d=boss&&LV.world>1?Math.max(2,DMG):1, took=Math.min(d,b.over); DMG=1; b.over-=took; b.overT=T;
-  if(d>took){ shellChips(8,ix??b.x-nx*b.r,iy??b.y,nx,1.4); sndPeel(1); HITREST=d-took; const r=_h.apply(this,arguments); HITREST=0; return r; }
+  const boss=!!(LV&&LV.boss), d=boss&&LV.world>1?Math.max(2,DMG):1, took=Math.min(d,b.over); b.over-=took; b.overT=T;
+  if(d>took){ shellChips(8,ix??b.x-nx*b.r,iy??b.y,nx,1.4); sndPeel(1); return _h.call(this,nx,ix,iy,d-took); }
   b.inv=1; b.vx=nx*300; b.vy=-380; hudT=T; if(ix===undefined){ ix=b.x-nx*b.r; iy=b.y; }
   shellChips(6,ix,iy,nx,1.2); puff(ix,iy,10,'rgba(255,226,160,.95)',220,0.45,7,300); bursts.push({x:b.x,y:b.y,t:0,r:b.r*2.2,ring:true,gold:true}); sndCrack(0,1); sndPeel(1); vib(20); stop(0.04); shake=Math.max(shake,5); setFace('shock',0.6);
   hintOnce('over',tr('overHit')); }; })(hurtShell);

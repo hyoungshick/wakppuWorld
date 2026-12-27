@@ -15,7 +15,7 @@ clearStage=(function(_c){ return function(){ if(!stage.cleared&&TL.frozen==null)
 function tlLeft(){ const lim=LV&&TIME_LIMIT[LV.id]; if(!lim) return null; return tickSeconds(lim-(T-TL.start)); }
 stepMech=(function(_s){ return function(dt){ _s(dt); const left=tlLeft(); if(left==null||stage.cleared||titleOn) return;
   if(!TL.hurry&&left<=30&&left>0) TL.hurry=true;   // 경고 소리와 그림은 timewarn.js가 맡는다
-  if(left<=0&&(state==='shell'||state==='flesh')){ window.DEATH_NEXT='time'; fallPit(); } }; })(stepMech);
+  if(left<=0&&(state==='shell'||state==='flesh'))dieOf('time'); }; })(stepMech);
 // 쓰러지면 까닭이 무엇이든 시간을 처음부터 다시 센다(마리오처럼). 연출을 건너뛰어도 조작이 돌아온 순간부터다.
 // 별과 번개 기록에 쓰는 판 전체 시간(stage.t0)은 그대로 흐른다.
 stepRespawn=(function(_s){ return function(dt){

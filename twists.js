@@ -23,7 +23,7 @@ const TWISTS={
   // 1-2 낮은 틈과 터뜨리기 → 지붕 위와 처마 밑. 껍질이면 지붕을 달리고, 터뜨리면 집 안을 기어간다
   rooftops:{tb:t=>{ t.flat(3000); }, fill:(x,w)=>{ spring(x+110); dashPad(x+190,160); const gy=gY(x+600), H=236; cloud(x+190,gy-120,170,{col:'#ffe3b8'});   // 첫 지붕 앞의 디딤판: 껍질째로도 두 번에 오른다
     for(let i=0;i<4;i++){ const hx=x+520+i*580, W1=420; rocks.push({x:hx,y:gy-H,w:W1,h:H-46,low:true,house:true}); waxField(hx+40,hx+W1-40,8,12);
-      for(let k=0;k<3;k++) block(hx+100+k*110,46,50,{lift:H}); if(i<3){ RINGS.push({x:hx+W1+80,y:gy-H-120,t:0,hit:0}); orb(hx+W1+80,110,26,{friend:i===1?1:0}); } }
+      for(let k=0;k<3;k++) block(hx+100+k*110,46,50,{lift:H}); if(i<3){ RINGS.push({x:hx+W1+80,y:gy-H-120,t:0,hit:0}); orb(hx+W1+80,H+60,26,{friend:i===1?1:0}); /* 집 사이 골목(폭 160)은 비워 둔다. 골목에 왁스가 떠 있으면 떨어진 말랑이가 그 위에 끼어 나오지 못한다 */ } }
     cage(x+2780,0,{y:gy-26,hidden:false,thr:120}); GA(x+560,x+2700,16,H+90,60,gy); orb(x+2850,H+120,30,{loot:3}); spring(x+2900,{keep:true}); road(x+520,x+2680,gy-H+20); }},
   // 1-3 포장 길과 두꺼운 문 → 아래는 속도를 붙여 문을 뚫고, 위는 끊기지 않는 포장 다리
   highpave:{tb:t=>{ t.flat(220).down(1000,170).up(220,110).flat(80).flat(2150).down(400,60).flat(280); }, fill:(x,w)=>{ spring(x+110); dashPad(x+250,170); const k=x+1520, gy=gY(k+300), y=gy-250;

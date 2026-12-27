@@ -21,11 +21,11 @@ function topNames(){
 // titleSrc는 비동기 로딩 후 세션 내내 유지되며 mixBgm으로만 음량을 바꾸는 타이틀 음악이다.
 const KEEP=new Set(('PROG LANG LANG_SAVED sndOn vibOn NARR AC master mus bgm titleSrc SMP LAZY MANI smpLoad VOICES DEV GP AIM GPFLY T last acc RUN W H S DPR SA cam '+
   'PLOG_CUR PLOG_KEY BPLOG GSX BEST best ghost GHOST LIFE MAPW capGeneration goalTok noteTimer capTimer persistentNote SCR RUNQ hud INTRO BOOK RES TL '+
-  'COMPS ARTW AW stats frameN DMG COMPID SKIN SK lastSay lastAny talk fxLast PULSE ART ARTC LA WM WIN1 LEVELS GLC HART QL SPC SMO ROLL FAULT ENDC _ha SCALE HARM').split(' '));
+  'COMPS ARTW AW stats frameN DMG COMPID SKIN SK lastSay lastAny talk fxLast PULSE ART ARTC LA WM WIN1 LEVELS GLC HART QL SPC SMO ROLL FAULT LAW ENDC _ha SCALE HARM').split(' '));
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
   const names=topNames();
-  const stages=(process.argv[2]||'s12,s23,s34,b2,s44').split(',');
+  const stages=(process.argv[2]||'s12,s23,s34,b2,s44').replace('all','s11,s12,s13,s14,b1,s21,s22,s23,s24,b2,s31,s32,s33,s34,b3,s41,s42,s43,s44,b4,s51,s52,s53,s54,b5').split(',');
   const snap=async(pg,id,mode)=>pg.evaluate(([names,KEEP,id,mode])=>{
     // 같은 난수열로 시작한다
     let seed=12345; Math.random=()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; };

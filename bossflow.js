@@ -81,7 +81,7 @@ stepMech=(function(_s){ return function(dt){ _s(dt); const B=MECH.boss; if(!B||!
   const left=rageLeft(); if(left==null||stage.cleared||B.dead){ RAGE.k=Math.max(0,RAGE.k-dt*2); return; }
   // 시간 초과: 쓰러짐 연출(시간이 다 됐어)이 끝나면 보스전을 처음부터 다시 한다
   if(RAGE.over){ if(state!=='respawn'){ const id=LV.id; RAGE.over=false; startLevel(id); } return; }
-  if(RAGE.on&&left<=-RAGE.lose&&(state==='shell'||state==='flesh')){ RAGE.over=true; window.DEATH_NEXT='time'; fallPit(); return; }
+  if(RAGE.on&&left<=-RAGE.lose&&(state==='shell'||state==='flesh')){ RAGE.over=true; dieOf('time'); return; }
   if(!RAGE.on&&left<=0){ RAGE.on=true; shake=Math.max(shake,10); if(typeof showNote==='function') showNote(LANG==='ko'?'보스가 화났다! '+RAGE.lose+'초 안에 이겨!':'The boss is furious! Win within '+RAGE.lose+' s!',2200); if(AC){ const q=AC.currentTime; [0,-1,-2,-3].forEach((n,i)=>tone(q+i*0.12,0.14,'sawtooth',220*Math.pow(2,n/12),180*Math.pow(2,n/12),0.08)); } }
   RAGE.k+=((RAGE.on?1:0)-RAGE.k)*Math.min(1,dt*3);
   // 음악: 곡이 바뀌어 새로 틀어도 같은 빠르기를 유지한다
