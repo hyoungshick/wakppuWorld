@@ -42,6 +42,7 @@ test('smooth frames', path.join(SIM, 'smooth.js'), [], 3, o => [/SMOOTH OK/.test
 test('never stops', path.join(SIM, 'guard.js'), [], 3, o => [/GUARD OK/.test(o), o.slice(0,200)]);
 test('bomber runs at player', path.join(SIM, 'bomber.js'), [], 3, o => [/BOMBER OK/.test(o), (o.match(/BOMBER.*/) || ['no result'])[0].slice(0, 200)]);
 test('late bridges', path.join(SIM, 'bridge.js'), [], 5, o => [/BRIDGE OK/.test(o), (o.match(/BRIDGE.*/) || ['no result'])[0].slice(0, 200)]);
+test('jump bridges', path.join(SIM, 'jumpbot.js'), [quick ? 's34' : 's23,s34,s52', 'good'], 8, o => [/JUMP OK/.test(o), (o.match(/JUMP .*/) || ['no result'])[0].slice(0, 200)]);
 test('room sound', path.join(SIM, 'reverb.js'), [], 4, o => [/REVERB OK/.test(o), (o.match(/REVERB.*/) || ['no result'])[0].slice(0, 240)]);
 // 1-3. 불변 조건: 무작위 터치, 키, 화면 전환, 창 가림을 섞어도 규칙이 깨지지 않는지
 for (const seed of quick ? [3] : [3, 11, 29]) test('invariants seed ' + seed, path.join(SIM, 'inv.js'), [String(seed), quick ? '40' : '75'], 6, o => [/INV OK/.test(o), (o.match(/\{"seed".*\}/) || ['no result'])[0].slice(0, 240)]);
@@ -53,17 +54,12 @@ test('bosses', path.join(SIM, 'bb.js'), [quick ? 'casual' : 'casual,novice', '1'
 });
 // 3. 최종 보스 고리가 깨진다
 test('final boss by press only', path.join(SIM, 'king.js'), [quick ? 'casual,novice' : 'skilled,casual,novice,never', quick ? '1' : '3'], 8, o => [/KING OK/.test(o), lines(o).slice(-1)[0] || 'no result']);
-// 4. 2 보스가 입구 벽을 막지 않는다
-test('boss 2 entry walls', path.join(SIM, 'b2gate.js'), [], 5, o => {
-  const L = o.match(/^L (\{.*\})/m), R = o.match(/^R (\{.*\})/m);
-  if (!L || !R) return [false, 'no result'];
-  const l = JSON.parse(L[1]), r = JSON.parse(R[1]);
-  return [l.ballX > 620 && r.ballX < 3040 && /\[\]\s*$/.test(R.input), 'L ' + l.ballX + ' R ' + r.ballX];
-});
-// 5. 추격전 샘 복귀: 가까운 추격자만 밀어내고 먼 추격자는 당기지 않는다
+// 4. 2 보스 싸움터 양끝: 보스가 끝에 있어도 밖에서 들어올 수 있고, 껍질을 잃은 말랑이는 샘까지 나갈 수 있다
+test('boss 2 entry', path.join(SIM, 'b2gate.js'), [], 5, o => [/B2GATE OK/.test(o), (o.match(/B2GATE.*/) || ['no result'])[0].slice(0, 200)]);
+// 5. 추격전 샘 복귀: 추격자가 어디 있었든 돌아오면 950 이상 떨어져 있다
 test('chase return', path.join(SIM, 'chpull.js'), [], 5, o => {
   const m = o.match(/\{"far3000".*?\}\}/); if (!m) return [false, 'no result'];
-  const d = JSON.parse(m[0]); return [d.far3000.after < -1000 && d.far300.after <= -900, m[0]];
+  const d = JSON.parse(m[0]); return [['far3000','far300'].every(k => d[k].state === 'shell' && d[k].after <= -940), m[0]];
 });
 // 6. 메뉴와 엔딩, 보스 후 흐름, 실제 입력, 친구 능력
 test('menus and ending', path.join(SIM, 'menus.js'), [], 8, o => [/ERRS 0/.test(o), (o.match(/ERRS.*/) || ['no result'])[0]]);
