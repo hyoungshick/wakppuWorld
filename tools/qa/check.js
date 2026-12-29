@@ -3,7 +3,7 @@ const path=require('path'); let pw; try{ pw=require('playwright'); }catch(_){ pw
 const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
 (async()=>{ const b=await pw.chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
   const pg=await b.newPage({viewport:{width:844,height:390}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
-  await pg.addInitScript(()=>{ window.__qaDirectBoss=1; }); await pg.goto(URL); await pg.waitForTimeout(500);
+  await pg.addInitScript(()=>{ window.__qaDirectBoss=1; window.__qaAlone=1; /* 기록을 지워 가며 잰다. 합치기는 sim/sturdy.js가 본다 */ }); await pg.goto(URL); await pg.waitForTimeout(500);
   const R=await pg.evaluate(()=>{ const out={fail:[]}; const g=__g, F=(m)=>out.fail.push(m); beatNow=()=>T/BEAT;
     const ids=[]; for(const w of ORDER) for(const id of w) ids.push(id);
     // 1. every level loads; soldiers stay near home; hidden friends: three, apart; no squeeze traps
@@ -1846,13 +1846,13 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
   await boot.addInitScript(()=>{
     window.requestAnimationFrame=()=>0;
     if(location.hash==='#recovery'){
-      localStorage.setItem('wakppu.prog',JSON.stringify({
+      localStorage.removeItem('wakppu.prog.bak'); localStorage.setItem('wakppu.prog',JSON.stringify({
         st:{s11:{b:5,t:40},s12:{b:3,t:'old'},b5:{b:-1,t:145}},
         bonus:{1:12,2:'old'},par:{s12:-1},comps:['sparkle','sparkle'],sel:'torr'
       }));
       return;
     }
-    localStorage.setItem('wakppu.prog',JSON.stringify({st:{s11:{b:5,t:40},b5:{b:3,t:145}},hid:'old',par:true,bonus:'old'}));
+    localStorage.removeItem('wakppu.prog.bak'); localStorage.setItem('wakppu.prog',JSON.stringify({st:{s11:{b:5,t:40},b5:{b:3,t:145}},hid:'old',par:true,bonus:'old'}));
   });
   const entries=await pg.evaluate(()=>[
     ...ORDER.flat(),...ORDER.flat().filter(id=>id[0]==='b').map(id=>id+'r'),

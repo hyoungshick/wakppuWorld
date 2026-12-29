@@ -15,7 +15,7 @@ const LAW_REST={phs:['idle','walk','run','up'],st:['idle'],ph:['hi','arms','idle
 // 어겼을 때 돌아갈 상태
 const lawHome=o=>o.kind==='stomper'?'up':o.kind==='bomber'?'walk':'idle';
 function lawBreak(rule,who,more,size){ LAW.n++; const k=(LV&&LV.id)+' '+rule+' '+who; if(size>(LAW.worst[k]||0)) LAW.worst[k]=size; if(LAW.seen[k]){ LAW.seen[k]++; if(!LAW.now.some(l=>l.startsWith(k))&&LAW.now.length<6) LAW.now.push(k); return; } LAW.seen[k]=1; const line=k+(more?' '+more:'')+' t'+(T-stage.t0).toFixed(1); if(LAW.log.length<60) LAW.log.push(line); if(LAW.now.length<6) LAW.now.push(line); }
-function lawMem(o){ let m=LAW.mem.get(o); if(!m||m.run!==RUN||T-m.T>0.1){ m={run:RUN,T,x:o.x,y:o.y,fresh:true}; LAW.mem.set(o,m); } else m.fresh=false; return m; }
+function lawMem(o){ let m=LAW.mem.get(o); if(!m||m.run!==RUN||T-m.T>0.1||T-stage.t0<0.1){ /* 판이 놓이는 첫 순간은 움직임이 아니다 */ m={run:RUN,T,x:o.x,y:o.y,fresh:true}; LAW.mem.set(o,m); } else m.fresh=false; return m; }
 // 1. 이어짐: 몸에는 최고 속도가 있다(늘 지킨다). 그 몇 배를 한 걸음에 건너뛰려 하면 자리를 잘못 바꿔 쓴 것이다
 function lawMove(o,name,dt){ const m=lawMem(o); if(!m.fresh){ const dx=o.x-m.x, dy=o.y-m.y, d=Math.hypot(dx,dy), lim=LAW.v*dt+4, top=cam.y-H/2/(cam.z||1)-(o.r||(o.h||0)/2||40); if(d>lim&&!(o.y<top&&m.y<top)){   /* 화면 위로 완전히 벗어나 있는 동안에는 자리를 옮겨도 된다 */  if(d>LAW.leap) lawBreak('jump',name+' '+(o.phs||o.st||''),(d|0)+'px ('+(m.x|0)+','+(m.y|0)+')>('+(o.x|0)+','+(o.y|0)+')',d);
     o.x=m.x+dx/d*lim; o.y=m.y+dy/d*lim; if(o.kind&&o.kind!=='grunt'&&'x0' in o) o.x0=o.x; } } m.x=o.x; m.y=o.y; m.T=T; return m; }
@@ -26,7 +26,7 @@ function lawEdge(o,m){ if(m.fresh||o.float||LAW_AIR[o.kind]||o.phs==='leap'||o.p
 function lawEnd(o,key,name,home){ const v=o[key]; if(v===undefined) return; const m=lawMem(o), k='$'+key; if(m[k]!==v){ m[k]=v; m[k+'t']=T; return; } if(LAW_REST[key]&&LAW_REST[key].includes(v)) return; if(T-m[k+'t']>LAW.max){ lawBreak('endless',name,key+'='+v); m[k+'t']=T; if(LAW.fix&&home!=null){ if(typeof home==='function') home(o); else { o[key]=home; o.t=0; } } } }
 shatter=(function(_s){ return function(o){ if(o) LAW.mem.set(o,{run:-1,T:-9}); return _s.apply(this,arguments); }; })(shatter);
 function lawFoes(dt,f){ const half=W/2/(cam.z||1);
-  for(const o of waxes){ if(o.type!=='soldier'||o.boss) continue; if(Math.abs(o.x-f.x)>1700) continue; const name=o.kind||(o.wick?'wick':o.frost?'frost':'soldier');
+  for(const o of waxes){ if(o.type!=='soldier'||o.boss) continue; /* 멀리 있는 몬스터도 움직이는 동안에는 똑같이 지킨다 */ const name=o.kind||(o.wick?'wick':o.frost?'frost':'soldier');
     if(!o.alive){ const m=LAW.mem.get(o); if(m&&m.run===RUN&&m.live&&T-m.T<0.1&&Math.abs(o.x-cam.x)<half&&!o.gone){ lawBreak('vanish',name,o.phs||''); if(LAW.fix) puff(m.x,m.y,12,'rgba(255,250,240,.95)',220,0.5,8,120); } if(m) m.live=false; continue; }
     lawEdge(o,lawMem(o)); const m=lawMove(o,name,dt); m.live=true; lawEnd(o,'phs',name,lawHome(o));
     if(!o.float&&o.y-(o.r||30)>landY(o.x)+30){ m.under=(m.under||0)+dt; if(m.under>0.5){ m.under=0; lawBreak('buried',name,'x'+(o.x|0)); if(LAW.fix) o.y=landY(o.x)-(o.r||30); } } else m.under=0; } }

@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+// 게임 파일이 하나라도 빠지면 규칙이 어긋난 채로 켜진다. 빠진 채로는 시작하지 않고 다시 받는다. 받은 것은 브라우저에 남아 있으므로 다시 열 때마다 빈 곳만 채워진다
+(function(){ var miss=0, K='wk.miss'; function n(v){ try{ if(v==null) return +sessionStorage.getItem(K)||0; v?sessionStorage.setItem(K,v):sessionStorage.removeItem(K); }catch(_){ return v==null?+((/[?&]miss=(\d+)/.exec(location.search)||[])[1]||0):0; } }
+  function again(c){ n(c); try{ sessionStorage.setItem(K,c); location.reload(); }catch(_){ var u=new URL(location.href); u.searchParams.set('miss',c); location.replace(u.toString()); } }
+  addEventListener('error',function(e){ var t=e.target; if(t&&t.tagName==='SCRIPT'&&t.src&&t.src.indexOf(location.origin==='null'?'file:':location.origin)===0) miss++; },true);
+  addEventListener('load',function(){ if(!miss){ n(0); return; } window.__missing=miss; var c=n(), d=document.createElement('button'); d.id='netfail'; d.hidden=true; d.type='button'; d.style.cssText='position:fixed;inset:0;z-index:99;width:100%;border:0;background:#f5efe4;color:#5d554b;font:700 18px system-ui,sans-serif';
+    d.textContent=/^ko/i.test(navigator.language)?'연결이 끊겼어요. 눌러서 다시 시도':'Connection lost. Tap to try again'; d.onclick=function(){ again(1); }; document.body.appendChild(d); if(c<3){ d.disabled=true; d.hidden=false; d.textContent=''; setTimeout(function(){ again(c+1); },600*(c+1)); } else { d.hidden=false; addEventListener('online',function(){ again(1); }); } });
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Wak &amp; Roll</title>
@@ -633,7 +642,7 @@ const BPM=126, S16=60/BPM/4, BEAT=S16*4; let beat0=0, nextT=0, stepIdx=0, pressO
 const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51,1567.98,1760];   // 지금 나오는 곡의 조로 harmony.js가 옮긴다
 function audioInit(){
   if(paused||document.hidden===true) return;
-  if(AC){ if(AC.state==='suspended') AC.resume().catch(()=>{}); return; }
+  if(AC){ if(AC.state!=='running'&&AC.state!=='closed') /* 전화가 오면 'interrupted'가 된다 */ AC.resume().catch(()=>{}); return; }
   try{
     const A=window.AudioContext||window.webkitAudioContext; if(!A) return; AC=new A();
     master=AC.createGain(); master.gain.value=sndOn?0.9:0;
@@ -649,12 +658,16 @@ function audioInit(){
 let SMP={}, smpLoad=null, bgm=null;
 // 짧은 소리와 타이틀 곡은 처음에 받고, 월드 곡은 필요할 때 받아서 메모리를 아낀다
 const LAZY={}; let MANI=null;
-function decodeEntry(k,e){ return Promise.all((e.files||[]).map(async f=>{ try{ const ab=await (await fetch('audio/'+f)).arrayBuffer(); return await new Promise((ok,no)=>AC.decodeAudioData(ab,ok,no)); }catch(_){ return null; } })).then(bs=>{ const it={...e,bufs:bs.filter(Boolean)}; if(it.bufs.length) SMP[k]=it; return SMP[k]; }); }
+function decodeEntry(k,e){ return Promise.all((e.files||[]).map(async f=>{ try{ const r=await fetch('audio/'+f); if(!r.ok) return null; const ab=await r.arrayBuffer(); return await new Promise((ok,no)=>AC.decodeAudioData(ab,ok,no)); }catch(_){ return null; } })).then(bs=>{ const it={...e,bufs:bs.filter(Boolean)}; if(it.bufs.length) SMP[k]=it; return SMP[k]; }); }
 function ensureS(k){ if(SMP[k]) return Promise.resolve(SMP[k]); if(!MANI||!MANI.sounds[k]||!AC) return Promise.resolve(null); return LAZY[k]||(LAZY[k]=decodeEntry(k,MANI.sounds[k]).finally(()=>{ delete LAZY[k]; })); }
 function dropS(k){ if(MANI&&MANI.sounds[k]&&MANI.sounds[k].lazy) delete SMP[k]; }
-function loadSamples(){ if(!AC||smpLoad) return; smpLoad=fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(async m=>{ if(!m||!m.sounds) return; MANI=m;
-    await Promise.all(Object.entries(m.sounds).filter(([k,e])=>!e.lazy).map(([k,e])=>decodeEntry(k,e)));
-    startBgm(); }).catch(()=>{}); }
+// 못 받은 소리는 잠시 뒤, 또는 연결이 돌아왔을 때 다시 받는다. 받기 전까지는 합성음이 대신 난다
+let smpTry=0, smpTimer=0;
+function smpLater(){ smpLoad=null; if(smpTimer||smpTry>=8) return; smpTimer=setTimeout(()=>{ smpTimer=0; loadSamples(); },Math.min(60000,2000*2**smpTry++)); }
+addEventListener('online',()=>{ smpTry=0; clearTimeout(smpTimer); smpTimer=0; if(AC&&!smpLoad) loadSamples(); });
+function loadSamples(){ if(!AC||smpLoad) return; smpLoad=(MANI?Promise.resolve(MANI):fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>{ if(r.status===404) return null; if(!r.ok) throw 0; return r.json(); })).then(async m=>{ if(!m||!m.sounds) return; MANI=m;
+    const need=Object.entries(m.sounds).filter(([k,e])=>!e.lazy&&!SMP[k]); await Promise.all(need.map(([k,e])=>decodeEntry(k,e)));
+    startBgm(); if(need.some(([k])=>!SMP[k])) smpLater(); }).catch(smpLater); }
 function hasS(k){ return !!(SMP[k]&&SMP[k].bufs.length); }
 function playS(k,o){ const it=SMP[k]; if(!AC||!it) return 0; o=o||{}; const b=it.bufs[(Math.random()*it.bufs.length)|0], src=AC.createBufferSource(), g=AC.createGain(); const pv=it.pitchVar??0.04;
   src.buffer=b; src.playbackRate.value=(o.rate||1)*(1+rnd(-pv,pv)); g.gain.value=(it.gain??1)*(o.vol??1); src.connect(g).connect(o.dest||sfx); src.start(o.t||AC.currentTime); return b.duration/src.playbackRate.value; }
@@ -1660,6 +1673,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
   hold(wx){press={id:-1,sx:0,sy:0,sx0:0,sy0:0,t0:0,hold:0,moved:true,wx,pwx:wx,pv:0,depth:0,mergeT:0,ticked:false,vibT:0,fixed:true};},
   up(){const p=press;press=null;if(p)doRelease(p);},breakOut,toShell,burstShell,hurtShell,hud,setPause,RES,finishResult,clearStage,get paused(){return paused;},get fever(){return fever;},beatErr,get BEAT(){return BEAT;},get respawn(){return respawn;},get lastSp(){return lastSp;},get pickups(){return pickups;}};
 </script>
+<script src="store.js"></script>
 <script src="world.js"></script>
 <script src="setpieces.js"></script>
 <script src="twists.js"></script>

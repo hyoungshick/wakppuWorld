@@ -9,6 +9,8 @@ ban(/DEATH_NEXT\s*=(?!=)/g,['death.js'],'dieOf(까닭)을 쓴다');
 // 2. 판마다 땅 높이가 다르다. 고정된 높이와 견주면 높은 판이나 낮은 판에서 어긋난다
 ban(/\.y\s*[<>]=?\s*\d{4}/g,[],'fallLine(f)이나 gY(x)와 견준다');
 ban(/pitY/g,['world.js','stages.js'],'fallLine(f)을 쓴다');
+// 진행은 store.js만 읽고 쓴다. 다른 곳에서 덮어쓰면 다른 탭의 진행이 사라진다
+ban(/wakppu\.prog/g,['store.js'],'saveProg()를 쓴다');
 // 3. 몬스터와 부딪혔을 때의 승패는 leap.js의 foeMeet 하나로 정한다. 몬스터마다 따로 적은 규칙은 실행되지 않거나 서로 어긋난다
 ban(/\bo\.onHit=\(b,h,pw\)/g,['feel.js','index.html','stages.js','leap.js','twists.js','setpieces.js'],'foeMeet(leap.js)에 적는다');
 // 4. 함수를 감쌀 때는 받은 인자를 빠짐없이 넘긴다(넘기지 않으면 나중에 인자가 늘었을 때 조용히 사라진다)

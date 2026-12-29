@@ -1,0 +1,52 @@
+// ════════ 저장: 진행을 읽고 쓰는 곳은 여기 하나뿐이다 ════════
+// 예전에는 저장할 때마다 이 탭이 아는 것 전체를 덮어썼고, 실패해도 아무도 몰랐다. 그래서 두 탭으로 하면 한쪽이 사라지고,
+// 저장 공간이 차거나 저장된 글이 깨지면 진행이 통째로 사라졌다(2026-12-29).
+//  1. 합치기    진행은 늘어나기만 한다(별, 친구, 가장 빠른 시간). 쓰기 전에 저장되어 있는 것과 합친다. 어느 탭이 나중에 쓰든 잃는 것이 없다
+//  2. 세 벌     웹 저장소, 그 예비본, 그리고 앱에서는 휴대폰 저장소(WakppuStore, MainActivity.java). 켤 때 읽을 수 있는 것을 모두 합친다
+//  3. 다시 쓰기 실패하면 기억해 두었다가 성공할 때까지 다시 쓴다. 자리가 모자라면 플레이 기록부터 줄인다
+//  4. 지우기    처음부터 다시 하면 세대(ep)가 올라간다. 옛 세대의 진행은 어디에 남아 있어도 다시 합쳐지지 않는다
+'use strict';
+const STORE={key:'wakppu.prog',bak:'wakppu.prog.bak',dirty:false,timer:0,told:false,wait:5000};
+const isRec=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(_){ return false; } }
+function natGet(k){ try{ return window.WakppuStore?WakppuStore.get(k):null; }catch(_){ return null; } }
+function natSet(k,v){ try{ return window.WakppuStore?!!WakppuStore.put(k,v):false; }catch(_){ return false; } }
+function storeParse(s){ try{ const p=JSON.parse(s||'null'); return isRec(p)?p:null; }catch(_){ return null; } }
+// 두 진행을 합친다. a에 b를 더한 새 것을 돌려준다. 고른 친구(sel)처럼 하나뿐인 값은 a를 따른다
+const MIN_KEYS={par:1}, BIT_KEYS={hid:1};
+function progMerge(a,b){ if(!isRec(a)) return b; if(!isRec(b)) return a; const ea=a.ep||0, eb=b.ep||0; if(ea!==eb) return ea>eb?a:b;
+  const out={...b,...a}, num=v=>Number.isFinite(+v)?+v:0, least=(x,y)=>{ x=num(x); y=num(y); return x>0&&y>0?Math.min(x,y):x||y; };
+  if(isRec(a.st)||isRec(b.st)){ const st=out.st={}; for(const r of [b.st,a.st]) if(isRec(r)) for(const id in r) if(isRec(r[id])) st[id]=isRec(st[id])?{...st[id],...r[id],b:num(st[id].b)|num(r[id].b),t:least(st[id].t,r[id].t)}:{...r[id]}; }
+  if(Array.isArray(a.comps)||Array.isArray(b.comps)) out.comps=[...new Set([...(Array.isArray(b.comps)?b.comps:[]),...(Array.isArray(a.comps)?a.comps:[])])];
+  // 낱개 수가 다른 옛 형식(hidv)끼리는 비트로 합칠 수 없으므로 새 형식을 따른다
+  const sameHid=(a.hidv||0)===(b.hidv||0); if(!sameHid) out.hid=(a.hidv||0)>(b.hidv||0)?a.hid:b.hid;
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){ if(k==='st'||k==='comps'||k==='hid'&&!sameHid) continue; const x=a[k], y=b[k];
+    if(isRec(x)&&isRec(y)){ const m={...y,...x}; for(const i in m) if(i in x&&i in y&&typeof x[i]!=='object') m[i]=BIT_KEYS[k]?num(x[i])|num(y[i]):MIN_KEYS[k]?least(x[i],y[i]):Math.max(num(x[i]),num(y[i])); out[k]=m; }
+    else if(k==='ended'||k==='trueEnd'||k==='hidv') out[k]=typeof (x||y)==='number'?Math.max(num(x),num(y)):!!(x||y); }
+  return out; }
+function storeCopies(){ return [lsGet(STORE.key),lsGet(STORE.bak),natGet(STORE.key)].map(storeParse).filter(Boolean); }
+function storeLoad(){ return storeCopies().reduce((a,b)=>progMerge(a,b),null); }
+// 저장된 것을 지금의 진행에 합친다. PROG는 여러 파일이 붙들고 있으므로 새로 만들지 않고 속만 바꾼다
+function storePull(){ if(window.__qaAlone) return;   /* 기록을 지워 가며 재는 검사에서만 */ const seen=storeParse(lsGet(STORE.key)); if(!seen) return; const m=progMerge(PROG,seen); if(m===PROG) return; const fixed=fixProg(m===seen?JSON.parse(JSON.stringify(seen)):m); for(const k in PROG) if(!(k in fixed)) delete PROG[k]; Object.assign(PROG,fixed); }
+function saveProg(){ storePull(); const s=JSON.stringify(PROG); let ok=lsSet(STORE.key,s);
+  if(!ok&&storeRoom()) ok=lsSet(STORE.key,s);
+  if(ok) lsSet(STORE.bak,s); const nat=natSet(STORE.key,s); STORE.dirty=!ok&&!nat;
+  if(STORE.dirty){ if(!STORE.timer) STORE.timer=setInterval(()=>{ if(STORE.dirty) saveProg(); },STORE.wait); storeTell(); } else if(STORE.timer){ clearInterval(STORE.timer); STORE.timer=0; } return !STORE.dirty; }
+// 자리가 모자라면 예비본과 플레이 기록을 줄여서 진행이 들어갈 자리를 만든다
+function storeRoom(){ try{ const n=lsGet('wakppu.playlog'); localStorage.removeItem(STORE.bak); if(n){ let a=[]; try{ a=JSON.parse(n); }catch(_){ } localStorage.removeItem('wakppu.playlog'); if(Array.isArray(a)) lsSet('wakppu.playlog',JSON.stringify(a.slice(-100))); } return true; }catch(_){ return false; } }
+// 진행을 잃을 수 있을 때만 한 번 짧게 알린다
+Object.assign(I18N.en,{saveFail:'Could not save. Keep the game open and free up some storage.'}); Object.assign(I18N.ko,{saveFail:'저장하지 못했어. 게임을 끄지 말고 저장 공간을 비워 줘.'});
+function storeTell(){ if(STORE.told||typeof showNote!=='function') return; STORE.told=true; setTimeout(()=>{ if(STORE.dirty) showNote(tr('saveFail'),4200); else STORE.told=false; },STORE.wait+500); }
+// 처음부터: 세대를 올린 빈 진행을 먼저 적는다. 그래야 다른 탭이나 예비본, 휴대폰 저장소에 남은 옛 진행이 되살아나지 않는다
+function storeReset(){ const p=JSON.stringify({ep:Math.max(Date.now(),(PROG.ep||0)+1)}); try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.indexOf('wakppu')===0) ks.push(k); } ks.forEach(k=>localStorage.removeItem(k)); }catch(_){ } lsSet(STORE.key,p); lsSet(STORE.bak,p); natSet(STORE.key,p); }
+// 다른 탭이 저장하면 바로 받아들인다. 지도가 열려 있으면 다시 그린다
+// 거의 동시에 쓰면 상대의 저장이 아직 보이지 않아 덮어쓸 수 있다. 알림을 받았을 때 저장된 것에 내 진행이 빠져 있으면 채워 넣는다(둘이 같아지면 멈춘다)
+const canon=v=>Array.isArray(v)?'['+v.map(canon).sort().join()+']':isRec(v)?'{'+Object.keys(v).sort().map(k=>k+':'+canon(v[k])).join()+'}':JSON.stringify(v);
+function storeLacks(){ const s=storeParse(lsGet(STORE.key)); return !s||canon(progMerge(s,PROG))!==canon(s); }
+let storeFill=0;
+addEventListener('storage',e=>{ if(e.key!==STORE.key||!e.newValue) return; storePull(); clearTimeout(storeFill); storeFill=setTimeout(()=>{ if(storeLacks()) saveProg(); },60+Math.random()*240); const m=document.getElementById('map'); if(m&&!m.hidden&&typeof renderMap==='function') try{ renderMap(); }catch(_){ } });
+for(const ev of ['pagehide','freeze']) addEventListener(ev,()=>{ if(STORE.dirty) saveProg(); },true);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&STORE.dirty) saveProg(); });
+// 브라우저가 자리가 모자랄 때 이 저장을 먼저 지우지 않게 한다(묻는 창을 띄우는 브라우저에서는 하지 않는다)
+try{ if(navigator.storage&&navigator.storage.persist&&!/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(()=>{}); }catch(_){ }

@@ -184,7 +184,7 @@ Object.assign(I18N.ko,{resetAll:'처음부터',resetQ:'모든 기록과 설정�
     ov.innerHTML='<div class="box"><p></p><div class="rqb"><button class="rqno"></button><button class="rqyes"></button></div></div>';
     ov.querySelector('p').textContent=tr('resetQ'); ov.querySelector('.rqno').textContent=tr('resetNo'); ov.querySelector('.rqyes').textContent=tr('resetYes');
     document.body.appendChild(ov); ov.querySelector('.rqno').onclick=()=>ov.remove();
-    ov.querySelector('.rqyes').onclick=()=>{ try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); /* 언어도 지워서 처음처럼 언어를 다시 고른다 */ if(k&&k.indexOf('wakppu')===0) ks.push(k); } ks.forEach(k=>localStorage.removeItem(k)); }catch(_){ } location.reload(); }; }; }
+    ov.querySelector('.rqyes').onclick=()=>{ storeReset(); location.reload(); }; }; }
 { const st=document.createElement('style'); st.textContent=`#resetq{position:fixed;inset:0;z-index:60;background:rgba(60,40,30,.35);display:flex;align-items:center;justify-content:center}
 #resetq .box{background:#fffaf2;border-radius:22px;padding:22px 24px 18px;max-width:300px;box-shadow:0 6px 0 rgba(120,100,80,.25);text-align:center;font:600 16px system-ui,sans-serif;color:#5d554b}
 #resetq .rqb{display:flex;gap:10px;justify-content:center;margin-top:14px}#resetq button{border:0;border-radius:14px;padding:10px 18px;font:700 15px system-ui,sans-serif;background:#f1e8db;color:#5d554b}

@@ -14,6 +14,8 @@ const GAME='file://'+require('path').resolve(__dirname,'../../..','index.html')+
     { const o=near('s12','hopper'); cam.x=ball.x; shatter(o,o.x,o.y,0,0); step(1/120); need(!noted(/vanish/),'부서진 것을 버그로 봄'); }
     // 5. 굴러가던 몬스터가 구덩이 끝에서 멈춘다
     { __g.startLevel('s33'); const p=PITS[0]; toShell(p.a-420,6); const o=roller(p.a-120); run(0.1); o.phs='roll'; o.t=0; o.dir=1; o.v=400; run(2,()=>{ ball.inv=9; ball.vx=0; }); need(o.y<gY(p.a-30)+60,'몬스터가 구덩이로 들어감 '+(o.y|0)); }
+    // 5-2. 플레이어가 멀리 있어도 똑같다
+    { __g.startLevel('s33'); const p=PITS.find(q=>q.a>6900); toShell(p.a-2200,6); const o=roller(p.a-160); run(0.1); o.phs='roll'; o.t=0; o.dir=1; o.v=400; run(2,()=>{ ball.inv=9; ball.vx=0; }); need(o.x<=p.a,'멀리 있는 몬스터가 구덩이로 들어감 '+(o.x|0)); }
     // 6. 되살아나기가 끝나지 않는다, 벽 속에 갇힌다
     { __g.startLevel('s12'); toShell(LV.start+300,6); LAW.log.length=0; LAW.seen={}; fallPit(); const _s=stepRespawn; stepRespawn=()=>{}; run(8); stepRespawn=_s; need(state==='shell','되살아나지 못함 '+state); }
     { __g.startLevel('s12'); run(0.1); const _c=rockCollide; rocks.push({x:ball.x-200,y:ball.y-300,w:400,h:600}); rockCollide=()=>{}; const x0=ball.x; ball.x+=60; run(1.2,()=>{ if(!noted(/inside wall/)){ ball.vx=0; } }); rockCollide=_c; need(noted(/inside wall/),'벽 속에 있는 것을 모름'); }

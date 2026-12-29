@@ -29,9 +29,8 @@ function setComp(id,fx){ if(!COMPS[id]) id='wakppu'; const was=COMPID;
   if(fx&&was!==id){ const f=focus(); sparkle(f.x,f.y,14); bursts.push({x:f.x,y:f.y,t:0,r:110,ring:true,gold:true}); if(AC){ const q=qt(); bell(3,q,0.16); bell(5,q+S16,0.16); bell(7,q+S16*2,0.18); } vib([10,20,16]); } }
 
 // ───────── 진행 저장: 기기에만 둔다
-const PROG=(()=>{ let p=null; try{ p=JSON.parse(localStorage.getItem('wakppu.prog')||'null'); }catch(_){ }
-  const record=v=>v&&typeof v==='object'&&!Array.isArray(v);
-  if(!record(p)) p={};
+// 읽은 진행을 쓸 수 있는 모양으로 다듬는다(읽고 쓰는 일은 store.js가 한다)
+function fixProg(p){ const record=isRec; if(!record(p)) p={};
   // 항목 하나가 손상돼도 정상 도장과 기록은 유지한다. 배열은 문자열 키가 저장되지 않는다.
   for(const key of ['st','seen','hid','par','bonus']) if(!record(p[key])) p[key]={};
   // 손상된 최고 기록이 다음 클리어의 비교를 막지 않게 값별로 복구한다.
@@ -64,8 +63,8 @@ const PROG=(()=>{ let p=null; try{ p=JSON.parse(localStorage.getItem('wakppu.pro
     const v=bits(+localStorage.getItem('wakppu.s11')), t=time(+localStorage.getItem('wakppu.s11.t'));
     if(v&&!p.st.s11?.b) p.st.s11={b:v,t:p.st.s11?.t||t};
   }catch(_){ }
-  return p; })();
-function saveProg(){ try{ localStorage.setItem('wakppu.prog',JSON.stringify(PROG)); }catch(_){ } }
+  return p; }
+const PROG=fixProg(storeLoad());
 function stBits(id){ return (PROG.st[id]&&PROG.st[id].b)||0; }
 function nStamps(v){ return (v&1)+((v>>1)&1)+((v>>2)&1); }   // 별 셋: 출구, 안 쓰러지기, 숨은 친구
 let UNLOCK_ALL=false; try{ UNLOCK_ALL=new URLSearchParams(location.search).get('unlock')==='1'; }catch(_){ }

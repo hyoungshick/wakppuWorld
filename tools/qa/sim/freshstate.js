@@ -19,7 +19,7 @@ function topNames(){
 }
 // 판을 넘어 남는 것이 맞는 값: 저장 기록, 설정, 언어, 오디오 장치, 입력 장치, 캐시, 상수 표, 게임 시계
 // titleSrc는 비동기 로딩 후 세션 내내 유지되며 mixBgm으로만 음량을 바꾸는 타이틀 음악이다.
-const KEEP=new Set(('PROG LANG LANG_SAVED sndOn vibOn NARR AC master mus bgm titleSrc SMP LAZY MANI smpLoad VOICES DEV GP AIM GPFLY T last acc RUN W H S DPR SA cam '+
+const KEEP=new Set(('PROG STORE storeFill smpTry smpTimer LANG LANG_SAVED sndOn vibOn NARR AC master mus bgm titleSrc SMP LAZY MANI smpLoad VOICES DEV GP AIM GPFLY T last acc RUN W H S DPR SA cam '+
   'PLOG_CUR PLOG_KEY BPLOG GSX BEST best ghost GHOST LIFE MAPW capGeneration goalTok noteTimer capTimer persistentNote SCR RUNQ hud INTRO BOOK RES TL '+
   'COMPS ARTW AW stats frameN DMG COMPID SKIN SK lastSay lastAny talk fxLast PULSE ART ARTC LA WM WIN1 LEVELS GLC HART QL SPC SMO ROLL FAULT LAW ENDC _ha SCALE HARM').split(' '));
 (async()=>{

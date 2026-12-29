@@ -84,3 +84,7 @@ drawForeground=function(){ if(QL.lv>1) return; const wi=(LV&&LV.world)||1, LW=26
   for(let x=ox;x<W;x+=tw) ctx.drawImage(GLC.fg,x,H-th*0.96,tw,th); ctx.globalAlpha=p; };
 
 loadLevel=(function(_l){ return function(){ GLO.trail.length=0; TXR.r.length=0; return _l.apply(this,arguments); }; })(loadLevel);
+// 휴대폰이 뒤에 있던 게임의 그림 메모리를 거두어 가면, 돌아왔을 때 미리 그려 둔 배경과 빛이 빈 그림이 된다. 버리고 다시 그린다
+function redrawCaches(){ ARTC.key=''; ARTC.layers=[]; ARTC.sky=null; ARTC.skyK=''; ARTC.vig=null; ARTC.vkey=''; GLC.spr={}; GLC.wash=null; GLC.wkey=''; GLC.fg=null; GLC.fkey=''; }
+cv.addEventListener('contextrestored',redrawCaches);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; const c=ARTC.layers[0]||GLC.wash; try{ const g=c&&c.getContext&&c.getContext('2d'); if(g&&g.isContextLost&&g.isContextLost()) redrawCaches(); }catch(_){ } });
