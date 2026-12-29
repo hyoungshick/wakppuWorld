@@ -73,25 +73,33 @@ const STAGE_SETS={};
 let EXT_W=1, EXT_ID='';
 
 // ───────── 왁스 모으기: 속살로 왁스 조각을 주워 모으면 껍질을 다시 입는다. 껍질일 때 주우면 금이 하나 메워진다
-const WG={lumps:[],meter:0,need:8,flash:0};
+const WG={lumps:[],meter:0,need:8,flash:0,own:false};
 function waxLump(x,up){ WG.lumps.push({x,up:up||16,y:0,alive:true,ph:rnd(TAU),s:rnd(0.85,1.15)}); }
 function waxField(x0,x1,n,up){ for(let i=0;i<n;i++){ const t=n>1?i/(n-1):0; waxLump(x0+(x1-x0)*t,(up||14)+Math.sin(t*Math.PI)*36); } }
 function waxGain(v,x,y){ WG.meter=Math.min(WG.need,WG.meter+v); WG.flash=0.25; if(AC){ sndCrackle(4,0.04,0.7); const q=qt(); bell(2+Math.round(WG.meter)%7,q,0.09); } vib(5); }
+// 맞아서 껍질이 깨지면 내 껍질 조각 다섯 덩이가 튀어 둘레에 떨어진다. 피하면서 넷을 붙이면 금 간 껍질을 다시 입는다(샘에서 입는 껍질보다 약하다)
+// 전에는 깨진 자리 둘레에 붙일 왁스가 거의 없어서(재 보니 95%), 아무리 잘 피해도 샘까지 가는 수밖에 없었다
+const OWN={n:5,v:2,fly:0.5,life:9,at:[80,165,250,335,420,505]};
+function ownFloor(x,y){ let g=gY(x); if(pitAt(x)) g=1e9; for(const k of rocks) if(!k.gone&&!k.low&&x>k.x+12&&x<k.x+k.w-12&&k.y>y-50&&k.y<g) g=k.y; return g<y+340&&g>y-150?g:null; }
+function spillOwnWax(x,y,away){ const spots=[], chase=MECH.chase&&MECH.chase.active&&!MECH.chase.done; if(chase) away=1; WG.lumps=WG.lumps.filter(L=>!L.own);
+  for(const s of [away,-away]) for(const d of OWN.at){ if(chase&&s<0) continue; const q=x+s*d, g=q>60&&q<LEN-60?ownFloor(q,y):null; if(g==null||rocks.some(k=>!k.plat&&!k.plank&&q>k.x-24&&q<k.x+k.w+24&&k.y<g-30&&k.y+k.h>g-90)) continue; spots.push([q,g]); }
+  spots.slice(0,OWN.n).forEach(([q,g],i)=>WG.lumps.push({x,y,x0:x,y0:y,tx:q,gy:g,up:i%2?62:16,t:0,own:true,alive:true,ph:rnd(TAU),s:rnd(1.4,1.6)})); }
+function stepOwnWax(L,dt){ L.t+=dt; if(L.t>OWN.life){ L.alive=false; return; } const u=Math.min(1,L.t/OWN.fly), y1=L.gy-L.up; L.x=L.x0+(L.tx-L.x0)*u; L.y=L.y0+(y1-L.y0)*u-Math.sin(u*Math.PI)*110+(u<1?0:Math.sin(T*2.2+L.ph)*3); }
 function stepWaxGather(dt){ WG.flash=Math.max(0,WG.flash-dt); const f=focus();
-  for(const L of WG.lumps){ if(!L.alive) continue; L.y=gY(L.x)-L.up+Math.sin(T*2.2+L.ph)*3; if(Math.abs(L.x-f.x)>400) continue;
-    if(state==='flesh'){ for(const q of drops){ if(Math.hypot(q.x-L.x,q.y-L.y)<q.r+18){ L.alive=false; waxGain(1,L.x,L.y); for(let k=0;k<5;k++) parts.push({x:L.x,y:L.y,vx:(q.x-L.x)*4+rnd(-60,60),vy:(q.y-L.y)*4-rnd(40,120),life:0.35,max:0.35,col:'#fbefd9',size:rnd(3,5),g:200}); break; } } }
+  for(const L of WG.lumps){ if(!L.alive) continue; if(L.own){ stepOwnWax(L,dt); if(!L.alive||L.t<OWN.fly) continue; } else L.y=gY(L.x)-L.up+Math.sin(T*2.2+L.ph)*3; if(Math.abs(L.x-f.x)>400) continue;
+    if(state==='flesh'){ for(const q of drops){ if(Math.hypot(q.x-L.x,q.y-L.y)<q.r+(L.own?26:18)){ L.alive=false; if(L.own) WG.own=true; waxGain(L.own?OWN.v:1,L.x,L.y); for(let k=0;k<5;k++) parts.push({x:L.x,y:L.y,vx:(q.x-L.x)*4+rnd(-60,60),vy:(q.y-L.y)*4-rnd(40,120),life:0.35,max:0.35,col:'#fbefd9',size:rnd(3,5),g:200}); break; } } }
     else if(state==='shell'){ const b=ball; if(Math.hypot(b.x-L.x,b.y-L.y)<b.r+16){ L.alive=false; sparkle(L.x,L.y,4); if(b.cracks>0){ b.cracks--; b.crk.pop(); hudT=T; sndCoat(); setFace('proud',0.6); } else if(AC){ const q=qt(); bell(5,q,0.08); } } } }
   // 바닥에 남은 왁스 부스러기(남의 것)도 속살로 지나가면 붙는다
   if(state==='flesh') for(let i=shards.length-1;i>=0;i--){ const s=shards[i]; if(!s.rest||s.mine) continue; for(const q of drops){ if(Math.abs(q.x-s.x)<q.r+6&&Math.abs(q.y-s.y)<q.r+14){ shards.splice(i,1); waxGain(0.34,s.x,s.y); break; } } }
-  if(state==='flesh'&&WG.meter>=WG.need){ WG.meter=0; const fx=f.x, fy=f.y, vx=f.vx||0; toShell(fx,curSize()); ball.y=Math.min(ball.y,fy); ball.vx=vx; ball.vy=-240; ball.inv=0.8; ball.coat=0; story('regrow'); }
-  if(state==='shell') WG.meter=0; }
+  if(state==='flesh'&&WG.meter>=WG.need){ WG.meter=0; const fx=f.x, fy=f.y, vx=f.vx||0; toShell(fx,curSize()); ball.y=Math.min(ball.y,fy); ball.vx=vx; ball.vy=-240; ball.inv=0.8; ball.coat=0; if(WG.own){ ball.cracks=1; ball.crk=[mkCrack(rnd(TAU),shellMax()<3)]; } story('regrow'); }
+  if(state==='shell'){ WG.meter=0; if(WG.own||WG.lumps.some(L=>L.own)){ WG.own=false; WG.lumps=WG.lumps.filter(L=>!L.own); } } }
 { const _sm=stepMech; stepMech=function(dt){ _sm(dt); stepWaxGather(dt); }; }
 // 내 껍질에서 떨어진 조각은 다시 줍지 않는다
 { const _sc=shellChips; shellChips=function(...a){ const n0=shards.length; _sc(...a); for(let i=n0;i<shards.length;i++) shards[i].mine=true; }; }
-function drawLump(L){ ctx.save(); ctx.translate(L.x,L.y); ctx.scale(L.s,L.s); const g=ctx.createRadialGradient(-4,-5,1,0,0,14); g.addColorStop(0,'#fffdf6'); g.addColorStop(0.6,'#fbefd9'); g.addColorStop(1,'#e9d2ad');
-  ctx.fillStyle='rgba(255,236,190,.35)'; ctx.beginPath(); ctx.arc(0,0,17+2*Math.sin(T*3+L.ph),0,TAU); ctx.fill();
+function drawLump(L){ if(L.own&&L.t>OWN.life-2.4&&((L.t*9)|0)%2) return; ctx.save(); ctx.translate(L.x,L.y); ctx.scale(L.s,L.s); const g=ctx.createRadialGradient(-4,-5,1,0,0,14); g.addColorStop(0,'#fffdf6'); g.addColorStop(0.6,'#fbefd9'); g.addColorStop(1,'#e9d2ad');
+  ctx.fillStyle=L.own?'rgba(255,196,70,.5)':'rgba(255,236,190,.35)'; ctx.beginPath(); ctx.arc(0,0,(L.own?19:17)+2*Math.sin(T*(L.own?7:3)+L.ph),0,TAU); ctx.fill();
   ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(-11,4); ctx.quadraticCurveTo(-13,-9,-2,-11); ctx.quadraticCurveTo(11,-12,12,-1); ctx.quadraticCurveTo(13,9,3,10); ctx.quadraticCurveTo(-1,16,-3,10); ctx.quadraticCurveTo(-10,10,-11,4); ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=1.6; ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(-4,-5,4,2,-0.5,0,TAU); ctx.fill(); ctx.restore(); }
+  ctx.strokeStyle=L.own?'#d9822b':'rgba(255,255,255,.95)'; ctx.lineWidth=L.own?2.4:1.6; ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(-4,-5,4,2,-0.5,0,TAU); ctx.fill(); ctx.restore(); }
 { const _mf=drawMechFront; drawMechFront=function(x0,x1){ for(const L of WG.lumps) if(L.alive&&L.x>x0-40&&L.x<x1+40) drawLump(L); _mf(x0,x1); }; }
 function drawWaxMeter(){ if(state!=='flesh'||(WG.meter<=0&&WG.flash<=0)||titleOn) return; const f=focus(), p=w2s(f.x,f.y-70), n=WG.need, a=Math.min(1,0.6+WG.flash*3);
   ctx.save(); ctx.globalAlpha=a; for(let i=0;i<n;i++){ const t=i/(n-1), x=p[0]+(t-0.5)*n*13, y=p[1]-Math.sin(t*Math.PI)*8, on=i<Math.floor(WG.meter+1e-6), part=(!on&&i===Math.floor(WG.meter))?WG.meter%1:0;
@@ -104,9 +112,9 @@ function afterBuild(L){ if(!L||L.boss) return;
   for(const k of rocks){ if(!k.low) continue; const x=k.x+k.w/2;
     for(let i=springs.length-1;i>=0;i--){ const s=springs[i]; if(s.x>x&&s.x<x+620&&!s.comp&&!s.keep){ springs.splice(i,1); } }
     if(!WG.lumps.some(q=>q.x>x&&q.x<x+700)) waxField(x+140,x+560,8,14); } }
-{ const _ll=loadLevel; loadLevel=function(id){ WG.lumps=[]; WG.meter=0; _ll(id); afterBuild(LEVELS[id]); }; }
+{ const _ll=loadLevel; loadLevel=function(id){ WG.lumps=[]; WG.meter=0; WG.own=false; _ll(id); afterBuild(LEVELS[id]); }; }
 // 내 껍질이 터지며 나온 조각은 줍지 않는다(바로 다시 입어 버리면 속살로 해야 할 일을 못 한다)
-burstShell=(function(_bs){ return function(byHit,ix,iy){ const n0=shards.length; const r=_bs(byHit,ix,iy); for(let i=n0;i<shards.length;i++) if(!shards[i].src) shards[i].mine=true; return r; }; })(burstShell);
+burstShell=(function(_bs){ return function(byHit,ix,iy){ const n0=shards.length; const r=_bs(byHit,ix,iy); for(let i=n0;i<shards.length;i++) if(!shards[i].src) shards[i].mine=true; if(byHit&&state==='flesh'&&LV&&!LV.boss&&LV.id!=='tut'){ const q=focus(); WG.meter=0; WG.own=false; spillOwnWax(q.x,q.y,ix<q.x?1:-1); } return r; }; })(burstShell);
 
 // ════════ 월드 2, 3, 5의 대표 장면 ════════
 const SCN={decor:[]};

@@ -843,7 +843,7 @@ function burstShell(byHit,ix,iy){
   drops=[mkDrop(b.x,b.y,b.vx*0.6,Math.min(b.vy*0.5,-60)-150,clamp(b.size,1,20))]; drops[0].sq=-0.5; b.cracks=0; b.crk=[]; hudT=T;
   if(byHit){
     shellChips(8,ix,iy,Math.sign(b.vx)||1,1.3); puff(b.x,b.y,16,'rgba(255,252,244,.95)',260,0.55,7,250); bursts.push({x:b.x,y:b.y,t:0,r:120});
-    drops[0].inv=1.1; state='flesh'; sndCrack(2,1); sndPop(4); sndTinkle(); vib([34,26,60]); stop(0.12); shake=Math.max(shake,12); setFace('shock',1.2);
+    drops[0].inv=LV&&LV.boss?1.1:1.8; state='flesh'; sndCrack(2,1); sndPop(4); sndTinkle(); vib([34,26,60]); stop(0.12); shake=Math.max(shake,12); setFace('shock',1.2);
   } else if(crumb){ state='flesh'; crumbleFinal(b); drops[0].sv=6; drops[0].wob=1; }
   else { state='flesh'; sndBurst(); say('pop',true); sndPop(4); shellChips(10,b.x,b.y,0,1.2); bursts.push({x:b.x,y:b.y,t:0,r:b.r*3,ring:true,gold:true}); vib([20,20,44]); stop(0.08); shake=Math.max(shake,11); setFace('happy',1.2); drops[0].sv=6; drops[0].wob=1; }
   b.breakT=-1; b.crumb=null;
@@ -992,7 +992,7 @@ function stepDrops(dt){
       let ft=1; const gyq=gY(q.x); for(const k of rocks){ if(k.h>1000)continue; if(q.x>k.x-q.r*1.25&&q.x<k.x+k.w+q.r*1.25){ const avail=gyq-(k.y+k.h); if(avail>4&&avail<q.r*2) ft=Math.min(ft,clamp(avail/(q.r*2),0.28,1)); } }
       q.flat+=(ft-q.flat)*Math.min(1,dt*14); }
     mechDrop(q,dt);
-    for(const o of waxes){ if(!o.alive||o.type==='plate'||o.mini||Math.abs(o.x-q.x)>(o.boss?520:200))continue; const h=hitTest(q,o); if(!h)continue; if(o.type==='ibox'&&typeof openItemBox==='function'){ openItemBox(o,q.vx); continue; } if(o.type==='soldier'&&!o.boss&&fleshMeet(q,o,h)) continue; solid(q,h,0.1); if(o.bounceFlesh){ q.vy=-1150; q.vx=(Math.sign(q.x-o.x)||1)*240; sndBoing(1); continue; } if(o.frost){ freeze(q); continue; } if(o.type==='soldier'||o.harm){ const dir=h.nx>=0?1:-1; if(q.inv<=0){ o.pop=1.1; window.LASTHIT={k:o.kind||(o.type==='soldier'?'soldier':'hit'),t:T}; hurtFlesh(q,dir); if(state!=='flesh')return; } else { q.vx=dir*260; q.vy=-300; } } }
+    for(const o of waxes){ if(!o.alive||o.type==='plate'||o.mini||Math.abs(o.x-q.x)>(o.boss?520:200))continue; const h=hitTest(q,o); if(!h)continue; if(o.type==='ibox'&&typeof openItemBox==='function'){ openItemBox(o,q.vx); continue; } if(o.type==='soldier'&&!o.boss&&(fleshMeet(q,o,h)||q.inv>0)) continue;   /* 막 깨진 몸은 깜박이며 지나간다(껍질일 때와 같다) */ solid(q,h,0.1); if(o.bounceFlesh){ q.vy=-1150; q.vx=(Math.sign(q.x-o.x)||1)*240; sndBoing(1); continue; } if(o.frost){ freeze(q); continue; } if(o.type==='soldier'||o.harm){ const dir=h.nx>=0?1:-1; if(q.inv<=0){ o.pop=1.1; window.LASTHIT={k:o.kind||(o.type==='soldier'?'soldier':'hit'),t:T}; hurtFlesh(q,dir); if(state!=='flesh')return; } else { q.vx=dir*260; q.vy=-300; } } }
     q.sq*=Math.exp(-7*dt); q.x=clamp(q.x,40,LEN-50);
   }
   // 왁스 샘

@@ -62,6 +62,8 @@ test('bosses', path.join(SIM, 'bb.js'), [quick ? 'casual' : 'casual,novice', '1'
 test('final boss by press only', path.join(SIM, 'king.js'), [quick ? 'casual,novice' : 'skilled,casual,novice,never', '3'], 8, o => { /* 서툰 조작은 가끔 진다. 한 판이 아니라 이긴 비율로 본다 */ const m=o.match(/KING (\d+)\/(\d+)/); return [/KING OK/.test(o) || !!m && m[1] / m[2] >= 0.8, lines(o).filter(l => /KING/.test(l)).pop() || 'no result']; });
 // 4. 2 보스 싸움터 양끝: 보스가 끝에 있어도 밖에서 들어올 수 있고, 껍질을 잃은 말랑이는 샘까지 나갈 수 있다
 test('boss 2 entry', path.join(SIM, 'b2gate.js'), [], 5, o => [/B2GATE OK/.test(o), (o.match(/B2GATE.*/) || ['no result'])[0].slice(0, 200)]);
+// 껍질이 깨진 자리에서 피하며 조각을 붙여 다시 입을 수 있다
+test('soft body regrow', path.join(SIM, 'regrow.js'), [], 5, o => [/REGROW OK/.test(o), (o.match(/REGROW.*/) || ['no result'])[0].slice(0, 200)]);
 // 5. 추격전 샘 복귀: 추격자가 어디 있었든 돌아오면 950 이상 떨어져 있다
 test('chase return', path.join(SIM, 'chpull.js'), [], 5, o => {
   const m = o.match(/\{"far3000".*\}\}/); if (!m) return [false, 'no result'];
