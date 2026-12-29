@@ -25,7 +25,6 @@ function deathStart(cause){
 
 // 누가 때렸는지 적어 둔다
 foeHurt=(function(_f){ return function(o){ window.LASTHIT={k:o.kind,t:T}; return _f.apply(this,arguments); }; })(foeHurt);
-plainHurt=(function(_f){ return function(o){ window.LASTHIT={k:o.kind,t:T}; return _f.apply(this,arguments); }; })(plainHurt);
 boom=(function(_f){ return function(){ window.LASTHIT={k:'bomb',t:T}; return _f.apply(this,arguments); }; })(boom);
 // 죽는 세 갈래
 // 구덩이가 아닌 까닭(시간, 불길, 바위)으로 쓰러뜨릴 때는 반드시 이것을 부른다. 쓰러지지 않고 살아났을 때도(츄이의 되튀기) 까닭이 남아 다음 낙사에 붙지 않는다

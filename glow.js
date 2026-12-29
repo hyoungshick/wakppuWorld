@@ -78,10 +78,10 @@ const FGART={
   3:(c,x,R)=>{ for(let q=-2;q<=2;q++){ const h=70+R()*70; c.fillStyle=['#7f9ce8','#a9b8ff','#c5a6f2'][(q+2)%3]; c.beginPath(); c.moveTo(x+q*36-22,210); c.lineTo(x+q*40-16,210-h*0.75); c.lineTo(x+q*44,210-h); c.lineTo(x+q*40+18,210-h*0.7); c.lineTo(x+q*36+22,210); c.fill(); } },
   4:(c,x,R)=>{ c.fillStyle='#5fae5a'; for(let q=-3;q<=3;q++){ c.beginPath(); c.ellipse(x+q*28,170+Math.abs(q)*10,15,58,q*0.24,0,TAU); c.fill(); } c.fillStyle='#ff9fc4'; c.beginPath(); for(let q=0;q<5;q++){ const a=q/5*TAU; blob(c,x+20+Math.cos(a)*18,100+Math.sin(a)*18,15); } c.fill(); c.fillStyle='#fff0a8'; c.beginPath(); c.arc(x+20,100,11,0,TAU); c.fill(); },
   5:(c,x,R)=>{ c.fillStyle='#6f58b8'; c.beginPath(); for(let q=0;q<20;q++){ const a=q/20*TAU, r=q%2?58:74; c.lineTo(x+Math.cos(a)*r,184+Math.sin(a)*r); } c.fill(); c.fillStyle='#a893ea'; c.beginPath(); c.arc(x,184,30,0,TAU); c.fill(); c.fillStyle='#ffd98a'; c.beginPath(); c.roundRect(x+80,168,60,44,12); c.fill(); }};
-drawForeground=function(){ if(QL.lv>1) return; const wi=(LV&&LV.world)||1, LW=2600, LH=210, q=0.16;
+function drawForeground(){ if(QL.lv>1) return; const wi=(LV&&LV.world)||1, LW=2600, LH=210, q=0.16;
   if(GLC.fkey!==''+wi){ GLC.fkey=''+wi; const c=document.createElement('canvas'); c.width=Math.ceil(LW*q); c.height=Math.ceil(LH*q); const g=c.getContext('2d'), R=mul32(900+wi); g.scale(q,q); for(const x of [260,1120,2060]) FGART[wi](g,x+R()*220,R); GLC.fg=c; }
   const k=S*cam.z*1.05, tw=LW*k, th=LH*k*0.62, ox=-(((cam.x*1.42*k)%tw)+tw)%tw; const p=ctx.globalAlpha; ctx.globalAlpha=0.62; ctx.imageSmoothingEnabled=true;
-  for(let x=ox;x<W;x+=tw) ctx.drawImage(GLC.fg,x,H-th*0.96,tw,th); ctx.globalAlpha=p; };
+  for(let x=ox;x<W;x+=tw) ctx.drawImage(GLC.fg,x,H-th*0.96,tw,th); ctx.globalAlpha=p; }
 
 loadLevel=(function(_l){ return function(){ GLO.trail.length=0; TXR.r.length=0; return _l.apply(this,arguments); }; })(loadLevel);
 // 휴대폰이 뒤에 있던 게임의 그림 메모리를 거두어 가면, 돌아왔을 때 미리 그려 둔 배경과 빛이 빈 그림이 된다. 버리고 다시 그린다

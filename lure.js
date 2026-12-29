@@ -24,7 +24,7 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d.apply(this,arguments); i
   ctx.restore(); }; })(drawMechFront);
 // 놀이터: 글 대신 손짓 그림. 하는 방법(mode)에 따라 다르게 움직인다
 const LURE_GEST={touch:'touch',order:'touch',press:'press',hold:'hold',count:'press',turn:'turn',beat:'beat',none:'turn'};
-drawToySign=function(M,D){ const x=M.x0+26, y=gY(x), n=Math.min(M.need,D.count?D.count(M):M.n), dots=Math.min(8,M.need), k=Math.max(1,0.62/(S*cam.z)), won=M.done||(PROG.toy&&PROG.toy[M.id]);
+function drawToySign(M,D){ const x=M.x0+26, y=gY(x), n=Math.min(M.need,D.count?D.count(M):M.n), dots=Math.min(8,M.need), k=Math.max(1,0.62/(S*cam.z)), won=M.done||(PROG.toy&&PROG.toy[M.id]);
   tLine('#a5825c',7,x,y+4,x,y-60); tBox(x-34,y-96,68,46,10,'#fff4e0'); ctx.strokeStyle='#c99f74'; ctx.lineWidth=3; ctx.stroke(); ctx.fillStyle=won?'#ffcf4a':'#e6cdb0'; star5(ctx,x,y-73,16,7); ctx.fill(); if(!won) glowAt(x,y-73,46,46,'255,220,120',0.35+0.3*Math.sin(T*4));
   const f=focus(), a=clamp(Math.min((f.x-M.x0+520)/200,(M.x1-f.x)/160),0,1)*(M.done?0:1); if(a<=0.02) return;
   const g=LURE_GEST[D.mode||'touch'], o=M.items.length?(M.items.filter(q=>!q.on).sort((p,q)=>Math.abs(p.x-f.x)-Math.abs(q.x-f.x))[0]||M.items[0]):{x:f.x,gy:gY(f.x),y:0}; const ox=o.x, oy=(o.air?(o.py??o.gy-o.y):o.gy)-(g==='beat'?330:g==='press'||g==='hold'?-6:150);
@@ -34,4 +34,4 @@ drawToySign=function(M,D){ const x=M.x0+26, y=gY(x), n=Math.min(M.need,D.count?D
   else if(g==='turn'){ const s=Math.sin(T*3); arrow(-34+Math.min(0,s)*16,0,Math.PI); arrow(34+Math.max(0,s)*16,0,0); }
   else if(g==='beat'){ const b=beatNow()%1; ring(24,1); ring(24+(1-b)*42,0.3+0.6*b); }
   else { const u=(T/(g==='hold'?1.8:0.9))%1, dn=u<0.25?u/0.25:u<0.75?1:1-(u-0.75)/0.25; ring(18+dn*20,0.85*dn); ctx.translate(0,26-dn*12); ctx.fillStyle='#fffaf0'; ctx.strokeStyle='#7a5a44'; ctx.lineWidth=4; ctx.beginPath(); ctx.roundRect(-9,-14,18,46,9); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.roundRect(-22,18,44,28,12); ctx.fill(); ctx.stroke(); }
-  ctx.restore(); ctx.save(); ctx.globalAlpha=a; for(let i=0;i<dots;i++) tCirc(clamp(f.x,M.x0+80,M.x1-80)+(i-(dots-1)/2)*17*k,gY(f.x)-(H*0.36)/(S*cam.z),6*k,i<Math.floor(n/M.need*dots+0.001)?'#ffb84a':'rgba(255,250,240,.85)'); ctx.restore(); };
+  ctx.restore(); ctx.save(); ctx.globalAlpha=a; for(let i=0;i<dots;i++) tCirc(clamp(f.x,M.x0+80,M.x1-80)+(i-(dots-1)/2)*17*k,gY(f.x)-(H*0.36)/(S*cam.z),6*k,i<Math.floor(n/M.need*dots+0.001)?'#ffb84a':'rgba(255,250,240,.85)'); ctx.restore(); }

@@ -49,7 +49,7 @@ function matSlab(x,y,w,h,big,seed){ const wi=matW(), M=MAT[wi]; seed=seed||0;
 // 위로 갈수록 안개에 묻히는 줄
 function fadeRope(x,y,L,sway){ const M=MAT[matW()], wi=matW(), g=ctx.createLinearGradient(0,y-L,0,y); g.addColorStop(0,'rgba('+M.rope+',0)'); g.addColorStop(1,'rgba('+M.rope+',.85)'); ctx.strokeStyle=g; ctx.lineWidth=wi===5?3:3.4; ctx.setLineDash(wi===5?[7,5]:[]); ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x+sway,y-L*0.5,x+sway*0.4,y-L); ctx.stroke(); ctx.setLineDash([]);
   if(wi===2||wi===4) for(let i=1;i<4;i++){ ctx.globalAlpha=1-i*0.26; leafAt(x+sway*0.25*i,y-L*0.17*i,13,5,i%2?-0.6:Math.PI+0.6,'rgba('+M.rope+',1)'); ctx.globalAlpha=1; } }
-drawPlat=function(k){ const x=k.x, y=k.y, w=k.w, h=k.h, wi=matW(), M=MAT[wi], sw=Math.sin(T*1.1+k.x0*0.01)*5;
+drawPlat=function(k){ const x=k.x, y=k.y, w=k.w, h=k.h, wi=matW(), sw=Math.sin(T*1.1+k.x0*0.01)*5;
   if(k.call){ drawLift(k); return; }
   fadeRope(x+18,y+2,300,sw); fadeRope(x+w-18,y+2,300,sw);
   matSlab(x,y,w,h,true,k.x0); tinyEyes(x+w/2,y+(wi===5?18:15),true); };
@@ -79,7 +79,7 @@ drawPlank=function(k){ const x=k.x, y=k.y, w=k.w, h=k.h, sh=k.t>=0&&!k.gone?Math
   ctx.restore(); };
 
 // ───────── 끈적이 벽: 월드 색의 시럽이 흘러내린다. 손바닥 자국과 윤기로 붙는 벽임을 알린다
-function drawStickyWall(k){ const G2=MAT[matW()].goo, x=k.x-9, w=k.w+18, y=k.y-4, h=k.h+6, n=Math.max(4,h/44|0);
+function drawStickyWall(k){ const G2=MAT[matW()].goo, x=k.x-9, w=k.w+18, y=k.y-4, h=k.h+6;
   ctx.fillStyle='rgba(50,30,70,.13)'; ctx.beginPath(); ctx.roundRect(x+7,y+10,w,h,16); ctx.fill();
   ctx.fillStyle=hg(x,x+w,G2[1],G2[0],G2[2]); ctx.beginPath(); ctx.moveTo(x+4,y+12); ctx.quadraticCurveTo(x+w*0.25,y-12,x+w/2,y-5); ctx.quadraticCurveTo(x+w*0.8,y-14,x+w-4,y+12);
   // 옆면은 goo.js의 점들을 따라간다: 몸이 닿은 곳이 말려 올라오고 떨어지면 출렁인다

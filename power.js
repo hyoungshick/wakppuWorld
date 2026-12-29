@@ -7,8 +7,8 @@ Object.assign(TRAIT.wakppu,{name:{en:'Lantern mend',ko:'등불 수선'},desc:{en
 Object.assign(TRAIT.torr,{name:{en:'Ground pound',ko:'쿵 내려찍기'},desc:{en:'Tap in the air to slam straight down. Hits hard, and slams break even Torr boxes. One wall kick.',ko:'공중에서 누르면 곧장 내리꽂힌다. 세게 부딪고, 내려찍으면 또르 상자도 깨진다. 벽차기 한 번.'}});
 Object.assign(TRAIT.chewy,{name:{en:'Sticky body',ko:'찰싹 몸'},desc:{en:'Sticks to every wall and wall kicks without limit. Climbs where nobody else can.',ko:'모든 벽에 찰싹 붙고 벽차기를 끝없이 한다. 남들이 못 오르는 곳을 오른다.'}});
 Object.assign(TRAIT.rainbow,{name:{en:'Glide and dive',ko:'활공과 급강하'},desc:{en:'Hold in the air to glide and ride rising air. Let go to dive fast.',ko:'공중에서 누르고 있으면 활공하며 올라가는 바람을 탄다. 떼면 빠르게 내리꽂는다.'}});
-Object.assign(I18N.ko,{mendNow:'등불이 껍질을 고쳤어!',mendStuck:'등불이 껍질을 다시 입혀 줬어!',slamHint:'공중에서 누르면 쿵 내려찍기!',diveHint:'손을 떼면 급강하!',nookTip:'친구마다 보물에 가는 길이 달라!',hardWax:'또르 상자는 또르만 깰 수 있어.'});
-Object.assign(I18N.en,{mendNow:'The lantern mended your shell!',mendStuck:'The lantern put your shell back on!',slamHint:'Tap in the air: ground pound!',diveHint:'Let go to dive!',nookTip:'Each friend has a different way to the treasure!',hardWax:'Only Torr can break a Torr box.'});
+Object.assign(I18N.ko,{mendNow:'등불이 껍질을 고쳤어!',mendStuck:'등불이 껍질을 다시 입혀 줬어!',slamHint:'공중에서 누르면 쿵 내려찍기!',nookTip:'친구마다 보물에 가는 길이 달라!',hardWax:'또르 상자는 또르만 깰 수 있어.'});
+Object.assign(I18N.en,{mendNow:'The lantern mended your shell!',mendStuck:'The lantern put your shell back on!',slamHint:'Tap in the air: ground pound!',nookTip:'Each friend has a different way to the treasure!',hardWax:'Only Torr can break a Torr box.'});
 
 // ───────── 2. 작은 말랑이: 등불 수선(판마다 한 번)
 // 친구마다 껍질을 지키는 방식이 다르다. 숫자는 overcoat.js의 GUARD에 있다
@@ -46,22 +46,6 @@ stepBall=(function(_sb){ return function(dt){ const b=ball, wasOn=b.on; _sb(dt);
     const up=updraftAt(b.x,b.y);
     if(press&&!b.on&&b.gT>0.1){ if(up){ b.glide=true; } if(up){ b.vy=Math.max(b.vy-3600*dt,-560); if(b.y>up.top+40) b.vx+=((up.x-b.x)*4-b.vx)*Math.min(1,dt*3); else b.vx+=(320-b.vx)*Math.min(1,dt*4); if(Math.random()<dt*30) parts.push({x:b.x+rnd(-b.r,b.r),y:b.y+b.r,vx:rnd(-20,20),vy:rnd(60,140),life:0.5,max:0.5,col:'rgba(255,255,255,.8)',size:rnd(4,7)}); } }
     if(b.on||!press) b.glide=false; } }; })(stepBall);
-
-// 취소, 포커스 상실, 일시정지는 손을 뗀 입력이 아니다. 실제 활공 종료에서만 급강하한다.
-doRelease=(function(release){ return function(p){
-  const b=ball, dive=false&&b.glide&&!b.on&&!p.buffered&&!puActive('wing');
-  const dn=release(p);
-  if(dive){
-    b.glide=false;
-    if(!REL.fired){
-      b.vy=Math.max(b.vy,950); b.vx*=1.1; b.launchT=0.35;
-      bursts.push({x:b.x,y:b.y,t:0,r:60,ring:true});
-      if(AC) tone(AC.currentTime,0.16,'sine',900,300,0.08);
-      hintOnce('dive',tr('diveHint'));
-    }
-  }
-  return dn;
-}; })(doRelease);
 
 // ───────── 4. 껍질 생김새: 친구 색 껍질, 위로 서 있는 표식, 금이 가면 사라지는 테두리
 const EMB={wakppu:'lantern',sparkle:'star',torr:'pound',chewy:'heart',rainbow:'arc'};

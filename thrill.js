@@ -18,7 +18,7 @@ function miniPop(o,vx,vy){ if(!o.alive) return; const fv=fever, sh=shake, hs=hit
   THR.run=T-THR.runT<1.1?THR.run+1:1; THR.runT=T; if(AC){ const n=THR.run-1; o.note!=null?tuned('fx_glock',Math.min(9,o.note),0,0.16):tuned('fx_marimba',MINI_TUNE[n%MINI_TUNE.length],qt(),0.15); } if(THR.run===4&&typeof setFace==='function') setFace('happy',0.9); if(o.pin) pinHit(o,vx); }
 const miniFree=(x,y)=>!waxes.some(o=>o.alive&&o.type!=='plate'&&Math.abs(o.x-x)<(o.w||60)/2+MINI_R+14&&Math.abs(o.y-y)<(o.h||60)/2+MINI_R+10)&&!MECH.sticky.some(k=>x>k.x-190-MINI_R&&x<k.x+(k.w||0)+190+MINI_R&&y>k.y-200)&&!RINGS.some(g=>Math.abs(g.x-x)<50&&Math.abs(g.y-y)<60)&&!rocks.some(k=>x>k.x-34&&x<k.x+k.w+34&&y>k.y-34&&y<k.y+k.h+34);
 const MINI_WAVE=[ [30,30,30,30,30,30], [34,70,118,150,150,118,70,34], [30,78,30,78,30,78,30], [150,190,212,212,190,150], [30,30,30,78,78,126] ];
-function placeMinis(id){ const R=rngOf('mini'+id), x0=(LV.start||0)+620, x1=LV.exit-1150, ch=MECH.chase; let n=0, i=(R()*5)|0;
+function placeMinis(id){ const R=rngOf('mini'+id), x0=(LV.start||0)+620, x1=LV.exit-1150; let n=0, i=(R()*5)|0;
   // 구덩이 위: 뛰어넘는 포물선을 따라. 어디서 뛰면 되는지도 눈으로 알게 된다
   for(const p of PITS){ const a=p.a-90, b=p.b+90, k=Math.max(4,Math.min(9,Math.round((b-a)/112))), y0=Math.min(gY(a),gY(b)); for(let q=0;q<k;q++){ const t=(q+0.5)/k, x=a+(b-a)*t, y=y0-70-Math.sin(t*Math.PI)*150; if(miniFree(x,y)){ mini(x,y,i+q,{gift:q===(k>>1)}); n++; } } i++; }
   // 빈 길: 이미 있는 왁스 사이가 700 넘게 비면 무리 하나씩
@@ -46,7 +46,7 @@ function pinRoom(c){ return !(MECH.chase&&MECH.chase.x1>c-200)&&Math.abs(gY(c-12
 function placePins(){ let c=0; for(let d=520;d<=2300&&!c;d+=60) if(pinRoom(LV.exit-d)) c=LV.exit-d; if(!c) return 0; THR.pins=pinPile(c); return THR.pins.P.length; }
 function pinPile(c){ const g=gY(c+60), P=[], S={P,done:false}; let i=0;
   for(let r=0;r<4;r++) for(let q=0;q<4-r;q++){ P.push(mini(c+(q+r/2)*54,g-MINI_R*1.12-r*47,i++,{pin:S,r:27})); } return S; }
-function pinHit(o,vx){ const G=o.pin; if(!G||G.done||Math.abs(vx||0)<330) return; G.done=true; const S1=G.P.filter(p=>p.alive).sort((a,b)=>Math.abs(a.x-o.x)-Math.abs(b.x-o.x)||b.y-a.y), run=RUN, dir=Math.sign(vx)||1;
+function pinHit(o,vx){ const G=o.pin; if(!G||G.done||Math.abs(vx||0)<330) return; G.done=true; const S1=G.P.filter(p=>p.alive).sort((a,b)=>Math.abs(a.x-o.x)-Math.abs(b.x-o.x)||b.y-a.y), run=RUN;
   S1.forEach((p,k)=>runLater(0.035+k*0.04,()=>{ if(run!==RUN||!p.alive) return; miniPop(p,vx,-260); }));
   runLater(0.06+S1.length*0.04,()=>{ if(run!==RUN) return; const x=G.P[1].x+20, y=gY(x)-90; bursts.push({x,y,t:0,r:330,ring:true,gold:true}); sparkle(x,y,30); confetti(26); shake=Math.max(shake,13); vib([20,20,50]); if(AC){ fxPlay('fx_burst',0.8,0.95); fxPlay('fx_thud',0.9,0.8); [0,4,7,12].forEach((q,k)=>tuned('fx_glock',q,qt()+k*0.06,0.12)); } say('wow',true); }); }
 // ───── 달아나는 금왁뿌

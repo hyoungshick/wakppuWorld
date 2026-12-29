@@ -5,7 +5,7 @@
 'use strict';
 const SMO={o:[],x:[],y:[],n:0,S:[],D:null,d:null,i0:0,i1:0,T:0,t0:0,t1:0,put:false,rx:[],ry:[],sx:[],sy:[],sv:[]};
 const SMO_JUMP=70;   // 한 걸음에 이보다 멀리 옮겨졌으면 순간 이동이다. 사이를 그리지 않는다
-function smoLists(){ return [drops,waxes,parts,shards,friends,PROJ,SHOTS,RINGS,HEARTS,COLL,MECH.drips,MECH.hot,MECH.marbles,MECH.candles,MECH.keys,PLATS]; }
+function smoLists(){ return [drops,waxes,parts,shards,friends,PROJ,SHOTS,RINGS,COLL,MECH.drips,MECH.hot,MECH.marbles,MECH.candles,MECH.keys,PLATS]; }
 function smoScalars(){ const L=[[ball,'ang'],[HERO,'ph'],[JEL,'k'],[GOO,'hug']]; if(MECH.chase&&typeof MECH.chase.front==='number') L.push([MECH.chase,'front']); return L; }
 SMO.save=function(){ const M=SMO; let n=0; const add=o=>{ if(o&&typeof o.x==='number'&&typeof o.y==='number'&&Math.abs(o.x-cam.x)<1500){ M.o[n]=o; M.x[n]=o.x; M.y[n]=o.y; n++; } };
   add(ball); for(const L of smoLists()) if(L) for(const o of L) add(o); M.n=n; M.o.length=n;

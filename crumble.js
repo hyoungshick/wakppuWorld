@@ -18,7 +18,7 @@ function sndPeel(k){ if(!AC) return; const t=AC.currentTime; k=k||1;
   f.type='lowpass'; f.frequency.value=600; g.gain.setValueAtTime(0.0001,t+0.08); g.gain.linearRampToValueAtTime(0.1*k,t+0.1); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3); o.connect(f).connect(g).connect(sfx); o.start(t+0.08); o.stop(t+0.32); }
 
 // ───────── 잔금 그물: 껍질 좌표(반지름 1). 시작점에서 안쪽으로, 가장자리에서 가장자리로 번진다
-function crackNet(a0){ const C=[]; let id=0;
+function crackNet(a0){ const C=[];
   function grow(x,y,dir,len,depth,start,w){ const pts=[[x,y]], seg=0.07+Math.random()*0.04; let L=0; const me={pts,start,spd:rnd(2.2,3.6)-depth*0.4,w,len:0,lens:[0],shown:0,tip:0};
     for(let i=0;i<40&&L<len;i++){ dir+=rnd(-0.5,0.5); const nx=x+Math.cos(dir)*seg, ny=y+Math.sin(dir)*seg, m=Math.hypot(nx,ny); if(m>0.97){ x=nx*0.97/m; y=ny*0.97/m; L+=seg; pts.push([x,y]); me.lens.push(L); break; }
       x=nx; y=ny; L+=seg; pts.push([x,y]); me.lens.push(L);
@@ -29,17 +29,17 @@ function crackNet(a0){ const C=[]; let id=0;
   return C; }
 
 // ───────── 톡 치면 시작. 더 치면 더 빨리 번진다
-startSelfBurst=function(){ const b=ball; if(b.crumb){ b.crumb.t+=0.12; sndCrackle(6,0.05,1); vib(6); b.sq=Math.max(b.sq,0.25); return; }
-  const a=Math.atan2(-1,(Math.random()-0.5))-b.ang; b.crumb={t:0,net:crackNet(a),flakes:0}; b.breakT=-1; setFace('shock',0.6); say('strain',true); b.sq=0.3; sndCrackle(8,0.06,1); vib(8); };
+function startSelfBurst(){ const b=ball; if(b.crumb){ b.crumb.t+=0.12; sndCrackle(6,0.05,1); vib(6); b.sq=Math.max(b.sq,0.25); return; }
+  const a=Math.atan2(-1,(Math.random()-0.5))-b.ang; b.crumb={t:0,net:crackNet(a),flakes:0}; b.breakT=-1; setFace('shock',0.6); say('strain',true); b.sq=0.3; sndCrackle(8,0.06,1); vib(8); }
 function crumbPt(b,p){ const c=Math.cos(b.ang), s=Math.sin(b.ang), x=p[0]*b.r, y=p[1]*b.r; return [b.x+x*c-y*s, b.y+x*s+y*c]; }
 function flake(x,y,vx,vy,sz){ const q=sz||rnd(2.5,5), k=rnd(0.4,1); shards.push({mine:true,pts:[[-q,-q*0.4*k],[q*0.8,-q*0.5],[q,q*0.3],[-q*0.6,q*0.5*k]],x,y,vx,vy,ang:rnd(TAU),va:rnd(-14,14),life:rnd(1.6,2.6),col:pick(WAXC),alpha:0.95,rest:false,rad:q*0.6}); if(shards.length>320) shards.splice(0,shards.length-320); }
-stepSelfBurst=function(dt){ const b=ball, C=b.crumb; if(!C) return; if(state!=='shell'){ b.crumb=null; return; }
+function stepSelfBurst(dt){ const b=ball, C=b.crumb; if(!C) return; if(state!=='shell'){ b.crumb=null; return; }
   C.t+=dt; let grew=0; b.vx*=1-2.2*dt;
   for(const c of C.net){ const want=clamp((C.t-c.start)*c.spd,0,c.len); if(want>c.shown){ grew+=want-c.shown; c.shown=want;
       // 금 끝에서 부스러기가 들려 떨어진다
       if(want-c.tip>0.22){ c.tip=want; let i=1; while(i<c.lens.length-1&&c.lens[i]<want) i++; const w=crumbPt(b,c.pts[i]); flake(w[0],w[1],rnd(-50,50)+b.vx*0.3,-rnd(10,90)+b.vy*0.2); C.flakes++; } } }
   CRB.tick-=dt; if(grew>0&&CRB.tick<=0){ CRB.tick=0.016+Math.random()*0.03; sndWaxTick(Math.min(1.4,0.6+grew*14)); if(Math.random()<0.35) vib(3+((Math.random()*4)|0)); b.sq=Math.max(b.sq,Math.min(0.12,grew*2)); }
-  if(C.t>=CRB.split) burstShell(false); };
+  if(C.t>=CRB.split) burstShell(false); }
 
 // ───────── 마지막: 껍질이 잔금을 따라 조각조각 벗겨져 떨어지고, 속살이 출렁 드러난다
 function crumbleFinal(b){ const r=b.r, n=8+((Math.random()*3)|0), A=[]; for(let k=0;k<n;k++) A.push(k/n*TAU+rnd(-0.18,0.18)+b.ang);
@@ -65,12 +65,12 @@ function drawCrumb(b,r){ const C=b.crumb; if(!C) return; ctx.lineCap='round'; ct
 
 // ───────── 처음 갇혀 있던 큰 왁스 덩어리도 같은 방식으로: 잔금이 번지고 조각이 떨어진다
 const TRAP_T=1.05;
-stepTrapBreak=function(dt){ if(trap.t<0) return; trap.t+=dt; const o={x:ball.x,y:ball.y,w:130,h:140,cr:trap.cr};
+function stepTrapBreak(dt){ if(trap.t<0) return; trap.t+=dt; const o={x:ball.x,y:ball.y,w:130,h:140,cr:trap.cr};
   trap.k=trap.k||0; const due=Math.floor(trap.t/0.095); while(trap.k<due&&trap.k<10){ const ix=ball.x+rnd(-58,58), iy=ball.y+rnd(-64,64); addCrack(o,ix,iy); trap.pop=1.025; sndCrackle(7,0.09,1.1); vib(4+trap.k);
       for(let q=0;q<2+(trap.k>>1);q++) flake(ix+rnd(-10,10),iy+rnd(-10,10),rnd(-60,60),-rnd(20,110)); trap.k++; }
   CRB.tick-=dt; if(CRB.tick<=0){ CRB.tick=0.03+Math.random()*0.05; sndWaxTick(0.7); }
   trap.pop+=(1-trap.pop)*Math.min(1,dt*10);
-  if(trap.t>=TRAP_T){ trap.t=-1; breakOut(); } };
+  if(trap.t>=TRAP_T){ trap.t=-1; breakOut(); } }
 function crumbleBlock(o){ const nx=4, ny=4, cw=o.w/nx, ch=o.h/ny;
   for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const x0=-o.w/2+i*cw, y0=-o.h/2+j*ch, P=[[x0+rnd(0,4),y0+rnd(0,4)],[x0+cw+rnd(-4,0),y0+rnd(0,5)],[x0+cw+rnd(-5,0),y0+ch+rnd(-4,0)],[x0+rnd(0,5),y0+ch+rnd(-4,0)]];
     let mx=0,my=0; for(const p of P){ mx+=p[0]; my+=p[1]; } mx/=4; my/=4; const side=Math.sign(mx)||1;

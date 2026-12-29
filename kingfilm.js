@@ -5,7 +5,6 @@
 'use strict';
 const KFC=['wakppu','sparkle','torr','chewy','rainbow'];
 function kfEase(t,a,b){ const k=clamp((t-a)/(b-a),0,1); return k*k*(3-2*k); }
-function kfBars(){ const h=H*0.07; ctx.fillStyle='#170a1c'; ctx.fillRect(-W*0.2,-h*2,W*1.4,h*3); }
 function kfSparks(n,t,c,up){ for(let i=0;i<n;i++){ const p=(t*(0.12+0.14*hsh(i*3.7))+hsh(i))%1, x=W*hsh(i*7.1)+Math.sin(t*2+i)*18, y=H*(up?1.05-p*1.15:p*1.1-0.05); ctx.fillStyle=c; ctx.globalAlpha=Math.sin(p*Math.PI)*0.9; ctx.beginPath(); ctx.arc(x,y,(1+2.2*hsh(i*2.9))*H/300,0,TAU); ctx.fill(); } ctx.globalAlpha=1; }
 function kfHero(x,y,r,o){ bkMallang(x,y,r,'wakppu',Object.assign({shell:true,crack:true,glow:true},o||{})); }
 function kfRays(x,y,t,c,n){ ctx.save(); ctx.translate(x,y); ctx.rotate(t*0.12); ctx.fillStyle=c; const R=Math.hypot(W,H); for(let i=0;i<(n||14);i++){ ctx.rotate(TAU/(n||14)); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-R*0.075,-R); ctx.lineTo(R*0.075,-R); ctx.fill(); } ctx.restore(); }

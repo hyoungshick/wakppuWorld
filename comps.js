@@ -44,7 +44,6 @@ function drawAcc(x,y,r,A){ const top=y-r*0.62;
 const SK={bub:null,idleSaid:false,dir:1};
 function skOn(){ return !titleOn&&!stage.cleared&&LV&&LV.id!=='s11'&&(LV.id!=='play'&&LV.id!=='tut')&&!MECH.ending; }
 function confettiAt(x,y,c){ for(let i=0;i<18;i++){ const a=rnd(TAU); parts.push({x,y,vx:Math.cos(a)*rnd(150,360),vy:Math.sin(a)*rnd(150,360)-150,life:1,max:1,col:i%3?c:'#fff',size:rnd(5,9),g:700,conf:true,ph:rnd(TAU)}); } }
-function puffRing(x,y){ for(let i=0;i<14;i++){ const a=Math.PI+i/13*Math.PI; parts.push({x:x+Math.cos(a)*30,y,vx:Math.cos(a)*rnd(160,260),vy:-rnd(20,90),life:0.5,max:0.5,col:'rgba(255,240,248,.9)',size:rnd(7,12)}); } }
 { const _sm=stepMech; stepMech=function(dt){ _sm(dt); const f=focus(); if(f&&Math.abs(f.vx||0)>40) SK.dir=Math.sign(f.vx); stepQuips(dt); stepSqueeze(dt); }; }
 
 // ───────── 성격: 말풍선과 혼잣말
@@ -52,11 +51,6 @@ function bubble(text,t){ SK.bub={text,t:t||1.6,max:t||1.6}; }
 function stepQuips(dt){ if(SK.bub){ SK.bub.t-=dt; if(SK.bub.t<=0) SK.bub=null; }
   const idle=state==='shell'?ball.idle:0; if(idle>5&&!SK.idleSaid&&skOn()){ SK.idleSaid=true; bubble(nm(typeof charPick==='function'?charPick('quip'):SKIN.quip),2.4); const qf={halo:'sleep',ears:'shy',star:'pout',band:'',lantern:'happy'}[SKIN.acc]; if(qf) setFace(qf,2.4); }
   if(idle<1) SK.idleSaid=false; }
-function drawBubble(){ const B=SK.bub; if(!B||titleOn) return; const f=focus(), p=w2s(f.x,f.y-(state==='shell'?ball.r:40)-30), a=Math.min(1,B.t*4,(B.max-B.t)*8);
-  ctx.save(); ctx.globalAlpha=a; ctx.font='800 14px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; const w=ctx.measureText(B.text).width+22, h=28, x=clamp(p[0]-w/2,8,W-w-8), y=clamp(p[1]-h-(1-a)*8,60,H-h-8);
-  ctx.fillStyle='rgba(80,60,90,.18)'; ctx.beginPath(); ctx.roundRect(x+2,y+3,w,h,14); ctx.fill(); ctx.fillStyle='#fffdf8'; ctx.beginPath(); ctx.roundRect(x,y,w,h,14); ctx.fill(); ctx.strokeStyle=SKIN.ring; ctx.lineWidth=2; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(clamp(p[0],x+14,x+w-14)-6,y+h); ctx.lineTo(clamp(p[0],x+14,x+w-14),y+h+8); ctx.lineTo(clamp(p[0],x+14,x+w-14)+6,y+h); ctx.fillStyle='#fffdf8'; ctx.fill();
-  ctx.fillStyle='#5d4f66'; ctx.textBaseline='middle'; ctx.fillText(B.text,x+11,y+h/2+1); ctx.restore(); }
 { const _ms=drawMechScreen; drawMechScreen=function(){ _ms(); drawBubble(); }; }
 
 { const _ll=loadLevel; loadLevel=function(id){ _ll(id); SK.bub=null; if(id!=='s11'&&(id!=='play'&&id!=='tut')&&LV&&!LV.boss) duringRun(900,()=>{ if(!SK.bub) bubble(nm(typeof charPick==='function'?charPick('line'):SKIN.line),2.2); }); }; }

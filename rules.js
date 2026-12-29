@@ -2,13 +2,7 @@
 // 목숨과 하트는 없다. 떨어지거나 속살로 맞으면 바로 앞 샘에서 다시 한다.
 // 껍질이 몇 번 버티는지는 친구마다 다르다(overcoat.js의 GUARD, shellMax). 기본은 세 번. 센 공격은 한 번에 두 칸(가시, 창, 내려찍기, 폭발), 아주 센 공격은 한 번에 깨진다.
 'use strict';
-// 1. 목숨과 하트 끄기
-livesOn=function(){ return false; };
-{ const el=document.getElementById('lifepill'); if(el) el.remove(); }
-heart=function(){ return {alive:false}; };
-for(let i=ITEMS.length-1;i>=0;i--) if(ITEMS[i].k==='heart') ITEMS.splice(i,1);
-
-// 2. 공격 세기
+// 1. 공격 세기
 // 지금 이 공격의 세기. 이 파일 밖에서는 바꾸지 않는다. withHit 안에서만 살아 있고, 막히든 오류가 나든 끝나면 반드시 원래대로 돌아온다(값이 남아 다음 공격이 세지던 버그가 거듭되었다)
 let DMG=1;
 function withHit(dmg,fn){ const was=DMG; DMG=dmg; try{ return fn(); } finally{ DMG=was; } }
@@ -29,12 +23,11 @@ hurtShell=(function(_h){ return function(nx,ix,iy,rest){ let d=rest||((LV&&LV.bo
     for(let i=0;i<extra;i++){ b.crk.push(mkCrack(a+(i+1)*0.9,true)); } b.cracks+=Math.max(0,extra); }
   return _h(nx,ix,iy); }; })(hurtShell);
 foeHurt=(function(_f){ return function(o,b,h){ return withHit(o.kind==='stomper'&&o.phs==='slam'?2:FOE_DMG[o.kind]||1,()=>_f(o,b,h)); }; })(foeHurt);
-plainHurt=(function(_f){ return function(o,b,h){ return withHit(FOE_DMG[o.kind]||1,()=>_f(o,b,h)); }; })(plainHurt);
 boom=(function(_f){ return function(x,y,R){ return withHit(2,()=>_f(x,y,R)); }; })(boom);
 // 속살은 한 번 맞으면 끝(별 껍질 중엔 괜찮다)
 hurtFlesh=(function(_h){ return function(q,dir){ if(damageImmune(q)) return; q.m=1; return _h(q,dir); }; })(hurtFlesh);
 
-// 3. 떨어질 때: 휘파람처럼 떨어지는 소리, 바닥 없는 어둠 속 '퐁', 그리고 박자에 맞춘 짧은 아쉬운 가락
+// 2. 떨어질 때: 휘파람처럼 떨어지는 소리, 바닥 없는 어둠 속 '퐁', 그리고 박자에 맞춘 짧은 아쉬운 가락
 function sndFall(){ if(!AC) return; const t=AC.currentTime;
   tone(t,0.62,'square',1180,150,0.045); tone(t,0.62,'triangle',880,110,0.12);           // 휘이이— 하고 떨어진다
   noise(t+0.58,0.12,'lowpass',500,0.8,0.18); tone(t+0.6,0.14,'sine',180,60,0.22);       // 퐁
@@ -47,17 +40,17 @@ const FALLFX={t:9,x:0,y:0};
 // 떨어진 자리에서 작아지며 사라지는 모습
 drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); if(FALLFX.t<0.6){ const k=FALLFX.t/0.6, r=34*(1-k);
   ctx.save(); ctx.globalAlpha=1-k; ctx.fillStyle='#bfeede'; ctx.beginPath(); ctx.arc(FALLFX.x,FALLFX.y+k*120,r,0,TAU); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke(); ctx.restore(); } }; })(drawMechFront);
-stepMech=(function(_s){ return function(dt){ FALLFX.t+=dt; const was=state; _s(dt); }; })(stepMech);
+stepMech=(function(_s){ return function(dt){ FALLFX.t+=dt; _s(dt); }; })(stepMech);
 // 다시 나타날 때 반짝
 { let prev=''; const _st=stepMech; stepMech=function(dt){ _st(dt); if(prev==='respawn'&&(state==='shell'||state==='flesh')){ sndBack(); sparkle(focus().x,focus().y,12); } prev=state; }; }
 
-// 4. 반짝이: 이중 점프. 공중에서 한 번 누르면 그 자리에서 한 번 더 뛴다(앞으로 조금 밀어 준다)
-sparkleDash=function(wx){ const b=ball; if(COMPID!=='sparkle'||state!=='shell'||b.on||b.gT<0.1||b.dashed||b.dashCd>0) return false;
+// 3. 반짝이: 이중 점프. 공중에서 한 번 누르면 그 자리에서 한 번 더 뛴다(앞으로 조금 밀어 준다)
+function sparkleDash(wx){ const b=ball; if(COMPID!=='sparkle'||state!=='shell'||b.on||b.gT<0.1||b.dashed||b.dashCd>0) return false;
   // 누른 쪽으로 방향을 잡는다(좌우 차이가 작으면 지금 가던 쪽)
   const aim=wx!=null&&Math.abs(wx-b.x)>50?Math.sign(wx-b.x):0, dir=aim||Math.sign(b.vx)||SK.dir||1; b.dashed=true; b.dashCd=0.3; b.vy=-960; b.vx=dir*clamp(Math.abs(aim?wx-b.x:b.vx)*1.6,380,560); b.launchT=0.5;
   for(let i=0;i<14;i++){ const a=i/14*TAU; parts.push({x:b.x+Math.cos(a)*b.r,y:b.y+b.r*0.8+Math.sin(a)*8,vx:Math.cos(a)*240,vy:Math.abs(Math.sin(a))*120+60,life:0.45,max:0.45,col:i%2?'#ffe07a':'#fff',size:rnd(4,7),g:0,star:true}); }
   bursts.push({x:b.x,y:b.y+b.r,t:0,r:70,ring:true,gold:true});
-  if(AC){ const q=AC.currentTime; tone(q,0.16,'square',520,1040,0.05); bell(7,q,0.12); bell(11,q+0.05,0.1); } vib(12); return true; };
+  if(AC){ const q=AC.currentTime; tone(q,0.16,'square',520,1040,0.05); bell(7,q,0.12); bell(11,q+0.05,0.1); } vib(12); return true; }
 // 쓴 샘은 흐려져서 다시 쓸 수 없음을 보여 준다(되살아나는 자리로는 그대로 쓰인다)
 drawSpring=(function(_d){ return function(s){ if(!s.used) return _d(s); ctx.save(); ctx.globalAlpha*=0.45; _d(s); ctx.restore(); }; })(drawSpring);
 // 샘을 처음 쓸 때 한 번만 알려 준다: 샘은 한 번만 고쳐 준다

@@ -50,7 +50,7 @@ const TWISTS={
   // 4-1 튕기는 숲 → 구름 계단. 튕길수록 높은 구름에 닿는다. 가장 높은 길 끝에 하트
   cloudsteps:{tb:t=>{ t.flat(3100); }, fill:(x,w)=>{ spring(x+110); const gy=gY(x+600); zone('bouncy',x+380,x+2560); const C=['#fff','#ffe6f1','#e9f6ff'];
     [[440,190],[760,340],[1120,480],[1520,520],[1920,520],[2320,480]].forEach(([d,h],i)=>cloud(x+d,gy-h,i<2?260:310,{col:C[i%3]})); [[1300,230],[1720,270],[2140,230]].forEach(([d,h],i)=>cloud(x+d,gy-h,190,{col:C[(i+1)%3],ay:36,per:3,ph:i*0.3}));
-    GA(x+1150,x+2600,12,570,40,gy); GA(x+420,x+1150,8,260,260,gy); GL(x+420,x+2500,10,44); snail(x+1000); spiky(x+1900,{range:40}); flyer(x+1700,480); heart(x+2440,0,{y:gy-570}); orb(x+1650,640,30,{loot:3,friend:1}); spring(x+2860); road(x+1130,x+2600,gy-400); }},
+    GA(x+1150,x+2600,12,570,40,gy); GA(x+420,x+1150,8,260,260,gy); GL(x+420,x+2500,10,44); snail(x+1000); spiky(x+1900,{range:40}); flyer(x+1700,480); orb(x+1650,640,30,{loot:3,friend:1}); spring(x+2860); road(x+1130,x+2600,gy-400); }},
   // 4-2 발사대 → 이어달리기. 발사대가 다음 발사대로 쏘아 준다. 놓치면 통통 바닥에서 다시 튀어 오른다
   relay:{tb:t=>{ t.flat(3500); }, fill:(x,w)=>{ spring(x+110); const gy=gY(x+600); zone('bouncy',x+700,x+2900); const P=[[420,110],[1080,430],[1760,520],[2440,430]];
     P.forEach(([d,h],i)=>{ const n=P[i+1]||[3120,150], dx=n[0]-d, dy=n[1]-h, an=i<3?52:38, th=an*Math.PI/180, pw=Math.sqrt(G*dx*dx/(2*Math.cos(th)**2*Math.max(40,dx*Math.tan(th)-dy)))*1.02; launcher(x+d,h,-an,pw); for(let k=1;k<=4;k++){ const u=k/5, tt=u*dx/(pw*Math.cos(th)); glit(x+d+u*dx,h+pw*Math.sin(th)*tt-G*tt*tt/2); } });

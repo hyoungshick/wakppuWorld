@@ -2,7 +2,6 @@
 // 먼 배경은 월드마다 한 번 그려 두고(타일) 시차로 흘려 보낸다. 땅, 소품, 날리는 것은 매 프레임 그린다.
 'use strict';
 function hsh(i){ const x=Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); }
-function mul32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function vgrad(c,y0,y1,stops){ const g=c.createLinearGradient(0,y0,0,y1); stops.forEach((s,i)=>g.addColorStop(Array.isArray(s)?s[0]:i/(stops.length-1),Array.isArray(s)?s[1]:s)); return g; }
 function blob(c,x,y,r){ c.moveTo(x+r,y); c.arc(x,y,r,0,TAU); }
 function star5(c,x,y,r,ri){ c.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, q=i%2?ri:r; c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q); } c.closePath(); }
@@ -260,5 +259,5 @@ function drawAtmosArt(dt){ const kind=AW.mote, P=ART.parts, n=kind==='petals'?26
   if(QL.lv>1){ ctx.fillStyle=ARTC.vig; ctx.fillRect(0,0,W,H); } }   // 보통 화질에서는 glow.js의 햇빛 그림에 함께 들어 있다
 
 // ───────── 엔진에 연결
-drawBackdrop=function(k,hz){ artPrep(); drawSkyArt(k,hz); drawLayersArt(k,hz); };
+function drawBackdrop(k,hz){ artPrep(); drawSkyArt(k,hz); drawLayersArt(k,hz); }
 drawTerrain=drawTerrainArt; drawRocks=drawRocksArt; drawProps=drawPropsArt; drawAtmos=drawAtmosArt;

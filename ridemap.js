@@ -22,7 +22,7 @@ Object.assign(TWISTS,{
   // 2-3 잠자리 타기
   r23:{tb:t=>{ t.flat(RIDE_LEAD).down(500,150).waves(2,700,70).up(500,120).flat(800); }, fill:x=>{ spring(x+140); const a=x+RIDE_LEAD; rideFloat('fly',a-90,a+2350,gY(a),{wave:3.2,v:560}); GL(a+400,a+1900,8); rideLand(a+2560); }},
   // 3-1 두 바퀴 고리
-  r31:{tb:t=>{ t.flat(RIDE_LEAD).flat(2700); }, fill:x=>{ spring(x+140); const a=x+RIDE_LEAD, y=gY(a+600), P=[[a-60,y]]; let px=a; const loop=(cx,R)=>{ P.push([cx-60,y]); for(let i=0;i<=44;i++){ const q=i/44*TAU; P.push([cx+Math.sin(q)*R+q/TAU*120,y-R+Math.cos(q)*R]); } }; loop(a+260,120); loop(a+900,205); loop(a+1520,205); P.push([a+1980,y]);
+  r31:{tb:t=>{ t.flat(RIDE_LEAD).flat(2700); }, fill:x=>{ spring(x+140); const a=x+RIDE_LEAD, y=gY(a+600), P=[[a-60,y]]; const loop=(cx,R)=>{ P.push([cx-60,y]); for(let i=0;i<=44;i++){ const q=i/44*TAU; P.push([cx+Math.sin(q)*R+q/TAU*120,y-R+Math.cos(q)*R]); } }; loop(a+260,120); loop(a+900,205); loop(a+1520,205); P.push([a+1980,y]);
     rideRail('loop',a-60,P,{v:980,hop:84,land:a+2160,up:120}); rideLand(a+2220); }},
   // 3-2 커다란 구슬 굴리기: 구슬 위에 올라타 앞의 것을 다 깔아뭉갠다
   r32:{tb:t=>{ t.flat(RIDE_LEAD).down(700,110).flat(200).up(300,50).flat(150).down(700,130).flat(1100); }, fill:x=>{ spring(x+140); const a=x+RIDE_LEAD; rideRail('marble',a,rideAlong(a,a+2050,188),{v:620,crush:78,h:188,land:a+2420,up:170}); for(let i=0;i<8;i++){ const q=a+330+i*215; if(i%3===2) tower(q,3,50,40); else block(q,52,58+(i%2)*16); } rideLand(a+2440); }},

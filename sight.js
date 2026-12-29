@@ -15,7 +15,7 @@ function sightRocks(b,isBall,e){ let res=null;
     let nx,ny,pen; if(dd<1e-6){ nx=b.x<k.x+k.w/2?-1:1; ny=0; pen=b.r; } else { const dist=Math.sqrt(dd); nx=dx/dist; ny=dy/dist; pen=b.r-dist; }
     solid(b,{nx,ny,pen},e); res=ny<-0.6?'top':(res||'side'); }
   return res; }
-predict=function(){ if(!press||press.hold<0.1||puActive('wing')) return null;
+function predict(){ if(!press||press.hold<0.1||puActive('wing')) return null;
   const isBall=state==='shell', src=isBall?ball:(state==='flesh'&&drops.length?drops.reduce((a,b)=>b.m>a.m?b:a):null);
   if(!src||src.gT>0.13||Math.abs(src.x-press.wx)>330) return null;
   const dn=press.depth/DMAX, gr=beatGrade(dn), ob=gr>0, m=BEATM[gr]*kickMul(src);
@@ -47,8 +47,8 @@ predict=function(){ if(!press||press.hold<0.1||puActive('wing')) return null;
   if(left&&(land||pit||hit)) pts.push([b.x,b.y]);
   // 예전 표시(맞을 왁스 강조)가 쓰는 값
   press.aim=hit?hit.o:null;
-  pts.on=ob; pts.land=land; pts.hit=hit; pts.pit=pit; pts.bonk=bonk; SIGHT.last=pts; SIGHT.lastT=T; return (pts.length>2||hit||pit||land)?pts:null; };
-drawPredict=function(){ if(!press||hitstop>0){ return; } const pts=predict(); if(!pts) return; const gold=pts.on, n=pts.length;
+  pts.on=ob; pts.land=land; pts.hit=hit; pts.pit=pit; pts.bonk=bonk; SIGHT.last=pts; SIGHT.lastT=T; return (pts.length>2||hit||pit||land)?pts:null; }
+function drawPredict(){ if(!press||hitstop>0){ return; } const pts=predict(); if(!pts) return; const gold=pts.on, n=pts.length;
   const col=a=>gold?'rgba(240,170,40,'+a+')':'rgba(96,82,74,'+a+')';
   for(let i=0;i<n;i++){ const k=i/n; ctx.fillStyle=col((gold?0.9:0.7)*(1-k*0.55)); ctx.beginPath(); ctx.arc(pts[i][0],pts[i][1],Math.max(2.6,(gold?5.4:4.8)-k*2),0,TAU); ctx.fill(); }
   if(pts.bonk){ const [x,y]=pts.bonk; ctx.strokeStyle=col(0.8); ctx.lineWidth=3; ctx.lineCap='round'; for(let i=0;i<4;i++){ const a=i/4*TAU+0.4; ctx.beginPath(); ctx.moveTo(x+Math.cos(a)*8,y+Math.sin(a)*8); ctx.lineTo(x+Math.cos(a)*16,y+Math.sin(a)*16); ctx.stroke(); } }
@@ -60,7 +60,7 @@ drawPredict=function(){ if(!press||hitstop>0){ return; } const pts=predict(); if
   if(pts.pit){ const x=pts.pit[0], y=pts.pit[1]+26, p=0.5+0.5*Math.sin(T*9), s=15+p*3;
     ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=9; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x-s,y-s); ctx.lineTo(x+s,y+s); ctx.moveTo(x+s,y-s); ctx.lineTo(x-s,y+s); ctx.stroke();
     ctx.strokeStyle='rgba(232,72,72,.98)'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(x-s,y-s); ctx.lineTo(x+s,y+s); ctx.moveTo(x+s,y-s); ctx.lineTo(x-s,y+s); ctx.stroke(); }
-  if(pts.hit){ const o=pts.hit.o, rad=(o.round?o.r:Math.max(o.w,o.h)/2)+10; ctx.strokeStyle=VERDICT_COL[pts.hit.v]||VERDICT_COL.move; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(o.x,o.y,rad+Math.sin(T*8)*2,0,TAU); ctx.stroke(); } };
+  if(pts.hit){ const o=pts.hit.o, rad=(o.round?o.r:Math.max(o.w,o.h)/2)+10; ctx.strokeStyle=VERDICT_COL[pts.hit.v]||VERDICT_COL.move; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(o.x,o.y,rad+Math.sin(T*8)*2,0,TAU); ctx.stroke(); } }
 
 // ───────── 앞을 내다보는 카메라
 const LA={ax:0,ay:0,az:0,px:0,py:0,pz:0,cx:null,q:null};

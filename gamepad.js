@@ -2,8 +2,6 @@
 // 게임: 왼쪽 스틱(방향키)으로 누를 자리를 옮기고, A(스페이스)를 누르고 있으면 땅이 꺼지고 떼면 쏜다. X(X 키) 껍질 깨기, START(Esc) 쉬기
 // 메뉴: 방향으로 고르고 A(엔터)로 누르고 B(Esc)로 돌아간다
 'use strict';
-Object.assign(I18N.en,{padTip:'A: press and launch · Stick: aim · X: pop shell'});
-Object.assign(I18N.ko,{padTip:'A: 누르고 쏘기 · 스틱: 누를 자리 · X: 껍질 깨기'});
 const GP={off:140,prev:{},foc:null,kb:{},taps:null,keys:new Map(),last:0,used:false,rep:0,tipped:false,held:false,padA:false};
 { const st=document.createElement('style'); st.textContent=`.gpf{outline:4px solid #ffb84d!important;outline-offset:3px;border-radius:14px}
 #gptip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:rgba(60,48,66,.86);color:#fff;border-radius:14px;padding:8px 14px;font:700 13px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;pointer-events:none;transition:opacity .5s;white-space:nowrap}`; document.head.appendChild(st); }
@@ -60,13 +58,6 @@ function gpMove(L,dx,dy){
   }
   const r0=GP.foc.getBoundingClientRect(), cx=r0.left+r0.width/2, cy=r0.top+r0.height/2; let best=null, bs2=1e9; for(const b of bs){ if(b===GP.foc) continue; const r=b.getBoundingClientRect(), x=r.left+r.width/2-cx, y=r.top+r.height/2-cy, along=x*dx+y*dy, perp=Math.abs(x*dy)+Math.abs(y*dx); if(along<8) continue; const sc=along+perp*2.2; if(sc<bs2){ bs2=sc; best=b; } } if(best) gpFocus(best); }
 function gpClick(el){ if(!el) return; const r=el.getBoundingClientRect(), o={bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:77,pointerType:'mouse'}; el.dispatchEvent(new PointerEvent('pointerdown',o)); el.dispatchEvent(new PointerEvent('pointerup',o)); el.click(); }
-function gpTip(){ if(GP.tipped) return; GP.tipped=true; const d=document.createElement('div'); d.id='gptip'; d.textContent=tr('padTip'); document.body.appendChild(d); setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),600); },5200); }
-function gpGame(s,E,dt){ if(GP.foc) gpFocus(null); if(E.st){ setPause(true); return; } if(state==='respawn') return; const f=focus();
-  if(s.x){ GP.off=clamp(GP.off+s.x*460*dt,-320,320); GP.last=T; }
-  if(E.a){ audioInit(); gpTip(); if(state==='trapped'){ startTrapBreak(); return; } if(!press){ __g.hold(f.x+GP.off); pressStart(); GP.held=true; } }
-  if(GP.held&&press&&press.fixed){ if(s.a) press.wx=f.x+GP.off; else { const p=press; press=null; pressStop(); GP.held=false; const dn=doRelease(p); if(dn>0.12){ sndPong(dn); vib(Math.round(6+dn*14)); if(dn>0.45) stats.launched=true; } } } else if(!s.a) GP.held=false;
-  if(E.x2){ if(state==='shell'){ if(LV.burst) startSelfBurst(); else { ball.sq=0.9; sndSquish(0.7); setFace('happy',0.7); } } else if(state==='trapped') startTrapBreak(); }
-}
 const GP_CANCEL={resetq:'.rqno',nfriend:'.keep',plog:'.x'};
 function gpDismissOverlay(L){
   if(!L) return false;

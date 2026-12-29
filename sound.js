@@ -89,7 +89,6 @@ fxWire('sndTinkle','fx_tinkle',()=>fxPlay('fx_tinkle',1,1,0.12));
 fxWire('sndFlake','fx_flake',()=>fxPlay('fx_flake'));
 fxWire('sndOuch','fx_ouch',()=>fxPlay('fx_ouch'));
 fxWire('sndGone','fx_gone',()=>fxPlay('fx_gone'));
-fxWire('sndBuild','fx_wood',k=>{ fxPlay('fx_wood',1,1+k*0.16); fxPlay('fx_flake',0.8,1,0.02); });
 fxWire('sndBurst','fx_burst',()=>{ fxPlay('fx_burst'); const q=qt(); [4,7,9].forEach((n,i)=>tuned('fx_glock',n,q+S16*i,0.18)); });
 fxWire('sndStretch','fx_stretch',dn=>{ if(T-stretchT<0.11) return; stretchT=T; fxPlay('fx_stretch',0.6+0.6*dn,0.9+0.5*dn); });
 fxWire('sndRustle','fx_rustle',()=>{ if(T-rustleT<0.05) return; rustleT=T; fxPlay('fx_rustle'); });

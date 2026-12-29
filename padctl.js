@@ -35,7 +35,7 @@ addEventListener('gamepaddisconnected',e=>onPadLost(e.gamepad.index));
 addEventListener('pointerdown',e=>{ if(e.pointerId===77) return; DEV.last=e.pointerType==='mouse'?'mouse':'touch'; },true);
 addEventListener('keydown',e=>{ DEV.last='key'; },true);
 function aimOff(){ const t=AIM.tilt, o=t<0?140+t*90:140+t*115; return AIM.dir*clamp(o,40,260); }
-gpGame=function(s,E,dt){ if(GP.foc) gpFocus(null); if(GP.pad&&(s.a||s.b||s.x2||s.y2||s.x||s.y)&&!Object.values(GP.kb).some(Boolean)) DEV.last='pad';
+function gpGame(s,E,dt){ if(GP.foc) gpFocus(null); if(GP.pad&&(s.a||s.b||s.x2||s.y2||s.x||s.y)&&!Object.values(GP.kb).some(Boolean)) DEV.last='pad';
   if(E.st&&!titleOn&&!paused&&!stage.cleared&&!MECH.ending){ setPause(true); return; }
   if(titleOn||paused||stage.cleared||MECH.ending||state==='respawn'){
     GPFLY=null; GP.held=false; if(press&&press.fixed) cancelPress(); return;
@@ -55,7 +55,7 @@ gpGame=function(s,E,dt){ if(GP.foc) gpFocus(null); if(GP.pad&&(s.a||s.b||s.x2||s
   if(E.a){ audioInit(); gpTip(); if(state==='trapped'){ startTrapBreak(); return; } if(!press){ __g.hold(f.x+GP.off); pressStart(); GP.held=!!press; } }
   if(GP.held&&press&&press.fixed){ press.wx=f.x+GP.off; if(!s.a){ const p=press; press=null; pressStop(); GP.held=false; const dn=doRelease(p); if(dn>0.12){ sndPong(dn); vib(Math.round(6+dn*14)); if(dn>0.45) stats.launched=true; } } } else if(!s.a) GP.held=false;
   if(E.x2){ if(state==='shell'){ if(LV.burst) startSelfBurst(); else { ball.sq=0.9; sndSquish(0.7); setFace('happy',0.7); } } else if(state==='trapped') startTrapBreak(); }
-};
+}
 // 날개 목표: 스틱이 있으면 스틱, 아니면 손가락
 { const _wt=wingTarget; wingTarget=function(){ if(GPFLY) return GPFLY; return _wt(); }; }
 { const _st=stepPowerups; stepPowerups=function(dt){ if(GPFLY&&!press&&ITEM.act.wing&&state==='shell'){ const b=ball, T2={x:GPFLY.x,y:Math.max(GPFLY.y,gY(clamp(GPFLY.x,0,LEN))-700)}, dx=T2.x-b.x, dy=T2.y-b.y, d=Math.hypot(dx,dy)||1, sp=Math.min(760,d*3.2), k=Math.min(1,dt*5);
@@ -66,9 +66,7 @@ const TIPS={pad:{en:'A: hold and release to launch  /  Stick: direction and angl
   key:{en:'Space: hold and release to launch  /  Arrows: direction and angle  /  Backspace: cancel  /  X: pop shell',ko:'스페이스: 누르고 떼서 쏘기  /  방향키: 방향과 각도  /  백스페이스: 취소  /  X: 껍질 깨기'}};
 // 1-1에서는 아직 쓸 수 없는 조작을 보여 주지 않는다: 누르고 떼기만. 1-2부터 전체 안내를 한 번 더 보여 준다
 const TIPS1={pad:{en:'A: hold and release to launch',ko:'A: 누르고 떼서 쏘기'},key:{en:'Space: hold and release to launch',ko:'스페이스: 누르고 떼서 쏘기'}};
-gpTip=function(){ const basic=!LV||LV.id==='s11', lv=basic?'basic':'full'; GP.tips=GP.tips||{}; const tipKey=lv+'-'+DEV.last; if(GP.tips[tipKey]) return; if(DEV.last!=='pad'&&DEV.last!=='key') return; const T3=(basic?TIPS1:TIPS)[DEV.last==='pad'?'pad':'key']; GP.tips[tipKey]=true; GP.tipped=true; const old=document.getElementById('gptip'); if(old) old.remove(); const d=document.createElement('div'); d.id='gptip'; d.textContent=T3[LANG]||T3.en; document.body.appendChild(d); setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),600); },5200); };
-// 버튼 이름: 장치마다
-function btnName(k){ const pad={pop:'X',launch:'A'}, key={pop:'X',launch:LANG==='ko'?'스페이스':'Space'}; return DEV.last==='pad'?pad[k]:key[k]; }
+function gpTip(){ const basic=!LV||LV.id==='s11', lv=basic?'basic':'full'; GP.tips=GP.tips||{}; const tipKey=lv+'-'+DEV.last; if(GP.tips[tipKey]) return; if(DEV.last!=='pad'&&DEV.last!=='key') return; const T3=(basic?TIPS1:TIPS)[DEV.last==='pad'?'pad':'key']; GP.tips[tipKey]=true; GP.tipped=true; const old=document.getElementById('gptip'); if(old) old.remove(); const d=document.createElement('div'); d.id='gptip'; d.textContent=T3[LANG]||T3.en; document.body.appendChild(d); setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),600); },5200); }
 function isPadOrKey(){ return DEV.last==='pad'||DEV.last==='key'; }
 
 // 조준 표시: 방향 화살표와 각도선(예측 궤적이 같이 그려진다)

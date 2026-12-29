@@ -3,7 +3,7 @@
 //  x, y: 발끝 자리   s: 크기   lean: 기울기   sq: 납작해짐   armor: 남은 갑옷(2, 1, 0)   mood: angry roar shock dizzy sad happy sleep
 //  mouth: 입 벌림(0~1)   fl: 불꽃 크기   lx, ly: 눈길   hl, hr: 손 {x,y,rot,fist}   crack: 몸에 간 금(0~1)   flip: 거꾸로 박힘
 'use strict';
-const KW=118, KH=330;
+const KH=330;
 function kingFlame(x,y,s,o){ if(s<=0.01) return; o=o||{}; ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
   const g=ctx.createRadialGradient(0,-60,10,0,-60,230); g.addColorStop(0,'rgba(255,190,90,'+(o.glow==null?0.55:o.glow)+')'); g.addColorStop(1,'rgba(255,150,70,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,-60,230,0,TAU); ctx.fill();
   // 겹겹의 불길: 바깥은 붉고 안쪽은 희다. 혀마다 다른 박자로 일렁인다
@@ -22,7 +22,7 @@ function kingHand(h,s,side){ ctx.save(); ctx.translate(h.x,h.y); ctx.rotate(h.ro
   ctx.fillStyle='#ffe9c0'; for(let i=-1;i<=1;i++){ const l=16+8*Math.sin(T*2+i*2); ctx.beginPath(); ctx.moveTo(i*22-8,R*0.62); ctx.quadraticCurveTo(i*22-7,R*0.62+l,i*22,R*0.66+l); ctx.quadraticCurveTo(i*22+7,R*0.62+l,i*22+8,R*0.62); ctx.fill(); }
   ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(-R*0.36,-R*0.42,R*0.22,R*0.11,-0.6,0,TAU); ctx.fill(); ctx.restore(); }
 // 팔: 어깨 갑옷 밑에서 나와 팔꿈치를 거쳐 손목으로 이어지는 촛농 줄기. 몸이 기울면 어깨도 함께 간다
-function kingArm(K,h,q){ const a=K.lean||0, c=Math.cos(a), s=Math.sin(a), sq=K.sq||0, X=q*92*(1+sq), Y=-196*(1-sq), x=X*c-Y*s, y=X*s+Y*c+(K.lift||0), w=h.fist?0:0.3; if(K.flip) return; const d=Math.hypot(h.x-x,h.y-y), by=h.y>y+90?-1:1; h.bend=h.bend==null?q*by:h.bend+(q*by-h.bend)*0.16; rgLimb(x,y,h.x-Math.sin(h.rot||0)*-14,h.y+(h.fist?-10:26),58,40,Math.max(150,d*1.05),h.bend,'#efc48f',{bulge:0.1}); }
+function kingArm(K,h,q){ const a=K.lean||0, c=Math.cos(a), s=Math.sin(a), sq=K.sq||0, X=q*92*(1+sq), Y=-196*(1-sq), x=X*c-Y*s, y=X*s+Y*c+(K.lift||0); if(K.flip) return; const d=Math.hypot(h.x-x,h.y-y), by=h.y>y+90?-1:1; h.bend=h.bend==null?q*by:h.bend+(q*by-h.bend)*0.16; rgLimb(x,y,h.x-Math.sin(h.rot||0)*-14,h.y+(h.fist?-10:26),58,40,Math.max(150,d*1.05),h.bend,'#efc48f',{bulge:0.1}); }
 // 다리: 옷자락 밑으로 나온 두 발이 번갈아 땅을 딛는다. 떠 있을 때는 발이 늘어져 버둥거린다
 function kingFeet(K){ const W=K.feet; for(let i=0;i<2;i++){ const q=i?1:-1, f=W[i]; ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.r||0); rgLimb(q*8-f.x*0.25,-46-f.y,0,-18,60,52,60,q,'#c98a63'); const g=ctx.createLinearGradient(0,-44,0,4); g.addColorStop(0,'#e8955a'); g.addColorStop(1,'#7a3444'); ctx.fillStyle=g; ctx.strokeStyle=M_INK; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(-46,2); ctx.quadraticCurveTo(-52,-42,0,-44); ctx.quadraticCurveTo(52,-42,46,2); ctx.quadraticCurveTo(0,10,-46,2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle='#fff3d6'; ctx.lineWidth=3.5; for(const e of [-24,0,24]){ ctx.beginPath(); ctx.arc(e,-4,9,Math.PI,0); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); } }
 function kingBodyPath(){ ctx.beginPath(); ctx.moveTo(-168,2); ctx.quadraticCurveTo(-160,-30,-134,-46); ctx.quadraticCurveTo(-112,-90,-106,-160); ctx.quadraticCurveTo(-120,-228,-104,-270); ctx.quadraticCurveTo(-104,-316,-88,-326);

@@ -15,7 +15,6 @@ function attackOn(){ return state==='shell'&&ATK.pw>CHARGE; }
 step=(function(_s){ return function(dt){ _s(dt); ATK.pw=state==='shell'?attackPow(ball):0; ATK.k+=((attackOn()?1:0)-ATK.k)*Math.min(1,dt*(attackOn()?14:6)); }; })(step);
 loadLevel=(function(_l){ return function(){ ATK.k=0; ATK.pw=0; ATK.pops.length=0; return _l.apply(this,arguments); }; })(loadLevel);
 
-function plainSoldier(o){ return o.alive&&o.type==='soldier'&&!o.onHit&&!o.can&&!o.wick&&!o.boss; }
 drawMechFront=(function(_d){ return function(x0,x1){ _d.apply(this,arguments); if(state!=='shell'||titleOn||stage.cleared) return;
   // 3. 다친 이유
   for(let i=ATK.pops.length-1;i>=0;i--){ const p=ATK.pops[i]; p.t+=1/60; if(p.t>1.2){ ATK.pops.splice(i,1); continue; }

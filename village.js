@@ -5,7 +5,7 @@ Object.assign(I18N.ko,{hNext:k=>'다음 집까지 '+k+'명',hLit:'친구 다섯�
 const VMILE=[5,10,20,30,45,60];
 const VIL={on:false,t:0,hop:{},n:0,beat:-1};
 function villageCount(){ let q=null; try{ q=new URLSearchParams(location.search).get('vil'); }catch(_){ } if(q!==null&&q!=='') return clamp(+q||0,0,60);
-  let n=0; const H2=PROG.hid||{}; for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; n+=pop3(hidBitsOf(id)); } return Math.min(60,n); }
+  let n=0; for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; n+=pop3(hidBitsOf(id)); } return Math.min(60,n); }
 // 클리어할 때 그 판에서 구한 숨은 친구 수를 남긴다(셋을 다 못 구해도 마을에는 온다)
 clearStage=(function(_cs){ return function(){ const was=stage.cleared, id=LV&&LV.id, boss=LV&&LV.boss, n0=villageCount();
     if(!was&&id&&!boss&&(id!=='play'&&id!=='tut')){ PROG.hid=PROG.hid||{}; PROG.hid[id]=(hidBitsOf(id)|(stage.hidBits|0))&7; }
