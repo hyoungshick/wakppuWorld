@@ -4,8 +4,8 @@
 //  완벽 세 번 연속(실제 발사 기준): 착지한 자리에서 둥근 충격파가 둘레 왁스를 깨고, 박자에 맞춘 팡파르.
 // 초보는 몰라도 진행에 지장이 없고, 숙련자는 기록 단축과 연쇄 파괴의 핵심 기술로 쓴다.
 'use strict';
-Object.assign(I18N.ko,{jbPerfect:'완벽한 착지!',jbGood:'좋은 착지',jbChain:'바운스 3연속!',jbHint:'내려올 때 땅을 누르고 있다가, 닿는 순간 떼 봐!'});
-Object.assign(I18N.en,{jbPerfect:'Just bounce!',jbGood:'Good landing',jbChain:'Bounce x3!',jbHint:'Hold while falling, then let go the moment you land!'});
+Object.assign(I18N.ko,{jbPerfect:'완벽한 착지!',jbChain:'바운스 3연속!',jbHint:'내려올 때 땅을 누르고 있다가, 닿는 순간 떼 봐!'});
+Object.assign(I18N.en,{jbPerfect:'Just bounce!',jbChain:'Bounce x3!',jbHint:'Hold while falling, then let go the moment you land!'});
 const JB={landT:-9,airVy:0,wasOn:true,pending:0,pendT:-9,streak:0,airT:0,used:true,early:null,starT:-9};
 // 판정은 착지 한 번에 한 번만 한다(used). 보너스와 연출은 실제로 땅을 떠날 때 준다.
 // 착지 0.08초 전에 미리 뗀 것도 완벽으로 받아 준다(입력 버퍼). 착지 뒤 0.28초 안에 떼지 않으면 연속이 끊긴다.

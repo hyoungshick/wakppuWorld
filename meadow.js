@@ -163,13 +163,6 @@ drawMechFront=(function(_d){ return function(x0,x1){ const M=TOY.on, vis=M&&!tit
     for(const o of M.items){ if(o.x<x0-160||o.x>x1+160) continue; ctx.save(); ctx.translate(o.x,o.air?(o.py??o.gy-o.y):o.gy+2); D.draw(o,M); ctx.restore(); }
     if(D.front){ ctx.save(); D.front(M); ctx.restore(); } drawToySign(M,D); }
   return _d.apply(this,arguments); }; })(drawMechFront);
-// 팻말: 무엇을 하면 되는지 한 줄과, 얼마나 했는지 점으로
-function drawToySign(M,D){ const x=M.x0+26, y=gY(x), n=Math.min(M.need,D.count?D.count(M):M.n), dots=Math.min(8,M.need), k=Math.max(1,0.62/(S*cam.z));
-  tLine('#a5825c',7,x,y+4,x,y-60); tBox(x-34,y-96,68,46,10,'#fff4e0'); ctx.strokeStyle='#c99f74'; ctx.lineWidth=3; ctx.stroke(); ctx.fillStyle=M.done||(PROG.toy&&PROG.toy[M.id])?'#ffcf4a':'#e6cdb0'; star5(ctx,x,y-73,16,7); ctx.fill();
-  const f=focus(), a=clamp(Math.min((f.x-M.x0+520)/200,(M.x1-f.x)/160),0,1)*(M.done?0:1); if(a<=0.02) return;
-  ctx.save(); ctx.globalAlpha=a; ctx.font='800 '+17*k+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; const txt=nm(D.t), w=ctx.measureText(txt).width+30*k, h=48*k; const vx=clamp(f.x,M.x0+w*0.3,M.x1-w*0.3), at=textSpotW(vx,y-(H*0.36)/(S*cam.z),w,h);
-  tBox(at[0]-w/2,at[1]-h/2+3*k,w,h,16*k,'rgba(60,40,50,.12)'); tBox(at[0]-w/2,at[1]-h/2,w,h,16*k,'rgba(255,250,242,.96)'); ctx.fillStyle='#5d4a40'; ctx.fillText(txt,at[0],at[1]-8*k);
-  for(let i=0;i<dots;i++) tCirc(at[0]+(i-(dots-1)/2)*15*k,at[1]+13*k,4.6*k,i<Math.floor(n/M.need*dots+0.001)?'#ffb84a':'#eadccb'); ctx.restore(); }
 
 // ───────── 풀: 월드 색의 짧은 풀이 지나가는 몸을 따라 눕고, 지나간 뒤 출렁이며 일어선다
 const TUFT={1:['#fff4f2','#ffdfe6'],2:['#58c79f','#8be0b4'],3:['#c9dcff','#eaf2ff'],4:['#6fbf57','#9ad873'],5:['#a894e8','#cfc2fa']};

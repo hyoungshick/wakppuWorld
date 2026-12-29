@@ -1,7 +1,7 @@
 // ════════ 다듬기: 목표를 미리 보여 주기, 지도의 스테이지 카드, 구한 친구 표시, 상황별 표정, 언어 일관성 ════════
 'use strict';
-Object.assign(I18N.en,{panHint:'Roll back onto the scale pan!',gExit:'Reach the exit',gHid:'Rescue hidden friends',gBossA:'No respawn',gBossB:'Under 2 minutes',gBoss:'Defeat the boss',play:'Play',bestT:'Best',again2:'Let\'s try again!',goals:'Goals'});
-Object.assign(I18N.ko,{panHint:'뒤의 저울 발판에 올라가 봐!',gExit:'출구 도착',gHid:'숨은 친구 구하기',gBossA:'한 번도 안 쓰러지기',gBossB:'2분 안에',gBoss:'보스 물리치기',play:'시작',bestT:'최고 기록',again2:'다시 해 보자!',goals:'목표'});
+Object.assign(I18N.en,{panHint:'Roll back onto the scale pan!',gExit:'Reach the exit',gHid:'Rescue hidden friends',gBossA:'No respawn',gBossB:'Under 2 minutes',gBoss:'Defeat the boss',play:'Play',bestT:'Best',again2:'Let\'s try again!'});
+Object.assign(I18N.ko,{panHint:'뒤의 저울 발판에 올라가 봐!',gExit:'출구 도착',gHid:'숨은 친구 구하기',gBossA:'한 번도 안 쓰러지기',gBossB:'2분 안에',gBoss:'보스 물리치기',play:'시작',bestT:'최고 기록',again2:'다시 해 보자!'});
 // 설정 창의 소리, 진동 글자가 언어를 바꾼 직후에도 따라오게
 applyLang=(function(_al){ return function(){ _al(); syncSet(); }; })(applyLang);
 

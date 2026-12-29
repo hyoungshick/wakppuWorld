@@ -55,11 +55,6 @@ function wallKick(){ const b=ball; if(state!=='shell'||b.on) return false; const
   b.cling=null; b.wk=null; b.launchT=0.5; b.on=false; b.sq=-0.5;
   const wx=s<0?k.x:k.x+k.w; puff(wx,b.y,8,'rgba(255,252,244,.95)',220,0.4,6,100); bursts.push({x:wx,y:b.y,t:0,r:70,ring:true}); sndPong(1); sndSquish(0.6); vib([10,16]); setFace('happy',0.6);
   return true; }
-// 반짝이의 공중 동작(rules.js에서 이중 점프로 바꿨다)
-function sparkleDash(){ const b=ball; if(COMPID!=='sparkle'||state!=='shell'||b.on||b.gT<0.12||b.dashed||b.dashCd>0) return false;
-  const dir=Math.sign(b.vx)||SK.dir||1; b.dashed=true; b.dashCd=0.4; b.vx=dir*Math.max(Math.abs(b.vx),980); b.vy=Math.min(b.vy,-160); b.launchT=0.6;
-  for(let i=0;i<16;i++) parts.push({x:b.x-dir*b.r,y:b.y+rnd(-b.r,b.r)*0.7,vx:-dir*rnd(120,300),vy:rnd(-60,60),life:0.5,max:0.5,col:i%2?'#ffe07a':'#fff',size:rnd(4,8),star:true});
-  if(AC){ const q=AC.currentTime; bell(9,q,0.12); bell(12,q+0.06,0.12); } vib(12); return true; }
 // ── 공중 동작은 여기 한 곳에서 정한다(반짝이 이중 점프, 또르 내려찍기). 마우스, 터치, 게임패드 모두 같은 길로 온다
 // 순서: 벽차기 → 친구의 공중 동작 → 껍질 깨기. 공중 동작이 남아 있으면 몸을 눌러도 공중 동작이 먼저다.
 // (폰에서는 떠 있는 몸을 바로 누르기 쉽다. 전에는 그때 이중 점프 대신 껍질이 깨졌다)
@@ -98,8 +93,8 @@ step=(function(_s){ return function(dt){ _s(dt); stepAirTap(dt); }; })(step);
     ctx.restore(); }; }
 
 // ───────── 5. 새 친구 소개: 보스를 이겨 친구가 합류하면, 결과 화면 위에 그 친구의 생김새와 힘을 보여 준다
-Object.assign(I18N.en,{nfTitle:'New friend!',nfLook:'Looks',nfTrait:'Always',nfSkill:'Skill',nfGo:'Go with this friend',nfKeep:'Stay with my friend',scaleWait:'Too light? Stay on the scale a little longer. It sinks slowly!',nfTip:'You can switch friends on the map any time.'});
-Object.assign(I18N.ko,{nfTitle:'새 친구!',nfLook:'생김새',nfTrait:'늘 가진 힘',nfSkill:'스킬',nfGo:'이 친구와 가기',nfKeep:'지금 친구와 가기',scaleWait:'가벼우면 저울 위에서 조금 더 버텨 봐. 천천히 내려가!',nfTip:'지도에서 언제든 친구를 바꿀 수 있어.'});
+Object.assign(I18N.en,{nfTitle:'New friend!',nfLook:'Looks',nfTrait:'Always',nfGo:'Go with this friend',nfKeep:'Stay with my friend',scaleWait:'Too light? Stay on the scale a little longer. It sinks slowly!',nfTip:'You can switch friends on the map any time.'});
+Object.assign(I18N.ko,{nfTitle:'새 친구!',nfLook:'생김새',nfTrait:'늘 가진 힘',nfGo:'이 친구와 가기',nfKeep:'지금 친구와 가기',scaleWait:'가벼우면 저울 위에서 조금 더 버텨 봐. 천천히 내려가!',nfTip:'지도에서 언제든 친구를 바꿀 수 있어.'});
 const LOOK={sparkle:{en:'A small golden star with sequins and a star clip. Winks a lot.',ko:'스팽글을 두른 작은 금빛 별, 머리에 별 핀. 윙크를 잘한다.'},
   torr:{en:'A round blue marble with a headband. Says almost nothing.',ko:'머리띠를 맨 동그란 파란 구슬. 말이 거의 없다.'},
   chewy:{en:'A tall pink rice cake with long ears. Hides behind them when shy.',ko:'귀가 긴 키 큰 분홍 떡. 부끄러우면 귀로 얼굴을 가린다.'},

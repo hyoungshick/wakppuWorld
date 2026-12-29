@@ -30,7 +30,7 @@ function lawFoes(dt,f){ const half=W/2/(cam.z||1);
     if(!o.alive){ const m=LAW.mem.get(o); if(m&&m.run===RUN&&m.live&&T-m.T<0.1&&Math.abs(o.x-cam.x)<half&&!o.gone){ lawBreak('vanish',name,o.phs||''); if(LAW.fix) puff(m.x,m.y,12,'rgba(255,250,240,.95)',220,0.5,8,120); } if(m) m.live=false; continue; }
     lawEdge(o,lawMem(o)); const m=lawMove(o,name,dt); m.live=true; lawEnd(o,'phs',name,lawHome(o));
     if(!o.float&&o.y-(o.r||30)>landY(o.x)+30){ m.under=(m.under||0)+dt; if(m.under>0.5){ m.under=0; lawBreak('buried',name,'x'+(o.x|0)); if(LAW.fix) o.y=landY(o.x)-(o.r||30); } } else m.under=0; } }
-function lawBoss(dt){ const B=MECH.boss; if(!B||B.dead||stage.bossWin||B.phase&&B.phase!=='fight') return; const id=LV.id;
+function lawBoss(dt){ const B=MECH.boss; if(!B||B.dead||stage.bossWin||B.phase&&B.phase!=='fight') return;
   if(B.o&&!B.snakes) lawMove(B.o,'body '+(B.ph||''),dt); lawEnd(B,'ph','body',b=>{ if(typeof b.go==='function') b.go('idle'); });
   for(const L of [B.arms,B.hands]) if(Array.isArray(L)) for(const p of L) if(p.alive!==false){ lawMove(p,'limb',dt); lawEnd(p,'st','limb',p.st==='back'?'idle':'back'); }
   if(B.snakes) for(const S of B.snakes){ const m=lawMem(S); m.T=T; if(m.md!==S.mode){ m.md=S.mode; m.mt=T; } else if(T-m.mt>22){ m.mt=T; lawBreak('endless','snake',S.mode); } } }

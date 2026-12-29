@@ -219,9 +219,9 @@ function drawMonster(o){ const r=o.r, d=foeTurn(o); ctx.save(); ctx.translate(o.
     if(o.shy>0.5){ ctx.globalAlpha=1; mFace(o,0,-r*0.25,r*0.85,{skin:'#e7e1f1'}); ctx.fillStyle='#d9d1e8'; ctx.strokeStyle=M_INK; ctx.lineWidth=2.4; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(s*r*0.32,-r*0.28,r*0.3,r*0.24,s*0.3,0,TAU); ctx.fill(); ctx.stroke(); } }
     else { ctx.globalAlpha=1; mFace(o,d*r*0.1,-r*0.3,r*0.9,{skin:'#e7e1f1',mouth:'open',pupil:'#ff6b8a'}); } ctx.globalAlpha=1; }
   ctx.restore(); }
-drawFoe=function(o){ drawBombZone(o); EYE_DULL=true; try{ drawMonster(o); } finally { EYE_DULL=false; } drawFoeHabit(o); };
+function drawFoe(o){ drawBombZone(o); EYE_DULL=true; try{ drawMonster(o); } finally { EYE_DULL=false; } drawFoeHabit(o); }
 // 몬스터는 늘 화가 나 있다(맞은 직후만 질끈). '!'는 발견했을 때만
-foeMood=function(o){ const near=foeNear(o); if(near&&!o.saw){ o.saw=true; o.alertT=T; } if(!near&&o.saw&&Math.abs(focus().x-o.x)>520) o.saw=false; return o.pop>1.06?'squeeze':'angry'; };
+function foeMood(o){ const near=foeNear(o); if(near&&!o.saw){ o.saw=true; o.alertT=T; } if(!near&&o.saw&&Math.abs(focus().x-o.x)>520) o.saw=false; return o.pop>1.06?'squeeze':'angry'; }
 { const _h=drawFoeHabit; drawFoeHabit=function(o){ foeMood(o); if(o.kind==='snail'){ const s=o.alertT; if(!(s&&T-s<0.75)) return; } _h(o); }; }
 // 탄과 불 웅덩이
 { const _mf=drawMechFront; drawMechFront=function(x0,x1){ _mf(x0,x1);
@@ -234,10 +234,10 @@ foeMood=function(o){ const near=foeNear(o); if(near&&!o.saw){ o.saw=true; o.aler
 const MPOOL=[null,['grunt','hopper','spiky','cannon','grunt'],['snail','hopper','thrower','spiky','cannon'],['roller','grunt','bomber','cannon','thrower'],['flyer','ghost','thrower','bomber','snail'],['stomper','guard','ghost','cannon','spiky','bomber']];
 function makeFoe(k,x){ if(k==='grunt'){ const o=soldier(x,{range:30}); o.kind='grunt'; o.nodraw=true; o.dir=-1; FOES.push(o); return o; } if(k==='hopper') return hopper(x); if(k==='snail') return snail(x); if(k==='roller') return roller(x); if(k==='flyer') return flyer(x,210); if(k==='stomper') return stomper(x,240);
   if(k==='guard') return guard(x); if(k==='spiky') return spiky(x); if(k==='cannon') return cannon(x); if(k==='thrower') return thrower(x); if(k==='bomber') return bomber(x); if(k==='ghost') return ghost(x,150); return soldier(x,{range:30}); }
-foeOf=function(w,x,R){ const pool=MPOOL[w]||MPOOL[1], r=R?R():Math.random(); return makeFoe(pool[(r*pool.length)|0],x); };
+function foeOf(w,x,R){ const pool=MPOOL[w]||MPOOL[1], r=R?R():Math.random(); return makeFoe(pool[(r*pool.length)|0],x); }
 for(let w=1;w<=5;w++) WFOES[w]=MPOOL[w].filter(k=>k!=='grunt');
-mixFoes=(function(_m){ return function(w,id){ const kinds=WFOES[w]; if(!kinds) return; const R=mul32((id||'').split('').reduce((a,c)=>a*31+c.charCodeAt(0),7)); let n=0;
-  for(const o of waxes.slice()){ if(o.type!=='soldier'||o.kind||o.wick||o.frost||o.boss||o.hero||o.capture) continue; if(R()<(id==='s53'?0.25:0.6)){ const k=kinds[(n++)%kinds.length], x=o.x0??o.x; o.alive=false; o.nodraw=true; o.gone=true; const i=waxes.indexOf(o); if(i>=0) waxes.splice(i,1); makeFoe(k,x); } } }; })(mixFoes);
+function mixFoes(w,id){ const kinds=WFOES[w]; if(!kinds) return; const R=mul32((id||'').split('').reduce((a,c)=>a*31+c.charCodeAt(0),7)); let n=0;
+  for(const o of waxes.slice()){ if(o.type!=='soldier'||o.kind||o.wick||o.frost||o.boss||o.hero||o.capture) continue; if(R()<(id==='s53'?0.25:0.6)){ const k=kinds[(n++)%kinds.length], x=o.x0??o.x; o.alive=false; o.nodraw=true; o.gone=true; const i=waxes.indexOf(o); if(i>=0) waxes.splice(i,1); makeFoe(k,x); } } }
 
 // ───────── 단단한 왁스: 줄무늬와 '빨리!' 화살표. 충격량이 950을 넘어야 금이 가고, 1330을 넘으면 한 번에 깨진다
 { const _mf=drawMechFront; drawMechFront=function(x0,x1){ _mf(x0,x1);

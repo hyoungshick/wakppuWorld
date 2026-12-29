@@ -1,7 +1,7 @@
 // ════════ 그림 품질: 땅의 깊이와 재질, 앞쪽 흐린 풍경, 캐릭터의 그림자와 빛 ════════
 'use strict';
 // ───────── 땅: 테두리 아래로 부드러운 그늘이 지고, 깊어질수록 어두워지며, 겹겹이 지층 결이 보인다
-drawTerrain=(function(_dt){ return function(x0,x1){ _dt(x0,x1); const i0=clamp(Math.floor(x0/DX)-1,0,N-1), i1=clamp(Math.ceil(x1/DX)+1,0,N-1), G=AW.ground;
+drawTerrain=(function(_dt){ return function(x0,x1){ _dt(x0,x1); const i0=clamp(Math.floor(x0/DX)-1,0,N-1), i1=clamp(Math.ceil(x1/DX)+1,0,N-1);
     ctx.save(); ctx.beginPath(); ctx.moveTo(i0*DX,surf(i0)+16); for(let i=i0+1;i<=i1;i++) ctx.lineTo(i*DX,surf(i)+16); ctx.lineTo(i1*DX,cam.y+1400); ctx.lineTo(i0*DX,cam.y+1400); ctx.closePath(); ctx.clip();
     ctx.lineJoin='round'; ctx.lineCap='round';
     for(const [off,wd,a] of [[20,22,0.075],[34,30,0.05],[56,44,0.03]]){ ctx.beginPath(); ctx.moveTo(i0*DX,surf(i0)+off); for(let i=i0+1;i<=i1;i++) ctx.lineTo(i*DX,surf(i)+off); ctx.strokeStyle='rgba(90,50,80,'+a+')'; ctx.lineWidth=wd; ctx.stroke(); }
@@ -13,20 +13,7 @@ drawTerrain=(function(_dt){ return function(x0,x1){ _dt(x0,x1); const i0=clamp(M
     // 윗면에 반짝이는 빛 알갱이
     for(let x=Math.floor(x0/90)*90;x<x1;x+=90){ const h=hsh(x*0.61); if(h<0.55) continue; const px=x+h*60, y=gY(px)+2, a=0.4+0.6*Math.max(0,Math.sin(T*2.2+px*0.03)); ctx.fillStyle='rgba(255,255,255,'+a+')'; ctx.beginPath(); ctx.ellipse(px,y,7,2.2,0,0,TAU); ctx.fill(); } }; })(drawTerrain);
 
-// ───────── 앞쪽 풍경: 화면 맨 아래로 흐리게 지나가며 깊이를 만든다
-function drawForeground(){ if(titleOn&&!LV) return; const w=(LV&&LV.world)||1, k=S*cam.z, sp=560, par=1.55, cx=cam.x*par, hgt=H*0.2, G=AW.ground;
-  ctx.save(); ctx.globalAlpha=0.5; ctx.filter='none';
-  const x0=Math.floor((cx-W/k)/sp)*sp;
-  for(let x=x0;x<cx+W/k+sp;x+=sp){ const h=hsh(x*0.37+w*9); if(h<0.45) continue; const sx=W/2+(x+h*200-cx)*k*0.9, by=H+hgt*0.12, s=hgt*(0.7+h*0.6)/100; if(sx<-160||sx>W+160) continue;
-    ctx.save(); ctx.translate(sx,by); ctx.scale(s,s); ctx.fillStyle=G.body[2]; const sw=Math.sin(T*1.2+x)*0.04; ctx.rotate(sw);
-    if(w===1){ ctx.beginPath(); ctx.roundRect(-14,-120,28,120,10); ctx.fill(); ctx.beginPath(); ctx.ellipse(0,-134,10,18,0,0,TAU); ctx.fill(); ctx.beginPath(); blob(ctx,-40,-10,30); blob(ctx,38,-6,26); ctx.fill(); }
-    else if(w===2){ ctx.beginPath(); ctx.roundRect(-10,-90,20,90,8); ctx.fill(); ctx.beginPath(); ctx.ellipse(0,-90,60,40,0,Math.PI,TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(50,-10,40,12,0,0,TAU); ctx.fill(); }
-    else if(w===3){ for(const q of [-1,0,1]){ ctx.save(); ctx.rotate(q*0.3); const L=q?90:140; ctx.beginPath(); ctx.moveTo(-18,0); ctx.lineTo(-18,-L*0.75); ctx.lineTo(0,-L); ctx.lineTo(18,-L*0.75); ctx.lineTo(18,0); ctx.fill(); ctx.restore(); } }
-    else if(w===4){ ctx.beginPath(); for(let q=0;q<5;q++) blob(ctx,-60+q*30,-20-Math.sin(q*1.3)*14,34); ctx.fill(); ctx.beginPath(); ctx.roundRect(-4,-110,8,90,4); ctx.fill(); ctx.beginPath(); for(let q=0;q<5;q++){ const a=q/5*TAU; blob(ctx,Math.cos(a)*14,-118+Math.sin(a)*14,11); } ctx.fill(); }
-    else { let y=0; for(let q=0;q<4;q++){ const kw=90-q*14; ctx.beginPath(); ctx.roundRect(-kw/2,y-34,kw,32,9); ctx.fill(); y-=36; } }
-    ctx.restore(); }
-  ctx.restore();
-  const fg=ctx.createLinearGradient(0,H*0.86,0,H); fg.addColorStop(0,'rgba(255,255,255,0)'); fg.addColorStop(1,'rgba(255,255,255,.16)'); ctx.fillStyle=fg; ctx.fillRect(0,H*0.86,W,H*0.14); }
+// ───────── 앞쪽 풍경: 화면 맨 아래로 흐리게 지나가며 깊이를 만든다(그림은 glow.js의 drawForeground)
 drawAtmos=(function(_da){ return function(dt){ if(!titleOn&&document.getElementById('map').hidden) drawForeground(); _da(dt); }; })(drawAtmos);
 
 // ───────── 캐릭터: 땅에 드리운 그림자, 하늘빛 테두리 광, 땅에서 올라오는 반사광

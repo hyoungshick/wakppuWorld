@@ -46,7 +46,7 @@ function chaseCam(dt,f){ const c=MECH.chase, on=!!(c&&c.active&&!c.done&&!c.gone
   cam.x+=(cx-cam.x)*CHK; cam.x=clamp(cam.x,hw+8,LEN-hw-8); }
 
 // ───── 거대한 녹은 양초: 둥근 몸, 흘러내리는 촛농, 머리 위 심지 불꽃, 앞으로 뻗는 손, 화났지만 귀여운 얼굴
-drawWaxWave=function(c){ if(c.gone) return; if(c.fall) return drawWaveFall(c); return drawWaxWave_(c); };
+function drawWaxWave(c){ if(c.gone) return; if(c.fall) return drawWaveFall(c); return drawWaxWave_(c); }
 // 떨어지는 모습: 몸을 통째로 기울이지 않고, 동작 장면(키프레임) 10개를 정해 그 사이를 부드럽게 이어 그린다.
 //  0.00 가장자리에 닿음 → 0.22 멈칫하며 뒤로 버팀 → 0.45 앞부분이 미끄러져 넘침 → 0.75 몸 절반이 흘러내리며 늘어남
 //  → 1.00 얼굴까지 넘어가 매달림 → 1.25 목이 잘록해지고 불꽃이 흔들림 → 1.42 실처럼 가늘어짐 → 1.55 툭 끊겨 덩어리가 떨어지고 불꽃이 꺼짐

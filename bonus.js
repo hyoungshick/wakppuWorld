@@ -3,8 +3,8 @@
 'use strict';
 worldOf=(function(_w){ return function(id){ const m=/^x(\d)$/.exec(id||''); return m?+m[1]:_w(id); }; })(worldOf);
 const BONUS_NAME={1:{en:'Bonus: Candy Slide',ko:'보너스: 사탕 미끄럼틀'},2:{en:'Bonus: Swamp Splash',ko:'보너스: 늪 물놀이'},3:{en:'Bonus: Marble Rush',ko:'보너스: 구슬 질주'},4:{en:'Bonus: Bouncy Woods Run',ko:'보너스: 통통 숲 달리기'},5:{en:'Bonus: Keyboard Highway',ko:'보너스: 건반 고속도로'}};
-Object.assign(I18N.en,{bxLock:n=>'Bonus stage: collect 8 stars ('+n+'/8)',bxOpen:'Bonus stage is open!',bxTime:'Time',bxGot:n=>'Bonus: '+n+' shards',bxBest:n=>'Best '+n,bxStart:'Shards collected!'});
-Object.assign(I18N.ko,{bxLock:n=>'별 8개를 모으면 보너스 판이 열려 ('+n+'/8)',bxOpen:'보너스 판이 열렸어!',bxTime:'남은 시간',bxGot:n=>'반짝 조각 '+n+'개!',bxBest:n=>'최고 '+n+'개',bxStart:'반짝 조각을 최대한 모아!'});
+Object.assign(I18N.en,{bxLock:n=>'Bonus stage: collect 8 stars ('+n+'/8)',bxOpen:'Bonus stage is open!',bxGot:n=>'Bonus: '+n+' shards',bxBest:n=>'Best '+n,bxStart:'Shards collected!'});
+Object.assign(I18N.ko,{bxLock:n=>'별 8개를 모으면 보너스 판이 열려 ('+n+'/8)',bxOpen:'보너스 판이 열렸어!',bxGot:n=>'반짝 조각 '+n+'개!',bxBest:n=>'최고 '+n+'개',bxStart:'반짝 조각을 최대한 모아!'});
 for(let w=1;w<=5;w++){ const id='x'+w;
   defStage(id,BONUS_NAME[w],{start:420,lift:[0,0],tap:null,respawn:false,bonus:true,
     terrain(){ const t=TB(480); t.flat(800).mark('go'); for(let i=0;i<7;i++){ t.mark('d'+i).down(1000+i*60,130+i*8).flat(220).mark('u'+i).up(320,70).flat(260); } t.mark('end').flat(1100); return t; },
@@ -17,14 +17,13 @@ for(let w=1;w<=5;w++){ const id='x'+w;
 const BX={on:false,t:0,got:0,n0:0};
 { const el=document.createElement('div'); el.id='bxclock'; el.style.cssText='position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));z-index:3;pointer-events:none;font:900 13px/1 system-ui,sans-serif;color:#5d4a40;background:#fffaf2;border:2px solid rgba(93,74,64,.16);border-radius:999px;padding:6px 12px;box-shadow:0 3px 0 rgba(93,74,64,.10);display:none;font-variant-numeric:tabular-nums'; document.body.appendChild(el); BX.el=el; }
 { const _ll=loadLevel; loadLevel=function(id){ _ll(id); BX.on=!!(LEVELS[id]&&LEVELS[id].bonus); BX.t=60; BX.got=0; BX.el.style.display='none'; if(BX.on){
-    const run=RUN;
     runLater(0.6,()=>showNote(tr('bxStart'),2200));
   } }; }
 { const _sp=stepPickups; stepPickups=function(dt){ if(BX.on&&stage.cleared) return; let n0=0; if(BX.on) for(const p of pickups) if(p.alive) n0++; _sp(dt); if(BX.on){ let n1=0; for(const p of pickups) if(p.alive) n1++; if(n1<n0) BX.got+=n0-n1; } }; }
 step=(function(_s){ return function(dt){ _s(dt); if(!BX.on||titleOn||stage.cleared||state==='trapped') return; BX.t-=dt; if(tickSeconds(BX.t)<=0){ BX.t=0; clearStage(); } }; })(step);
 drawMechScreen=(function(_d){ return function(){ _d(); const show=BX.on&&!titleOn&&!uiEl.hidden; BX.el.style.display=show?'block':'none'; if(!show) return; const s=Math.ceil(tickSeconds(BX.t));
   BX.el.textContent='⏱ '+s+'  ✦ '+BX.got; BX.el.style.color=s<=10?'#e0605a':'#5d4a40'; }; })(drawMechScreen);
-clearStage=(function(_c){ return function(){ if(BX.on&&!stage.cleared){ const w=LV.world, run=RUN, got=BX.got;
+clearStage=(function(_c){ return function(){ if(BX.on&&!stage.cleared){ const w=LV.world, got=BX.got;
       const best=Math.max(PROG.bonus[w]||0,got); PROG.bonus[w]=best; saveProg();
       runLater(0.7,()=>showNote(tr('bxGot',got)+'  '+tr('bxBest',best),3200),{afterClear:true}); } return _c.apply(this,arguments); }; })(clearStage);
 // 결과 화면의 '다음'은 지도로
@@ -36,7 +35,7 @@ renderMap=(function(_r){ return function(w){ const out=_r.apply(this,arguments);
     b.className=open?'on':''; b.textContent=open?'★ '+nm(BONUS_NAME[cw])+(best?'  ('+tr('bxBest',best)+')':''):'☆ '+tr('bxLock',n);
     b.onclick=()=>{ if(!open){ sndTock&&sndTock(1); return; } audioInit(); document.getElementById('map').hidden=true; startLevel('x'+cw); }; return out; }; })(renderMap);
 // 별이 여덟 개가 되는 순간 알려 준다
-{ const _cs=clearStage; clearStage=function(){ const w=LV&&LV.world, run=RUN, before=w?worldStamps(w):0;
+{ const _cs=clearStage; clearStage=function(){ const w=LV&&LV.world, before=w?worldStamps(w):0;
     const r=_cs.apply(this,arguments);
     if(w&&!LV.bonus&&before<8&&worldStamps(w)>=8){
       runLater(1.6,()=>showNote('★ '+tr('bxOpen'),3200),{afterClear:true});

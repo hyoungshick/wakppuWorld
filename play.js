@@ -1,7 +1,7 @@
 // ════════ 게임성 보강: 스테이지 도전, 정확한 궤적, 박자 판정, 콤보와 피버, 연쇄 파괴, 숨은 친구 배치 ════════
 'use strict';
-Object.assign(I18N.en,{perfectJ:'PERFECT',greatJ:'GREAT',feverT:'FEVER!',chalPfx:'Challenge'});
-Object.assign(I18N.ko,{perfectJ:'완벽!',greatJ:'좋아!',feverT:'피버!',chalPfx:'도전'});
+Object.assign(I18N.en,{perfectJ:'PERFECT',feverT:'FEVER!'});
+Object.assign(I18N.ko,{perfectJ:'완벽!',feverT:'피버!'});
 
 // ───────── 스테이지 기록
 const GSX={hurt:0,maxCombo:0,perfects:0,resp:0,manual:0,caught:0};
@@ -30,22 +30,6 @@ function hitVerdict(o,b,h,size,launched){ const k=(1+size*0.02)*(launched?1.45:1
   if(pw>o.thr&&(vn<-60||(o.type==='soldier'&&vn<0))){ const dmg=J>o.thr?1+Math.floor((J-o.thr)/IMPACT_STEP):1; return o.hp-dmg<=0?'ok':'weak'; }
   return o.type==='soldier'?'hurt':'weak'; }
 const VERDICT_COL={ok:'rgba(80,200,120,.95)',weak:'rgba(240,190,60,.95)',guard:'rgba(236,90,90,.95)',hurt:'rgba(236,90,90,.95)',move:'rgba(255,255,255,.95)'};
-// ───────── 궤적 예측: 실제 발사와 같은 배율(박자 보너스, 동료, 튕기는 땅)을 쓴다
-predict=(function(_pr){ return function(){ if(!press||press.hold<0.1) return null;
-  const src=state==='shell'?ball:(state==='flesh'&&drops.length?drops.reduce((a,b)=>b.m>a.m?b:a):null); if(!src||src.gT>0.13||Math.abs(src.x-press.wx)>330) return null;
-  const dn=press.depth/DMAX, gr=beatGrade(dn), ob=gr>0, m=BEATM[gr]*kickMul(src);
-  const kk=ledgeAssist(src,press.wx,kickOf(src.x,press.wx,press.depth),dn); const D=d.slice(), V=vd.slice();
-  const b={x:src.x,y:src.y,vx:src.vx+kk[0]*m,vy:Math.min(src.vy,0)+kk[1]*m,r:src.r,on:true,dent:0}; const pts=[]; let left=false, land=null, hit=null; const e=state==='shell'?0.12:0.02;
-  for(let s=0;s<130;s++){ stepTerrain(D,V,null,0,[],STEP); b.vy+=G*STEP; b.x+=b.vx*STEP; b.y+=b.vy*STEP; const c=collideGround(b,D,V,e);
-    if(!c) left=true; else if(left&&s>8){ land=[b.x,b.y+b.r]; break; }
-    if(left&&!hit&&s%2===0){ for(const o of waxes){ if(!o.alive||o.type==='plate'||Math.abs(o.x-b.x)>200) continue; const h=hitTest(b,o); if(h){ const v=hitVerdict(o,b,h,src.size||1,true); hit={o,v,ok:v==='ok'}; break; } } if(hit) break; }
-    if(left&&s%6===0) pts.push([b.x,b.y]); }
-  pts.on=ob; pts.land=land; pts.hit=hit; return pts; }; })(predict);
-function drawPredict(){ if(!press||hitstop>0) return; const pts=predict(); if(!pts) return; const gold=pts.on;
-  for(let i=0;i<pts.length;i++){ ctx.fillStyle=gold?'rgba(240,170,40,'+(0.85*(1-i/pts.length))+')':'rgba(110,98,86,'+(0.55*(1-i/pts.length))+')'; ctx.beginPath(); ctx.arc(pts[i][0],pts[i][1],(gold?5.2:4.5)-i*0.12,0,TAU); ctx.fill(); }
-  if(pts.land){ ctx.fillStyle=gold?'rgba(240,170,40,.35)':'rgba(90,70,60,.22)'; ctx.beginPath(); ctx.ellipse(pts.land[0],gY(pts.land[0])+1,26,6,0,0,TAU); ctx.fill(); }
-  if(pts.hit){ const o=pts.hit.o, rad=(o.round?o.r:Math.max(o.w,o.h)/2)+10; ctx.strokeStyle=VERDICT_COL[pts.hit.v]||VERDICT_COL.move; ctx.lineWidth=4; ctx.setLineDash([8,6]); ctx.lineDashOffset=-T*40; ctx.beginPath(); ctx.arc(o.x,o.y,rad,0,TAU); ctx.stroke(); ctx.setLineDash([]); } }
-
 // ───────── 콤보 단계와 피버
 // 피버는 한 판에 한두 번뿐인 잔치다(재 보니 달리는 시간의 40%가 피버라 특별하지 않았다, 2026-12-26).
 // 켜진 동안의 볼거리는 party.js
@@ -77,7 +61,7 @@ function drawFeverScreen(dt){ for(let i=JUDGE.length-1;i>=0;i--){ const j=JUDGE[
 
 // ───────── 연쇄 파괴: 빠르게 튄 왁스 조각이 다른 왁스를 깬다. 한 번의 정확한 발사로 탑이 통째로 무너진다
 shatter=(function(_sh){ return function(o,ix,iy,bvx,bvy,opt){ const n0=shards.length; const r=_sh(o,ix,iy,bvx,bvy,opt); for(let i=n0;i<shards.length;i++){ shards[i].chain=o.mini?0:1; shards[i].src=o; }   /* 방울 조각은 가벼워서 다른 왁스를 깨지 못한다 */ return r; }; })(shatter);
-function stepChain(){ const f=focus(); let k=0;
+function stepChain(){ let k=0;
   for(const s of shards){ if(!s.chain||s.rest||k>60) continue; const sp=Math.hypot(s.vx,s.vy); if(sp<330) continue; k++;
     for(const o of waxes){ if(!o.alive||o===s.src||o.boss||o.vault||o.type==='plate'||o.type==='cage'||o.kind||Math.abs(o.x-s.x)>140) continue; const hh=o.round?{dx:s.x-o.x,dy:s.y-o.y,r:o.r}:null;
       const inside=o.round?hh.dx*hh.dx+hh.dy*hh.dy<(o.r+4)*(o.r+4):Math.abs(s.x-o.x)<o.w/2+4&&Math.abs(s.y-o.y)<o.h/2+4; if(!inside) continue;

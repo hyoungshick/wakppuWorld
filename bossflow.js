@@ -96,6 +96,5 @@ loadLevel=(function(_l){ return function(){ if(RAGE.on&&bgm&&bgm.src&&AC) bgm.sr
 window.parTick=(function(_p){ return function(){ _p(); const c=document.getElementById('parclock'); if(!c) return; const left=rageLeft();
   if(left!=null&&MECH.boss&&MECH.boss.phase&&MECH.boss.phase!=='fight'){ c.style.display='none'; return; }   /* 결판이 시작되면 시계는 멈추고 숨는다 */
   if(left==null||titleOn||uiEl.hidden||stage.cleared){ return; } c.style.display='block';
-  const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-  const txt=RAGE.on?'🔥 '+fmt(Math.ceil(Math.max(0,left+RAGE.lose))):'😠 '+fmt(Math.ceil(Math.max(0,left))); if(c.textContent!==txt) c.textContent=txt;
+  const txt=RAGE.on?'🔥 '+clockText(Math.ceil(Math.max(0,left+RAGE.lose))):'😠 '+clockText(Math.ceil(Math.max(0,left))); if(c.textContent!==txt) c.textContent=txt;
   c.style.color=RAGE.on||left<=20?'#e0605a':'#5d4a40'; c.style.transform=(RAGE.on||left<=10)&&((T*(RAGE.on?3:4))|0)%2?'scale(1.12)':'none'; }; })(window.parTick);

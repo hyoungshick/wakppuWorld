@@ -65,17 +65,6 @@ function wmLandmark(w,x,y,s,k){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
   else if(w===4){ const c=[['#ffc8de','#ffb1cf'],['#e4cbff','#d1b2f8'],['#ffd9c2','#ffc2a8']][k%3]; ctx.fillStyle='#e2b6a2'; ctx.beginPath(); ctx.roundRect(-5,-40,10,40,4); ctx.fill(); ctx.fillStyle=c[1]; ctx.beginPath(); blob(ctx,0,-50,24); blob(ctx,-18,-40,17); blob(ctx,18,-40,17); ctx.fill(); ctx.fillStyle=c[0]; ctx.beginPath(); blob(ctx,-4,-55,19); blob(ctx,-19,-45,12); ctx.fill(); }
   else { let y=0; for(let q=0;q<3+(k%2);q++){ const kw=44-q*7, kh=17; ctx.fillStyle=['#e2d6fb','#ffd0e4','#cfe6ff','#fff0b8'][(q+k)%4]; ctx.beginPath(); ctx.roundRect(-kw/2,y-kh,kw,kh,5); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.6)'; ctx.beginPath(); ctx.roundRect(-kw/2+4,y-kh+3,kw-8,5,3); ctx.fill(); y-=kh+2; } ctx.fillStyle='rgba(255,230,170,'+(0.6+0.3*Math.sin(WM.t*4+k))+')'; ctx.beginPath(); ctx.arc(0,y-6,5,0,TAU); ctx.fill(); }
   ctx.restore(); }
-function wmBoss(w,x,y,s,beaten){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s); const bob=Math.sin(WM.t*2)*3; ctx.globalAlpha=beaten?0.55:1;
-  ctx.fillStyle='rgba(90,60,90,.16)'; ctx.beginPath(); ctx.ellipse(0,4,40,8,0,0,TAU); ctx.fill(); ctx.translate(0,bob-34);
-  const body=(c1,c2,r)=>{ const g=ctx.createRadialGradient(-r*0.3,-r*0.35,2,0,0,r); g.addColorStop(0,'#fff'); g.addColorStop(0.5,c1); g.addColorStop(1,c2); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2.5; ctx.stroke(); };
-  if(w===1){ body('#f6e6d0','#dcc3a0',32); ctx.fillStyle='#e8705f'; ctx.beginPath(); ctx.ellipse(0,-24,24,13,0,Math.PI,TAU); ctx.fill(); ctx.fillStyle='#ffd23f'; star5(ctx,0,-36,8,3.2); ctx.fill(); }
-  else if(w===2){ ctx.scale(1.15,0.9); body('#bff0dc','#74cfae',32); ctx.strokeStyle='#3f5a50'; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(0,16,10,7+Math.sin(WM.t*3)*3,0,0,TAU); ctx.stroke(); }
-  else if(w===3){ for(let q=3;q>=1;q--){ ctx.save(); ctx.translate(q*24,Math.sin(WM.t*3+q)*5+8); ctx.scale(0.62-q*0.06,0.62-q*0.06); body('#e7ecff','#a9bfee',32); ctx.restore(); } body('#e7ecff','#9fb2ea',30); }
-  else if(w===4){ body('#ffd6e6','#f09cc0',34); ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.moveTo(-20,-26); ctx.lineTo(-20,-44); ctx.lineTo(-10,-34); ctx.lineTo(0,-48); ctx.lineTo(10,-34); ctx.lineTo(20,-44); ctx.lineTo(20,-26); ctx.fill(); }
-  else { ctx.fillStyle='#fbf1e2'; ctx.beginPath(); ctx.roundRect(-20,-34,40,70,10); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2.5; ctx.stroke(); const fl=1+Math.sin(WM.t*8)*0.1; ctx.fillStyle='rgba(255,210,130,.5)'; ctx.beginPath(); ctx.arc(0,-52,26,0,TAU); ctx.fill(); ctx.fillStyle='#ffb54d'; ctx.beginPath(); ctx.ellipse(0,-50,7*fl,14*fl,0,0,TAU); ctx.fill(); }
-  if(!beaten){ ctx.strokeStyle='#4a3f52'; ctx.lineWidth=3; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(-15,-8); ctx.lineTo(-5,-4); ctx.moveTo(15,-8); ctx.lineTo(5,-4); ctx.stroke(); ctx.fillStyle='#4a3f52'; ctx.beginPath(); ctx.arc(-9,1,3.2,0,TAU); ctx.arc(9,1,3.2,0,TAU); ctx.fill(); }
-  else { ctx.strokeStyle='#4a3f52'; ctx.lineWidth=2.5; ctx.lineCap='round'; ctx.beginPath(); ctx.arc(-9,0,4,Math.PI,TAU); ctx.moveTo(13,0); ctx.arc(9,0,4,Math.PI,TAU); ctx.moveTo(-6,9); ctx.quadraticCurveTo(0,14,6,9); ctx.stroke(); }
-  ctx.restore(); }
 function drawWorldMap(dt){ WM.t+=dt; const P=WM.n; if(P.length<2) return; const w=MAPW, G=ARTW[w].ground, u=Math.min(W,H*2)/900;
   ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
   // 저 멀리 큰 초의 성: 월드가 갈수록 가까워진다. 길 너머, 다른 것이 없는 자리에 혼자 둔다

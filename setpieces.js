@@ -3,7 +3,8 @@
 // 같은 무늬가 되풀이되지 않게 한다. 스테이지 이름으로 순서를 섞어 매번 같은 스테이지는 같은 모양이 된다.
 'use strict';
 function seedOf(n){ let h=7; for(const c of String(n)) h=(h*31+c.charCodeAt(0))|0; return h; }
-function rngOf(n){ let a=seedOf(n)|0; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function mul32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function rngOf(n){ return mul32(seedOf(n)); }
 
 const PIECES={
   hills:{tb:t=>{ t.up(260,70).flat(260).down(260,70).flat(200); }, fill:(p,w)=>{ block(p.x0+390,52,64); GA(p.x0+120,p.x0+660,6,60,70); waxLump(p.x0+820,16); }},
@@ -34,7 +35,6 @@ const PIECE_SETS=[null,
   ['marble','pit','gauntlet','tunnel','steps','ramp','bowl','mine','waves','breach','drop'],
   ['bounce','frosty','gauntlet','bowl','tunnel','hills','ramp','mine','steps','waves','drop'],
   ['beat','keys','pit','gauntlet','steps','tunnel','ramp','mine','bowl','breach','waves']];
-function worldOfSeed(t){ return (t.M&&t.M._w)||1; }
 // 섞기 구간: 월드의 조각들을 섞어 길이 L만큼 이어 붙인다
 // 스테이지를 길게: 추격 스테이지(각 월드의 4번째)를 뺀 모든 스테이지의 섞기 구간을 3.2배로
 const EXT_MUL=3.2;
@@ -71,8 +71,6 @@ const SIGNATURE={s42:'megajump'}, SIGSET=new Set(['cake','megajump']);
 //  1-2 마을 뒷길: 낮은 틈과 터뜨리기  /  1-3 포장된 길: 포장 길, 두꺼운 왁스, 충격량  /  1-4 촛농 내리막: 추격 속 내리막 리듬
 const STAGE_SETS={};
 let EXT_W=1, EXT_ID='';
-function foeOf(w,x,R){ const r=R?R():Math.random(); const pool=[null,['grunt','hopper'],['snail','hopper','grunt'],['roller','grunt'],['flyer','snail','grunt'],['stomper','guard','grunt']][w]; const k=pool[(r*pool.length)|0];
-  if(k==='grunt') return soldier(x,{range:30}); if(k==='hopper') return hopper(x); if(k==='snail') return snail(x); if(k==='roller') return roller(x); if(k==='flyer') return flyer(x,210); if(k==='stomper') return stomper(x,240); return guard(x); }
 
 // ───────── 왁스 모으기: 속살로 왁스 조각을 주워 모으면 껍질을 다시 입는다. 껍질일 때 주우면 금이 하나 메워진다
 const WG={lumps:[],meter:0,need:8,flash:0};

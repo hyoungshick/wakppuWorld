@@ -26,21 +26,6 @@ caught=(function(_c){ return function(){ _c.apply(this,arguments); const c=MECH.
    else c.front=c.cp-1500; }; })(caught);
 stepChase=(function(_s){ return function(dt){ const c=MECH.chase; if(c&&c.active&&!c.done&&c.hold>0){ c.hold-=dt; c.t=0; return; } return _s(dt); }; })(stepChase);
 
-// 거대한 촛농 덩어리: 앞쪽이 출렁이는 벽, 꼭대기에 화난 얼굴
-function drawWaxWave(c){ const fx=c.front, gy=gY(fx), top=gy-460, wob=Math.sin(T*4)*8, base=cam.y+900;
-  const g=ctx.createLinearGradient(fx-400,0,fx+40,0); g.addColorStop(0,'#ffc48a'); g.addColorStop(0.7,'#ffd9a6'); g.addColorStop(1,'#fff0d4');
-  ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(fx-2000,base); ctx.lineTo(fx-2000,top-80);
-  ctx.quadraticCurveTo(fx-300,top-120+wob,fx-80,top+wob);                 // 둥근 머리
-  for(let y=top;y<=base;y+=26){ const k=Math.min(1,(y-top)/120); ctx.lineTo(fx+(Math.sin(y*0.025+T*5)*16+Math.sin(y*0.06-T*3)*7)*k+(1-k)*-60*(1-k),y); }
-  ctx.closePath(); ctx.fill(); ctx.strokeStyle='#e89a52'; ctx.lineWidth=6; ctx.stroke();
-  // 몸의 윤기와 흘러내리는 줄
-  ctx.fillStyle='rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(fx-250,top-30+wob,90,24,-0.15,0,TAU); ctx.fill();
-  ctx.fillStyle='rgba(232,150,70,.35)'; for(let i=0;i<6;i++){ const x=fx-120-i*170, l=80+((i*37)%60)+Math.sin(T*2+i)*20; rr(x-9,top+40+((i*53)%120),18,l,9); ctx.fill(); }
-  // 앞으로 튀는 방울
-  ctx.fillStyle='#ffd9a6'; for(let i=0;i<5;i++){ const ph=(T*1.3+i/5)%1; ctx.beginPath(); ctx.arc(fx+20+ph*90,gy-30-Math.sin(ph*Math.PI)*120,7*(1-ph)+3,0,TAU); ctx.fill(); }
-  // 얼굴: 머리 쪽에서 플레이어를 노려본다
-  const f=focus(), look=clamp((f.x-fx)/600,-1,1);
-  cuteFace(fx-150,top+90+wob,2.3,'angry',look); }
 // 어둠의 끝에서 빛나는 두 눈
 function drawDarkEyes(c){ const fx=c.front, gy=gY(fx); const g=ctx.createRadialGradient(fx-80,gy-220,10,fx-80,gy-220,260); g.addColorStop(0,'rgba(40,24,60,.75)'); g.addColorStop(1,'rgba(40,24,60,0)');
   ctx.fillStyle=g; ctx.beginPath(); ctx.arc(fx-80,gy-220,260,0,TAU); ctx.fill();

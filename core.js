@@ -20,7 +20,7 @@ function runQueueStep(){
 }
 step=(function(_s){ return function(dt){ _s(dt); runQueueStep(); }; })(step);
 // 예전 이름: 밀리초 단위, 일시정지 중이거나 클리어 뒤에는 실행하지 않는다.
-duringRun=function(ms,fn){ runLater(ms/1000,()=>{ if(!paused) fn(); }); };
+function duringRun(ms,fn){ runLater(ms/1000,()=>{ if(!paused) fn(); }); }
 loadLevel=(function(_l){ return function(){ RUNQ.q.length=0; return _l.apply(this,arguments); }; })(loadLevel);
 
 // 전역 함수 바꿔 끼우기: let/function으로 선언된 전역도 이름으로 감쌀 수 있게 한다.
@@ -132,7 +132,6 @@ addEventListener('keyup',e=>{ screenCheck(); const id=e.code||e.key, seq=SCR.key
 
 // ───────── 3. 피해와 판 결과
 function runOver(){ return titleOn||(typeof victoryConfirmed==='function'?victoryConfirmed():stage.cleared); }
-function dyingNow(){ return state==='respawn'||(typeof DEATH!=='undefined'&&DEATH.t<(DEATH.hold||0)); }
 for(const k of ['hurtShell','hurtFlesh','loseFlesh']) wrapGlobal(k,f=>function(){ if(runOver()||state==='respawn'){ if(window.__qaInv&&stage.cleared) window.__qaInv.ignoredHits++; return; } return f.apply(this,arguments); });
 wrapGlobal('deathStart',f=>function(){ if(runOver()) return; return f.apply(this,arguments); });
 // 쓰러지는 중에는 클리어되지 않는다(탈출과 쓰러짐이 같은 프레임에 겹쳐도 하나만 일어난다)

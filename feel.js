@@ -4,7 +4,6 @@
 // ───────── 1. 멈칫 없애기
 // 측정(40초 굴리기): 타격 정지가 96번, 합해서 7.4초를 요청했다. 빠르게 부술수록 충격량이 커져 한 번에 0.16~0.26초 멈췄다.
 // 상용 게임처럼, 달리는 중의 작은 격파는 1~2프레임만 멈추고, 큰 순간(보스, 껍질이 깨짐)에만 길게 멈춘다.
-const STOP_BIG=0.11;   // 이보다 긴 정지는 보스와 큰 사건에서만
 stop=(function(_s){ return function(t){ const f=focus(), sp=Math.hypot(f.vx||0,f.vy||0), boss=LV&&LV.boss;
     if(!boss&&t<0.2){ if(sp>420) t=Math.min(t,sp>900?0.018:0.03); else t=Math.min(t,0.06); }
     if(!boss&&sp>420&&T-(stop.lt||-9)<0.25) return; stop.lt=T; return _s(t); }; })(stop);
@@ -39,8 +38,8 @@ Object.assign(I18N.en,{parGot:'Lightning run!'}); Object.assign(I18N.ko,{parGot:
 function parOf(L){ return Math.max(20,Math.round(L.len/820/5)*5); }
 { const c=document.createElement('div'); c.id='parclock'; c.style.cssText='position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));z-index:3;pointer-events:none;font:900 12px/1 system-ui,sans-serif;color:#5d4a40;background:#fffaf2;border:2px solid rgba(93,74,64,.16);border-radius:999px;padding:5px 10px 5px 8px;box-shadow:0 3px 0 rgba(93,74,64,.10);display:none;font-variant-numeric:tabular-nums'; document.body.appendChild(c);
   let lastTxt=''; window.parTick=function(){ const show=!titleOn&&LV&&/^s\d\d$/.test(LV.id)&&LV.id!=='s11'&&!uiEl.hidden; c.style.display=show?'block':'none'; if(!show) return;
-    const par=parOf(LV), el=stage.cleared?(stage.clearSec||0):tickSeconds(T-stage.t0), left=par-el, fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-    const txt=(left>=0?'⚡ ':'')+fmt(Math.max(0,el))+' / '+fmt(par); if(txt!==lastTxt){ lastTxt=txt; c.textContent=txt; }
+    const par=parOf(LV), el=stage.cleared?(stage.clearSec||0):tickSeconds(T-stage.t0), left=par-el;
+    const txt=(left>=0?'⚡ ':'')+clockText(Math.max(0,el))+' / '+clockText(par); if(txt!==lastTxt){ lastTxt=txt; c.textContent=txt; }
     c.style.color=left<0?'#a09482':left<10?'#e0605a':'#5d4a40'; c.style.transform=left>=0&&left<10&&((T*2)|0)%2?'scale(1.08)':'none'; }; }
 clearStage=(function(_c){ return function(){
   if(LV&&/^s\d\d$/.test(LV.id)&&!stage.cleared){
@@ -136,8 +135,7 @@ hurtShell=(function(_h){ return function(nx,ix,iy){ const b=ball; if(b.shield&&b
 // ───────── 4. 속도감: 부스트 고리, 바람 소리
 const RINGS=[];
 function placeExtras(){ const M=LV.M; if(!M||!M.pieces) return; const R=rngOf('extra'+LV.id);
-  for(const p of M.pieces){ const mid=(p.x0+p.x1)/2, r=R();
-    const free=!/tunnel|mine|pit/.test(p.k)&&!waxes.some(o=>o.alive&&Math.abs(o.x-mid)<120&&!o.float);
+  for(const p of M.pieces){ const r=R();
     if(r>0.55){ // 내리막이나 평지 끝에 고리 세 개를 활처럼
       const x0=p.x0+(p.x1-p.x0)*0.55; for(let i=0;i<3;i++){ const x=x0+i*150; RINGS.push({x,y:gY(x)-90-Math.sin(i/2*Math.PI)*70,t:0,hit:0}); } } }
   // 판마다 상자가 적어도 둘
@@ -161,7 +159,7 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); ctx.save();
       ctx.strokeStyle='#ffd23f'; ctx.lineWidth=12; ctx.beginPath(); ctx.arc(0,0,46,0,TAU); ctx.stroke(); ctx.strokeStyle='#fff6c8'; ctx.lineWidth=4; ctx.stroke(); ctx.restore();
       if(!g.hit){ ctx.fillStyle='rgba(255,210,63,.8)'; ctx.font='900 16px system-ui'; ctx.textAlign='center'; ctx.fillText('»',g.x,g.y+6); } }
     // 아이템 이름이 떠오르는 효과
-    for(const e of ITEM.fx){ const D=ITEMDEF[e.k], a=Math.min(1,(1.1-e.t)*3); ctx.globalAlpha=a; { const u=Math.min(1,e.t/0.22), r=36*(u<1?u*1.2:1+0.05*Math.sin(T*12)), y=e.y-128; const gl=ctx.createRadialGradient(e.x,y,r*0.5,e.x,y,r*2.4); gl.addColorStop(0,'rgba(255,250,214,.95)'); gl.addColorStop(1,'rgba(255,240,170,0)'); ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(e.x,y,r*2.4,0,TAU); ctx.fill(); drawItemArt(e.k,e.x,y,r*1.5*(1+0.1*Math.sin(e.t*16)*Math.exp(-e.t*3))); ctx.globalAlpha=a; ctx.textBaseline='alphabetic'; } }   /* 이름은 말풍선(bubble)이 알려 준다 */
+    for(const e of ITEM.fx){ const a=Math.min(1,(1.1-e.t)*3); ctx.globalAlpha=a; { const u=Math.min(1,e.t/0.22), r=36*(u<1?u*1.2:1+0.05*Math.sin(T*12)), y=e.y-128; const gl=ctx.createRadialGradient(e.x,y,r*0.5,e.x,y,r*2.4); gl.addColorStop(0,'rgba(255,250,214,.95)'); gl.addColorStop(1,'rgba(255,240,170,0)'); ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(e.x,y,r*2.4,0,TAU); ctx.fill(); drawItemArt(e.k,e.x,y,r*1.5*(1+0.1*Math.sin(e.t*16)*Math.exp(-e.t*3))); ctx.globalAlpha=a; ctx.textBaseline='alphabetic'; } }   /* 이름은 말풍선(bubble)이 알려 준다 */
     for(const n of NEAR){ ctx.globalAlpha=Math.min(1,(0.8-n.t)*4); ctx.fillStyle='#ff7a5a'; ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.font='900 26px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeText(tr('nearMiss'),n.x,n.y-n.t*40); ctx.fillText(tr('nearMiss'),n.x,n.y-n.t*40); }
     ctx.globalAlpha=1;
     // 비눗방울 코팅과 별 껍질의 모습

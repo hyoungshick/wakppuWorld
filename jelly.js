@@ -6,7 +6,7 @@
 const JK={wakppu:[1300,20],sparkle:[1900,22],torr:[2600,52],chewy:[720,11],rainbow:[1000,17]};
 const JEL={k:0,v:0,vy:0,sq:0,on:true,lid:0,blink:false,face:'',pop:0,st:0,sa:0,step:-1,land:-9,foe:-9,alert:-9,ft:-9,air:0,fall:0};
 loadLevel=(function(_l){ return function(){ Object.assign(JEL,{k:0,v:0,vy:0,sq:0,on:true,lid:0,blink:false,face:'',pop:0,st:0,sa:0,step:-1,land:-9,foe:-9,alert:-9,ft:-9,air:0,fall:0}); return _l.apply(this,arguments); }; })(loadLevel);
-ballSq=function(){ return JEL.k; };
+function ballSq(){ return JEL.k; }
 // 부딪힌 힘(b.sq가 튀어 오른 만큼)은 스프링을 한 번 때린다. 그 뒤로는 눌림, 늘어남, 눌림이 저절로 이어지며 잦아든다
 function stepShellSpring(dt){ const b=ball, J=JK[COMPID]||JK.wakppu; if(state!=='shell'){ JEL.k=JEL.v=0; JEL.vy=b.vy; JEL.sq=b.sq; return; }
   const w=Math.sqrt(J[0]), hit=b.sq-(JEL.sq||0); if(Math.abs(hit)>0.08) JEL.v+=clamp(hit,-1,1)*0.42*w; JEL.sq=b.sq;

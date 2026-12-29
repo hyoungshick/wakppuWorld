@@ -5,9 +5,9 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 // ───────── 말 (월드, 스테이지, 동료, 지도)
-Object.assign(I18N.en,{next:'Next',map:'Map',boss:'Boss',locked:'Locked',bossLock:n=>'Collect '+n+' more stamps to open',wclear:'World Clear!',bossT:'BOSS',noFall:'No Respawn',fast:'Under 2:00',theEnd:'The End',thanks:'Thank you for playing',swap:'Friend swap',
+Object.assign(I18N.en,{next:'Next',map:'Map',boss:'Boss',locked:'Locked',bossT:'BOSS',noFall:'No Respawn',fast:'Under 2:00',theEnd:'The End',thanks:'Thank you for playing',swap:'Friend swap',
   w1:'Wax Hill',w2:'Slime Swamp',w3:'Marble Valley',w4:'Mallang Forest',w5:'Click Tower',pick:'Who rides along?'});
-Object.assign(I18N.ko,{next:'다음',map:'지도',boss:'보스',locked:'잠김',bossLock:n=>'도장 '+n+'개를 더 모으면 열린다',wclear:'월드 클리어',bossT:'보스',noFall:'다시 시작 없이',fast:'2분 안에',theEnd:'끝',thanks:'함께해 주셔서 고맙습니다',swap:'동료 교대',
+Object.assign(I18N.ko,{next:'다음',map:'지도',boss:'보스',locked:'잠김',bossT:'보스',noFall:'다시 시작 없이',fast:'2분 안에',theEnd:'끝',thanks:'함께해 주셔서 고맙습니다',swap:'동료 교대',
   w1:'왁스 언덕',w2:'슬라임 늪',w3:'구슬 골짜기',w4:'말랑이 숲',w5:'딸깍 탑',pick:'누구와 함께 갈까?'});
 const L2=(en,ko)=>({en:[].concat(en),ko:[].concat(ko)});
 function nm(o){ return o?(o[LANG]||o.en):''; }
@@ -22,7 +22,6 @@ function nextOf(id){ for(let w=0;w<5;w++){ const i=ORDER[w].indexOf(id); if(i>=0
 function defStage(id,name,o){ const w=worldOf(id); EXT_W=w; EXT_ID=id; const tb=o.terrain(), exit0=tb.x-420; if(LONGER[id]) tb.sc(LONGER[id]).flat(1100); const cps=cpsOf(tb,800);   // 뒤에 잇는 구간은 longer.js
   LEVELS[id]=Object.assign({world:w,name,len:Math.ceil(tb.x+800),cps,start:o.start||420,exit:o.boss?null:Math.round(tb.x-420),exit0,respawn:false,burst:true,lift:[0,0],tap:null,music:MUSIC[w],M:tb.M,build:()=>o.build(tb.M,tb)},o);
   LEVELS[id].build=()=>{ o.build(tb.M,tb); fillExt(tb.M,w); }; delete LEVELS[id].terrain; }
-function cluster0(x){ tower(x-40,2,50,40); orb(x+50,150,28); }
 function ringArc(x,n,up,amp,gap){ const y0=gY(x); for(let k=0;k<n;k++){ const xx=x+k*(gap||150); RINGS.push({x:xx,y:y0-up-Math.sin(n>1?k/(n-1)*Math.PI:0)*(amp||60),t:0,hit:0}); } }
 // 높은 고원: 벽 위로 이어지는 평평한 길. 끝에서 떨어지면 아래 왁스를 내리꽂아 부순다
 function plateau(x,h,w,sticky){ const gy=gY(x); if(sticky) stickyWall(x,gy-h,h+60,60); const k={x:x+(sticky?60:0),y:gy-h,w,h:h+60}; rocks.push(k); return k; }
@@ -73,7 +72,7 @@ const SCENES={
   // 긴 출렁 발판: 가운데 하트 왁스
   ferry2:{tb:t=>{ t.flat(320); t.pit(1740); t.flat(420); }, fill:(x,w)=>{ spring(x+130); const a=x+320, ey=gY(a-12);
     // 틈이 넓어 느리게 구르면 빠진다. 속도를 살리거나 뛰어서 건넌다
-    for(let i=0;i<6;i++) plat(a+16+i*294,ey-2,222,{ay:20,per:2.4,ph:i*0.16}); heart(a+870,0,{y:ey-300}); GA(a+60,a+1700,13,130,60,ey); }},
+    for(let i=0;i<6;i++) plat(a+16+i*294,ey-2,222,{ay:20,per:2.4,ph:i*0.16}); GA(a+60,a+1700,13,130,60,ey); }},
   // 흔들 나룻배: 옆으로 오가는 발판 넷. 틈이 벌어졌다 좁아졌다 한다. 서두르면 빠지고, 때를 보거나 힘차게 뛰면 건넌다
   skiffs:{tb:t=>{ t.flat(340); t.pit(1240); t.flat(520); }, fill:(x,w)=>{ spring(x+130); const a=x+340, ey=gY(a-12);
     for(let i=0;i<4;i++) plat(a+40+i*300,ey,240,{ax:22,per:3.2,ph:i%2?0.5:0,col:i%2?'#ffd0dc':'#d9e6ff'}); GA(a+60,a+1200,10,110,70,ey); orb(a+620,240,28,{float:true,y:ey-240,loot:1}); }},
@@ -85,13 +84,13 @@ const SCENES={
     plankBridge(a+2,a+1098,ey); GA(a+60,a+1040,10,60,20,ey); orb(a+420,140,28,{float:true,y:ey-150}); orb(a+760,150,28,{float:true,y:ey-160,loot:1}); }},
   // 긴 무너지는 다리: 중간에 쉬는 발판 하나
   crumble2:{tb:t=>{ t.flat(300); t.pit(1800); t.flat(420); }, fill:(x,w)=>{ spring(x+120); const a=x+300, ey=gY(a-12);
-    plankBridge(a+2,a+760,ey); plat(a+880,ey,200,{ax:60,per:3}); plankBridge(a+1140,a+1798,ey); GA(a+60,a+1740,15,60,20,ey); heart(a+980,0,{y:ey-260});
+    plankBridge(a+2,a+760,ey); plat(a+880,ey,200,{ax:60,per:3}); plankBridge(a+1140,a+1798,ey); GA(a+60,a+1740,15,60,20,ey);
     for(let i=0;i<4;i++) orb(a+250+i*420,140+(i%2)*30,28,{float:true,y:ey-150-(i%2)*30}); }},
   // 무너지는 대교: 올라서는 순간 뒤에서부터 다리가 무너지고 큰 사탕 바위가 굴러온다. 멈추면 깔린다
   collapse:{tb:t=>{ t.flat(200).down(800,120).flat(120); t.to(26,1500).flat(2600); t.to(26,-1500+76); t.flat(520); }, fill:(x,w)=>{ spring(x+110); const a=x+1120, ey=gY(a-12);
     collapseBridge(a,2600,ey,2,{v:620+w*30,acc:110,vmax:980+w*40});
     for(let i=0;i<6;i++){ const xx=a+300+i*380; orb(xx,0,28,{float:true,y:ey+((xx-a)/68)*2-120-(i%2)*40,loot:i===5?2:0}); }
-    GA(a+100,a+2500,18,70,30,ey+38); heart(a+2400,0,{y:ey+72-300}); spring(a+2600+300); }},
+    GA(a+100,a+2500,18,70,30,ey+38); spring(a+2600+300); }},
   // 하늘길: 땅길은 두꺼운 왁스와 굳덩이로 느리지만, 도약대에서 세게 쏘아 오르면(또는 저스트 바운스) 사탕 발판 위로 지나간다.
   // 위에는 고리와 왁스 덩이, 끝에서 아래 성채를 내리찍는다. 숙련자는 빨라지고 더 많이 얻는다.
   skyline:{tb:t=>{ t.flat(220).down(560,150).up(240,110).flat(60).flat(2100).down(400,60).flat(300); }, fill:(x,w)=>{ spring(x+110); dashPad(x+260,160);
@@ -681,34 +680,21 @@ function stepCapture(dt){ const C=MECH.captured;
 // ════════ 엔딩: 불을 살리고, 큰 초가 집집의 작은 등불로 나뉘고, 잔치가 열린다 ════════
 const ENDING=L2(['Chorong. The name it had forgotten had been carried all the way here in the candle wax.','The friends sang the name, and then the whole land sang it. The empty bar of the song was finally filled.','Granny Candle-Stub came and passed her little flame to the Great Candle\'s wick.','After a long while, the Great Candle split itself into many little candles.','Every Mallang carried one home. That night, a light came on in every house.','The land was brighter and warmer than it had ever been with one big fire.','At the party, Chorong\'s new shell had a crack again. Through it, the light inside glowed like a lantern.'],
   ['초롱. 잊어버렸던 그 이름이 촛농에 묻어 여기까지 실려 와 있었던 것입니다.','친구들이 그 이름을 따라 불렀고, 온 나라의 말랑이가 따라 불렀습니다. 비어 있던 노래의 한 마디가 채워졌습니다.','몽당초 할멈이 다가와 제 작은 불을 큰 초의 심지에 옮겨 주었습니다.','큰 초는 오래 생각한 끝에 스스로 수많은 작은 초로 나뉘었습니다.','말랑이들은 작은 초를 하나씩 안고 집으로 돌아갔고, 그날 밤 집집마다 불이 켜졌습니다.','큰 불 하나가 있던 때보다 나라는 더 밝고 따뜻했습니다.','잔치에서 다시 입은 초롱의 껍질에는 이번에도 금이 하나 가 있었고, 그 틈으로 속의 빛이 등불처럼 새어 나왔습니다.']);
-function startEnding(B){ B.phase='ending'; B.t=0; PROG.ended=true; saveProg(); if(press){ press=null; pressStop(); } uiEl.hidden=true; rescueEl.hidden=true;
-  const lines=ENDING[LANG]||ENDING.en; capQ=[]; capQ.push(...lines); clearTimeout(capTimer); capEl.textContent=capQ.shift(); capEl.style.opacity=1; capTimer=setTimeout(capNext,5200);
-  playSting('bgm_ending',true); if(bgm) bgm.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.5); say('wow',true);
-  const E=MECH.ending={t:0,cands:[],lights:[],done:false};
-  E.step=dt=>{ E.t+=dt; if(E.t>12&&!E.split){ E.split=true; for(let i=0;i<70;i++){ const a=rnd(Math.PI*1.05,Math.PI*1.95); E.cands.push({x:B.cx+rnd(-80,80),y:gY(B.cx)-rnd(200,900),vx:Math.cos(a)*rnd(200,600)*(Math.random()<0.5?-1:1),vy:Math.sin(a)*rnd(300,700),t:0}); } shake=Math.max(shake,10); sndTinkle(); confetti(80); }
-    for(const c of E.cands){ c.t+=dt; c.vy+=500*dt; c.x+=c.vx*dt; c.y+=c.vy*dt; const gy=gY(clamp(c.x,0,LEN)); if(c.y>gy-14){ c.y=gy-14; c.vx*=0.7; c.vy=0; } }
-    if(E.t>20&&E.lights.length<40&&Math.random()<dt*8) E.lights.push({x:rnd(-1,1),y:rnd(0.25,0.55),t:0});
-    for(const l of E.lights) l.t+=dt;
-    if(E.t>34&&!E.done){ E.done=true; showEndCard(); } };
-  E.draw=()=>{ for(const c of E.cands){ ctx.save(); ctx.translate(c.x,c.y); ctx.fillStyle='#f6ead6'; rr(-6,-14,12,16,3); ctx.fill(); const fl=1+Math.sin(T*12+c.x)*0.15; ctx.fillStyle='#ffb74d'; ctx.beginPath(); ctx.ellipse(0,-20,3.5*fl,6*fl,0,0,TAU); ctx.fill(); ctx.restore(); } };
-  E.screen=()=>{ const k=clamp((E.t-18)/4,0,1); if(k<=0) return; ctx.fillStyle='rgba(40,28,60,'+(0.35*k)+')'; ctx.fillRect(0,0,W,H);
-    for(const l of E.lights){ const x=W/2+l.x*W*0.48, y=H*l.y+Math.sin(l.t*2+l.x*9)*3, a=Math.min(1,l.t*2); const g=ctx.createRadialGradient(x,y,1,x,y,26); g.addColorStop(0,'rgba(255,200,110,'+(0.9*a)+')'); g.addColorStop(1,'rgba(255,200,110,0)'); ctx.fillStyle=g; ctx.fillRect(x-26,y-26,52,52); ctx.fillStyle='rgba(255,236,190,'+a+')'; ctx.beginPath(); ctx.arc(x,y,2.4,0,TAU); ctx.fill(); } };
-  MECH.finale={step:E.step,draw:E.draw}; }
 function endFocus(){ const B=MECH.boss; return {x:B.cx,y:gY(B.cx)-170,vx:0,vy:0}; }
 function showEndCard(){ capQ=[]; capNext(true); const el=document.getElementById('endcard'); el.hidden=false; document.getElementById('endT').textContent=tr('theEnd'); document.getElementById('endS').textContent=tr('thanks'); }
 
 // ════════ 진행, 결과, 다음 스테이지 ════════
-loadBest=function(){ const id=LV?LV.id:'s11', s=PROG.st[id]||{}; return {v:s.b||0,t:s.t||0}; };
-saveBest=function(got,sec){ const id=LV.id, o=loadBest(); const now=o.v|(got[0]?1:0)|(got[1]?2:0)|(got[2]?4:0), best=!o.t||sec<o.t; PROG.st[id]={b:now,t:best?sec:o.t}; saveProg(); showBest(); return {newBits:now&~o.v,best:best&&!!o.t,first:!o.v}; };
-showBest=function(){ let n=0,tot=0; for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; tot+=3; n+=nStamps(stBits(id)); } const e=document.getElementById('best11'); if(e) e.textContent=n+'/'+tot; };
+function loadBest(){ const id=LV?LV.id:'s11', s=PROG.st[id]||{}; return {v:s.b||0,t:s.t||0}; }
+function saveBest(got,sec){ const id=LV.id, o=loadBest(); const now=o.v|(got[0]?1:0)|(got[1]?2:0)|(got[2]?4:0), best=!o.t||sec<o.t; PROG.st[id]={b:now,t:best?sec:o.t}; saveProg(); showBest(); return {newBits:now&~o.v,best:best&&!!o.t,first:!o.v}; }
+function showBest(){ let n=0,tot=0; for(const w of ORDER) for(const id of w){ if(id[0]==='b') continue; tot+=3; n+=nStamps(stBits(id)); } const e=document.getElementById('best11'); if(e) e.textContent=n+'/'+tot; }
 function worldStamps(w){ let n=0; for(const id of ORDER[w-1]) if(id[0]!=='b') n+=nStamps(stBits(id)); return n; }
 function unlocked(id){ if(UNLOCK_ALL) return true; const w=worldOf(id), i=ORDER[w-1].indexOf(id);
   if(w>1&&!(stBits(ORDER[w-2][4])&1)) return false;
   if(i===0) return true; if(i===4) return !!(stBits(ORDER[w-1][3])&1);   // 보스는 그 월드의 마지막 판을 깨면 바로 열린다(별 개수로 막지 않는다)
   return !!(stBits(ORDER[w-1][i-1])&1); }
-buildRoute=function(){ const w=LV.world||1, ids=ORDER[w-1]; let h='';
+function buildRoute(){ const w=LV.world||1, ids=ORDER[w-1]; let h='';
   ids.forEach((id,i)=>{ const done=!!(stBits(id)&1), cur=id===LV.id, nx=!done&&unlocked(id); if(i) h+='<div class="ln'+(done?' done':'')+'"></div>'; h+='<div class="nd'+(done||cur?' done':nx?' next':'')+(i===4?' boss':'')+'">'+(i===4?'<svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 18l2-10 4 5 2-8 2 8 4-5 2 10z" fill="'+(done?'#e0860f':'#c9b9a2')+'"/></svg>':w+'-'+(i+1))+'</div>'; });
-  const need=Math.max(0,7-worldStamps(w)); h+='<small>'+(LV.boss?nm(BOSSNAME[LV.id]):tr('stamps')+' '+worldStamps(w)+'/12')+'</small>'; document.getElementById('route').innerHTML=h; };
+  h+='<small>'+(LV.boss?nm(BOSSNAME[LV.id]):tr('stamps')+' '+worldStamps(w)+'/12')+'</small>'; document.getElementById('route').innerHTML=h; }
 { // 결과 화면의 버튼: 다음, 다시 하기, 지도
   const bt=document.getElementById('rbtns'); const nx=document.createElement('button'); nx.className='main'; nx.id='bNext'; nx.innerHTML='<i class="nx"></i><span data-t="next">Next</span>'; bt.insertBefore(nx,bt.firstChild);
   document.getElementById('bAgain').classList.remove('main');
@@ -741,14 +727,12 @@ loadLevel=function(id){ resetMech(); const L=LEVELS[id]; TH=THEMES[L.world||1]||
   if(L.boss) LV.tap=null;
   if(id!=='s11'&&(id!=='play'&&id!=='tut')){ setComp(PROG.sel&&PROG.comps.includes(PROG.sel)?PROG.sel:'wakppu'); toShell(L.start,1); stage.wore=true; } else setComp('wakppu');
   stage.noFall=true; story('start'); if(AC){ startBgm(); if(id==='b5') ensureS('sting_name'); } };
-bgmKey=function(){ let n=''; try{ n=new URLSearchParams(location.search).get('bgm')||''; }catch(_){ } if(n&&MANI&&MANI.sounds['bgm_w'+n]) return 'bgm_w'+n; return (LV&&LV.music)?LV.music:'bgm_w1'; };
+function bgmKey(){ let n=''; try{ n=new URLSearchParams(location.search).get('bgm')||''; }catch(_){ } if(n&&MANI&&MANI.sounds['bgm_w'+n]) return 'bgm_w'+n; return (LV&&LV.music)?LV.music:'bgm_w1'; }
 
 // 터뜨리기: 동료와 기믹을 반영한 판으로 바꾼다
 const _burstShell=burstShell;
 burstShell=function(byHit,ix,iy){   if(!byHit&&MECH.boss){ const R=(150+ball.size*4)*SKIN.burst; for(const o of waxes){ if(!o.alive||!o.onBurst) continue; const dd=Math.hypot(o.x-ball.x,o.y-ball.y); if(dd<R+Math.max(o.w||0,o.h||0)/2) o.onBurst(dd); } }
   _burstShell(byHit,ix,iy); };
-// 다시 시작에 기믹 반영: 쫓기는 구간의 기록 지점과 크기 유지
-const _respawnFlag=()=>{};
 
 // ════════ 월드 지도 ════════
 (function(){ const css=document.createElement('style'); css.textContent=`
@@ -801,7 +785,7 @@ function renderMap(){ const w=MAPW; let h='';
       +(boss?'':'<div class="st">'+[0,1,2].map(j=>'<i class="'+(b>>j&1?'on':'')+'"></i>').join('')+'</div>')
       +(lk?'<span class="lock"><svg width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="#8a7a68"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#8a7a68" stroke-width="2.4"/></svg></span>':'')+'</button>'; });
   document.getElementById('mPath').innerHTML=p;
-  const need=Math.max(0,7-worldStamps(w)); document.getElementById('mHint').textContent='';
+  document.getElementById('mHint').textContent='';
   let cp=''; for(const id of COMP_ORDER){ if(!PROG.comps.includes(id)&&!UNLOCK_ALL) continue; const c=COMPS[id]; cp+='<button class="cp'+(PROG.sel===id?' on':'')+'" data-c="'+id+'" style="background:radial-gradient(circle at 35% 30%,'+c.g[0]+','+c.g[1]+' 60%,'+c.g[2]+')" aria-label="'+nm(c.name)+'"></button>'; }
   const sc=COMPS[PROG.sel]||COMPS.wakppu; cp+='<div class="cpn"><b>'+nm(sc.name)+'</b><br>'+nm(sc.desc)+'</div>';
   const cbox=document.getElementById('mComps'); cbox.innerHTML=cp; cbox.style.display=(PROG.comps.length>1||UNLOCK_ALL)?'':'none';

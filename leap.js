@@ -4,8 +4,8 @@
 //  길      길을 막는 것은 모두 한 번 뛰면 넘는 높이다. 대신 구덩이, 징검다리, 솟구치는 촛농이 있어서 뛸 때를 골라야 한다
 //  손맛    몬스터 쪽으로 떼면 머리 위로, 구덩이 앞에서 떼면 건너편으로 조금 거들어 준다(거리만 맞춰 준다. 언제 뛸지는 손가락이 정한다)
 'use strict';
-Object.assign(I18N.ko,{stompIt:'위에서 밟아!',leapIt:'뛰어넘어!',clashSlow:'더 빠르게!',clashSide:'가시는 뛰어넘어!'});
-Object.assign(I18N.en,{stompIt:'Stomp it!',leapIt:'Jump over it!',clashSlow:'Faster!',clashSide:'Jump over spikes!'});
+Object.assign(I18N.ko,{clashSlow:'더 빠르게!',clashSide:'가시는 뛰어넘어!'});
+Object.assign(I18N.en,{clashSlow:'Faster!',clashSide:'Jump over spikes!'});
 const LEAP={every:2900,chain:1500,step:300,up:-640,upHold:-840,inv:1.3}, JETS=[], LEAPS=[];
 // 월드별 난이도는 이 표 하나로 정한다. 앞에서 뒤로 갈수록 모든 줄이 어려워진다
 //  every 점프 구간 간격, cap 판마다 새로 놓는 점프 구간 수, pit 구덩이 폭, isl 두 구덩이 사이 섬, plate 징검다리 폭, jet 촛농이 솟는 주기, vent 원래 있던 구덩이 가운데 촛농이 솟는 것의 몫, shot 탄을 쏘는 몬스터 사이, gap 몬스터 사이, mob 길이 1,000마다 몬스터 수, spike 가시 몬스터의 몫, pace 몬스터 빠르기
