@@ -64,8 +64,8 @@ test('final boss by press only', path.join(SIM, 'king.js'), [quick ? 'casual,nov
 test('boss 2 entry', path.join(SIM, 'b2gate.js'), [], 5, o => [/B2GATE OK/.test(o), (o.match(/B2GATE.*/) || ['no result'])[0].slice(0, 200)]);
 // 5. 추격전 샘 복귀: 추격자가 어디 있었든 돌아오면 950 이상 떨어져 있다
 test('chase return', path.join(SIM, 'chpull.js'), [], 5, o => {
-  const m = o.match(/\{"far3000".*?\}\}/); if (!m) return [false, 'no result'];
-  const d = JSON.parse(m[0]); return [['far3000','far300'].every(k => d[k].state === 'shell' && d[k].after <= -940), m[0]];
+  const m = o.match(/\{"far3000".*\}\}/); if (!m) return [false, 'no result'];
+  const d = JSON.parse(m[0]); return [Object.values(d).every(v => v.state === 'shell' && v.after <= -940 && v.after >= -1000 && !(v.crept > 5)), m[0]];
 });
 // 6. 메뉴와 엔딩, 보스 후 흐름, 실제 입력, 친구 능력
 test('menus and ending', path.join(SIM, 'menus.js'), [], 8, o => [/ERRS 0/.test(o), (o.match(/ERRS.*/) || ['no result'])[0]]);

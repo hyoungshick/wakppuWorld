@@ -39,7 +39,7 @@ deathStart=(function(_d){ return function(c){ const r=_d.apply(this,arguments);
   if(respawn) respawn.waveFalling=!!MECH.chase?.fall;
   rescueEl.hidden=true; rescueEl.classList.remove('call'); STUCK.said=false;
   RETRY.n=Math.abs(DEATH.x-RETRY.x)<1500?RETRY.n+1:1; RETRY.x=DEATH.x; RETRY.fast=RETRY.n>=2; RETRY.skip=false; return r; }; })(deathStart);
-// 샘으로 돌아온 직후 추격자와 겹치지 않게 한다. 멀리 있는 추격자는 당기지 않는다.
+// 쓰러져서 돌아오면 추격은 언제나 같은 여유로 다시 시작한다(950 뒤에서 다시 솟아오른다). 추격자가 멀리 있었다고 그대로 두면 준비 없이 최고 속도로 달려와 오히려 더 빨리 잡힌다
 function giveChaseSpace(x,manual=false){
   const c=MECH.chase;
   if(!c||!c.active||c.done||(manual&&c.fall)) return;
@@ -47,7 +47,7 @@ function giveChaseSpace(x,manual=false){
   if(c.kind==='rise'){
     const floor=gY(x);
     if(c.front<floor+(manual?180:900)){ c.t=0; c.hold=0.6; c.front=floor+900; }
-  } else if(c.front>x-(manual?300:950)){
+  } else if(!manual||c.front>x-300){
     Object.assign(c,{t:0,hold:0.6,front:x-950,spd:0,intro:0,emerge:0,fall:null,gone:false});
   }
 }
