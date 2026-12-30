@@ -48,7 +48,7 @@ const TWISTS={
   // 3-2 구슬 사태 → 구슬이 층층이 떨어지는 계단. 첫 단에서 곧게 뻗은 다리로 계단을 통째로 건너뛴다
   cascade:{tb:t=>{ t.flat(420); for(let i=0;i<4;i++) t.drop(120).flat(440); t.flat(420); }, fill:(x,w)=>{ spring(x+110); dashPad(x+200,150); const y=gY(x+300), a=x+420; chute(x+330,2.4,6,50);
     for(let i=0;i<4;i++){ const sx=a+i*560+330; cloud(a+60+i*540,y-50+i*22,370,{col:'#d6e2ff'}); if(i%2) wick(sx,-1,{range:16}); else { block(sx,52,62); orb(sx+80,130,26,{loot:i===2?1:0}); } } GA(a+60,a+2200,16,60,30,y); GL(a,a+2200,12,40);
-    const e=a+2240; tower(e+120,5,56,42); orb(e+230,260,30,{loot:3,friend:1}); spring(e+430); road(a+60,a+2150,y+90); }},
+    const e=a+2240; tower(e+120,5,56,42); orb(e+230,260,30,{loot:3,friend:1}); spring(e+430); road(a+60,a+2150,y+90); (LV.M.noleap=LV.M.noleap||[]).push([x+100,x+3080]); }},
   // 4-1 튕기는 숲 → 구름 계단. 튕길수록 높은 구름에 닿는다. 가장 높은 길 끝에 하트
   cloudsteps:{tb:t=>{ t.flat(3100); }, fill:(x,w)=>{ spring(x+110); const gy=gY(x+600); zone('bouncy',x+380,x+2560); const C=['#fff','#ffe6f1','#e9f6ff'];
     [[440,190],[760,340],[1120,480],[1520,520],[1920,520],[2320,480]].forEach(([d,h],i)=>cloud(x+d,gy-h,i<2?260:310,{col:C[i%3]})); [[1300,230],[1720,270],[2140,230]].forEach(([d,h],i)=>cloud(x+d,gy-h,190,{col:C[(i+1)%3],ay:36,per:3,ph:i*0.3}));

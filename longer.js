@@ -9,6 +9,8 @@ const LFOE=[null,['grunt','hopper'],['snail','hopper','grunt'],['roller','grunt'
 const lfoe=(w,i,x)=>{ const k=LFOE[w][i%LFOE[w].length]; return k==='stomper'?stomper(x,240):makeFoe(k,x); };
 // 뒤 월드의 구간에는 뛰어넘을 가시를 처음부터 넣어 둔다
 const lspike=x=>{ const o=spiky(x); o.range=0; o.prange=0; return o; };
+// 볼링 핀: 가운데가 n층인 왁스 피라미드
+const pins=(x,n)=>{ for(let k=0;k<n*2-1;k++) tower(x+k*78,n-Math.abs(k-n+1),50,40); };
 // 낮은 담: 굴러서는 막히고 한 번 뛰면 넘는다. 넘은 자리에 부술 것을 두면 '넘고 부수고'의 박자가 된다. 담 둘레의 왁스는 걷어 낸다
 function fence(x,h){ const g=gY(x); for(const o of waxes) if(o.alive&&!o.float&&o.type!=='plate'&&Math.abs(o.x-x)<(o.w||60)/2+70){ o.alive=false; o.gone=true; } rocks.push({x:x-21,y:g-(h||58),w:42,h:(h||58)+240,fence:true}); }   // 밑동은 땅이 가장 깊이 패여도 드러나지 않게 깊이 묻는다. 얕으면 말랑한 몸이 밑에 낀다
 const LCOL=[null,'#ffe3b8','#bfe6c8','#d6e2ff','#ffe6f1','#e2d6fb'];
@@ -40,14 +42,24 @@ Object.assign(TWISTS,{
   stompisle:{tb:t=>{ t.flat(620); for(const n of [3,4]){ for(let i=0;i<n;i++){ t.pit(225); t.flat(215); } t.pit(225); t.flat(n===3?760:900); } }, fill:(x,w)=>{ spring(x+130); let a=x+620; const y=gY(x+200); for(const n of [3,4]){ { const o=makeFoe('grunt',a-120); o.range=0; o.keep=true; } for(let i=0;i<n;i++){ const o=makeFoe('grunt',a+225+100+i*440); o.range=0; o.keep=true; GA(a+i*440-60,a+i*440+250,4,130,60,y); } const b=a+n*440+225; GA(b-245,b+70,4,130,60,y); [[330,n],[420,n+1]].forEach(([d,m])=>tower(b+d,m,54,42)); orb(b+400,340,30,{loot:3,friend:1}); if(n===3) spring(b+190,{keep:true}); a=b+760; } }},
   // 2-3 층층 뚫기: 무거워진 몸으로 턱 셋을 오르고, 벼랑에서 떨어져 왁스 바닥을 한 층, 두 층, 세 층 뚫고, 앞의 몬스터를 밟아 구덩이를 건넌다. 오른쪽 틈은 말랑이가 내려가는 길이다
   floors:{tb:t=>{ t.flat(360); for(let i=0;i<3;i++) t.step(120).flat(190).step(120).flat(190).step(130).flat(330).to(50,330+i*80).flat(720),t.pit(235),t.flat(275); t.flat(200); }, fill:(x,w)=>{ spring(x+120); for(let i=0;i<3;i++){ const a=x+360+i*2350, e=a+1070+50, g=gY(e+300), top=gY(e-120); GA(a-80,a+980,8,70,60); for(let L=0;L<=i;L++) for(let k=0;k<6;k++) block(e+80+k*72,50,24,{lift:140+L*140}); GA(e+60,e+430,4,0,0,top-60); GA(e+640,e+960,5,110,80); { const o=makeFoe(i===1?'hopper':'grunt',e+600); o.range=0; o.keep=true; } if(i<2) spring(e+1020,{keep:true}); orb(a+900,210,28,{friend:i===1?1:0,loot:i}); } (LV.M.noleap=LV.M.noleap||[]).push([x+100,x+7500]); }},
+  // 3-1 구슬 볼링: 얼음 비탈을 미끄러져 핀처럼 쌓인 왁스에 온몸을 던진다. 첫 판은 굴러서, 둘째는 구덩이를 뛰어넘으며, 셋째는 몬스터를 밟고 솟아 구덩이 너머로 덮친다
+  bowling:{tb:t=>{ t.flat(300).down(620,190).flat(1000).down(620,190).flat(170); t.pit(280); t.flat(1060).down(620,190).flat(330); t.pit(260); t.flat(1240); }, fill:(x,w)=>{ spring(x+120); const a=x+300, b=a+1620, c=b+620+170+280+1060; for(const q of [a,b,c]){ zone('ice',q,q+600); GL(q+60,q+580,5,44); }
+    pins(a+620+300,3); pins(b+1070+250,3); spring(b+1070+860,{keep:true}); { const o=makeFoe('grunt',c+620+210); o.range=0; o.keep=true; } GA(c+840,c+1300,6,150,110,gY(c+900)); pins(c+620+590+210,4); orb(c+620+590+440,470,30,{loot:3,friend:2}); (LV.M.noleap=LV.M.noleap||[]).push([x+100,x+6700]); }},
+  // 3-2 내리막 이어 밟기: 긴 비탈에 졸병이 줄지어 서 있고 사이에 가시와 구덩이가 있다. 한 번 밟으면 그것들을 넘어 비탈 아래 다음 머리 위로 떨어지고, 끝에 선 폭탄을 밟으면 폭탄이 앞질러 날아가 왁스 벽을 날려 버린다
+  downstomp:{tb:t=>{ t.flat(520).down(1620,391); t.pit(280); t.down(750,249).flat(1500); }, fill:(x,w)=>{ spring(x+120); const a=x+520, D=470; for(let i=0;i<5;i++){ const o=makeFoe('grunt',a+110+i*D); o.range=0; o.keep=true; GA(o.x+70,o.x+D-70,4,150,60); if(i===1) lspike(a+110+(i+0.5)*D); }
+    const e=a+2650; { const o=makeFoe('bomber',e+70); o.keep=true; } [[430,3],[510,4],[590,5]].forEach(([d,n])=>tower(e+d,n,54,42)); thick(e+700,70,150,3,{friend:3,loot:3}); [[800,5],[880,3]].forEach(([d,n])=>tower(e+d,n,54,42)); (LV.M.noleap=LV.M.noleap||[]).push([x+100,x+4650]); }},
+  // 3-3 내려꽂기: 벼랑 끝의 졸병을 밟고 골짜기를 날아, 한 층 낮은 건너편의 왁스 탑을 꼭대기부터 짓뭉갠다. 골짜기도 탑도 갈수록 커진다
+  plungetowers:{tb:t=>{ t.flat(820); for(const L of [280,320,360]) t.to(26,1500).flat(L-52).to(26,-1500+120).flat(L===360?1100:930); }, fill:(x,w)=>{ spring(x+130); let a=x+820; [280,320,360].forEach((L,i)=>{ const o=makeFoe('grunt',a-125); o.range=0; o.keep=true; const y=gY(a-60), b=a+L; GA(a-60,b+130,5,150,70,y); for(let k=0;k<3+i;k++) tower(b+200+k*82,3+i-Math.abs(k-1),54,42); if(i<2) spring(b+610,{keep:true}); else orb(b+330,460,30,{loot:3,friend:1}); a=b+930; }); (LV.M.noleap=LV.M.noleap||[]).push([x+100,x+4850]); }},
+  // 3-4 끊어지는 다리 셋: 발밑에서 무너지는 다리를 달리며 왁스를 톡톡 터뜨린다. 둘째와 셋째 다리는 가운데가 이미 끊겨 있어 뛰어야 한다. 다리를 건너면, 섬의 졸병을 밟고 솟아 문을 부수면 다시 다리다
+  bridges:{tb:t=>{ t.flat(420); for(let i=0;i<3;i++){ t.pit(560+i*70); t.flat(i<2?760:900); } }, fill:(x,w)=>{ spring(x+130); let a=x+420; for(let i=0;i<3;i++){ const L=560+i*70, ey=gY(a-12), b=a+L; for(const [p,q] of [[[2,558]],[[2,230],[425,628]],[[2,190],[405,510]]][i]){ plankBridge(a+p,a+q,ey); if(!i) for(let x=p+60;x<q-20;x+=122) orb(a+x,0,20,{float:true,y:ey-46,loot:x>400?1:0}); else GA(a+p+30,a+q-30,3,40,0,ey); if(q<L-40) GA(a+q-30,a+q+190,4,0,60,ey-90); } { const o=makeFoe('grunt',b+170); o.range=0; o.keep=true; } GA(b+120,b+430,4,140,90); thick(b+420,64,110+i*22,2+i,{friend:1+i,loot:1+i}); if(i===2) [[530,4],[612,5],[694,3]].forEach(([d,n])=>tower(b+d,n,54,42)); else spring(b+560,{keep:true}); a=b+760; } (LV.M.noleap=LV.M.noleap||[]).push([x+100,x+4300]); }},
   // 물결 언덕: 마루마다 떠오르고 골마다 밟는다. 박자를 타면 끝까지 땅에 닿지 않는다
   swells:{tb:t=>{ t.flat(260).waves(5,600,95).flat(300); }, fill:(x,w)=>{ spring(x+110); for(let i=0;i<5;i++){ const c=x+260+i*600; if(i===3&&w>=5) lspike(c+580); else if(i===1||i===3) lfoe(w,i,c+580); orb(c+300,150+i*22,28,{loot:i===4?2:0}); GA(c+180,c+470,3,70,40); } }},
   // 두 층 길: 구름을 이어 달리면 위쪽 보물, 떨어지면 몬스터가 있는 아래 길
   twotier:{tb:t=>{ t.flat(2700); }, fill:(x,w)=>{ spring(x+110); const y=gY(x+500); cloud(x+330,y-115,190,{col:LCOL[w]}); for(let i=0;i<4;i++) cloud(x+600+i*450,y-225-(i%2)*45,320,{col:LCOL[w],ay:w>=3&&i%2?30:0,per:3.2}); GA(x+620,x+2240,13,300,40,y); orb(x+1500,430,30,{loot:3,friend:1}); lfoe(w,1,x+950); lfoe(w,2,x+1750); if(w>=4){ lspike(x+1350); lspike(x+2200); } GL(x+700,x+2300,8,42); road(x+600,x+2270,y-170); }},
   // 오르고 미끄러지기: 턱 넷을 뛰어오른 다음 한 번에 쏟아져 내려온다
-  stairslide:{tb:t=>{ t.flat(300); for(let i=0;i<4;i++) t.step(80+i*8).flat(270); t.down(1300,368).flat(300); }, fill:(x,w)=>{ spring(x+120); for(let i=0;i<4;i++){ const s=x+300+i*390; GA(s-90,s+150,3,120,30); if(i===3&&w>=5) lspike(s+290); else if(i%2) lfoe(w,i,s+280); } const p=x+300+4*390; dashPad(p+60,160); for(let i=0;i<4;i++) block(p+420+i*230,50,60); GL(p+300,p+1250,7,44); orb(p+1380,150,30,{friend:1}); }},
+  stairslide:{tb:t=>{ t.flat(300); for(let i=0;i<4;i++) t.step(80+i*8).flat(270); t.down(1300,368).flat(300); }, fill:(x,w)=>{ spring(x+120); for(let i=0;i<4;i++){ const s=x+300+i*390; GA(s-90,s+150,3,120,30); if(i===3&&(w>=5||w===3)) lspike(s+290).keep=true; else if(i%2) lfoe(w,i,s+280); } const p=x+300+4*390; dashPad(p+60,160); for(let i=0;i<4;i++) block(p+420+i*230,50,60); GL(p+300,p+1250,7,44); orb(p+1380,150,30,{friend:1}); }},
   // 도미노 탑: 점점 높아지는 탑을 속도로 줄줄이 무너뜨린다
-  dominoes:{tb:t=>{ t.flat(300).down(600,90).flat(1500).flat(260); }, fill:(x,w)=>{ spring(x+100); dashPad(x+220,180); for(let i=0;i<5;i++) tower(x+980+i*265,2+i,54,42); GL(x+400,x+2200,10,44); orb(x+2350,260,30,{loot:3}); if(w>=4) lspike(x+2520); }},
+  dominoes:{tb:t=>{ t.flat(300).down(600,90).flat(1500).flat(260); }, fill:(x,w)=>{ spring(x+100); dashPad(x+220,180); for(let i=0;i<5;i++) tower(x+980+i*265,2+i,54,42); GL(x+400,x+2200,10,44); orb(x+2350,260,30,{loot:3}); if(w>=3) lspike(x+2520).keep=true; if(w===3) (LV.M.noleap=LV.M.noleap||[]).push([x,x+2300]); /* 빠른 길을 지우고 구덩이를 파지 않게 */ }},
   // 허들: 낮은 덩이와 몬스터를 번갈아 넘고 밟는다. 간격이 일정해서 박자가 생긴다
   hurdles:{tb:t=>{ t.flat(2700); }, fill:(x,w)=>{ spring(x+110); for(let i=0;i<5;i++){ const c=x+560+i*420; if(w>=4&&i===2) lspike(c); else if(i%2) lfoe(w,i,c); else thick(c,64,54,2,{friend:0,loot:1}); GA(c-150,c+150,4,110,70); } orb(x+2560,170,30,{friend:1}); }},
   // 통통 길: 튀는 바닥에서 뛸수록 높이. 위로 갈수록 왁스가 크다
@@ -59,7 +71,7 @@ Object.assign(TWISTS,{
 const LONGER={
   s12:['fences','skijump'], s13:['gatecrash','dominoes'], s14:['swells','twotier','hurdles'],
   s21:['islets','walldive'], s22:['hillguns','swells'], s23:['driplane','hurdles'], s24:['ledges3','crumble','uphillarmy','skiffs','smashdown'],
-  s31:['hillguns','skijump'], s32:['dips','powder','smashdown'], s33:['islets','twotier','rollerhill','swells'], s34:['stairslide','ferry','hurdles','dominoes'],
+  s31:['skijump'], s32:['dips','islets2','smashdown'], s33:['twotier','rollerhill','swells'], s34:['stairslide','ferry','islets','dominoes'],
   s41:['trampoline','islets','stairslide','skijump'], s42:['twotier','bouncepits','swells','dominoes'], s43:['hillguns','dips','crumble','smashdown'], s44:['hurdles','lift','uphillarmy'],
   s51:['islets','hillguns','skijump'], s52:['twotier','ferry','stairslide','dominoes'], s53:['powder','uphillarmy'], s54:['swells','islets2','hurdles','smashdown']
 };

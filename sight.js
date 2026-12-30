@@ -19,9 +19,9 @@ function predict(){ if(!press||press.hold<0.1||puActive('wing')) return null;
   const isBall=state==='shell', src=isBall?ball:(state==='flesh'&&drops.length?drops.reduce((a,b)=>b.m>a.m?b:a):null);
   if(!src||src.gT>0.13||Math.abs(src.x-press.wx)>330) return null;
   const dn=press.depth/DMAX, gr=beatGrade(dn), ob=gr>0, m=BEATM[gr]*kickMul(src);
-  const hop0=src.hopLow; src.hopLow=null; const kk=ledgeAssist(src,press.wx,kickOf(src.x,press.wx,press.depth),dn), hop=src.hopLow; src.hopLow=hop0; if(kk[1]===0) return null;   // 미리 그려 보는 것이 실제 공을 바꾸지 않게
+  const hop0=src.hopLow, foe0=src.hopFoe; src.hopLow=null; const kk=ledgeAssist(src,press.wx,kickOf(src.x,press.wx,press.depth),dn), hop=src.hopLow, foe=src.hopFoe; src.hopLow=hop0; src.hopFoe=foe0; if(kk[1]===0) return null;   // 미리 그려 보는 것이 실제 공을 바꾸지 않게
   const D=d.slice(), V=vd.slice();
-  const b={x:src.x,y:src.y,vx:src.vx+kk[0]*m,vy:Math.min(src.vy,0)+kk[1]*m,r:src.r,on:true,dent:src.dent||0,launchT:isBall&&dn>0.2?1.5:0,hopLow:hop};
+  const b={x:src.x,y:src.y,vx:src.vx+kk[0]*m,vy:Math.min(src.vy,0)+kk[1]*m,r:src.r,on:true,dent:src.dent||0,launchT:isBall&&dn>0.2?1.5:0,hopLow:hop,hopFoe:foe};
   const pts=[]; let left=false, land=null, hit=null, pit=null, bonk=null;
   for(let s=0;s<SIGHT.steps;s++){
     if(s<SIGHT.terrain) stepTerrain(D,V,null,0,[],STEP);
@@ -33,7 +33,7 @@ function predict(){ if(!press||press.hold<0.1||puActive('wing')) return null;
     if(!c) left=true; else if(left&&s>8){ land=[b.x,b.y+b.r]; break; }
     // 발사 뒤 가까운 왁스 쪽으로 살짝 휜다(실제와 같은 식)
     if(!c&&b.launchT>0){ b.launchT-=STEP; const sp0=Math.hypot(b.vx,b.vy);
-      if(sp0>220){ const va=Math.atan2(b.vy,b.vx); let best=null, bs=1e9, bd=0;
+      if(sp0>220&&!toFoe(b)){ const va=Math.atan2(b.vy,b.vx); let best=null, bs=1e9, bd=0;
         for(const o of waxes){ if(!o.alive||o.type==='plate') continue; const dx=o.x-b.x, dy=o.y-b.y, dist=Math.hypot(dx,dy); if(dist>380||dist<1) continue;
           let da=Math.atan2(dy,dx)-va; da=Math.atan2(Math.sin(da),Math.cos(da)); if(Math.abs(da)>0.62) continue; const sc=Math.abs(da)*300+dist; if(sc<bs){ bs=sc; best=o; bd=da; } }
         if(best){ const turn=clamp(bd,-2.6*STEP,2.6*STEP), cs=Math.cos(turn), sn=Math.sin(turn), vx=b.vx*cs-b.vy*sn, vy=b.vx*sn+b.vy*cs; b.vx=vx; b.vy=vy; } } }

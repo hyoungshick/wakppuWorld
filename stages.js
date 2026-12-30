@@ -299,10 +299,10 @@ defStage('s24',{en:'Rising Swamp',ko:'차오르는 늪'},{
 
 // ════════ 월드 3 구슬 골짜기: 또르르 ════════
 defStage('s31',{en:'Marble Slope',ko:'구슬 비탈'},{
-  terrain(){ const t=TB(420); t.flat(900).mark('sp0').flat(300).mark('i1').down(1500,200).flat(300).mark('pit1').down(300,140).up(300,140).flat(400).mark('sp1').flat(400).mark('i2').down(1600,220).flat(200)
-    .mark('pit2').down(350,160).up(350,160).flat(300).mark('sp2').flat(400).mark('i3').down(1800,240).flat(400).mark('sp3').flat(400).waves(2,1000,80).flat(1200)
+  terrain(){ const t=TB(420); t.flat(900).mark('sp0').flat(300).mark('i1').down(1500,200).flat(300).mark('pit1').down(300,140).up(300,140).flat(400).mark('sp1').flat(640); t.pit(300); t.flat(360).mark('i2').down(1600,220).flat(200)
+    .mark('pit2').down(350,160).up(350,160).flat(300).mark('sp2').flat(640); t.pit(330); t.flat(360).mark('i3').down(1800,240).flat(400).mark('sp3').flat(400).waves(2,1000,80).flat(1200)
     // 구슬 슬라럼: 양쪽에서 구슬이 쏟아지는 긴 얼음 비탈
-    .sc(['halfpipe','r31']).mark('sl').down(2600,330).flat(300).mark('sp4').flat(300)
+    .sc(['halfpipe','r31','bowling']).mark('sl').down(2600,330).flat(300).mark('sp4').flat(300)
     // 얼음 도약: 얼음 내리막 끝 도약대로 큰 골짜기를 건넌다
     .mark('ij').down(1300,200).up(200,90).flat(30).mark('ijp'); t.pit(640); t.mark('ijl').flat(400).mark('sp5').flat(300).sc(['icepits']).down(1000,120).mark('fin').flat(1300); return t; },
   build(M){ spring(300); spring(M.sp0); at(M.i1-300,()=>story('marble'));
@@ -319,15 +319,16 @@ defStage('s31',{en:'Marble Slope',ko:'구슬 비탈'},{
 });
 
 defStage('s32',{en:'Marble Avalanche',ko:'구슬 사태'},{
-  terrain(){ const t=TB(440); t.flat(900).mark('sp0').flat(300).mark('a1').down(1200,160).flat(700).mark('sp1').flat(300).mark('a2').down(1300,170).flat(300).up(300,40).flat(500).mark('sp2').flat(300)
-    .mark('a3').down(1500,190).flat(800).mark('sp3').flat(300).mark('a4').down(1300,170).flat(400).waves(1,900,70).flat(1300).mark('sp4').flat(200);
+  terrain(){ const t=TB(440); t.flat(900).mark('sp0').flat(300).mark('a1').down(1200,160).flat(750); t.pit(310); t.flat(330).mark('sp1').flat(300).mark('a2').down(1300,170).flat(300).up(300,40).flat(500).mark('sp2').flat(640); t.pit(310); t.flat(340)
+    .mark('a3').down(1500,190).flat(790); t.pit(340); t.flat(360).mark('sp3').flat(300).mark('a4').down(1300,170).flat(400).waves(1,900,70).flat(1300).mark('sp4').flat(200);
     // 구슬 사태: 아주 긴 내리막에 구슬이 폭포처럼 쏟아진다
-    t.mark('av'); PIECES.avalanche.tb(t); (t.M.pieces=t.M.pieces||[]).push({k:'avalanche',x0:t.M.av,x1:t.x}); t.mark('av1').flat(300).mark('sp5').flat(300).sc(['r32','cascade']).down(1200,150).mark('fin').flat(1300); return t; },
+    t.mark('av'); PIECES.avalanche.tb(t); (t.M.pieces=t.M.pieces||[]).push({k:'avalanche',x0:t.M.av,x1:t.x}); t.mark('av1').flat(300).mark('sp5').flat(300).sc(['cascade','r32','downstomp']).down(1200,150).mark('fin').flat(1300); return t; },
   build(M){ spring(300); spring(M.sp0); at(M.a1-300,()=>story('wick'));
     zone('ice',M.a1,M.a1+1200); chute(M.a1+40,2.6,8,60); wick(M.a1+1450,-1); wick(M.a1+1750,-1); GL(M.a1,M.a1+1100,7,40);
     spring(M.sp1); zone('ice',M.a2,M.a2+1300); chute(M.a2+40,2.4,9,60); wick(M.a2+1450,-1); wick(M.a2+1700,-1); soldier(M.a2+2000,{range:20}); orb(M.a2+1600,230,30,{loot:1}); hid(M.a2+1600,380); GL(M.a2,M.a2+1200,8,40);
     spring(M.sp2); zone('ice',M.a3,M.a3+1500); chute(M.a3+40,2.2,10,70); for(let i=0;i<4;i++) wick(M.a3+1600+i*170,-1,{range:14}); GL(M.a3,M.a3+1400,9,40);
     spring(M.sp3); zone('ice',M.a4,M.a4+1300); chute(M.a4+40,2.2,10,70); wick(M.a4+1450,-1); wick(M.a4+1650,1); cluster(M.a4+2300,true); GL(M.a4,M.a4+2600,12,44); hid(M.a4+2900,0); thick(M.a4+2900,90,110,2,{friend:0});
+    (M.noleap=M.noleap||[]).push([M.a4+2500,M.sp4+300]);   // 두꺼운 문 바로 뒤에는 구덩이를 두지 않는다
     spring(M.sp4); hid(M.av+2950,330);
     spring(M.sp5); dashPad(M.sp5+180,180); GA(M.sp5+300,M.fin,8,50,30); wick(M.fin+300,-1); foeW(3,M.fin+600,2); foeW(3,M.av+3150,0); foeW(3,M.av+3350,1); cluster(M.fin+1000,true); }
 });
@@ -336,7 +337,7 @@ defStage('s33',{en:'Valley Crossing',ko:'골짜기 건너기'},{
   terrain(){ const t=TB(560); t.flat(900).mark('sp0').flat(300).down(500,60).up(120,30).mark('p1');
     // 골짜기는 조금씩 넓어지되 한 번에 건널 수 있는 폭으로 둔다
     t.pit(320); t.flat(400).mark('sp1').flat(300).down(400,60).up(120,30).mark('p2'); t.pit(420); t.flat(400).mark('sp2').flat(300).down(500,70).up(120,30).mark('p3'); t.pit(500);
-    t.flat(450).mark('sp3').flat(300).down(500,70).up(120,30).mark('p4'); t.pit(580); t.flat(500).mark('sp4').flat(1400).sc(['gondolas','r33'])
+    t.flat(450).mark('sp3').flat(300).down(500,70).up(120,30).mark('p4'); t.pit(580); t.flat(500).mark('sp4').flat(1400).sc(['gondolas','r33','plungetowers'])
     // 대협곡: 발사대가 쏘아 주면 하늘을 날아 넓은 골짜기를 건넌다
     .mark('cn').flat(500).mark('cnp'); t.pit(1300); t.mark('cnl').flat(500).mark('sp5').flat(300)
     // 마지막 징검다리: 작은 골짜기 셋을 연달아
@@ -349,6 +350,8 @@ defStage('s33',{en:'Valley Crossing',ko:'골짜기 건너기'},{
     span(M.p4,580,4,[140,180,160,190]); rocks.push({x:M.p4+260,y:gY(M.p4)+20,w:70,h:30}); cage(M.p4+290,290,{y:gY(M.p4)-290}); spring(M.sp4);
     cluster(M.sp4+500,true); GL(M.sp4+200,M.sp4+1200,6);
     // 대협곡
+    // 발사대를 지나쳐 뛰어도 길이 있다: 아래로는 오가는 발판 둘을 디뎌 건넌다
+    for(const q of [330,810]) plat(M.cnp+q,gY(M.cnp)-10,190,{ax:q<500?-40:40,per:3.4});
     launcher(M.cn+300,64,-48,1900); GA(M.cnp+80,M.cnl-80,10,330,200,gY(M.cnp)); ringArc(M.cnp+300,5,300,90,170); cage(M.cnp+650,520,{y:gY(M.cnp)-520}); orb(M.cnp+950,300,30,{float:true,y:gY(M.cnp)-312,friend:1});
     spring(M.sp5); foeW(3,M.sp5+200,0);   // 징검다리의 좁은 발판 위에는 적을 두지 않는다
     // 징검다리
@@ -358,19 +361,21 @@ defStage('s33',{en:'Valley Crossing',ko:'골짜기 건너기'},{
 defStage('s34',{en:'Falling Bridge',ko:'무너지는 다리'},{
   // 1-4와 다른 전개: 얼음 구슬 비탈을 미끄러져 내려가다 발판이 무너지는 다리를 건넌다. 굴러오는 바위는 없다
   terrain(){ const t=TB(560); t.flat(900).mark('sp0').flat(300).mark('ch').down(1200,150).mark('m1').flat(200).down(900,170).flat(300).mark('sp1').flat(500)
-    .mark('br').flat(300); t.pit(1300); t.flat(420).mark('sp1b').flat(200).mark('m2').down(1100,180).flat(300).sc(['icehops']).mark('end').flat(300).mark('trap').flat(900).mark('sp2').flat(400).up(500,60).flat(600).sc(['r34'])
+    .mark('br').flat(300); t.pit(1300); t.flat(420).mark('sp1b').flat(200).mark('m2').down(1100,180).flat(300).sc(['icehops']).mark('end').flat(300).mark('trap').flat(900).mark('sp2').flat(400).up(500,60).flat(620); t.pit(330); t.flat(480).sc(['r34','bridges'])
     // 다리 너머: 구슬 언덕을 넘어 마을로
-    .mark('h1').waves(2,1100,90).mark('sp3').flat(300).down(1300,170).mark('fin').flat(1300); return t; },
+    .mark('h1').waves(2,1100,90).mark('sp3').flat(640); t.pit(340); t.flat(500).mark('dd').down(1300,170).mark('fin').flat(1300); return t; },
   build(M){ spring(300); spring(M.sp0); GL(500,1100,5);
-    chase('wave',M.ch,M.end,{v:480,acc:8,vmax:700,lag:1100});
+    chase('wave',M.ch,M.end,{v:500,acc:10,vmax:760,lag:980});
     // 얼음 비탈: 미끄러지며 박자에 맞춰 왁스를 깬다
     zone('ice',M.m1,M.m1+900); let x=M.ch+500; for(let i=0;i<7;i++,x+=360){ if(i%3===2) orb(x,120,30); else block(x,52,64); }
+    for(const x of [M.ch+1040,M.sp1+390]) lspike(x).keep=true;   // 누르고만 있어도 지나가던 비탈에 뛰어야 할 박자를 넣는다
     GL(M.ch+200,M.sp1,12); spring(M.sp1);
     // 무너지는 다리: 판자를 밟으면 뒤에서부터 떨어진다. 가운데 흔들 발판에서 한 번 숨을 고른다
     { const a=M.br+300, ey=gY(a-12); plankBridge(a+2,a+560,ey); plat(a+680,ey,190,{ax:50,per:3}); plankBridge(a+930,a+1298,ey); GA(a+60,a+1240,11,60,20,ey); orb(a+775,170,28,{float:true,y:ey-170,friend:1}); }
     spring(M.sp1b); zone('ice',M.m2,M.m2+1100); hid(M.m2+520,330); GL(M.m2+100,M.m2+1000,8); roller(M.m2+1250);
-    at(M.trap,()=>captureHero(M.trap)); spring(M.sp2); cluster(M.sp2+600); GL(M.sp2+200,M.sp2+1100,6);
-    chute(M.h1+60,1.8,6,120); for(let i=0;i<4;i++) foeW(3,M.h1+350+i*480,i); GA(M.h1,M.h1+2200,12,60,40); spring(M.sp3); dashPad(M.sp3+180,180); GA(M.sp3+300,M.fin,8,50,30); hid(M.fin+300,0); thick(M.fin+300,90,110,2,{friend:0}); cluster(M.fin+900,true); }
+    (M.noleap=M.noleap||[]).push([M.trap-200,M.sp2+600]);   // 갇혔다 막 나온 느린 몸 앞에 구덩이를 두지 않는다
+    at(M.trap,()=>captureHero(M.trap)); { const o=makeFoe('grunt',M.sp2+330); o.range=0; o.keep=true; } spring(M.sp2); cluster(M.sp2+600); GL(M.sp2+200,M.sp2+1100,6);
+    chute(M.h1+60,1.8,6,120); for(let i=0;i<4;i++) foeW(3,M.h1+350+i*480,i); lspike(M.h1+1950).keep=true; GA(M.h1,M.h1+2200,12,60,40); spring(M.sp3); dashPad(M.dd-220,180); GA(M.dd,M.fin,8,50,30); hid(M.fin+300,0); thick(M.fin+300,90,110,2,{friend:0}); cluster(M.fin+900,true); }
 });
 
 // ════════ 월드 4 말랑이 숲: 쫀득 ════════

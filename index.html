@@ -653,7 +653,7 @@ function stopSting(soft){ if(!stingSrc||!AC) return; const s=stingSrc; stingSrc=
 function env(g,t,a,peak,dcy){g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(Math.max(peak,0.0002),t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dcy);}
 function noise(t,dur,type,f,q,peak,dest){ if(!AC)return; const s=AC.createBufferSource(); s.buffer=noiseBuf; s.loop=true; const fl=AC.createBiquadFilter(); fl.type=type; fl.frequency.value=f; fl.Q.value=q; const g=AC.createGain(); env(g,t,0.001,peak,dur); s.connect(fl).connect(g).connect(dest||sfx); s.start(t,Math.random()*0.9); s.stop(t+dur+0.06); return fl; }
 function tone(t,dur,type,f0,f1,peak,dest){ if(!AC)return; const o=AC.createOscillator(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur); const g=AC.createGain(); env(g,t,0.004,peak,dur); o.connect(g).connect(dest||sfx); o.start(t); o.stop(t+dur+0.06); }
-function qt(){ const t=AC.currentTime+0.012; return beat0+Math.ceil((t-beat0)/S16)*S16; }
+function qt(){ if(!AC) return 0; const t=AC.currentTime+0.012; return beat0+Math.ceil((t-beat0)/S16)*S16; }
 function bell(i,t,vol){ if(!AC)return; const f=SCALE[clamp(i|0,0,SCALE.length-1)]; vol=vol||0.16; tone(t,0.5,'triangle',f,0,vol); tone(t,0.22,'sine',f*2,0,vol*0.3); }
 // 닿는 순간의 촉감 소리는 바로 내고, 음정 있는 울림만 박자에 맞춘다
 function sndCrack(k,vol){ if(!AC)return; const t=AC.currentTime; vol=vol||1;
@@ -930,7 +930,7 @@ function stepBall(dt){
   } else b.air+=dt;
   b.aim=null;
   if(!b.on&&b.launchT>0){ b.launchT-=dt; const sp0=Math.hypot(b.vx,b.vy);
-    if(sp0>220){ const va=Math.atan2(b.vy,b.vx); let best=null,bs=1e9,bd=0;
+    if(sp0>220&&!toFoe(b)){ const va=Math.atan2(b.vy,b.vx); let best=null,bs=1e9,bd=0;
       for(const o of waxes){ if(!o.alive||o.type==='plate'||(o.vault&&COMPID!=='torr'))continue; const dx=o.x-b.x, dy=o.y-b.y, dist=Math.hypot(dx,dy); if(dist>380||dist<1)continue;
         let da=Math.atan2(dy,dx)-va; da=Math.atan2(Math.sin(da),Math.cos(da)); if(Math.abs(da)>0.62)continue; const sc=Math.abs(da)*300+dist; if(sc<bs){bs=sc;best=o;bd=da;} }
       if(best){ b.aim=best; const turn=clamp(bd,-2.6*dt,2.6*dt), c=Math.cos(turn), sn=Math.sin(turn), vx=b.vx*c-b.vy*sn, vy=b.vx*sn+b.vy*c; b.vx=vx; b.vy=vy; } } }
