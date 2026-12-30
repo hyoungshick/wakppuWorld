@@ -114,6 +114,8 @@ function stepItems(dt){
   for(const k in ITEM.act){
     ITEM.act[k]-=dt;
     if(ITEM.act[k]>0) continue;
+    // 구름 날개는 구덩이 위에서 꺼지지 않는다. 건너편에 닿을 때까지(길어도 5초) 조금 더 난다. 꺼지는 자리가 하필 구덩이 위라 거듭 빠졌다
+    if(k==='wing'&&ITEM.act[k]>-5&&state==='shell'&&PITS.some(q=>ball.x>q.a-60&&ball.x<q.b+ball.r+20)) continue;
     delete ITEM.act[k];
     // 비행 중 누른 채로 시간이 끝나도 발사 입력으로 이어지지 않게 한다.
     if(k==='wing'&&state==='shell'&&press){
@@ -168,7 +170,7 @@ drawMechFront=(function(_d){ return function(x0,x1){ _d(x0,x1); ctx.save();
     ctx.restore(); }; })(drawMechFront);
 // 화면 왼쪽 아래: 켜진 아이템과 남은 시간
 drawMechScreen=(function(_d){ return function(){ _d(); parTick(); stepWind(); const ks=Object.keys(ITEM.act).concat(ball.shield&&state==='shell'?['shield']:[]); if(!ks.length||titleOn) return;
-    ctx.save(); let x=18; const y=H-70; for(const k of ks){ const D=ITEMDEF[k], left=ITEM.act[k], frac=D.t?left/D.t:1;
+    ctx.save(); let x=18; const y=H-70; for(const k of ks){ const D=ITEMDEF[k], left=ITEM.act[k], frac=D.t?Math.max(0,left/D.t):1;
       ctx.fillStyle='#fffaf2'; ctx.beginPath(); ctx.arc(x+18,y,20,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(93,74,64,.2)'; ctx.lineWidth=2; ctx.stroke();
       ctx.strokeStyle=D.col; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x+18,y,20,-Math.PI/2,-Math.PI/2+TAU*frac); ctx.stroke();
       drawItemArt(k,x+18,y,left!=null&&left<2?15+2.5*Math.sin(T*18):16,{w:6}); x+=48; }

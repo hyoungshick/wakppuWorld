@@ -81,7 +81,7 @@ function waxGain(v,x,y){ WG.meter=Math.min(WG.need,WG.meter+v); WG.flash=0.25; i
 // 전에는 깨진 자리 둘레에 붙일 왁스가 거의 없어서(재 보니 95%), 아무리 잘 피해도 샘까지 가는 수밖에 없었다
 const OWN={n:5,v:2,fly:0.5,life:9,at:[80,165,250,335,420,505]};
 function ownFloor(x,y){ let g=gY(x); if(pitAt(x)) g=1e9; for(const k of rocks) if(!k.gone&&!k.low&&x>k.x+12&&x<k.x+k.w-12&&k.y>y-50&&k.y<g) g=k.y; return g<y+340&&g>y-150?g:null; }
-function spillOwnWax(x,y,away){ const spots=[], chase=MECH.chase&&MECH.chase.active&&!MECH.chase.done; if(chase) away=1; WG.lumps=WG.lumps.filter(L=>!L.own);
+function spillOwnWax(x,y,away){ const spots=[], chase=MECH.chase&&MECH.chase.active&&!MECH.chase.done&&MECH.chase.kind!=='rise'; if(chase) away=1; WG.lumps=WG.lumps.filter(L=>!L.own);
   for(const s of [away,-away]) for(const d of OWN.at){ if(chase&&s<0) continue; const q=x+s*d, g=q>60&&q<LEN-60?ownFloor(q,y):null; if(g==null||rocks.some(k=>!k.plat&&!k.plank&&q>k.x-24&&q<k.x+k.w+24&&k.y<g-30&&k.y+k.h>g-90)) continue; spots.push([q,g]); }
   spots.slice(0,OWN.n).forEach(([q,g],i)=>WG.lumps.push({x,y,x0:x,y0:y,tx:q,gy:g,up:i%2?62:16,t:0,own:true,alive:true,ph:rnd(TAU),s:rnd(1.4,1.6)})); }
 function stepOwnWax(L,dt){ L.t+=dt; if(L.t>OWN.life){ L.alive=false; return; } const u=Math.min(1,L.t/OWN.fly), y1=L.gy-L.up; L.x=L.x0+(L.tx-L.x0)*u; L.y=L.y0+(y1-L.y0)*u-Math.sin(u*Math.PI)*110+(u<1?0:Math.sin(T*2.2+L.ph)*3); }

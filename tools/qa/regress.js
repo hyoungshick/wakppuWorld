@@ -66,6 +66,8 @@ test('boss 2 entry', path.join(SIM, 'b2gate.js'), [], 5, o => [/B2GATE OK/.test(
 test('soft body regrow', path.join(SIM, 'regrow.js'), [], 5, o => [/REGROW OK/.test(o), (o.match(/REGROW.*/) || ['no result'])[0].slice(0, 200)]);
 // 울타리와 굴뚝에 붙어 서도 껍질과 말랑한 몸 모두 넘어간다
 test('fences and chimneys', path.join(SIM, 'fence.js'), [], 5, o => [/FENCE OK/.test(o), (o.match(/FENCE.*/) || ['no result'])[0].slice(0, 200)]);
+// 날개는 구덩이 위에서 끌려 내려가지 않고, 저울 문은 뛰어넘을 수 있고, 갇힌 자리에는 가시가 없다
+test('fair pits and gates', path.join(SIM, 'pitfair.js'), [], 6, o => [/PITFAIR OK/.test(o), (o.match(/PITFAIR.*/) || ['no result'])[0].slice(0, 200)]);
 // 5. 추격전 샘 복귀: 추격자가 어디 있었든 돌아오면 950 이상 떨어져 있다
 test('chase return', path.join(SIM, 'chpull.js'), [], 5, o => {
   const m = o.match(/\{"far3000".*\}\}/); if (!m) return [false, 'no result'];

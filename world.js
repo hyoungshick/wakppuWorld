@@ -193,7 +193,7 @@ function scald(h){ puff(ball.x,ball.y-ball.r,10,'rgba(255,240,225,.9)',140,0.7,6
 
 // ───────── 저울 발판: 큰 껍질의 무게로 누르면 저편의 문이 열린다
 function scale(x,need,gateX,gateH){ gateH=Math.min(gateH,212);   /* 저울로 열거나, 그냥 뛰어넘거나 */ const gy=gY(x); const pan={x:x-80,y:gy-3,w:160,h:30,pan:true}; rocks.push(pan);
-  const gate={x:gateX-24,y:gY(gateX)-gateH,w:48,h:gateH+40,gate:true}; rocks.push(gate);
+  const gate={x:gateX-24,y:gY(gateX)-gateH,w:48,h:gateH+40,gate:true,sgate:true}; rocks.push(gate);
   const s={x,need,pan,gate,y0:pan.y,gy0:gate.y,down:0,hold:0,open:false,wob:0}; MECH.scales.push(s); return s; }
 function stepScales(dt){ for(const s of MECH.scales){ // 껍질이 벗겨진 속살도 무게는 같다: 속살로 지나가도 문이 열려야 막히지 않는다
     const bd=state==='shell'?ball:(state==='flesh'&&drops[0])||null, sz=bd?curSize():0, on=!!bd&&Math.abs(bd.x-s.x)<s.pan.w/2+4&&bd.y+bd.r>s.pan.y-30-s.down;

@@ -221,7 +221,7 @@ defStage('s14',{en:'Wax Slide',ko:'촛농 내리막'},{
 
 // ════════ 월드 2 슬라임 늪: 찐득 ════════
 defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
-  terrain(){ const t=TB(600); t.flat(1000).mark('w1').flat(900).mark('sp1').flat(600).mark('w2').flat(1000).mark('sp2').flat(500).down(600,80).mark('w3').flat(1200).mark('sp3').flat(500).mark('w4').flat(1300).mark('sp4').flat(600).mark('w5').flat(1300).mark('sp5').flat(1500).sc(['r21','chimney'])
+  terrain(){ const t=TB(600); t.flat(1000).mark('w1').flat(900).mark('sp1').flat(600).mark('w2').flat(1000).mark('sp2').flat(500).down(600,80).mark('w3').flat(1200).mark('sp3').flat(500).mark('w4').flat(1300).mark('sp4').flat(600).mark('w5').flat(1300).mark('sp5').flat(1500).sc(['r21','stompwall','chimney'])
     // 끈적 탑: 높은 벽에 붙어 올라 하늘길을 달리고, 끝에서 뛰어내려 아래 왁스를 내리꽂는다
     .mark('tw').flat(1400).mark('dropx').flat(900).mark('sp6').flat(300)
     .down(1300,160).mark('fin').flat(1300); return t; },
@@ -244,7 +244,7 @@ defStage('s21',{en:'Sticky Wall',ko:'끈적한 벽'},{
 
 defStage('s22',{en:'Wax Rain',ko:'촛농 비'},{
   terrain(){ const t=TB(600); t.flat(900).mark('d1').flat(1500).mark('sp1').flat(400).mark('slow1').flat(1200).mark('sp2').flat(400).down(500,60).mark('d2').flat(1800).mark('sp3').flat(400).up(400,50).mark('slow2').flat(1400).mark('sp4').flat(300)
-    .mark('d3').flat(2000).mark('sp5').flat(400).down(800,100).flat(1600).sc(['umbrellas','r22'])
+    .mark('d3').flat(2000).mark('sp5').flat(400).down(800,100).flat(1600).sc(['umbrellas','r22','stompisle'])
     // 뒤쫓는 소나기: 긴 내리막. 촛농이 뒤에서부터 차례로 떨어진다. 멈추지 말고 달려야 한다
     .mark('rn').down(2600,300).mark('rn1').flat(300)
     // 처마 밑: 지붕 아래로는 비가 안 온다. 속살로 지나며 한숨 돌린다
@@ -257,7 +257,7 @@ defStage('s22',{en:'Wax Rain',ko:'촛농 비'},{
     for(let i=0;i<5;i++) dripper(M.d2+200+i*320,280+((i%2)*60),2,(i%2)*0.5); zone('slow',M.d2+500,M.d2+1100); GL(M.d2,M.d2+1700,10,40); hid(M.d2+900,420);
     spring(M.sp3); zone('slow',M.slow2,M.slow2+1200); for(let i=0;i<3;i++) dripper(M.slow2+250+i*380,300,1,i*0.33); GL(M.slow2,M.slow2+1200,7,40); spring(M.sp4);
     for(let i=0;i<6;i++) dripper(M.d3+200+i*300,260+(i%3)*50,2,i*0.17); soldier(M.d3+900,{range:40}); GL(M.d3,M.d3+1900,11,40); hid(M.d3+1950,0); thick(M.d3+1950,90,110,2,{friend:0});
-    spring(M.sp5); cluster(M.sp5+700); GL(M.sp5+300,M.sp5+2200,9); soldier(M.sp5+1700,{range:30});
+    M.noleap=[[M.sp5,M.sp5+1700]];   /* 탑 바로 뒤의 구덩이는 보이지 않는다 */ spring(M.sp5); cluster(M.sp5+700); GL(M.sp5+300,M.sp5+2200,9); soldier(M.sp5+1700,{range:30});
     // 뒤쫓는 소나기: 박자가 조금씩 늦어지는 물방울이 줄지어 있다
     dashPad(M.rn-240,200); for(let i=0;i<9;i++) dripper(M.rn+200+i*270,300+(i%2)*40,1,0.08*i); GA(M.rn+100,M.rn1,14,50,40); ringArc(M.rn1-500,3,110,50);
     // 처마 밑
@@ -268,12 +268,12 @@ defStage('s22',{en:'Wax Rain',ko:'촛농 비'},{
 defStage('s23',{en:'Swamp Scales',ko:'늪 위의 저울'},{
   terrain(){ const t=TB(600); t.flat(1000).mark('s1').flat(900).mark('sp1').flat(500).mark('s2').flat(1100).mark('sp2').flat(400).down(500,60).mark('s3').flat(1000).mark('w1').flat(900).mark('sp3').flat(500).mark('s4').flat(1100).mark('sp4').flat(1600)
     // 쌍둥이 저울: 첫 저울을 연 무게로 굴러가며 더 모아야 다음 저울이 열린다
-    .sc(['ferry','seesaws','r23']).mark('tA').flat(1300).mark('tB').flat(1300).mark('sp5').flat(300)
+    .sc(['ferry','seesaws','r23','floors']).mark('tA').flat(1300).mark('tB').flat(1300).mark('sp5').flat(300)
     // 무거워진 몸으로 내리막을 굴러 마을 왁스를 짓뭉갠다
     .down(1600,220).mark('fin').flat(1400); return t; },
   build(M){ spring(300); GA(500,980,8,46,40); at(M.s1-300,()=>story('heavy'));
     GL(M.s1-620,M.s1-90,7,40); scale(M.s1,6,M.s1+500,260); thick(M.s1+760,90,120,2,{friend:2});
-    spring(M.sp1); GA(M.sp1+100,M.sp1+500,6,50,30); GL(M.s2-520,M.s2-90,6,40); scale(M.s2,9,M.s2+600,300); GL(M.s2+700,M.s2+1000,3); hid(M.s2+300,330);
+    spring(M.sp1); { const o=makeFoe('grunt',M.sp1+230); o.range=0; o.keep=true; tower(M.s1+950,3,52,42); } GA(M.sp1+100,M.sp1+500,6,150,60); GL(M.s2-520,M.s2-90,6,40); scale(M.s2,9,M.s2+600,300); GL(M.s2+700,M.s2+1000,3); hid(M.s2+300,330);
     spring(M.sp2); dripper(M.sp2+300,280,2,0); GA(M.sp2+100,M.s3-100,6,50,30); GL(M.s3-520,M.s3-90,6,40); scale(M.s3,11,M.s3+520,300);
     stickyWall(M.w1,gY(M.w1)-205,265,56); rocks.push({x:M.w1+56,y:gY(M.w1)-205,w:240,h:265}); orb(M.w1+180,520,30,{friend:1}); spring(M.sp3); zone('slow',M.sp3+100,M.sp3+400);
     GA(M.sp3+100,M.s4-100,6,50,30); GL(M.s4-520,M.s4-90,6,40); scale(M.s4,13,M.s4+550,320); hid(M.s4+800,0); thick(M.s4+800,96,120,3,{friend:0});
@@ -289,8 +289,10 @@ defStage('s24',{en:'Rising Swamp',ko:'차오르는 늪'},{
     t.mark('end').flat(500).mark('sp4').flat(2300).sc(['lilyhop']).flat(800); return t; },
   pitY:3400,
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,4);
-    chase('rise',M.ch,M.end,{v:58,acc:1,vmax:86,lag:560});
-    for(let i=1;i<=4;i++){ cliffWall(M['cliff'+i]); spring(M['top'+i]); GA(M['a'+i]-250,M['a'+i]+250,5,60,40); if(i%2) soldier(M['a'+i]+120,{range:16}); else dripper(M['a'+i]+150,260,2,0); orb(M['b'+i],220,28,{loot:1}); }
+    chase('rise',M.ch,M.end,{v:196,acc:3.4,vmax:250,lag:350});
+    for(let i=1;i<=4;i++){ cliffWall(M['cliff'+i]); spring(M['top'+i]); GA(M['a'+i]-250,M['a'+i]+250,5,60,40); if(i%2) soldier(M['a'+i]+120,{range:16}); else dripper(M['a'+i]+150,260,2,0); orb(M['b'+i]+60,300,28,{loot:1});
+      // 벼랑 앞 졸병을 밟으면 그 힘으로 벼랑 위까지 단숨에 솟는다. 놓쳐도 끈적한 벽을 타고 오를 수 있다
+      const o=makeFoe('grunt',M['cliff'+i]-275); o.range=0; o.keep=true; GA(M['cliff'+i]-300,M['cliff'+i]+80,5,190,130,gY(M['cliff'+i]-275)); }
     hid(M.a2+60,330); hid(M.top3+260,0);
     spring(M.sp4); cluster(M.sp4+500); GL(M.sp4+200,M.sp4+1100,6); }
 });
