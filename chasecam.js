@@ -113,7 +113,7 @@ function drawWaveFall(c){ const F=c.fall, t=F.t, ex=F.x, gy=F.gy, P=waveFallPose
 // 몸 뒤로 끌리는 녹은 촛농 웅덩이 (뒤쪽은 끊기지 않고 이어진다)
 function drawWavePool(fx,gy,e,from){ const lg=ctx.createLinearGradient(0,gy-80,0,gy+60); lg.addColorStop(0,'#ffd7a3'); lg.addColorStop(1,'#e9a467'); ctx.fillStyle=lg; ctx.beginPath();
   const top=x=>gY(x)-40-Math.sin(x*0.01+T*2)*8-(x-(fx-3200))/2700*60*e;
-  if(from==null){ ctx.moveTo(fx-3200,gy+200); ctx.lineTo(fx-3200,gy-40); for(let x=fx-3200;x<=fx-560;x+=60) ctx.lineTo(x,top(x)); ctx.lineTo(fx-560,gy+200); ctx.closePath(); ctx.fill(); return; }
+  if(from==null){ ctx.moveTo(fx-3200,gY(fx-3200)+6); for(let x=fx-3200;x<=fx-560;x+=60) ctx.lineTo(x,top(x)); for(let x=fx-560;x>=fx-3200;x-=60) ctx.lineTo(x,gY(x)+6); ctx.closePath(); ctx.fill(); return; }   // 밑면은 땅을 따른다(전에는 땅속으로 네모나게 삐져나왔다)
   // 떨어지는 동안: 땅 위의 얇은 층만 그리고, 뒤끝은 가늘게 줄어들며 가장자리 쪽으로 빨려 간다
   const x0=Math.max(fx-3200,from), x1=fx-560; if(x1-x0<30) return; const r=x=>clamp((x-x0)/260,0,1);
   ctx.moveTo(x0,gY(x0)+6); for(let x=x0;x<=x1;x+=30){ const k=r(x); ctx.lineTo(x,gY(x)+6-(gY(x)+6-top(x))*k*(2-k)); } ctx.lineTo(x1,top(x1)); ctx.lineTo(x1,gY(x1)+6);

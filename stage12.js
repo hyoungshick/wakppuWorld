@@ -26,4 +26,10 @@ drawRocks=(function(_d){ return function(x0,x1){ const hs=rocks.filter(r=>r.hous
     // 아래쪽 통로: 집들 밑으로 뚫린 아치
     ctx.fillStyle='#8a5a7a'; ctx.globalAlpha=0.55; rr(r.x+6,base-26,r.w-12,26,10); ctx.fill(); ctx.globalAlpha=1;
     ctx.fillStyle='rgba(255,214,140,.5)'; for(let x=r.x+60;x<r.x+r.w-30;x+=140){ ctx.beginPath(); ctx.arc(x,base-14,4+Math.sin(T*3+x)*1.5,0,TAU); ctx.fill(); }
-    ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(r.x+6,base); ctx.lineTo(r.x+r.w-6,base); ctx.stroke(); } }; })(drawRocks);
+    ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(r.x+6,base); ctx.lineTo(r.x+r.w-6,base); ctx.stroke(); }
+    for(const r of rocks) if(r.fence&&r.x+r.w>x0&&r.x<x1) drawFence(r); }; })(drawRocks);
+// 울타리와 굴뚝: 깨지지 않는 땅과 같은 딸기색에 크림을 얹는다. 버섯 지붕에 가리지 않게 집보다 앞에 그린다
+function drawFence(r){ const g=ctx.createLinearGradient(r.x,0,r.x+r.w,0); g.addColorStop(0,'#ff9dbb'); g.addColorStop(1,'#e2668f'); ctx.save(); ctx.lineJoin='round';
+  ctx.fillStyle=g; rr(r.x,r.y,r.w,r.h,10); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fillRect(r.x+6,r.y+12,4,r.h-18); ctx.fillStyle='rgba(150,40,85,.28)'; for(const q of [0.38,0.68]) ctx.fillRect(r.x+r.w*q-1.5,r.y+10,3,r.h-16);
+  ctx.strokeStyle=edgeInk(); ctx.lineWidth=3.4; rr(r.x,r.y,r.w,r.h,10); ctx.stroke();
+  ctx.fillStyle='#fff3f6'; ctx.beginPath(); ctx.roundRect(r.x-4,r.y-5,r.w+8,14,7); ctx.fill(); ctx.stroke(); ctx.beginPath(); for(const [q,L] of [[0.2,11],[0.52,17],[0.82,9]]) ctx.roundRect(r.x+r.w*q-4,r.y+3,8,L,4); ctx.fill(); ctx.restore(); }

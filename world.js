@@ -348,7 +348,7 @@ function drawMechScreen(){
 }
 
 // ───────── 낮은 틈: 굴러 들어가면 껍질이 납작하게 눌리며 빠져나간다
-function lowSqueeze(b){ let t=1; for(const k of rocks){ if(!k.low) continue; const ov=Math.min(b.x+b.r,k.x+k.w)-Math.max(b.x-b.r,k.x); if(ov<=0) continue;
+function lowSqueeze(b){ let t=1; for(const k of rocks){ if(!k.low||b.y<k.y) continue;   /* 지붕 위를 달리는 몸은 눌리지 않는다(전에는 위에 있어도 틈을 기는 것으로 보고 느려졌다) */ const ov=Math.min(b.x+b.r,k.x+k.w)-Math.max(b.x-b.r,k.x); if(ov<=0) continue;
     const gap=gY(clamp(b.x,k.x,k.x+k.w))-(k.y+k.h), full=clamp(gap/(2*b.r)*1.08,0.32,1), f=clamp(ov/Math.min(b.r*1.2,k.w+b.r),0,1); t=Math.min(t,1-(1-full)*f); } return t; }
 function stepSqueeze(dt){ const b=ball; if(state!=='shell'){ b.sqz=1; return; } const t=lowSqueeze(b), was=b.sqz??1; b.sqz=was+(t-was)*Math.min(1,dt*(t<was?22:9));
   if(t<0.95){ b.vx*=1-0.6*dt; if(Math.abs(b.vx)<60) b.vx=(Math.sign(b.vx)||SK.dir||1)*60; if(Math.random()<dt*Math.abs(b.vx)*0.04) parts.push({x:b.x+rnd(-b.r,b.r),y:b.y-b.r*b.sqz,vx:rnd(-40,40),vy:-rnd(40,120),life:0.5,max:0.5,col:'rgba(251,239,217,.95)',size:rnd(3,6),g:900}); }

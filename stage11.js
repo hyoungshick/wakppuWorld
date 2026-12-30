@@ -16,8 +16,8 @@
     [18200,1240],[19300,1244],[19700,1190],[20000,1186],
     // 라. 마을 어귀
     [20400,1200],[22000,1330],[22700,1332]);
-  // 마. 배운 것 되짚기: 골짜기에서 밟기, 턱 오르고 미끄러지기, 도약대. 다른 판과 같은 구간(longer.js)을 이어 붙인다
-  EXT_W=1; const tb=TB(1332), X0=22700, E11=['dips','stairslide','skijump']; tb.sc(E11).flat(1700); for(const p of tb.P.slice(1)) cps.push([p[0]+X0,p[1]]);
+  // 마. 배운 것 되짚기: 골짜기에서 밟기, 그리고 이 판의 대표 장면인 '뛰어내려 와르르'(longer.js의 plunge)
+  EXT_W=1; const tb=TB(1332), X0=22700, E11=['dips','plunge']; tb.sc(E11).flat(1700); for(const p of tb.P.slice(1)) cps.push([p[0]+X0,p[1]]);
   L.cps=cps; L.len=Math.ceil(X0+tb.x); L.exit=L.len-500; L.marks=[[3000,'wall'],[15100,'view']];
   L.build=(function(_b){ return function(){ _b();
     // 뒷부분의 옛 물건을 걷어 낸다

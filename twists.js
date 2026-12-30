@@ -18,17 +18,19 @@ function pianoRow(x,y,notes,w,step){ notes.forEach((n,i)=>{ const k=cloud(x+i*(w
 // 박자 발판: 두 빛깔이 두 박마다 번갈아 단단해진다. 사라지기 반 박 전에 깜빡인다
 function beatPlat(x,y,w,ph){ const k=cloud(x,y,w,{col:ph?'#ffb3c8':'#a9d8ff'}); BPLAT.push({k,ph,on:true}); }
 
+// 지붕 위 굴뚝: 지붕 한가운데 서 있어서, 뛰어 넘으면 같은 지붕 위 왁스를 부수며 내려앉는다(끝에 두면 못 넘었을 때 골목에 빠진다)
+function fence0(x,top){ rocks.push({x:x-18,y:top-54,w:36,h:56,fence:true}); }
 const TWISTS={
   // 낮은 틈 안에는 새장이나 왁스 덩이를 두지 않는다: 속살은 깨지 못해 갇힌다
   // 1-2 낮은 틈과 터뜨리기 → 지붕 위와 처마 밑. 껍질이면 지붕을 달리고, 터뜨리면 집 안을 기어간다
-  rooftops:{tb:t=>{ t.flat(3000); }, fill:(x,w)=>{ spring(x+110); dashPad(x+190,160); const gy=gY(x+600), H=236; cloud(x+190,gy-120,170,{col:'#ffe3b8'});   // 첫 지붕 앞의 디딤판: 껍질째로도 두 번에 오른다
-    for(let i=0;i<4;i++){ const hx=x+520+i*580, W1=420; rocks.push({x:hx,y:gy-H,w:W1,h:H-46,low:true,house:true}); waxField(hx+40,hx+W1-40,8,12);
-      for(let k=0;k<3;k++) block(hx+100+k*110,46,50,{lift:H}); if(i<3){ RINGS.push({x:hx+W1+80,y:gy-H-120,t:0,hit:0}); orb(hx+W1+80,H+60,26,{friend:i===1?1:0}); /* 집 사이 골목(폭 160)은 비워 둔다. 골목에 왁스가 떠 있으면 떨어진 말랑이가 그 위에 끼어 나오지 못한다 */ } }
-    cage(x+2780,0,{y:gy-26,hidden:false,thr:120}); GA(x+560,x+2700,16,H+90,60,gy); orb(x+2850,H+120,30,{loot:3}); spring(x+2900,{keep:true}); road(x+520,x+2680,gy-H+20); }},
+  rooftops:{tb:t=>{ t.flat(250).up(264,144).to(14,144).flat(2472); }, fill:(x,w)=>{ spring(x+80); dashPad(x+130,120); const gy=gY(x+600), HS=[150,190,226,226], H=226;   // 비탈을 타고 첫 지붕으로 그대로 올라선다. 지붕이 한 칸씩 높아진다(모두 236이던 때는 첫 집 벽에 거듭 되튕겼다)
+    for(let i=0;i<4;i++){ const hx=x+520+i*580, W1=420, h=HS[i]; rocks.push({x:hx,y:gy-h,w:W1,h:h-46,low:true,house:true}); waxField(hx+40,hx+W1-40,8,12);
+      if(!i) for(let k=0;k<3;k++) block(hx+100+k*110,46,50,{lift:h}); else { fence0(hx+205,gy-h); block(hx+376,46,50,{lift:h}); /* 굴뚝 곁과 머리 위에는 왁스를 두지 않는다. 커진 말랑이는 반지름이 56이고 왁스를 깨지 못해 갇혔다 */ } if(i<3){ RINGS.push({x:hx+W1+80,y:gy-h-120,t:0,hit:0}); orb(hx+W1+80,h+60,26,{friend:i===1?1:0}); /* 집 사이 골목(폭 160)은 비워 둔다. 골목에 왁스가 떠 있으면 떨어진 말랑이가 그 위에 끼어 나오지 못한다 */ } }
+    cage(x+2780,0,{y:gy-26,hidden:false,thr:120}); GA(x+560,x+2700,16,H+90,60,gy); orb(x+2850,H+120,30,{loot:3}); spring(x+2900,{keep:true}); road(x+1100,x+2680,gy-H+60); }},
   // 1-3 포장 길과 두꺼운 문 → 아래는 속도를 붙여 문을 뚫고, 위는 끊기지 않는 포장 다리
   highpave:{tb:t=>{ t.flat(220).down(1000,170).up(220,110).flat(80).flat(2150).down(400,60).flat(280); }, fill:(x,w)=>{ spring(x+110); dashPad(x+250,170); const k=x+1520, gy=gY(k+300), y=gy-250;
-    plateRun(x+420,x+1200); [0,560,1120,1680].forEach((d,i)=>{ cloud(k+d,y-(i%2)*36,400,{col:'#f1e4cd'}); if(i<3) RINGS.push({x:k+d+480,y:y-120,t:0,hit:0}); }); GA(k+40,k+2050,18,0,30,y-70);
-    [430,1080,1730].forEach((d,i)=>{ plateRun(k+d-350,k+d-60); thick(k+d,70,74,2+i,{friend:1,loot:1}); }); soldier(k+700,{range:24}); soldier(k+1330,{range:24}); orb(k+1900,330,30,{loot:3}); road(k,k+2080,y+20); }},
+    plateRun(x+420,x+900); [0,560,1120,1680].forEach((d,i)=>{ cloud(k+d,y-(i%2)*36,400,{col:'#f1e4cd'}); if(i<3) RINGS.push({x:k+d+480,y:y-120,t:0,hit:0}); }); GA(k+40,k+2050,18,0,30,y-70);
+    [430,1080,1730].forEach((d,i)=>{ plateRun(k+d-350,k+d-150); thick(k+d,70,74,2+i,{friend:1,loot:1}); }); for(const d of [250,1550]){ const o=makeFoe('grunt',k+d); o.range=0; o.keep=true; } (LV.M.noleap=LV.M.noleap||[]).push([x,x+4400]); orb(k+1900,330,30,{loot:3}); road(k,k+2080,y+20); }},
   // 2-1 끈적한 벽 → 마주 보는 두 벽을 번갈아 차며 오르는 굴뚝. 못 오르면 벽 밑의 틈으로
   chimney:{tb:t=>{ t.flat(3000); }, fill:(x,w)=>{ spring(x+110); const a=x+640, gy=gY(a), H=320; stickyWall(a,gy-H-190,180,54); stickyWall(a+330,gy-H,H-170,60);   /* 바닥 틈으로 들어가는 속살은 붙잡지 않는다 */
     cloud(a-190,gy-120,170,{col:'#d8f3e2'}); cloud(a+60,gy-215,130,{col:'#d8f3e2'});   // 몸이 커도 디딤판 둘을 딛고 오를 수 있다

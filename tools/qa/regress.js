@@ -64,6 +64,8 @@ test('final boss by press only', path.join(SIM, 'king.js'), [quick ? 'casual,nov
 test('boss 2 entry', path.join(SIM, 'b2gate.js'), [], 5, o => [/B2GATE OK/.test(o), (o.match(/B2GATE.*/) || ['no result'])[0].slice(0, 200)]);
 // 껍질이 깨진 자리에서 피하며 조각을 붙여 다시 입을 수 있다
 test('soft body regrow', path.join(SIM, 'regrow.js'), [], 5, o => [/REGROW OK/.test(o), (o.match(/REGROW.*/) || ['no result'])[0].slice(0, 200)]);
+// 울타리와 굴뚝에 붙어 서도 껍질과 말랑한 몸 모두 넘어간다
+test('fences and chimneys', path.join(SIM, 'fence.js'), [], 5, o => [/FENCE OK/.test(o), (o.match(/FENCE.*/) || ['no result'])[0].slice(0, 200)]);
 // 5. 추격전 샘 복귀: 추격자가 어디 있었든 돌아오면 950 이상 떨어져 있다
 test('chase return', path.join(SIM, 'chpull.js'), [], 5, o => {
   const m = o.match(/\{"far3000".*\}\}/); if (!m) return [false, 'no result'];

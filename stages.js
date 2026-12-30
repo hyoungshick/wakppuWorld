@@ -150,7 +150,7 @@ defStage('s12',{en:'Village Back Road',ko:'마을 뒷길'},{
     spring(M.c2-650); cluster(M.c2,true); spring(M.sp3); GL(M.c2+300,M.c2+700,4);
     soldier(M.sp3+600,{range:30}); lowGap(M.g3+200,40); spring(M.g3+330); GL(M.g3+300,M.g3+500,2); spring(M.sp4);
     cluster(M.c3); tower(M.c3+500,4,58,42); orb(M.c3+620,240,30); hid(M.c3+760,0); thick(M.c3+760,100,120,2,{friend:0,loot:1});
-    GL(M.c3+900,M.c3+1300,4); lowGap(M.g4+160,40); spring(M.sp5); soldier(M.sp5+400,{range:30}); soldier(M.sp5+800,{range:30,ph:0});
+    GL(M.c3+900,M.c3+1300,4); M.noleap=[[M.g2+900,M.c2-200],[M.g4-200,M.g4+1500]];   /* 낮은 틈을 넘자마자 구덩이가 나오면 볼 틈이 없다 */ lowGap(M.g4+160,40); spring(M.sp5); soldier(M.sp5+400,{range:30}); soldier(M.sp5+800,{range:30,ph:0});
     GL(M.sp5+300,M.sp5+1500,8); cluster(M.c4,true); GL(M.c4+300,M.c4+900,5); soldier(M.c4+1000,{range:24});
     // 골목 리듬
     for(const k of ['a1','a2','a3']){ const x=M[k]; lowGap(x+180,40); waxField(x+230,x+560,8,14); spring(x+600); GL(x-140,x+120,3); }
@@ -174,12 +174,12 @@ defStage('s13',{en:'Paved Road',ko:'포장된 길'},{
     // 마을 앞 포장 광장
     .mark('f0').down(1300,150).mark('f1').flat(1600).mark('f2').flat(900); return t; },
   build(M){ spring(300); GL(500,800,3);
-    plateRun(M.p1,M.p1+700); GL(M.p1,M.p1+700,5,40); at(M.p1-200,()=>story('pave'));
-    spring(M.sp1); thick(M.t1,96,150,3,{friend:2}); GL(M.t1-300,M.t1-100,2); soldier(M.t1+500,{range:30});
-    plateRun(M.p2,M.p2+800); orb(M.p2+400,150,32); GL(M.p2+100,M.p2+700,4,40); spring(M.sp2);
+    plateRun(M.p1,M.p1+700); GL(M.p1,M.p1+700,5,40); { const o=soldier(M.p1-330,{range:0}); o.keep=true; } at(M.p1-200,()=>story('pave'));
+    spring(M.sp1); thick(M.t1,96,150,3,{friend:2}); GL(M.t1-300,M.t1-100,2); soldier(M.t1+500,{range:30})
+    plateRun(M.p2,M.p2+800); orb(M.p2+400,150,32); GL(M.p2+100,M.p2+700,4,40); spring(M.sp2); { const o=soldier(M.t2+470,{range:0}); o.keep=true; }
     thick(M.t2,96,150,3,{friend:2}); tower(M.t2+300,3,56,42); orb(M.t2+420,200,30,{loot:1}); hid(M.t2+700,300);
-    // 포장 비탈
-    plateRun(M.p3,M.k3-40); plateRun(M.k3+230,M.p3e); GL(M.p3,M.k3-60,6,40); GA(M.k3+80,M.k3+600,6,180,90); orb(M.k3+420,250,30,{loot:1}); hid(M.k3+700,330);
+    // 포장 비탈: 단숨에 긁고 내려가는 자리라 구덩이를 두지 않는다
+    M.noleap=[[M.p3-300,M.p3e+300]]; plateRun(M.p3,M.k3-40); plateRun(M.k3+230,M.p3e); GL(M.p3,M.k3-60,6,40); GA(M.k3+80,M.k3+600,6,180,90); orb(M.k3+420,250,30,{loot:1}); hid(M.k3+700,330);
     spring(M.sp3); soldier(M.sp3+320,{range:26});
     // 삼중 성문: 문이 갈수록 두꺼워진다
     GL(M.g0+100,M.g0+600,4,40); thick(M.gA+60,80,120,2,{friend:1,loot:1});
@@ -198,14 +198,14 @@ defStage('s14',{en:'Wax Slide',ko:'촛농 내리막'},{
     // 언덕 위에서 촛농이 굳는 것을 내려다보고, 회오리 미끄럼틀로 마을까지
     .sc(['r14']).down(1400,180).mark('fin').flat(1300); return t; },
   build(M){ spring(300); spring(M.sp0); GL(500,1100,4);
-    chase('wave',M.ch,M.end,{v:600,acc:12,vmax:920,lag:850});
+    chase('wave',M.ch,M.end,{v:640,acc:14,vmax:970,lag:800});
     // 박자 간격의 연쇄 왁스
     let x=M.ch+400; for(let i=0;i<9;i++,x+=360){ if(i%3===2) orb(x,110,30); else block(x,52,64); }
     GL(M.ch+300,M.sp1,12); spring(M.sp1); hid(M.sp1+1200,360); orb(M.sp1+1050,190,30); orb(M.sp1+1150,270,30);
     x=M.sp1+400; for(let i=0;i<10;i++,x+=380){ if(i%4===3) soldier(x,{range:20}); else if(i%2) orb(x,110,30,{loot:i%3?0:1}); else block(x,52,64); }
     GL(M.sp1+300,M.sp2,14); spring(M.sp2);
     x=M.sp2+400; for(let i=0;i<9;i++,x+=360){ if(i%3===1) orb(x,120,30); else block(x,52,70); }
-    GL(M.sp2+300,M.end,12); hid(M.end-300,0); thick(M.end-300,90,110,2,{friend:0});
+    GL(M.sp2+300,M.end,12); hid(M.end-300,0); thick(M.end-300,90,110,2,{friend:0}); LV.M.logs=[M.ch+1000,M.ch+2500,M.sp1+1100,M.kick-640,M.land+620,M.st1+900,M.sp2+1300];
     // 도약대: 촛농에 쫓기며 하늘로. 공중 고리와 반짝이
     for(let i=waxes.length-1;i>=0;i--){ const o=waxes[i]; if(!o.float&&o.x>M.kick-200&&o.x<M.kick+40) waxes.splice(i,1); } dashPad(M.kick-170,140); for(let k=0;k<4;k++){ const x=M.kick+260+k*140; RINGS.push({x,y:gY(M.kick)-150-Math.sin(k/3*Math.PI)*70,t:0,hit:0}); }
     GA(M.land,M.land+700,5,50,20);
@@ -213,6 +213,8 @@ defStage('s14',{en:'Wax Slide',ko:'촛농 내리막'},{
     for(let k=0;k<3;k++){ const x=M.st+250+k*440+190; block(x,52,64); orb(x+90,120,28,{loot:k===2?1:0}); } GA(M.st,M.st1,8,90,40);
     // 두 번째 도약대: 더 높이. 꼭대기에 숨은 친구
     for(let k=0;k<3;k++){ const x=M.kick2+240+k*150; RINGS.push({x,y:gY(M.kick2)-160-Math.sin(k/2*Math.PI)*60,t:0,hit:0}); } hid(M.kick2+390,300); GA(M.land2,M.land2+1200,8,50,20);
+    // 파도 앞 통나무: 쫓기면서 박자에 맞춰 넘는다. 부딪히면 멈칫해서 파도가 바짝 따라붙는다
+    for(const x of LV.M.logs) fence(x,52);
     // 언덕 위: 한숨 돌리고 마을로
     GA(M.end+300,M.top,5,50,30); spring(M.sp3); GA(M.sp3+300,M.fin,10,50,30); dashPad(M.sp3+260,180); soldier(M.fin+300,{range:24}); cluster(M.fin+800); }
 });

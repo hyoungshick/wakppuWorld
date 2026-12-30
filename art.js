@@ -216,7 +216,7 @@ function flower(x,y,c,look){ const lk=(look||0)*1.5; ctx.fillStyle=c; ctx.beginP
 
 // ───────── 바위(벽): 월드 재질
 function drawRocksArt(x0,x1){ const R=AW.rock;
-  for(const r of rocks){ if(r.x+r.w<x0||r.x>x1||r.h>1400||r.pan||r.gate||r.key||r.bgate||r.candle) continue;
+  for(const r of rocks){ if(r.x+r.w<x0||r.x>x1||r.h>1400||r.pan||r.gate||r.key||r.bgate||r.candle||r.fence) continue;
     const g=ctx.createLinearGradient(r.x,0,r.x+r.w,0); g.addColorStop(0,R.f[0]); g.addColorStop(1,R.f[1]);
     ctx.fillStyle='rgba(60,40,80,.12)'; rr(r.x+5,r.y+8,r.w,r.h,12); ctx.fill();
     ctx.fillStyle=g; rr(r.x,r.y,r.w,r.h,12); ctx.fill();

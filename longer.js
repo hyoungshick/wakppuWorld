@@ -9,6 +9,8 @@ const LFOE=[null,['grunt','hopper'],['snail','hopper','grunt'],['roller','grunt'
 const lfoe=(w,i,x)=>{ const k=LFOE[w][i%LFOE[w].length]; return k==='stomper'?stomper(x,240):makeFoe(k,x); };
 // 뒤 월드의 구간에는 뛰어넘을 가시를 처음부터 넣어 둔다
 const lspike=x=>{ const o=spiky(x); o.range=0; o.prange=0; return o; };
+// 낮은 담: 굴러서는 막히고 한 번 뛰면 넘는다. 넘은 자리에 부술 것을 두면 '넘고 부수고'의 박자가 된다. 담 둘레의 왁스는 걷어 낸다
+function fence(x,h){ const g=gY(x); for(const o of waxes) if(o.alive&&!o.float&&o.type!=='plate'&&Math.abs(o.x-x)<(o.w||60)/2+70){ o.alive=false; o.gone=true; } rocks.push({x:x-21,y:g-(h||58),w:42,h:(h||58)+240,fence:true}); }   // 밑동은 땅이 가장 깊이 패여도 드러나지 않게 깊이 묻는다. 얕으면 말랑한 몸이 밑에 낀다
 const LCOL=[null,'#ffe3b8','#bfe6c8','#d6e2ff','#ffe6f1','#e2d6fb'];
 Object.assign(TWISTS,{
   // 옴폭 골짜기 셋: 내려다보며 뛰면 바닥의 몬스터를 밟고 건너편으로 튀어 오른다
@@ -19,6 +21,16 @@ Object.assign(TWISTS,{
   islets:{tb:t=>{ const P=lpit(); t.flat(420); t.pit(P); t.flat(430); t.pit(P); t.flat(430); t.pit(P); t.flat(480); }, fill:(x,w)=>{ const P=LPIT[w], y=gY(x+200); spring(x+130); for(let i=0;i<3;i++){ const a=x+420+i*(P+430); GA(a-70,a+P+70,6,80,130,y); } lfoe(w,0,x+420+P*2+430+235); orb(x+420+P+200,190,28,{loot:1}); if(w>=5) lspike(x+420+P*3+860+330); }},
   // 도약대: 긴 내리막에서 속도를 모아 끝에서 날아오른다. 내려앉는 곳에는 와르르 무너질 더미
   skijump:{tb:t=>{ t.flat(260).down(1400,270).flat(120).up(220,100).flat(40).to(60,250).flat(420).down(700,70).flat(420); }, fill:(x,w)=>{ spring(x+100); dashPad(x+190,160); for(let i=0;i<4;i++) block(x+520+i*270,52,60); GL(x+420,x+1500,8,44); const e=x+2040, y=gY(e-20); for(let k=0;k<3;k++) RINGS.push({x:e+150+k*150,y:y-150-Math.sin(k/2*Math.PI)*50,t:0,hit:0}); GA(e+60,e+560,6,150,80,y); orb(e+330,0,30,{float:true,y:y-290,loot:3,friend:1}); tower(e+820,4,58,42); tower(e+920,5,58,42); block(e+1020,56,70); }},
+  // 1-1 뛰어내려 와르르: 몬스터를 밟으며 세 턱을 오르고, 벼랑 끝에서 뛰어내려 아래 탑 넷을 한꺼번에 무너뜨린다
+  plunge:{tb:t=>{ t.flat(300); for(let i=0;i<3;i++) t.step(84).flat(300); t.flat(140).to(60,330).flat(1400).down(700,130).flat(1500); }, fill:(x,w)=>{ spring(x+120); for(let i=0;i<3;i++){ const s=x+300+i*420; GA(s-80,s+190,4,120,40); if(i){ const o=makeFoe('grunt',s+290); o.range=0; o.keep=true; } else block(s+290,54,60); }
+    const e=x+1700, y=gY(e-30); for(let k=0;k<3;k++) RINGS.push({x:e+150+k*150,y:y-110+k*k*26,t:0,hit:0}); GA(e+40,e+520,6,150,40,y);
+    [[250,4],[400,6],[550,7],[700,5]].forEach(([d,n])=>tower(e+60+d,n,58,42)); orb(e+470,0,32,{float:true,y:y-70,loot:3,friend:2}); thick(e+930,96,130,2,{friend:2,loot:3,col:'#f3e0c8'}); 
+    // 마무리: 셋을 이어 밟고, 세 번째에 튀어 오른 힘으로 마지막 탑을 덮친다
+    for(let i=0;i<3;i++){ const o=makeFoe('grunt',e+2360+i*LEAP.step); o.range=0; o.keep=true; } GA(e+2300,e+3260,9,170,50); tower(e+3330,5,58,42); tower(e+3430,3,58,42); }},
+  // 1-2 담장 넘기: 담과 왁스가 번갈아 온다. 넘고, 부수고, 넘고, 밟고. 간격이 점점 짧아져 마지막에는 숨 돌릴 틈이 없다
+  fences:{tb:t=>{ t.flat(3500); }, fill:(x,w)=>{ spring(x+110); let c=x+560; [560,520,480,440,410,0].forEach((g,i)=>{ if(i%2){ const o=makeFoe('grunt',c+g*0.5+20); o.range=0; o.keep=true; } else if(g) tower(c+g*0.5,2+(i>>1),50,42); fence(c); GA(c-120,c+140,4,96,60); c+=g; }); [[300,3],[380,5],[460,4]].forEach(([d,n])=>tower(c+d,n,52,42)); orb(c+380,300,30,{loot:3,friend:2}); }},
+  // 1-3 성문 들이받기: 포장 비탈에서 붙은 속도를 살려, 포장이 끊긴 자리의 몬스터를 밟고 튀어 올라 성문을 부순다. 문은 갈수록 두껍다
+  gatecrash:{tb:t=>{ t.flat(260); for(let i=0;i<3;i++) t.down(620,110).flat(620); t.flat(200); }, fill:(x,w)=>{ spring(x+110); dashPad(x+190,150); for(let i=0;i<3;i++){ const a=x+260+i*1240; plateRun(a+40,a+560); GL(a+80,a+560,4,40); { const o=makeFoe('grunt',a+790); o.range=0; o.keep=true; } GA(a+690,a+1010,5,110,70); thick(a+1000,80+i*10,110+i*26,2+i,{friend:1+i,loot:1+i}); if(i===1) spring(a+1160); } tower(x+3990-140,4,54,42); }},
   // 물결 언덕: 마루마다 떠오르고 골마다 밟는다. 박자를 타면 끝까지 땅에 닿지 않는다
   swells:{tb:t=>{ t.flat(260).waves(5,600,95).flat(300); }, fill:(x,w)=>{ spring(x+110); for(let i=0;i<5;i++){ const c=x+260+i*600; if(i===3&&w>=5) lspike(c+580); else if(i===1||i===3) lfoe(w,i,c+580); orb(c+300,150+i*22,28,{loot:i===4?2:0}); GA(c+180,c+470,3,70,40); } }},
   // 두 층 길: 구름을 이어 달리면 위쪽 보물, 떨어지면 몬스터가 있는 아래 길
@@ -36,7 +48,7 @@ Object.assign(TWISTS,{
 });
 // 판마다 잇는 구간. 짧던 판일수록 많이 잇는다
 const LONGER={
-  s12:['dips','skijump'], s13:['stairslide','dominoes'], s14:['swells','twotier','hurdles'],
+  s12:['fences','skijump'], s13:['gatecrash','dominoes'], s14:['swells','twotier','hurdles'],
   s21:['stairslide','islets','trampoline','dominoes'], s22:['twotier','hillguns','skijump'], s23:['swells','hurdles','driplane','dips'], s24:['ledges3','crumble','uphillarmy','lilyhop2','smashdown'],
   s31:['hillguns','skijump'], s32:['dips','powder','smashdown'], s33:['islets','twotier','rollerhill','swells'], s34:['stairslide','ferry','hurdles','dominoes'],
   s41:['trampoline','islets','stairslide','skijump'], s42:['twotier','bouncepits','swells','dominoes'], s43:['hillguns','dips','crumble','smashdown'], s44:['hurdles','lift','uphillarmy'],
