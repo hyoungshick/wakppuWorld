@@ -32,6 +32,15 @@ function drawDarkEyes(c){ const fx=c.front, gy=gY(fx); const g=ctx.createRadialG
   for(const sx of [-1,1]){ const x=fx-80+sx*46, y=gy-240+Math.sin(T*3)*6; ctx.fillStyle='rgba(255,210,120,.25)'; ctx.beginPath(); ctx.arc(x,y,30,0,TAU); ctx.fill();
     ctx.fillStyle='#ffe28a'; ctx.beginPath(); ctx.ellipse(x,y,17,13,sx*0.35,0,TAU); ctx.fill(); ctx.fillStyle='#3a1a30'; ctx.beginPath(); ctx.ellipse(x+5,y+2,6,8,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x+3,y-2,2.5,0,TAU); ctx.fill(); } }
 
+// 차오르는 것: 화면 아래에서 출렁이며 올라온다. 다른 추격자처럼 화난 얼굴이 이쪽을 올려다본다. 2월드는 늪, 5월드는 뜨거운 촛농
+function drawRiseWax(c,x0,x1){ const hot=LV&&LV.world>=5, y=c.front, f=focus(), wave=x=>y+Math.sin(x*0.02+T*3)*8+Math.sin(x*0.007-T*1.7)*6, C=hot?['#ffd27a','#ff9d4a','#e0662f','255,170,80']:['#cfe9a0','#96c86e','#5f9a4c','150,200,110'];
+  if(hot){ const h=ctx.createLinearGradient(0,y-150,0,y); h.addColorStop(0,'rgba('+C[3]+',0)'); h.addColorStop(1,'rgba('+C[3]+',.42)'); ctx.fillStyle=h; ctx.fillRect(x0-60,y-150,x1-x0+120,156); }
+  const g=ctx.createLinearGradient(0,y-10,0,y+260); g.addColorStop(0,C[0]); g.addColorStop(0.16,C[1]); g.addColorStop(1,C[2]); ctx.globalAlpha=0.94; ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(x0-60,y+2000); for(let x=x0-60;x<=x1+60;x+=24) ctx.lineTo(x,wave(x)); ctx.lineTo(x1+60,y+2000); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(255,250,230,.85)'; ctx.lineWidth=5; ctx.lineCap='round'; ctx.beginPath(); for(let x=x0-60;x<=x1+60;x+=24) ctx.lineTo(x,wave(x)); ctx.stroke();
+  // 부글부글 올라와 터지는 방울
+  for(let i=Math.floor((x0-60)/110);i<=(x1+60)/110;i++){ const u=(T*(0.55+hsh(i*3.1)*0.4)+hsh(i*7.7))%1, bx=i*110+hsh(i*1.9)*80, r=(7+hsh(i*5.3)*9)*(u<0.85?0.5+u*0.6:1.1-(u-0.85)*5); if(r<1) continue; ctx.fillStyle='rgba(255,245,215,.55)'; ctx.beginPath(); ctx.arc(bx,wave(bx)+46*(1-u),r,0,TAU); ctx.fill(); }
+  const fx=c.faceX=c.faceX==null?f.x-120:c.faceX+clamp(f.x-120-c.faceX,-60,60)*0.12, k=1+Math.sin(T*5)*0.03; ctx.fillStyle=C[1]; ctx.beginPath(); ctx.ellipse(fx,wave(fx)+12,92*k,56/k,0,Math.PI,TAU); ctx.fill(); ctx.strokeStyle='rgba(255,250,230,.85)'; ctx.lineWidth=5; ctx.beginPath(); ctx.ellipse(fx,wave(fx)+12,92*k,56/k,0,Math.PI*1.04,Math.PI*1.96); ctx.stroke(); cuteFace(fx,wave(fx)-16,2.1,'angry',clamp((f.x-fx)/200,-1,1)); }
+
 // ───── 2. 굴러오는 큰 바위: 반질반질한 촛농 바위에 화난 얼굴. 몸은 구르고 얼굴은 앞을 본다
 function drawBoulder(x,y,r,rot){ ctx.save(); ctx.translate(x,y);
   ctx.fillStyle='rgba(60,30,50,.22)'; ctx.beginPath(); ctx.ellipse(16,r-4,r*0.95,18,0,0,TAU); ctx.fill();

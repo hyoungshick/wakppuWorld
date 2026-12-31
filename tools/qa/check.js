@@ -1097,7 +1097,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
       if(!sp){ bad.push(id+' missing chase spring'); continue; }
       lastSp=sp;
       toShell(sp.x+650,6);
-      Object.assign(c,{active:true,cp:sp.x,intro:4,t:4,spd:340,front:c.kind==='rise'?gY(ball.x)+100:ball.x-290});
+      Object.assign(c,{active:true,cp:sp.x,intro:4,show:0,t:4,spd:340,front:c.kind==='rise'?gY(ball.x)+100:ball.x-290});
       TL.start=T-TIME_LIMIT[id];
       for(let i=0;i<300;i++) step(STEP);
       if(PLOG_CUR.falls!==1||state==='respawn'||DEATH.cause!=='time') bad.push(id+' caught again on respawn');
@@ -1120,7 +1120,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
         lastSp=sp;
         toShell(mode==='escape'?c.x1+1:sp.x+500,6);
         const rise=c.kind==='rise', near=mode==='caught'||mode==='escape';
-        Object.assign(c,{active:true,cp:sp.x,intro:4,t:4,spd:340,
+        Object.assign(c,{active:true,cp:sp.x,intro:4,show:0,t:4,spd:340,
           front:rise?(near?ball.y-1:mode==='return'?gY(sp.x)+40:ball.y+500):ball.x-(near?1:300)});
         if(mode==='return'){
           setPause(true); document.getElementById('bSpring').onclick();

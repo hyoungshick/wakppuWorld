@@ -142,7 +142,7 @@ function freeze(q){ if(q.frz>0.5) return; q.frz=2.4; puff(q.x,q.y,10,'rgba(210,2
 
 // ───────── 쫓기는 구간: 뒤에서 밀려오는 촛농 물결, 차오르는 늪, 어둠, 쏟아지는 촛농
 // 추격은 쫓기는 맛이 있되 숨 막히지 않게: 차오르는 왁스는 0.78배, 나머지는 0.88배 빠르기로
-const CHASE_EASE={rise:0.78};
+const CHASE_EASE={rise:0.78}, RISE_SHOW=2.8;
 function chase(kind,x0,x1,opt){ const q=CHASE_EASE[kind]||0.88; opt=Object.assign({v:430,vmax:620,acc:9},opt||{}); opt.v*=q; opt.vmax*=q; opt.acc*=q; MECH.chase=Object.assign({kind,x0,x1,active:false,done:false,front:0,t:0,v:430,acc:9,vmax:620,lag:1250,cp:x0},opt||{}); return MECH.chase; }
 function stepChase(dt){ const c=MECH.chase; if(!c||c.done||MECH.captured) return; const f=focus(); const alive=state==='shell'||state==='flesh';
   if(!c.active){ if(alive&&f.x>c.x0){ c.active=true; c.t=0; c.cp=c.x0; if(c.kind==='rise') c.front=gY(f.x)+520; else c.front=f.x-760; story('chase'); shake=Math.max(shake,8); sndCreak(); vib([30,30,30]); } return; }
@@ -150,7 +150,9 @@ function stepChase(dt){ const c=MECH.chase; if(!c||c.done||MECH.captured) return
   if(alive&&f.x>c.x1){ c.done=true; story('safe'); return; }
   c.t+=dt;
   if(alive&&lastSp&&lastSp.x>c.cp&&lastSp.x<c.x1) c.cp=lastSp.x;
-  if(c.kind==='rise'){ const v=Math.min(c.vmax,c.v+c.t*c.acc)*(c.easy||1); c.front-=v*dt; const low=gY(f.x)+c.lag; if(c.front>low) c.front=low;
+  // 처음 나타날 때(soft): 화면 아래에서 눈에 보이게 부풀어 오르기만 하고 잡지 않는다. 무엇이 쫓아오는지 먼저 본다. 그 뒤로도 늘 화면 언저리에 머물고, 발밑까지 오면 느려져 빠져나갈 틈을 준다
+  if(c.kind==='rise'&&c.soft&&c.show!==0){ if(c.show==null){ c.show=RISE_SHOW; c.from=gY(f.x)+420; } c.show=Math.max(0,c.show-dt); const k=1-c.show/RISE_SHOW, e=k*k*(3-2*k); c.t=0; c.front=lerp(c.from,gY(f.x)+80,Math.sin(Math.min(1,e*1.35)*Math.PI/2))+(k>0.74?(k-0.74)/0.26*100:0); return; }
+  if(c.kind==='rise'){ const v=Math.min(c.vmax,c.v+c.t*c.acc)*(c.easy||1)*(c.soft?clamp((c.front-f.y)/200,0.35,1):1); c.front-=v*dt; const low=gY(f.x)+c.lag; if(c.front>low) c.front=low;
     if(alive&&f.y>c.front-8) caught(); }
   else { const v=Math.min(c.vmax,c.v+c.t*c.acc); c.front+=v*dt; if(f.x-c.front>c.lag) c.front=f.x-c.lag;
     if(alive&&f.x<c.front+18) caught(); }
@@ -323,8 +325,7 @@ function drawMechFront(x0,x1){
   const c=MECH.chase; if(c&&c.active&&!c.done){
     if(c.kind==='wave'||c.kind==='fall'){ if(typeof drawWaxWave==='function') drawWaxWave(c); }
     else if(c.kind==='dark'){ if(typeof drawDarkEyes==='function') drawDarkEyes(c); }
-    else if(c.kind==='rise'){ const y=c.front; ctx.fillStyle='rgba(150,200,110,.92)'; ctx.beginPath(); ctx.moveTo(x0-60,y+2000); for(let x=x0-60;x<=x1+60;x+=24) ctx.lineTo(x,y+Math.sin(x*0.02+T*3)*8); ctx.lineTo(x1+60,y+2000); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='rgba(255,255,255,.4)'; for(let x=Math.ceil(x0/120)*120;x<x1;x+=120){ ctx.beginPath(); ctx.ellipse(x+Math.sin(T+x)*10,y+10,14,4,0,0,TAU); ctx.fill(); } } }
+    else if(c.kind==='rise'){ if(typeof drawRiseWax==='function') drawRiseWax(c,x0,x1); } }
   if(MECH.boss&&MECH.boss.draw) MECH.boss.draw();
   if(MECH.finale&&MECH.finale.draw) MECH.finale.draw();
 }

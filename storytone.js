@@ -77,7 +77,7 @@ const STORY_GAME={
   march:['Chain them all! Every friend you free joins the song!','연달아 구해 줘! 친구를 구할 때마다 노래가 커져!'],
   exit:['The whole land sings... but one bar is still missing.','온 나라가 노래해... 그런데 한 마디가 비어 있어.']},
  s54:{start:['A waterfall of wax!','촛농 폭포야!'],
-  chase:['Climb the falls! Switch friends at every spring!','폭포를 거슬러 올라가! 샘을 지날 때마다 동료가 바뀌어!'],
+  chase:['The wax is rising! Climb!','촛농이 차올라! 위로 올라가!'],
   safe:['The door at the top!','꼭대기 문에 도착했어!'],
   exit:['The Great Candle is waiting.','저 문 너머에 큰 초가 있어.']},
  b1:{start:['Balloon General! A whole airship of wax!','풍선 대장이 나타났다! 왁스 비행선이야!'],

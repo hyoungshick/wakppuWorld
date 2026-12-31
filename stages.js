@@ -505,16 +505,16 @@ defStage('s54',{en:'Wax Falls',ko:'촛농 폭포'},{
     .step(130).flat(300).mark('z7').flat(600).step(140).flat(200).mark('sp7b').flat(350).step(130).flat(300).mark('z8').flat(700).step(140).flat(200).mark('end').flat(500).mark('sp4').flat(1080); t.pit(420); t.flat(1000).sc(['waxlifts','skiffs']).flat(700); return t; },
   pitY:3800,
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,5);
-    chase('rise',M.ch,M.end,{v:55,acc:1,vmax:103,lag:600}); (M.noleap=M.noleap||[]).push([M.end,M.sp4+1700]);
+    chase('rise',M.ch,M.end,{v:30,acc:0.4,vmax:40,lag:270,soft:true}); (M.noleap=M.noleap||[]).push([M.end,M.sp4+1700]);
     spring(M.sp1,{comp:'torr'}); spring(M.sp2,{comp:'sparkle'}); spring(M.sp3,{comp:'chewy'});
     // 구간마다 그 동료의 성질이 필요하다: 두꺼운 벽(또르), 여럿 한꺼번에(반짝이), 높은 곳(쫀득이), 두 번 금(무지개)
     thick(M.z1+200,90,150,2,{friend:1}); dripper(M.z1+350,260,2,0);
     thick(M.z2+250,90,150,2,{friend:2}); cluster(M.z2+100);
-    zone('bouncy',M.z3,M.z3+400); orb(M.z3+250,420,30,{friend:1}); stickyWall(M.z3+520,gY(M.z3)-160,220,50);
+    zone('bouncy',M.z3,M.z3+400); orb(M.z3+250,420,30,{friend:1}); stickyWall(M.z3+520,gY(M.z3)-105,165,50);
     thick(M.z4+250,100,160,3,{friend:3}); dripper(M.z4+100,260,1,0);
     spring(M.sp4b,{comp:'rainbow'}); thick(M.z5+150,90,150,2,{friend:1}); for(let i=0;i<3;i++) dripper(M.z5+300+i*150,260,1,i*0.33);
     spring(M.sp5b,{comp:'sparkle'}); cluster(M.z6+120); cluster(M.z6+460,true); frost(M.sp4+680,{range:10});
-    spring(M.sp6b,{comp:'chewy'}); stickyWall(M.z7+300,gY(M.z7)-165,225,50); zone('bouncy',M.z7,M.z7+250); orb(M.z7+150,430,30,{friend:1});
+    spring(M.sp6b,{comp:'chewy'}); stickyWall(M.z7+300,gY(M.z7)-105,165,50); zone('bouncy',M.z7,M.z7+250); orb(M.z7+150,430,30,{friend:1});
     spring(M.sp7b,{comp:'torr'}); thick(M.z8+200,100,170,3,{friend:3,loot:2}); thick(M.z8+460,90,150,2,{friend:2}); dripper(M.z8+330,280,1,0.5);
     GL(M.ch,M.end,26,40); hid(M.z2+500,380); hid(M.end+30,0); { const o=makeFoe('grunt',M.sp4+330); o.range=0; o.keep=true; }
     for(const x of [M.sp4+1950,M.sp4+14470,M.sp4+15220,M.sp4+18330,M.sp4+21910]) fairSpike(x); spring(M.sp4,{comp:'rainbow'}); cluster(M.sp4+500,true); GL(M.sp4+200,M.sp4+1100,6); }
