@@ -1528,7 +1528,7 @@ function drawHUD(dt){
   hud.sizeBump*=Math.exp(-8*dt); hud.sizeIcon=[pcx,pcy]; if(hud.sizeBump>0.03){ ctx.strokeStyle='rgba(255,207,74,'+hud.sizeBump+')'; ctx.lineWidth=5*u; ctx.beginPath(); ctx.arc(pcx,pcy,pr+(5+5*hud.sizeBump)*u,0,TAU); ctx.stroke(); }
   // ── 가운데 위: 출구까지 갈 길, 샘과 출구 등불, 내 자리
   if(LV.exit){ const tw=clamp(W*0.3,160,320*u), tx=W/2-tw/2, ty=Tp+17*u, th=9*u, f=focus(), pg=clamp((f.x-LV.start)/(LV.exit-LV.start),0,1);
-    panel(tx,ty,tw,th); ctx.fillStyle='#f2cf62'; rr(tx,ty,Math.max(th,tw*pg),th,th/2); ctx.fill();
+    hud.bar={x:tx,y:ty,w:tw,h:th,u}; panel(tx,ty,tw,th); ctx.fillStyle='#f2cf62'; rr(tx,ty,Math.max(th,tw*pg),th,th/2); ctx.fill();
     for(const sp of springs){ const q=(sp.x-LV.start)/(LV.exit-LV.start); if(q<0||q>1)continue; const x=tx+tw*q, lit=pg>=q-0.002; ctx.fillStyle=lit?'#ff9f3a':'rgba(150,130,108,.75)'; ctx.beginPath(); ctx.ellipse(x,ty+th/2,2.6*u,4.2*u,0,0,TAU); ctx.fill(); }
     for(const o of FBALLS){ if(!o.alive) continue; ctx.save(); ctx.translate(tx+tw*(o.x-LV.start)/(LV.exit-LV.start),ty+th/2); burstStar(ctx,10,13*u*(1+0.12*PULSE),9*u); ctx.fillStyle='#ffd23f'; ctx.fill(); fbBall(ctx,8*u,-0.5); ctx.restore(); }   // 무지개 왁뿌볼
     { const x=tx+tw+3*u, y=ty+th/2; ctx.fillStyle='rgba(255,200,120,'+(0.3+0.3*PULSE)+')'; ctx.beginPath(); ctx.arc(x,y,10*u,0,TAU); ctx.fill(); ctx.fillStyle='#ffb74d'; ctx.beginPath(); ctx.ellipse(x,y,3.6*u,6*u,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff1b8'; ctx.beginPath(); ctx.ellipse(x,y+u,1.6*u,2.8*u,0,0,TAU); ctx.fill(); }
@@ -1714,6 +1714,7 @@ window.__g={get state(){return state;},ball,get drops(){return drops;},get waxes
 <script src="spill.js"></script>
 <script src="party.js"></script>
 <script src="stars.js"></script>
+<script src="stakes.js"></script>
 <script src="journey.js"></script>
 <script src="endtour.js"></script>
 <script src="laws.js"></script>

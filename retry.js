@@ -56,7 +56,7 @@ stepRespawn=(function(_s){ return function(dt){ const rs=respawn;
     // 다시 시작할 자리: 추격 중이 아니고, 깃발이 마지막 샘보다 앞이며 쓰러진 곳보다 뒤일 때
     const c=MECH.chase, chasing=c&&c.active&&!c.done;
     if(rs.to==null&&!rs.flagged&&RETRY.cp!=null&&!chasing&&RETRY.cp>retryBase()+60&&RETRY.cp<rs.x+150){ rs.to=RETRY.cp; rs.flagged=true; if(rs.keep==null) rs.keep=1; }
-    const grab=!!DEATH.grab; let lim=RETRY.fast?(grab?0.95:0.45):9;
+    const grab=!!DEATH.grab; let lim=RETRY.fast?(grab?0.95:0.3):9;
     if(RETRY.skip&&DEATH.t>(grab?0.8:0.25)) lim=Math.min(lim,DEATH.t);
     if(DEATH.hold>lim) DEATH.hold=lim;
     if((RETRY.fast||RETRY.skip)&&DEATH.t>=DEATH.hold&&rs.t<0.2) rs.t=0.2; }

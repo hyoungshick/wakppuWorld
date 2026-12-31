@@ -312,7 +312,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     const first=fall(); if(Math.abs(ball.x-cp)>5) bad.push('did not come back at the flag');
     if(ball.cracks!==2||ball.crk.length!==2) bad.push('flag repaired shell damage');
     toShell(x,2); ticks(20); const again=fall();
-    if(!(again<first-0.4)) bad.push('repeat fall not faster: '+first.toFixed(2)+' then '+again.toFixed(2));
+    if(!(again<first-0.25)) bad.push('repeat fall not faster: '+first.toFixed(2)+' then '+again.toFixed(2));
     // prediction against the real flight on open ground
     FOES.length=0; DASH.length=0; for(const o of waxes) if(o.type==='soldier') o.alive=false; const DBG=[]; let n=0, sum=0;
     for(const off of [-180,80,160,250]){ toShell(cp,2); ticks(160); if(state!=='shell'||!ball.on) continue;
@@ -963,7 +963,7 @@ const URL='file://'+path.resolve(__dirname,'../../index.html')+'?unlock=1';
     startLevel('s12'); if(!chalOK()) bad.push('clean run gets no star'); GSX.resp=1; if(chalOK()) bad.push('fallen run keeps the star'); if(nStamps(7)!==3) bad.push('three stars do not add up');
     { startLevel('s22'); capQ=[]; for(const o of waxes) o.alive=false; FOES.length=0; toShell(1500,8); giveItem(ball.x,ball.y,'giant'); for(let i=0;i<30;i++) step(STEP); ball.inv=0; const c=ball.cracks; hurtShell(-1,ball.x,ball.y); if(ITEM.act.giant||ball.cracks!==c||state!=='shell') bad.push('a hit does not just shrink the big bun'); }
     // 덜어 낸 것이 돌아오지 않게: 선물은 네 가지뿐이고, 별은 셋, 떠 있는 보드에서 톡 쳐도 친구의 공중 기술이 먹지 않는 일이 없다
-    for(const id of ORDER.flat()){ if(!/^s/.test(id)) continue; startLevel(id); const B=waxes.filter(o=>o.alive&&o.type==='ibox'); if(B.some(o=>!GIFTS.includes(o.ik))) bad.push(id+' has a retired gift'); if(id!=='s11'&&(B.length<1||B.length>6)) bad.push(id+' gifts '+B.length); if((goalsHTML(id,true).match(/class="gr/g)||[]).length!==3) bad.push(id+' goals are not three'); }
+    for(const id of ORDER.flat()){ if(!/^s/.test(id)) continue; startLevel(id); const B=waxes.filter(o=>o.alive&&o.type==='ibox'); if(B.some(o=>!GIFTS.includes(o.ik))) bad.push(id+' has a retired gift'); if(id!=='s11'&&(B.filter(o=>!o.trio||o===o.trio[0]).length<1||B.filter(o=>!o.trio||o===o.trio[0]).length>6)) bad.push(id+' gifts '+B.length); { const t=B.find(o=>o.trio); if(id!=='s11'&&(!t||new Set(t.trio.map(o=>o.ik)).size!==3)) bad.push(id+' no choice of three gifts'); } if((goalsHTML(id,true).match(/class="gr/g)||[]).length!==3) bad.push(id+' goals are not three'); }
     startLevel('s31'); capQ=[]; setComp('sparkle'); toShell(1500,8); for(const o of waxes) o.alive=false; FOES.length=0; for(let i=0;i<80;i++){ ball.vx=1400; step(STEP); } ball.y-=260; ball.vy=-200; ball.on=false; for(let i=0;i<30;i++) step(STEP); ball.dashed=false; ball.dashCd=0; __g.hold(ball.x+60); pressStart(); if(press) __g.up(); if(!ball.dashed) bad.push('air tap on the board does not reach the double jump'); setComp('wakppu');
     // 피버가 켜지는 까닭은 하나: 무지개 왁뿌볼. 판마다 두 개가 막히지 않은 자리에 있고, 흥이나 연속 격파로는 켜지지 않는다
     for(const id of ORDER.flat()){ startLevel(id); const want=/^s/.test(id)?id==='s11'?1:2:0; if(FBALLS.length!==want) bad.push(id+' rainbow balls '+FBALLS.length); for(const o of FBALLS) if(o.x<LV.start+400||o.x>LV.exit-200||PITS.some(p=>o.x>p.a-60&&o.x<p.b+60)) bad.push(id+' rainbow ball misplaced'); }

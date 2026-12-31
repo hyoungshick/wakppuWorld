@@ -1,7 +1,7 @@
 // ════════ 죽는 순간을 분명하게, 이유를 정확하게 ════════
 // 예전에는 0.3초 만에 샘으로 돌아가서 무엇에 왜 졌는지 알기 어려웠다.
 // 이제는 잠깐 멈칫하고, 그 자리에서 초롱이가 눈을 질끈 감고 튀어 올랐다 떨어지며(마리오처럼),
-// 화면 위쪽에 이유가 한 줄로 뜬다. 그 뒤 샘으로 돌아간다(모두 약 1.5초).
+// 화면 위쪽에 이유가 한 줄로 뜬다. 그 뒤 샘으로 돌아간다. 쓰러진 순간부터 다시 움직일 때까지 1초다. 까닭 글은 돌아온 뒤에도 1초 넘게 남아 있어 읽을 수 있다.
 'use strict';
 window.LASTHIT=null; window.DEATH_NEXT=null;
 const DEATH={t:9,x:0,y:0,cause:'',flesh:false,show:0};
@@ -21,7 +21,7 @@ function deathText(){ const k=DEATH_TXT[DEATH.cause]||DEATH_TXT.hit, ko=LANG==='
 function hitCause(){ const h=window.LASTHIT; if(h&&T-h.t<0.4) return h.k; return LV&&LV.boss?'boss':'hit'; }
 function deathStart(cause){
   GSX.resp++; plogFall();
-  const f=focus(); (window.__dl=window.__dl||[]).push(cause+'@'+(f.x|0)); DEATH.t=0; DEATH.hold=0.9; DEATH.grab=null; DEATH.cause=cause; DEATH.flesh=state==='flesh'; DEATH.x=f.x; DEATH.y=Math.min(f.y,fallLine(f)-40); DEATH.show=1; window.LASTHIT=null; window.DEATH_NEXT=null; }
+  const f=focus(); (window.__dl=window.__dl||[]).push(cause+'@'+(f.x|0)); DEATH.t=0; DEATH.hold=0.45; DEATH.grab=null; DEATH.cause=cause; DEATH.flesh=state==='flesh'; DEATH.x=f.x; DEATH.y=Math.min(f.y,fallLine(f)-40); DEATH.show=1; window.LASTHIT=null; window.DEATH_NEXT=null; }
 
 // 누가 때렸는지 적어 둔다
 foeHurt=(function(_f){ return function(o){ window.LASTHIT={k:o.kind,t:T}; return _f.apply(this,arguments); }; })(foeHurt);
@@ -44,8 +44,8 @@ loseFlesh=(function(_f){ return function(){
   if(victoryConfirmed()) return;
   const c=hitCause(); const was=state; const r=_f.apply(this,arguments); if(state==='respawn'&&was!=='respawn'){ deathStart(c); DEATH.flesh=true; } return r; }; })(loseFlesh);
 
-// 샘으로 돌아가기 전에 그 자리에서 0.9초 머문다
-stepRespawn=(function(_s){ return function(dt){ if(respawn&&!respawn.moved&&DEATH.t<(DEATH.hold||0.9)){ return; } return _s(dt); }; })(stepRespawn);
+// 샘으로 돌아가기 전에 그 자리에서 0.45초 머문다
+stepRespawn=(function(_s){ return function(dt){ if(respawn&&!respawn.moved&&DEATH.t<(DEATH.hold||0.45)){ return; } return _s(dt); }; })(stepRespawn);
 stepMech=(function(_s){ return function(dt){ _s(dt); const was=DEATH.t; DEATH.t+=dt;
   if(was<0.001&&DEATH.t>=0.001){ stop(0.14); if(AC){ const t=AC.currentTime; tone(t,0.09,'square',660,330,0.06); } }
   if(was<0.18&&DEATH.t>=0.18&&AC){ const t=AC.currentTime; tone(t,0.55,'triangle',780,140,0.1); }      // 뿅 하고 떨어지는 소리

@@ -86,7 +86,7 @@ bpRedef('b1',M=>{ spring(300); spring(3300); GL(600,1000,4); GL(2600,3000,4);
         if(gon.y+gon.h/2>=gY(gon.x)){ shockwave(gon.x,340); bossWave(gon.x,{from:150}); bpBreak(B,gon,true); BPLOG.hits--; gen.y=gY(gen.x)-gen.r; B.ph='eye'; B.t=0; B.vx=0; bpTele(1.1); } }
       else { const gy=gY(gen.x);
         if(B.ph==='eye'){ gen.y=gy-gen.r-Math.abs(Math.sin(B.t*9))*6; B.side=Math.sign(f.x-gen.x)||B.side;
-          if(Math.abs(f.x-gen.x)<190&&!B.swing&&B.t>0.3){ B.swing=0.55; B.swingT=0; bpTele(0.55); }
+          if(Math.abs(f.x-gen.x)<190&&!B.swing&&B.t>0.3&&B.t<BT.eye+0.6){   /* 바짝 붙어 있어도 한두 번 휘두르고는 돌진한다. 끝없이 휘두르면 때릴 틈(어지러움)이 영영 오지 않았다 */ B.swing=0.55; B.swingT=0; bpTele(0.55); }
           if(B.t>BT.eye&&!B.swing){ B.ph='charge'; B.t=0; B.dir=B.side; sndBoing(1); } }
         else if(B.ph==='charge'){ gen.x+=B.dir*BT.charge*dt; gen.y=gy-gen.r-Math.abs(Math.sin(B.t*14))*14; if(Math.random()<dt*20) puff(gen.x-B.dir*50,gy,2,'rgba(240,220,200,.9)',90,0.4,6,100);
           if(gen.x<860||gen.x>2740||B.t>1.9){ gen.x=clamp(gen.x,860,2740); B.t=0; shockwave(gen.x+B.dir*70,180); bossWave(gen.x,{dir:-B.dir}); // 두 번 이어 들이받는다: 첫 번째는 벽을 차고 곧장 돌아서고, 두 번째에야 어지러워한다
