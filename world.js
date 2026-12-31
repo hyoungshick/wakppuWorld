@@ -250,7 +250,7 @@ function stepLaunchers(dt){
     for(const b of bs){ if(Math.hypot(b.x-L.x,b.y-L.y)<b.r+56){ L.body=b; L.hold=0; L.sq=0.6; sndSquish(0.9); if(b.stick) b.stick=null; break; } } } }
 
 // ───────── 몽당초와 식은 땅: 닿으면 불이 붙고, 둘레의 굳은 땅이 다시 말랑해진다
-function candle(x,zone0,zone1,extra){ const c=Object.assign({x,lit:false,z0:zone0,z1:zone1,t:0,spread:0},extra||{}); MECH.candles.push(c); return c; }
+function candle(x,zone0,zone1,extra){ if(zone0!=null&&zone0<=x&&x<=zone1&&!(extra&&extra.inner)) x=Math.min(x,zone0+20);   /* 언 땅은 눌러도 굴러가지 않는다. 촛불이 안쪽에 있으면 닿기 직전에 멈춰 버린다 */ const c=Object.assign({x,lit:false,z0:zone0,z1:zone1,t:0,spread:0},extra||{}); MECH.candles.push(c); return c; }
 function stepCandles(dt){ const f=focus(); const alive=state==='shell'||state==='flesh';
   for(const c of MECH.candles){ if(!c.lit){ if(alive&&Math.abs(f.x-c.x)<70&&Math.abs(f.y-(gY(c.x)-30))<120){ c.lit=true; c.t=0; story(c.story||'candle'); if(AC){ const q=qt(); bell(4,q,0.18); bell(7,q+S16,0.16); bell(9,q+S16*2,0.16); } sparkle(c.x,gY(c.x)-40,16); vib([10,20,30]); } continue; }
     c.t+=dt; if(c.z0!=null){ const r=Math.min(1,c.t/1.2); const a=lerp(c.x,c.z0,r), b=lerp(c.x,c.z1,r); lockRange(Math.min(a,c.x),Math.max(b,c.x),0);

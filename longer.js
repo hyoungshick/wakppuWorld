@@ -9,6 +9,8 @@ const LFOE=[null,['grunt','hopper'],['snail','hopper','grunt'],['roller','grunt'
 const lfoe=(w,i,x)=>{ const k=LFOE[w][i%LFOE[w].length]; return k==='stomper'?stomper(x,240):makeFoe(k,x); };
 // 뒤 월드의 구간에는 뛰어넘을 가시를 처음부터 넣어 둔다
 const lspike=x=>{ const o=spiky(x); o.range=0; o.prange=0; return o; };
+// 볼 틈이 있는 자리에 손으로 놓는 가시. 저절로 파는 구덩이가 지우지 못하게 자리를 지킨다
+function fairSpike(x){ lspike(x).keep=true; (LV.M.noleap=LV.M.noleap||[]).push([x-300,x+460]); }
 // 볼링 핀: 가운데가 n층인 왁스 피라미드
 const pins=(x,n)=>{ for(let k=0;k<n*2-1;k++) tower(x+k*78,n-Math.abs(k-n+1),50,40); };
 // 낮은 담: 굴러서는 막히고 한 번 뛰면 넘는다. 넘은 자리에 부술 것을 두면 '넘고 부수고'의 박자가 된다. 담 둘레의 왁스는 걷어 낸다
@@ -52,6 +54,14 @@ Object.assign(TWISTS,{
   plungetowers:{tb:t=>{ t.flat(820); for(const L of [280,320,360]) t.to(26,1500).flat(L-52).to(26,-1500+120).flat(L===360?1100:930); }, fill:(x,w)=>{ spring(x+130); let a=x+820; [280,320,360].forEach((L,i)=>{ const o=makeFoe('grunt',a-125); o.range=0; o.keep=true; const y=gY(a-60), b=a+L; GA(a-60,b+130,5,150,70,y); for(let k=0;k<3+i;k++) tower(b+200+k*82,3+i-Math.abs(k-1),54,42); if(i<2) spring(b+610,{keep:true}); else orb(b+330,460,30,{loot:3,friend:1}); a=b+930; }); (LV.M.noleap=LV.M.noleap||[]).push([x+100,x+4850]); }},
   // 3-4 끊어지는 다리 셋: 발밑에서 무너지는 다리를 달리며 왁스를 톡톡 터뜨린다. 둘째와 셋째 다리는 가운데가 이미 끊겨 있어 뛰어야 한다. 다리를 건너면, 섬의 졸병을 밟고 솟아 문을 부수면 다시 다리다
   bridges:{tb:t=>{ t.flat(420); for(let i=0;i<3;i++){ t.pit(560+i*70); t.flat(i<2?760:900); } }, fill:(x,w)=>{ spring(x+130); let a=x+420; for(let i=0;i<3;i++){ const L=560+i*70, ey=gY(a-12), b=a+L; for(const [p,q] of [[[2,558]],[[2,230],[425,628]],[[2,190],[405,510]]][i]){ plankBridge(a+p,a+q,ey); if(!i) for(let x=p+60;x<q-20;x+=122) orb(a+x,0,20,{float:true,y:ey-46,loot:x>400?1:0}); else GA(a+p+30,a+q-30,3,40,0,ey); if(q<L-40) GA(a+q-30,a+q+190,4,0,60,ey-90); } { const o=makeFoe('grunt',b+170); o.range=0; o.keep=true; } GA(b+120,b+430,4,140,90); thick(b+420,64,110+i*22,2+i,{friend:1+i,loot:1+i}); if(i===2) [[530,4],[612,5],[694,3]].forEach(([d,n])=>tower(b+d,n,54,42)); else spring(b+560,{keep:true}); a=b+760; } (LV.M.noleap=LV.M.noleap||[]).push([x+100,x+4300]); }},
+  // 4-1 천장 뚫기: 통통 바닥 위에 왁스 천장이 떠 있다. 아래에서 힘껏 솟구쳐 한 겹, 두 겹, 세 겹을 뚫고 올라간다
+  ceilings:{tb:t=>{ t.flat(460).flat(980); t.step(150).flat(330).to(50,150).flat(1000); t.step(150).flat(260).step(150).flat(330).to(50,300).flat(1250); }, fill:(x,w)=>{ spring(x+120); const R=[x+460,x+1970,x+3690]; R.forEach((a,i)=>{ const g=gY(a+300); zone('bouncy',a+10,a+800); lspike(a+130).keep=true; for(let L=0;L<=i;L++) for(let k=0;k<6;k++) block(a+250+k*72,50,24,{lift:235+L*140}); orb(a+430,235+i*140+230,30,{loot:1+i,friend:i===1?1:0}); GA(a+250,a+640,5,235+i*140+110,60,g); if(i===2) [[930,4],[1012,6],[1094,5]].forEach(([d,n])=>tower(a+d,n,54,42)); else if(i) spring(a+880,{keep:true}); }); (LV.M.noleap=LV.M.noleap||[]).push([x+100,x+5000]); }},
+  // 4-2 사람 대포알: 발사대가 몸을 성으로 쏘아 보낸다. 처음은 높이 넘어가 덮치고, 다음은 낮고 빠르게 꿰뚫고, 마지막은 하늘 끝까지 올라가 꼭대기부터 내리꽂힌다
+  cannonballs:{tb:t=>{ t.flat(560); t.pit(620); t.flat(2000); t.pit(680); t.flat(2200); t.pit(620); t.flat(1700); }, fill:(x,w)=>{ spring(x+120); let a=x+560; [[620,-40,1420,[[230,3],[312,4],[394,5],[476,4]],2000],[680,-24,1750,[[220,2],[302,3],[384,4],[466,4],[548,5],[630,3]],2200],[620,-66,2080,[[640,3],[722,5],[804,7],[886,7],[968,5],[1050,3]],1700]].forEach(([L,g,pw,T,F],i)=>{ launcher(a-120,50,g,pw); plat(a+L/2-95,gY(a-60)-10,190,{ay:26,per:3.2}); const b=a+L; T.forEach(([d,n])=>tower(b+d,n,54,42)); if(i===2) orb(b+860,660,30,{loot:3,friend:2}); else { lspike(b+F-1000).keep=true; spring(b+F-480,{keep:true}); } a=b+F; }); lspike(a-420).keep=true; (LV.M.noleap=LV.M.noleap||[]).push([x+100,x+7300]); }},
+  // 4-3 언 비탈 벽 부수기: 언 땅에서는 뛸 수 없다. 비탈 앞 따뜻한 자리에서 땅을 눌러 튀어 나가고, 그 기세로 갈수록 두꺼워지는 얼음 벽을 부순다
+  meltwalls:{tb:t=>{ t.flat(420); for(let i=0;i<4;i++) t.flat(380).down(720,150); t.flat(1300); }, fill:(x,w)=>{ spring(x+120); for(let i=0;i<4;i++){ const u=x+420+i*1100; zone('cold',u+390,u+1090); candle(u+390,u+390,u+1090); candle(u+565,u+390,u+1090,{inner:true}); GL(u+420,u+1060,4,44); thick(u+640,60+i*6,120+i*26,1+i,{friend:i===3?2:1,loot:i===3?2:1}); if(i%2) block(u+900,52,60); if(i){ const o=makeFoe(i===2?'hopper':'grunt',u+290); o.range=0; o.keep=true; } } const e=x+4820; [[330,3],[412,5],[494,6],[576,4]].forEach(([d,n])=>tower(e+d,n,54,42)); orb(e+470,500,30,{loot:3}); lspike(x+820+760).keep=true; lspike(e+1000).keep=true; (LV.M.noleap=LV.M.noleap||[]).push([x+100,x+5700]); }},
+  // 4-4 졸병 떼: 어둠에서 몰려나온 졸병이 빽빽이 늘어서 있다. 한가운데로 뛰어들면 머리에서 머리로 통통 튀며 쓸어버린다. 떼는 갈수록 길어지고 끝에는 문이 있다
+  crowds:{tb:t=>{ t.flat(400).up(260,60).flat(560).down(1100,190).flat(520); t.pit(320); t.flat(290).up(260,60).flat(560).down(1400,230).flat(520); t.pit(320); t.flat(290).up(260,60).flat(560).down(1700,270).flat(1000); }, fill:(x,w)=>{ spring(x+120); let a=x+1220; [[5,2790],[7,3090],[9,2700]].forEach(([n,F],i)=>{ for(let k=0;k<n;k++){ const o=makeFoe('grunt',a+110+k*(120+i*8)); o.range=0; o.keep=true; } fairSpike(a+110+(n-1)*(120+i*8)+430); GA(a+90,a+110+n*130,5+i*2,190,50); candle(a+1360+i*300,null,null); if(i<2) spring(a+1200+i*300,{keep:true}); a+=F+260; }); const e=a-2960+1700; thick(e+260,70,190,3,{friend:3,loot:3}); [[370,4],[452,6],[534,5]].forEach(([d,n])=>tower(e+d,n,54,42)); lspike(e+950).keep=true; (LV.M.nodash=LV.M.nodash||[]).push([x,x+9700]); (LV.M.nowing=LV.M.nowing||[]).push([x-4500,x+8200]); (LV.M.noleap=LV.M.noleap||[]).push([x+100,x+10900]); }},
   // 물결 언덕: 마루마다 떠오르고 골마다 밟는다. 박자를 타면 끝까지 땅에 닿지 않는다
   swells:{tb:t=>{ t.flat(260).waves(5,600,95).flat(300); }, fill:(x,w)=>{ spring(x+110); for(let i=0;i<5;i++){ const c=x+260+i*600; if(i===3&&w>=5) lspike(c+580); else if(i===1||i===3) lfoe(w,i,c+580); orb(c+300,150+i*22,28,{loot:i===4?2:0}); GA(c+180,c+470,3,70,40); } }},
   // 두 층 길: 구름을 이어 달리면 위쪽 보물, 떨어지면 몬스터가 있는 아래 길
@@ -63,7 +73,7 @@ Object.assign(TWISTS,{
   // 허들: 낮은 덩이와 몬스터를 번갈아 넘고 밟는다. 간격이 일정해서 박자가 생긴다
   hurdles:{tb:t=>{ t.flat(2700); }, fill:(x,w)=>{ spring(x+110); for(let i=0;i<5;i++){ const c=x+560+i*420; if(w>=4&&i===2) lspike(c); else if(i%2) lfoe(w,i,c); else thick(c,64,54,2,{friend:0,loot:1}); GA(c-150,c+150,4,110,70); } orb(x+2560,170,30,{friend:1}); }},
   // 통통 길: 튀는 바닥에서 뛸수록 높이. 위로 갈수록 왁스가 크다
-  trampoline:{tb:t=>{ t.flat(2500); }, fill:(x,w)=>{ spring(x+110); const y=gY(x+500); zone('bouncy',x+380,x+2000); for(let i=0;i<5;i++) orb(x+560+i*300,170+i*60,26+i*2,{loot:i===4?3:0}); GA(x+480,x+1950,10,150,170,y); flyer(x+1350,300); GL(x+2080,x+2400,3); }},
+  trampoline:{tb:t=>{ t.flat(2500); }, fill:(x,w)=>{ spring(x+110); const y=gY(x+500); zone('bouncy',x+380,x+2000); for(let i=0;i<5;i++) orb(x+560+i*300,170+i*60,26+i*2,{loot:i===4?3:0}); GA(x+480,x+1950,10,150,170,y); flyer(x+1350,300); GL(x+2080,x+2400,3); if(w===4) fairSpike(x+2300); }},
   // 화약고: 폭탄을 두꺼운 벽 쪽으로 꾀어 터뜨리면 벽이 한 번에 무너진다. 힘으로도 부술 수 있다
   powder:{tb:t=>{ t.flat(2700); }, fill:(x,w)=>{ spring(x+110); for(let i=0;i<3;i++){ const c=x+720+i*680; makeFoe('bomber',c-150); thick(c+90,80,76,3,{friend:i===2?1:0,loot:1+i}); block(c+190,50,58); GA(c-60,c+260,4,130,50); } if(w>=4) lspike(x+2560); }}
 });
@@ -72,7 +82,7 @@ const LONGER={
   s12:['fences','skijump'], s13:['gatecrash','dominoes'], s14:['swells','twotier','hurdles'],
   s21:['islets','walldive'], s22:['hillguns','swells'], s23:['driplane','hurdles'], s24:['ledges3','crumble','uphillarmy','skiffs','smashdown'],
   s31:['skijump'], s32:['dips','islets2','smashdown'], s33:['twotier','rollerhill','swells'], s34:['stairslide','ferry','islets','dominoes'],
-  s41:['trampoline','islets','stairslide','skijump'], s42:['twotier','bouncepits','swells','dominoes'], s43:['hillguns','dips','crumble','smashdown'], s44:['hurdles','lift','uphillarmy'],
+  s41:['hillguns','trampoline'], s42:['bouncepits','swells','dominoes'], s43:['islets2','crumble','smashdown'], s44:['lift','uphillarmy'],
   s51:['islets','hillguns','skijump'], s52:['twotier','ferry','stairslide','dominoes'], s53:['powder','uphillarmy'], s54:['swells','islets2','hurdles','smashdown']
 };
 // 이름만 다른 것: 같은 월드에서 겹치지 않게 조금 바꾼 구간

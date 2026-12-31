@@ -45,7 +45,7 @@ startLevel=(function(_s){ return function(id){ const same=MERCY.id===id; if(!sam
   if(same) try{ for(const k in MERCY.pit){ const p=PITS[k], n=MERCY.pit[k]; if(!p) continue; if(n>=3) mercyBridge(p,n>=6?2:1,true); } }catch(e){} return r; }; })(startLevel);
 // 도움 발판: 구덩이를 고르게 나눠 덮는다. 처음(level 1)에는 발판 사이 틈이 200 이하, 더 떨어지면(level 2) 110 이하가 되게 놓는다.
 // (예전에는 520 간격으로 놓아 폭 300~450 구덩이에는 발판 하나에 넘기 힘든 틈이 남았다)
-function mercyBridge(p,level,quiet){ const top=p.top-6, w=170, gap=level>=2?110:200, span=p.b-p.a;
+function mercyBridge(p,level,quiet){ if(PLATS.some(k=>k.call&&k.x<p.b&&k.x+k.w>p.a)) return;   /* 승강기 위에 놓으면 천장이 되어 타고 올라갈 수 없다 */ const top=p.top-6, w=170, gap=level>=2?110:200, span=p.b-p.a;
   const old=PLATS.filter(k=>k.mercy&&k.x<p.b&&k.x+k.w>p.a); for(const k of old){ let i=rocks.indexOf(k); if(i>=0) rocks.splice(i,1); i=PLATS.indexOf(k); if(i>=0) PLATS.splice(i,1); }
   const n=Math.max(1,Math.ceil((span-gap)/(w+gap))), g=(span-n*w)/(n+1);
   for(let i=0;i<n;i++){ const x=p.a+g+i*(w+g); const k=plat(x,top,w,{col:'#ffe08a'}); k.mercy=true; if(!quiet) sparkle(x+w/2,top-10,3); }

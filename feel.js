@@ -66,7 +66,7 @@ const ITEMDEF={
 const ITEM={act:{},fx:[]};
 // 선물 왁뿌볼: 반투명한 왁스 껍질 속에 아이템이 갇혀 안에서 톡톡 두드린다. 다가가면 껍질에 금이 가고 빛이 새어 나온다
 // 낮게 뜬 상자(up이 110 아래)는 구르며 스치기만 해도 열리고, 높은 상자는 뛰어올라 친다. 어느 쪽이든 달리던 빠르기를 잃지 않는다
-function itemBox(x,up){ const low=up<110, o=addWax({type:'ibox',float:true,x,y:gY(x)-up,w:58,h:58,thr:160,nodraw:true,col:'#ffd98a'}); o.ik=pickItem(); o.low=low;
+function itemBox(x,up){ const low=up<110, o=addWax({type:'ibox',float:true,x,y:gY(x)-up,w:58,h:58,thr:160,nodraw:true,col:'#ffd98a'}); o.ik=pickItem(); if(o.ik==='wing'&&LV&&LV.M&&(LV.M.nowing||[]).some(q=>x>q[0]&&x<q[1])) o.ik='shield';   /* 열 걸음을 날아가 버리면 그 판의 볼거리를 통째로 지나친다 */ o.low=low;
   o.onHit=(b,h,pw)=>{ if(!low&&pw<160) return 'default'; if(!low){ const vx=b.vx; solid(b,h,0.4); if(Math.sign(b.vx)!==Math.sign(vx)||Math.abs(b.vx)<Math.abs(vx)*0.8) b.vx=vx*0.9; b.vy=Math.min(b.vy,-420); } openItemBox(o,b.vx); return 'done'; }; return o; }
 // 꿀 왁스 방울을 연다. 껍질로 세게 치거나, 껍질이 없는 속살로 닿기만 해도 열린다(속살은 왁스를 못 깨므로 길을 막지 않게)
 function openItemBox(o,vx){ if(!o.alive) return; o.alive=false; const D=ITEMDEF[o.ik]; shardsCircle(o.x,o.y,38,'#fff1d2',o.x,o.y,(vx||0)*0.2,-300); shardsCircle(o.x,o.y,26,D?D.col:'#ffd98a',o.x,o.y,(vx||0)*0.3,-180); if(AC){ const t=AC.currentTime; noise(t,0.05,'bandpass',2200,1,0.16); bell(9,t,0.1); } puff(o.x,o.y,10,'rgba(255,214,120,.9)',260,0.5,7,300); giveItem(o.x,o.y,o.ik); }

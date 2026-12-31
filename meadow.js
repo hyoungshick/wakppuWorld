@@ -110,7 +110,7 @@ function meadowClear(a,b){ const over=(p,q)=>p<b&&q>a; let n=0;
   for(const p of DASH) if(over(p.x-40,p.x+(p.w||0)+260)) n+=6; for(const s of springs) if(over(s.x-60,s.x+60)) n+=3;
   for(const k in MECH){ const L=Array.isArray(MECH[k])?MECH[k]:MECH[k]&&typeof MECH[k]==='object'?[MECH[k]]:[]; for(const m of L){ if(!m||m.type==='soldier') continue; const p=m.x0??m.a??m.x, q=m.x1??m.b??(m.x!=null?m.x+(m.w||0):null); if(p==null||q==null||!over(p-60,q+60)) continue; if(k==='zones'&&m.type!=='cold') n+=5; else return -1; } }
   for(let x=a+60;x<b;x+=60) if(Math.abs(gY(x)-gY(x-60))>30) return -1; if(Math.abs(gY(a)-gY(b))>200) return -1;
-  for(const o of waxes){ if(!o.alive||!over(o.x-(o.w||0)/2-20,o.x+(o.w||0)/2+20)||meadowHigh(o)) continue; if(meadowFoe(o)) n+=o.kind?2.5:2; else if(meadowWax(o)) n+=1.5; else return -1; }
+  for(const o of waxes){ if(!o.alive||!over(o.x-(o.w||0)/2-20,o.x+(o.w||0)/2+20)||meadowHigh(o)) continue; if(meadowFoe(o)&&!o.keep) n+=o.kind?2.5:2; else if(meadowWax(o)) n+=1.5; else return -1; }
   return n; }
 function placeMeadow(){ TOY.on=null; const D=LV&&TOYS[LV.id]; if(!D||LV.boss||!LV.exit) return;
   for(const w of [1240,1120,1000,880,780]){ let best=null; for(let a=LV.start+1100;a+w<LV.exit-280;a+=60){ const n=meadowClear(a,a+w); if(n<0) continue; const s=n*1.6+Math.abs((a+w/2)/LEN-0.5)*9+(a+w>LV.exit-1500?12:0); /* 도착점 바로 앞은 되도록 피한다 */ if(!best||s<best.s) best={a,s}; }

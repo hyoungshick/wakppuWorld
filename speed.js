@@ -40,5 +40,6 @@ function autoDash(L){ if(!L||L.boss||!LV||(LV.id==='play'||LV.id==='tut')) retur
     const busy=c=>{ const a=c-60, b=c+230; for(const o of waxes) if(o.alive&&!o.float&&o.x>a&&o.x<b) return true; for(const s of returnSpots()) if(s.x>a-60&&s.x<b+40) return true;
       for(const o of (typeof FOES!=='undefined'?FOES:[])) if(o.x>a-40&&o.x<b+40) return true; for(const o of WG.lumps) if(o.x>a&&o.x<b) return true; for(const o of friends) if(o.x>a&&o.x<b) return true; return false; };
     let at=null; for(let back=0;back<=660;back+=110){ const c=cx-back; if(c<(LV.start||0)+320||Math.abs(gB(c)-gB(c+170))>30||gB(c+back+700)-gB(c)<90) break; if(!busy(c)){ at=c; break; } }
+    if(at!=null&&(LV.M.nodash||[]).some(q=>at>q[0]&&at<q[1])) at=null;   /* 밟고 튀는 장면에서는 저절로 놓인 빠른 길이 뜀을 밀어 올려 머리 위를 지나치게 한다 */
     if(at!=null){ dashPad(at); x+=2400; } } }
 { const _ll=loadLevel; loadLevel=function(id){ _ll(id); try{ autoDash(LEVELS[id]); }catch(_){ } }; }

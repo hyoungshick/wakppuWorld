@@ -22,7 +22,7 @@ doRelease=(function(_r){ return function(p){ const b=ball, dn=_r.apply(this,argu
   else if(state==='flesh'&&drops[0]){ const q=drops[0]; if(!q.on&&!q.stick&&q.gT>0.13&&p.depth/DMAX>0.12&&q.vy>-60){ LBUF.p={off:p.wx-q.x,depth:p.depth}; LBUF.t=T; } } return dn; }; })(doRelease);
 step=(function(_s){ return function(dt){ _s.apply(this,arguments); const q=LBUF.p; if(!q) return; const b=state==='flesh'?drops[0]:ball; if(state!=='shell'&&!(state==='flesh'&&b)||press||RD.on||T-LBUF.t>LATE){ LBUF.p=null; return; } if(b.on&&!(b.frz>0)){ LBUF.p=null; doRelease({wx:b.x+q.off,depth:q.depth,buffered:true}); if(REL.fired){ sndPong(REL.dn); vib(10); } } }; })(step);
 const PULL={v:300,a:620};
-function paveNear(x,wx){ const s=Math.sign(wx-x); for(let d=0;d<=240;d+=40) if(lockAt(x+s*d)===1) return true; return false; }   // 누른 쪽 가까이에 포장이 있으면 땅이 다 패이지 않는다
+function paveNear(x,wx){ const s=Math.sign(wx-x); for(let d=0;d<=240;d+=40){ const l=lockAt(x+s*d); if(l===1||l===3) return true; } return false; }   // 누른 쪽 가까이에 포장이나 언 땅이 있으면 땅이 다 패이지 않는다. 언 땅을 빼 두었더니 그 앞에서 눌러도 꿈쩍하지 않아 어둠에 거듭 잡혔다
 function rockPull(b,dt){ if(!press||!(b.on?paveNear(b.x,press.wx):b.rockT===T)||b.frz>0||b.stick||b.cling||RD.on) return; const o=press.wx-b.x, s=Math.sign(o); if(Math.abs(o)<40||b.vx*s>=PULL.v) return; b.vx=s*Math.min(PULL.v,b.vx*s+PULL.a*dt*(0.35+0.65*press.depth/DMAX)); }
 step=(function(_s){ return function(dt){ const r=_s.apply(this,arguments); if(!titleOn&&LV){ if(state==='shell') rockPull(ball,dt); else if(state==='flesh') for(const q of drops) rockPull(q,dt); } return r; }; })(step);
 //  5. 패이지 않는 곳에서 뛰어도 누르던 쪽으로 넘어간다. 전에는 곧장 위로만 떠서, 굴뚝에 붙은 몸이 제자리로 떨어지기를 되풀이했다

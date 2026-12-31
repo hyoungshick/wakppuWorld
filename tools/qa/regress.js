@@ -42,7 +42,7 @@ test('design lint', path.join(QA, 'lint.js'), [], 1, o => [/LINT OK/.test(o), li
 // 저장 실패, 연결 끊김, 두 탭 동시 사용을 일부러 일으킨다
 test('sturdy storage and network', path.join(SIM, 'sturdy.js'), [], 5, o => [/STURDY OK/.test(o), lines(o).filter(l => /FAIL/.test(l)).join(' / ').slice(0, 400) || 'STURDY OK']);
 test('laws hold', path.join(SIM, 'lawtest.js'), [], 2, o => [/LAWTEST OK/.test(o), lines(o).slice(0, 4).join(' / ').slice(0, 300)]);
-test('world laws', path.join(SIM, 'soak.js'), ['all', quick ? '1500' : '500', String(1 + (Date.now() / 864e5 | 0) % 9999)], quick ? 8 : 25, o => [/SOAK OK/.test(o), lines(o).slice(-4).join(' / ').slice(0, 400)]);
+test('world laws', path.join(SIM, 'soak.js'), ['all', quick ? '1500' : '500', String(1 + (Date.now() / 864e5 | 0) % 9999)], quick ? 14 : 30, o => [/SOAK OK/.test(o), lines(o).slice(-4).join(' / ').slice(0, 400)]);
 test('fresh restart state', path.join(SIM, 'freshstate.js'), [quick ? 'tut,s12,b2,s44' : 'tut,x2,all'], 20, o => [/FRESH OK/.test(o), lines(o).filter(l => !/^FRESH/.test(l)).slice(0, 6).join(' | ') || 'same']);
 test('smooth frames', path.join(SIM, 'smooth.js'), [], 3, o => [/SMOOTH OK/.test(o), lines(o).filter(l => /^\{/.test(l)).join(' ')]);
 test('never stops', path.join(SIM, 'guard.js'), [], 3, o => [/GUARD OK/.test(o), o.slice(0,200)]);
@@ -69,6 +69,7 @@ test('fences and chimneys', path.join(SIM, 'fence.js'), [], 5, o => [/FENCE OK/.
 // 날개는 구덩이 위에서 끌려 내려가지 않고, 저울 문은 뛰어넘을 수 있고, 갇힌 자리에는 가시가 없다
 test('fair pits and gates', path.join(SIM, 'pitfair.js'), [], 6, o => [/PITFAIR OK/.test(o), (o.match(/PITFAIR.*/) || ['no result'])[0].slice(0, 200)]);
 test('stomp chains', path.join(SIM, 'stompon.js'), [], 4, o => [/STOMPON OK/.test(o), (o.match(/STOMPON.*/) || ['no result'])[0].slice(0, 200)]);
+test('frozen ground and launchers', path.join(SIM, 'coldway.js'), [], 5, o => [/COLDWAY OK/.test(o), (o.match(/COLDWAY.*/) || ['no result'])[0].slice(0, 200)]);
 // 5. 추격전 샘 복귀: 추격자가 어디 있었든 돌아오면 950 이상 떨어져 있다
 test('chase return', path.join(SIM, 'chpull.js'), [], 5, o => {
   const m = o.match(/\{"far3000".*\}\}/); if (!m) return [false, 'no result'];

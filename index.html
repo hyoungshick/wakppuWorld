@@ -505,6 +505,7 @@ function story(key){ if(!LV||!LV.story||stage.seen[key]||!LV.story[key])return; 
 function loadLevel(id){ RUN++; clearRunNote(); stopSting(); setTimeout(mixBgm,0);
   LV=LEVELS[id]; LV.id=id; setTerrain(LV.cps,LV.len);
   waxes=[];rocks=[];springs=[];pickups=[];shards=[];parts=[];friends=[];bursts=[];splats=[];
+  if(LV.M){ delete LV.M.noleap; delete LV.M.nodash; delete LV.M.nowing; }   /* 장면이 build 때마다 새로 적는다. 지우지 않으면 다시 시작할 때마다 쌓인다 */
   lock[0]=2;lock[N-1]=2; LV.build(); if(typeof thinSprings==='function') thinSprings(); rocks.push({x:-60,y:-400,w:90,h:1400},{x:LEN-40,y:-400,w:90,h:1400});
   stage.hidden=0; stage.maxSize=1; stage.t0=T; stage.cleared=false; stage.saved=null; stage.bossWin=null; stage.seen={}; stage.sx=0; stage.st=T; stage.wore=false; stage.cols=[];
   hud.flies=[]; hud.pop=null; hud.pend=0; hud.friendShown=0; hud.hidShown=0; hud.palT=-9; hud.palA=0; hud.hurtT=-9; const rs=document.getElementById('bRescue'); if(rs) rs.hidden=true; slowT=0; capQ=[]; capNext(true);
