@@ -9,7 +9,7 @@
 //  브레이크 더 느려지면 몸을 뒤로 젖히고 뒷코를 끌며 연기를 낸다. 다 멈추면 보드를 차올려 사라지게 한다. 벽에 부딪히면 보드만 튕겨 나간다
 'use strict';
 const SKATE={brk:-1,tk:0,tp:0,trick:'',tdone:false,spin:0,wh:0,said:-9,nt:0,rail:0,on:1080,off:430,k:0,v:0,ride:false,t:0,hold:0,air:0,flip:0,rot:0,tilt:0,dir:1,lost:null,tick:0,n:0,last:-9};
-const SKATE_CTX=ctx;   // 카드와 지도에 쓰는 얼굴 그림(heroArt)에는 보드를 넣지 않는다
+let SKATE_CTX=ctx;   // 카드와 지도에 쓰는 얼굴 그림(heroArt)에는 보드를 넣지 않는다
 loadLevel=(function(_l){ return function(){ Object.assign(SKATE,{brk:-1,tk:0,tp:0,trick:'',tdone:false,spin:0,wh:0,said:-9,nt:0,rail:0,k:0,v:0,ride:false,t:0,hold:0,air:0,flip:0,rot:0,tilt:0,dir:1,lost:null,tick:0,n:0,last:-9}); return _l.apply(this,arguments); }; })(loadLevel);
 // 판의 색: 몸 색과 겹치지 않게 친구마다 짝이 되는 색
 const SKATE_COL={wakppu:'#ff86a4',sparkle:'#7f8df2',torr:'#ffc247',chewy:'#5fcdb0',rainbow:'#ff9fc4'};

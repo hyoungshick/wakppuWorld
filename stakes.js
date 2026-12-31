@@ -15,7 +15,7 @@ stepMech=(function(_s){ return function(dt){ _s(dt); for(let i=STAKE.away.length
 function stakeRing(b,R,k,col,w,a){ ctx.save(); ctx.globalAlpha*=a; ctx.lineCap='round'; ctx.strokeStyle='rgba(255,252,240,.9)'; ctx.lineWidth=w+3; ctx.beginPath(); ctx.arc(b.x,b.y,R,-Math.PI/2,-Math.PI/2+TAU*k); ctx.stroke(); ctx.strokeStyle=col; ctx.lineWidth=w; ctx.stroke(); ctx.restore(); }
 drawMechFront=(function(_d){ return function(){ const r=_d.apply(this,arguments); for(const a of STAKE.away){ ctx.save(); ctx.globalAlpha=clamp(1-a.t/0.9,0,1)*0.8; drawGiftBall(a); ctx.restore(); }
   if(titleOn||state!=='shell'||stage.cleared) return r; const b=ball;
-  if(combo>=3&&comboT>0&&!FV.on) stakeRing(b,b.r+13,clamp(comboT/2,0,1),combo>=10?'#ff7f9c':'#ffb02e',4,0.85);
+  if(combo>=3&&comboT>0&&!FV.on&&!suckIn()) stakeRing(b,b.r+13,clamp(comboT/2,0,1),combo>=10?'#ff7f9c':'#ffb02e',4,0.85);
   let k=null; for(const q in ITEM.act) if(ITEM.act[q]>0&&ITEM.act[q]<=3&&(!k||ITEM.act[q]<ITEM.act[k])) k=q;
   if(k) stakeRing(b,b.r+23,ITEM.act[k]/3,ITEMDEF[k].col,5,0.55+0.45*Math.abs(Math.sin(T*(ITEM.act[k]<1?16:9)))); return r; }; })(drawMechFront);
 // 위쪽 길 막대 위의 깃발. 자리는 drawHUD가 적어 둔 hud.bar를 쓴다

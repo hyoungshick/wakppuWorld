@@ -28,8 +28,8 @@ heroFeet=(function(_f){ return function(b){ if(b===ball&&sitOn()) return; const 
 handAt=(function(_h){ return function(i,b){ const Q=b===ball?sitOn():null; if(seatHands(Q)) return; return _h.apply(this,arguments); }; })(handAt);
 function sitLeg(q,r,k){ if(!q) return; const kick=Math.sin(T*8+k*2)*0.025, F=seatF(), D=(1-Math.abs(F))*0.3, x0=(q[0]*F+(k?0.24:-0.24)*(1-Math.abs(F)))*r, y0=q[1]*r, x1=(q[2]*F+(k?0.3:-0.3)*(1-Math.abs(F)))*r, y1=(q[3]+kick+D)*r; ctx.lineCap='round'; const P=()=>{ ctx.beginPath(); ctx.moveTo(x0,y0); ctx.quadraticCurveTo((x0+x1)/2,Math.min(y0,y1)-r*0.02,x1,y1); }; ctx.strokeStyle=skinInk(0.8); ctx.lineWidth=r*0.3; P(); ctx.stroke(); ctx.strokeStyle=SKIN.g[1]; ctx.lineWidth=r*0.24; P(); ctx.stroke(); const down=q[3]>0.9; heroNub(x1+r*(down?0.05:0.04)*F,y1-(down?0:r*0.06),r*(down?0.25:0.17),r*(down?0.16:0.25),down?0.1:0.2*F); }
 const sitFrame=()=>{ const b=ball; ctx.translate(b.x,b.y+SIT.y); ctx.rotate(RB.rot); ctx.scale((1+RB.k*0.8)*RB.s,(1-RB.k)*RB.s); };
-drawBall=(function(_d){ return function(){ const r=ctx===SKATE_CTX&&state==='shell'&&!RD.fly?RD.on:null, own=r&&RIDE_FRONT[r.skin]; if(!own&&!sitOn()) return _d.apply(this,arguments); const Q=sitOn(), b=ball, in_=RD.t>RD_HOP*0.5; if(own&&!in_) RIDE_ART[r.skin](r,true);
-  if(!Q){ const q=_d.apply(this,arguments); if(own&&in_) RIDE_ART[r.skin](r,true); return q; }
+drawBall=(function(_d){ return function(){ const r=ctx===SKATE_CTX&&state==='shell'&&!RD.fly?RD.on:null, own=r&&RIDE_FRONT[r.skin]; if(!own&&!sitOn()) return _d.apply(this,arguments); const Q=sitOn(), b=ball, in_=RD.t>RD_HOP*0.5||r.skin==='tube'; if(own&&!in_) RIDE_ART[r.skin](r,true);
+  if(!Q){ const q=r.skin==='tube'?suckDraw(_d,arguments):_d.apply(this,arguments); if(own&&in_) RIDE_ART[r.skin](r,true); return q; }
   if(Q.legs){ ctx.save(); sitFrame(); sitLeg(Q.legs[0],b.r,0); ctx.restore(); }
   ctx.save(); ctx.translate(0,SIT.y); try{ _d.apply(this,arguments); } finally{ ctx.restore(); }
   if(Q.legs){ ctx.save(); sitFrame(); sitLeg(Q.legs[1],b.r,1); ctx.restore(); }
