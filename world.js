@@ -271,7 +271,7 @@ function leftTop(x){ let y=gY(x); for(const r of rocks){ if(r.x<=x&&r.x+r.w>=x&&
 function clickSnd(n){ if(!AC) return; const t=AC.currentTime; tone(t,0.012,'square',n?2200-n*120:2600,0,0.08); noise(t,0.01,'highpass',6000,0.7,0.16); tone(t,0.03,'triangle',n?520:780,0,0.07); }
 
 // ───────── 박자 스위치: 박자에 맞춰 오르내리는 문
-function beatGate(x,w,hUp,period,phase){ hUp=Math.min(hUp,212);   /* 박자에 맞춰 지나거나, 뛰어넘거나 */ const gy=gY(x); const r={x:x-w/2,y:gy-hUp,w,h:hUp+60,bgate:true}; rocks.push(r); const g={x,w,hUp,rock:r,period:period||2,phase:phase||0,state:-1,yUp:gy-hUp,yDown:gy-8}; MECH.gates.push(g); return g; }
+function beatGate(x,w,hUp,period,phase){ hUp=Math.min(hUp,136);   /* 박자에 맞춰 지나거나, 뛰어넘거나. 212이던 때는 낮게 뛴 몸이 되튕겨 한 문 앞에서 열 번 가까이 부딪쳤다 */ const gy=gY(x); const r={x:x-w/2,y:gy-hUp,w,h:hUp+60,bgate:true}; rocks.push(r); const g={x,w,hUp,rock:r,period:period||2,phase:phase||0,state:-1,yUp:gy-hUp,yDown:gy-8}; MECH.gates.push(g); return g; }
 function stepGates(dt){ const bp=beatNow(); for(const g of MECH.gates){ const s=Math.floor(bp/g.period+g.phase)%2; if(s!==g.state){ if(g.state>=0&&Math.abs(g.x-focus().x)<900){ clickSnd(s?1:2); } g.state=s; }
     const tgt=s?Math.max(gY(g.x-g.w/2-20),gY(g.x+g.w/2+20))+3:g.yUp; g.rock.y+=(tgt-g.rock.y)*Math.min(1,dt*18);
     if(state==='shell'&&!s){ const r=g.rock; if(ball.x>r.x-ball.r&&ball.x<r.x+r.w+ball.r&&ball.y>r.y&&ball.y<r.y+r.h){ ball.y=r.y-ball.r; ball.vy=Math.min(ball.vy,-300); } } } }

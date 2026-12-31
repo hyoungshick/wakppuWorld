@@ -70,6 +70,7 @@ test('fences and chimneys', path.join(SIM, 'fence.js'), [], 5, o => [/FENCE OK/.
 test('fair pits and gates', path.join(SIM, 'pitfair.js'), [], 6, o => [/PITFAIR OK/.test(o), (o.match(/PITFAIR.*/) || ['no result'])[0].slice(0, 200)]);
 test('stomp chains', path.join(SIM, 'stompon.js'), [], 4, o => [/STOMPON OK/.test(o), (o.match(/STOMPON.*/) || ['no result'])[0].slice(0, 200)]);
 test('frozen ground and launchers', path.join(SIM, 'coldway.js'), [], 5, o => [/COLDWAY OK/.test(o), (o.match(/COLDWAY.*/) || ['no result'])[0].slice(0, 200)]);
+test('bridge lip and beat gates', path.join(SIM, 'beatway.js'), [], 5, o => [/BEATWAY OK/.test(o), (o.match(/BEATWAY[^]*/) || ['no result'])[0].slice(0, 200)]);
 // 5. 추격전 샘 복귀: 추격자가 어디 있었든 돌아오면 950 이상 떨어져 있다
 test('chase return', path.join(SIM, 'chpull.js'), [], 5, o => {
   const m = o.match(/\{"far3000".*\}\}/); if (!m) return [false, 'no result'];

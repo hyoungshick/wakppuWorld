@@ -29,7 +29,7 @@ function plateau(x,h,w,sticky){ const gy=gY(x); if(sticky) stickyWall(x,gy-h,h+6
 // 지형은 terrain에서 .sc([...])로 잇고, 물건은 build가 끝난 뒤 저절로 채운다. 장면마다 들어가는 곳에 샘이 있다.
 const SCENES={
   // 오르막 행렬: 굳덩이가 비탈을 내려온다. 오르막에서는 속도로 못 부수니 꾹 눌러 넘어야 한다
-  uphillarmy:{tb:t=>{ t.flat(260).up(1100,170).flat(260).up(900,130).flat(300); }, fill:(x,w)=>{ spring(x+120);
+  uphillarmy:{tb:t=>{ t.flat(260).up(1100,170).flat(260).up(900,130).flat(300); }, fill:(x,w)=>{ spring(x+120); if(w===5) (LV.M.noleap=LV.M.noleap||[]).push([x+300,x+2400]);
     const ks=w===5?[0,1,0,1]:null; [700,1000,1600,1900].forEach((d,i)=>{ if(ks&&ks[i]) foeW(5,x+d,i); else soldier(x+d,{range:60,ph:i*0.3}); orb(x+d,270,28,{loot:i===3?1:0}); }); GL(x+300,x+2500,10,44); }},
   // 턱 계단: 점점 높아지는 턱. 턱마다 바로 뒤에 굳덩이가 지킨다
   ledges3:{tb:t=>{ t.flat(400).step(95).flat(380).step(115).flat(380).step(135).flat(420).down(900,345); }, fill:(x,w)=>{ spring(x+150);
@@ -88,9 +88,9 @@ const SCENES={
     for(let i=0;i<4;i++) orb(a+250+i*420,140+(i%2)*30,28,{float:true,y:ey-150-(i%2)*30}); }},
   // 무너지는 대교: 올라서는 순간 뒤에서부터 다리가 무너지고 큰 사탕 바위가 굴러온다. 멈추면 깔린다
   collapse:{tb:t=>{ t.flat(200).down(800,120).flat(120); t.to(26,1500).flat(2600); t.to(26,-1500+76); t.flat(520); }, fill:(x,w)=>{ spring(x+110); const a=x+1120, ey=gY(a-12);
-    collapseBridge(a,2600,ey,2,{v:620+w*30,acc:110,vmax:980+w*40});
+    collapseBridge(a,2600,ey,2,{v:560+w*28,vStart:260,acc:110,vmax:860+w*30});
     for(let i=0;i<6;i++){ const xx=a+300+i*380; orb(xx,0,28,{float:true,y:ey+((xx-a)/68)*2-120-(i%2)*40,loot:i===5?2:0}); }
-    GA(a+100,a+2500,18,70,30,ey+38); spring(a+2600+300); }},
+    GA(a+100,a+2500,18,70,30,ey+38); spring(a+2600+300); dashPad(a-130,110); (LV.M.nowing=LV.M.nowing||[]).push([x-5200,x+3800]); }},
   // 하늘길: 땅길은 두꺼운 왁스와 굳덩이로 느리지만, 도약대에서 세게 쏘아 오르면(또는 저스트 바운스) 사탕 발판 위로 지나간다.
   // 위에는 고리와 왁스 덩이, 끝에서 아래 성채를 내리찍는다. 숙련자는 빨라지고 더 많이 얻는다.
   skyline:{tb:t=>{ t.flat(220).down(560,150).up(240,110).flat(60).flat(2100).down(400,60).flat(300); }, fill:(x,w)=>{ spring(x+110); dashPad(x+260,160);
@@ -447,51 +447,53 @@ defStage('s44',{en:'Fading Fire',ko:'꺼져 가는 불'},{
 
 // ════════ 월드 5 딸깍 탑: 딸깍 ════════
 defStage('s51',{en:'Keycap Stairs',ko:'키캡 계단'},{
-  terrain(){ const t=TB(620); t.flat(900).mark('sp0').flat(300).mark('k1').flat(1300).mark('sp1').flat(300).mark('k2').flat(1500).mark('sp2').flat(300).mark('k3').flat(1700).mark('sp3').flat(300).mark('k4').flat(1600).mark('sp4').flat(1500).sc(['piano','beatstairs','r51'])
+  terrain(){ const t=TB(620); t.flat(900).mark('sp0').flat(300).mark('k1').flat(1420); t.pit(400); t.flat(420).mark('sp1').flat(300).mark('k2').flat(1500).mark('sp2').flat(680); t.pit(400); t.flat(420).mark('k3').flat(1700).mark('sp3').flat(680); t.pit(420); t.flat(420).mark('k4').flat(1600).mark('sp4').flat(1500).sc(['keyfall','piano','r51'])
     // 건반 내리막: 낮은 건반이 줄지어 있어, 굴러 내려가면 음계가 울린다
-    .mark('pk').down(2500,300).mark('sp5').flat(300)
+    .mark('pk').down(2500,300).mark('sp5').flat(660); t.pit(420); t.flat(420)
     // 건반 탑: 점점 높아지는 건반을 올라 꼭대기에서 뛰어내린다
-    .mark('kt').flat(1700).mark('sp6').flat(300).down(1000,120).mark('fin').flat(1300); return t; },
-  build(M){ spring(300); spring(M.sp0); at(M.k1-300,()=>story('key'));
+    .mark('kt').flat(1700).mark('sp6').flat(660); t.pit(430); t.flat(420).mark('dd').flat(200).down(1000,120).mark('fin').flat(1300); return t; },
+  build(M){ spring(300); spring(M.sp0); { const o=makeFoe('grunt',1230); o.range=0; o.keep=true; } at(M.k1-300,()=>story('key'));
     const stairs=(x,n,h0,dh)=>{ const ks=[]; for(let i=0;i<n;i++) ks.push(keycap(x+i*124,124,h0+i*dh)); return ks; };
-    stairs(M.k1+100,4,60,70); GL(M.k1,M.k1+700,4,240); orb(M.k1+500,480,30,{friend:1}); soldier(M.k1+1000,{range:30});
+    stairs(M.k1+100,4,60,70); GL(M.k1,M.k1+700,4,240); orb(M.k1+500,480,30,{friend:1}); 
     spring(M.sp1); stairs(M.k2+100,5,70,70); hid(M.k2+800,560); GA(M.k2+100,M.k2+900,6,300,60); tower(M.k2+1200,3,56,42);
     spring(M.sp2); stairs(M.k3+100,3,80,90); stairs(M.k3+800,3,80,90); orb(M.k3+650,420,30,{loot:2}); soldier(M.k3+1500,{range:20}); GA(M.k3+100,M.k3+1400,9,320,60);
     spring(M.sp3); stairs(M.k4+100,6,60,60); orb(M.k4+1000,560,30,{friend:1}); hid(M.k4+1300,0); thick(M.k4+1300,90,110,2,{friend:0});
     spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+200,M.sp4+1300,7);
     for(let i=0;i<16;i++) keycap(M.pk+200+i*134,124,34+(i%2)*14); GA(M.pk+100,M.pk+2400,12,140,40); foeW(5,M.pk+1300,1);
     spring(M.sp5); stairs(M.kt+100,7,60,62); GA(M.kt+100,M.kt+900,7,320,140); cage(M.kt+840,560,{y:gY(M.kt)-560}); tower(M.kt+1250,4,56,42); orb(M.kt+1420,190,30,{friend:1});
-    spring(M.sp6); dashPad(M.sp6+180,180); GA(M.sp6+300,M.fin,8,50,30); foeW(5,M.fin+300,0); cluster(M.fin+800,true); }
+    spring(M.sp6); for(const x of [M.k2+980,M.k3+1540,M.k4+1100,M.kt+1560,M.sp4+1400,M.sp4+9070,M.sp4+11700,M.sp6+1320,M.dd+950]) fairSpike(x); dashPad(M.dd,180); GA(M.dd+120,M.fin,7,50,30); foeW(5,M.fin+300,0); cluster(M.fin+800,true); }
 });
 
 defStage('s52',{en:'Beat Switches',ko:'박자 스위치'},{
-  terrain(){ const t=TB(620); t.flat(900).mark('sp0').flat(300).mark('g1').flat(1400).mark('sp1').flat(300).mark('g2').flat(1600).mark('sp2').flat(300).mark('g3').flat(1800).mark('sp3').flat(300).mark('g4').flat(1600).mark('sp4').flat(1500).sc(['beatbridge','r52'])
+  terrain(){ const t=TB(620); t.flat(900).mark('sp0').flat(300).mark('g1').flat(1400).mark('sp1').flat(660); t.pit(340); t.flat(400).mark('g2').flat(1600).mark('sp2').flat(300).mark('g3').flat(1800).mark('sp3').flat(660); t.pit(370); t.flat(400).mark('g4').flat(1600).mark('sp4').flat(1500).sc(['beatbridge','r52'])
     // 박자 질주: 내리막에 문이 줄지어 박자마다 차례로 열린다. 박자에 맞춰 달리면 한 번도 안 멈춘다
     .mark('bw').down(2600,280).mark('sp5').flat(300)
     // 마지막 박자 문과 건반
-    .mark('bf').flat(1400).mark('sp6').flat(300).down(1000,120).mark('fin').flat(1300); return t; },
+    .mark('bf').flat(1400).mark('sp6').flat(1120); t.pit(370); t.flat(420).mark('dd').flat(200).down(1000,120).mark('fin').flat(1300); return t; },
   build(M){ spring(300); spring(M.sp0); at(M.g1-300,()=>story('beat'));
-    beatGate(M.g1+300,70,300,2,0); beatGate(M.g1+800,70,300,2,0.5); GL(M.g1,M.g1+1300,7);
-    spring(M.sp1); beatGate(M.g2+300,70,320,2,0); beatGate(M.g2+700,70,320,2,0.5); beatGate(M.g2+1100,70,320,1,0); orb(M.g2+900,300,30,{friend:1}); GL(M.g2,M.g2+1500,8); hid(M.g2+1450,320);
-    spring(M.sp2); for(let i=0;i<4;i++) beatGate(M.g3+250+i*350,70,330,2,i*0.25); soldier(M.g3+1650,{range:20}); GL(M.g3,M.g3+1700,9); dripper(M.g3+700,330,2,0.5);
-    spring(M.sp3); for(let i=0;i<3;i++) beatGate(M.g4+250+i*400,70,340,1,i%2?0.5:0); keycap(M.g4+1400,120,90); orb(M.g4+1400,420,30,{loot:2}); hid(M.g4+1500,0); thick(M.g4+1500,90,110,2,{friend:0}); GL(M.g4,M.g4+1300,7);
+    // 문 앞의 졸병을 밟으면 닫힌 문을 넘는다. 이 판의 박자 문은 모두 이렇게 연다
+    const hopGate=(x,h,p,ph)=>{ const o=makeFoe('grunt',x-225); o.range=0; o.keep=true; beatGate(x,70,h,p,ph); };
+    hopGate(M.g1+330,300,2,0); hopGate(M.g1+850,300,2,0.5); GL(M.g1,M.g1+1300,7);
+    spring(M.sp1); hopGate(M.g2+330,320,2,0); tower(M.g2+620,4,56,42); tower(M.g2+710,5,56,42); hopGate(M.g2+1130,320,1,0); orb(M.g2+900,300,30,{friend:1}); GL(M.g2,M.g2+1500,8); hid(M.g2+1450,320);
+    spring(M.sp2); hopGate(M.g3+300,330,2,0); (M.noleap=M.noleap||[]).push([M.g3,M.sp3+200]); hopGate(M.g3+920,330,2,0.5); tower(M.g3+1150,5,56,42); tower(M.g3+1240,4,56,42); soldier(M.g3+1650,{range:20}); GL(M.g3,M.g3+1700,9); dripper(M.g3+700,330,2,0.5);
+    spring(M.sp3); hopGate(M.g4+300,340,1,0); for(let i=0;i<3;i++) tower(M.g4+560+i*82,3+i,56,42); hopGate(M.g4+1040,340,1,0.5); keycap(M.g4+1400,120,90); orb(M.g4+1400,420,30,{loot:2}); hid(M.g4+1500,0); thick(M.g4+1500,90,110,2,{friend:0}); GL(M.g4,M.g4+1300,7);
     spring(M.sp4); cluster(M.sp4+600,true); GL(M.sp4+200,M.sp4+1300,7);
-    for(let i=0;i<6;i++) beatGate(M.bw+300+i*380,70,330,1,(i*0.25)%1); GL(M.bw,M.bw+2600,14,40); orb(M.bw+1500,260,30,{loot:2}); hid(M.bw+2200,330);
-    spring(M.sp5); beatGate(M.bf+300,70,340,2,0); keycap(M.bf+600,120,90); keycap(M.bf+724,120,150); beatGate(M.bf+1000,70,360,2,0.5); orb(M.bf+724,330,30,{friend:1}); foeW(5,M.bf+1250,2);
-    spring(M.sp6); dashPad(M.sp6+180,180); GA(M.sp6+300,M.fin,8,50,30); cluster(M.fin+800,true); }
+    for(let i=0;i<6;i++) if(i%3===2) beatGate(M.bw+300+i*380,70,330,1,(i*0.25)%1); else tower(M.bw+300+i*380,3+(i>>1),56,42); GL(M.bw,M.bw+2600,14,40); orb(M.bw+1500,260,30,{loot:2}); hid(M.bw+2200,330);
+    spring(M.sp5); hopGate(M.bf+310,340,2,0); keycap(M.bf+600,120,90); keycap(M.bf+724,120,150); beatGate(M.bf+1000,70,360,2,0.5); orb(M.bf+724,330,30,{friend:1}); { const o=makeFoe('grunt',M.bf+1250); o.range=0; o.keep=true; } (M.noleap=M.noleap||[]).push([M.sp4+800,M.sp4+1500]);
+    spring(M.sp6); for(const x of [M.g3+1460,M.sp4+1250,M.sp6+640,M.fin+3880]) fairSpike(x); dashPad(M.dd,180); GA(M.dd+120,M.fin,7,50,30); cluster(M.fin+800,true); }
 });
 
 defStage('s53',{en:'The Army\'s March',ko:'군단의 행렬'},{
-  terrain(){ const t=TB(500); t.flat(900).mark('sp0').flat(300).mark('a1').down(2600,260).flat(500).mark('sp1').flat(300).mark('a2').down(2600,240).flat(500).mark('sp2').flat(300).mark('a3').down(2600,240).flat(600).mark('sp3').flat(1500).sc(['collapse','r53','siege']).mark('sp4').flat(200);
+  terrain(){ const t=TB(500); t.flat(900).mark('sp0').flat(300).mark('a1').down(2600,260).flat(500).mark('sp1').flat(300).mark('a2').down(2600,240).flat(500).mark('sp2').flat(300).mark('a3').down(2600,240).flat(600).mark('sp3').flat(1500).sc(['rollarmy','collapse','r53','siege']).mark('sp4').flat(200);
     // 행렬 한가운데: 군단이 박자에 맞춰 행진하는 광장
     t.mark('pd'); PIECES.parade.tb(t); (t.M.pieces=t.M.pieces||[]).push({k:'parade',x0:t.M.pd,x1:t.x}); t.mark('pd1').flat(300).mark('sp5').flat(300).down(1200,150).mark('fin').flat(1300); return t; },
   build(M){ spring(300); spring(M.sp0); at(M.a1-300,()=>story('march'));
     const line=(x0,n,gap,kinds)=>{ for(let i=0;i<n;i++){ const x=x0+i*gap, k=kinds[i%kinds.length]; if(k==='s') soldier(x,{range:12,ph:0}); else if(k==='w') wick(x,-1,{range:8}); else if(k==='f') frost(x,{range:10}); else if(k==='o') orb(x,110,30); else block(x,50,60); } };
     line(M.a1+300,12,200,['s','s','o','s','b']); GL(M.a1,M.a1+2600,14,40);
-    spring(M.sp1); line(M.a2+300,12,200,['s','f','o','s','w','b']); GL(M.a2,M.a2+2600,14,40); hid(M.a2+1300,330); orb(M.a2+1200,200,30);
+    (M.noleap=M.noleap||[]).push([M.pd-300,M.pd+500],[M.pd+2000,M.fin+300]); spring(M.sp1); line(M.a2+300,12,200,['s','f','o','s','w','b']); GL(M.a2,M.a2+2600,14,40); hid(M.a2+1300,330); orb(M.a2+1200,200,30);
     spring(M.sp2); line(M.a3+300,13,190,['s','w','s','f','o','s']); dripper(M.a3+800,320,2,0); dripper(M.a3+1600,320,2,0.5); GL(M.a3,M.a3+2600,14,40); hid(M.a3+2700,0); thick(M.a3+2700,90,110,2,{friend:0});
     spring(M.sp3); cluster(M.sp3+600,true); GL(M.sp3+200,M.sp3+1300,7); hid(M.sp3+1300,320);
-    spring(M.sp4); spring(M.sp5); dashPad(M.sp5+180,180); GA(M.sp5+300,M.fin,8,50,30); line(M.fin+200,5,200,['s','s','o','s','b']); cluster(M.fin+1300,true); }
+    for(const x of [M.a2+2770,M.sp3+1420,M.pd+2660,M.fin+2600,M.fin+3680]) fairSpike(x); spring(M.sp4); spring(M.sp5); dashPad(M.sp5+180,180); GA(M.sp5+300,M.fin,8,50,30); line(M.fin+200,5,200,['s','s','o','s','b']); cluster(M.fin+1300,true); }
 });
 
 defStage('s54',{en:'Wax Falls',ko:'촛농 폭포'},{
@@ -500,22 +502,22 @@ defStage('s54',{en:'Wax Falls',ko:'촛농 폭포'},{
     .step(120).flat(300).mark('z3').flat(500).step(130).flat(200).mark('sp3').flat(350).step(120).flat(300).mark('z4').flat(600).step(130).flat(200).mark('sp4b').flat(350)
     // 더 높이: 동료 넷의 힘을 한 번씩 더, 이번에는 섞어서
     .step(120).flat(300).mark('z5').flat(600).step(130).flat(200).mark('sp5b').flat(350).step(120).flat(300).mark('z6').flat(700).step(130).flat(200).mark('sp6b').flat(350)
-    .step(130).flat(300).mark('z7').flat(600).step(140).flat(200).mark('sp7b').flat(350).step(130).flat(300).mark('z8').flat(700).step(140).flat(200).mark('end').flat(500).mark('sp4').flat(2300).sc(['waxlifts','skiffs']).flat(700); return t; },
+    .step(130).flat(300).mark('z7').flat(600).step(140).flat(200).mark('sp7b').flat(350).step(130).flat(300).mark('z8').flat(700).step(140).flat(200).mark('end').flat(500).mark('sp4').flat(1080); t.pit(420); t.flat(1000).sc(['waxlifts','skiffs']).flat(700); return t; },
   pitY:3800,
   build(M){ spring(300); spring(M.sp0); hid(140,0); GL(500,1100,5);
-    chase('rise',M.ch,M.end,{v:55,acc:1,vmax:105,lag:600});
+    chase('rise',M.ch,M.end,{v:55,acc:1,vmax:103,lag:600}); (M.noleap=M.noleap||[]).push([M.end,M.sp4+1700]);
     spring(M.sp1,{comp:'torr'}); spring(M.sp2,{comp:'sparkle'}); spring(M.sp3,{comp:'chewy'});
     // 구간마다 그 동료의 성질이 필요하다: 두꺼운 벽(또르), 여럿 한꺼번에(반짝이), 높은 곳(쫀득이), 두 번 금(무지개)
     thick(M.z1+200,90,150,2,{friend:1}); dripper(M.z1+350,260,2,0);
     thick(M.z2+250,90,150,2,{friend:2}); cluster(M.z2+100);
-    zone('bouncy',M.z3,M.z3+400); orb(M.z3+250,420,30,{friend:1}); stickyWall(M.z3+520,gY(M.z3)-200,260,50);
+    zone('bouncy',M.z3,M.z3+400); orb(M.z3+250,420,30,{friend:1}); stickyWall(M.z3+520,gY(M.z3)-160,220,50);
     thick(M.z4+250,100,160,3,{friend:3}); dripper(M.z4+100,260,1,0);
     spring(M.sp4b,{comp:'rainbow'}); thick(M.z5+150,90,150,2,{friend:1}); for(let i=0;i<3;i++) dripper(M.z5+300+i*150,260,1,i*0.33);
-    spring(M.sp5b,{comp:'sparkle'}); cluster(M.z6+120); cluster(M.z6+460,true); frost(M.z6+650,{range:10});
-    spring(M.sp6b,{comp:'chewy'}); stickyWall(M.z7+300,gY(M.z7)-260,320,50); zone('bouncy',M.z7,M.z7+250); orb(M.z7+150,430,30,{friend:1});
+    spring(M.sp5b,{comp:'sparkle'}); cluster(M.z6+120); cluster(M.z6+460,true); frost(M.sp4+680,{range:10});
+    spring(M.sp6b,{comp:'chewy'}); stickyWall(M.z7+300,gY(M.z7)-165,225,50); zone('bouncy',M.z7,M.z7+250); orb(M.z7+150,430,30,{friend:1});
     spring(M.sp7b,{comp:'torr'}); thick(M.z8+200,100,170,3,{friend:3,loot:2}); thick(M.z8+460,90,150,2,{friend:2}); dripper(M.z8+330,280,1,0.5);
-    GL(M.ch,M.end,26,40); hid(M.z2+500,380); hid(M.end+30,0);
-    spring(M.sp4,{comp:'rainbow'}); cluster(M.sp4+500,true); GL(M.sp4+200,M.sp4+1100,6); }
+    GL(M.ch,M.end,26,40); hid(M.z2+500,380); hid(M.end+30,0); { const o=makeFoe('grunt',M.sp4+330); o.range=0; o.keep=true; }
+    for(const x of [M.sp4+1950,M.sp4+14470,M.sp4+15220,M.sp4+18330,M.sp4+21910]) fairSpike(x); spring(M.sp4,{comp:'rainbow'}); cluster(M.sp4+500,true); GL(M.sp4+200,M.sp4+1100,6); }
 });
 
 // ════════ 보스 ════════

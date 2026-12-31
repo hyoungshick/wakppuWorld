@@ -68,7 +68,7 @@ const TWISTS={
   beatbridge:{tb:t=>{ t.flat(3100); }, fill:(x,w)=>{ spring(x+110); const gy=gY(x+600); keycap(x+420,124,90); for(let i=0;i<9;i++) beatPlat(x+560+i*222,gy-290-(i%3)*22,214,i%2); GA(x+580,x+2540,18,390,40,gy);
     beatGate(x+900,70,190,2,0); beatGate(x+1500,70,190,2,0.5); beatGate(x+2100,70,190,1,0); GL(x+650,x+2500,11,44); orb(x+1200,120,28,{friend:1}); orb(x+2720,330,30,{loot:3}); spring(x+2900); road(x+560,x+2560,gy-220); }},
   // 5-3 군단의 행렬 → 성벽. 성벽 위를 달려 끝에서 행렬 한가운데로 내리꽂는다. 아래는 정면 돌파
-  siege:{tb:t=>{ t.flat(260).up(260,90).flat(80).flat(2300).down(300,90).flat(1000); }, fill:(x,w)=>{ spring(x+110); const a=x+640, gy=gY(a+200), y=gy-290;
+  siege:{tb:t=>{ t.flat(260).up(260,90).flat(80).flat(2300).down(300,90).flat(1000); }, fill:(x,w)=>{ spring(x+110); (LV.M.noleap=LV.M.noleap||[]).push([x+600,x+3700]); const a=x+640, gy=gY(a+200), y=gy-290;
     for(let i=0;i<5;i++){ cloud(a+i*450,y-(i===2?60:0),340,{col:'#d9cdf6'}); if(i<4) RINGS.push({x:a+i*450+395,y:y-130,t:0,hit:0}); } GA(a+20,a+2160,18,70,30,y);
     for(let i=0;i<3;i++){ for(let k=0;k<3;k++) soldier(a+160+i*700+k*90,{range:10,ph:0}); thick(a+480+i*700,66,86,2,{friend:1,loot:1}); } GL(a,a+2200,12,44);
     const e=x+3260; for(let k=0;k<6;k++) soldier(e+k*88,{range:8,ph:0}); orb(e+240,300,30,{loot:3}); spring(x+4080); road(a,a+2140,y+20); }},
