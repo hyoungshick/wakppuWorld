@@ -10,6 +10,28 @@ const srv=http.createServer((q,r)=>{ const f=path.join(ROOT,decodeURIComponent(q
   const win=(p,id)=>p.evaluate(id=>{ __g.startLevel(id); saveBest([true,true,false],50); },id);   // 판을 깼을 때와 같은 저장
   const has=(p,id)=>p.evaluate(id=>stBits(id),id);
   const seed=async cx=>{ const p=await open(cx); for(const id of ['s11','s12','s13']) await win(p,id); return p; };
+  await T('원본 손상 뒤 저장에 계속 실패해도 재시작하면 예비본이 남는다',async cx=>{
+    const p=await seed(cx);
+    await p.evaluate(()=>{
+      localStorage.setItem(STORE.key,'{');
+      Storage.prototype.setItem=()=>{ throw new DOMException('full','QuotaExceededError'); };
+    });
+    await win(p,'s14');
+    if(!await p.evaluate(()=>STORE.dirty)) return '실패 상태 누락';
+    await p.close();
+    const q=await open(cx);
+    if(!await has(q,'s13')) return '마지막 정상 예비본이 사라짐';
+  });
+  await T('쓰기 권한 오류가 나도 예비본과 플레이 기록을 지우지 않는다',async cx=>{
+    const p=await seed(cx);
+    return p.evaluate(()=>{
+      const log='wakppu.playlog', bak=localStorage.getItem(STORE.bak);
+      localStorage.setItem(log,'[{}]');
+      Storage.prototype.setItem=()=>{ throw new DOMException('denied','SecurityError'); };
+      if(saveProg()) return '실패를 성공으로 처리함';
+      if(!bak||localStorage.getItem(STORE.bak)!==bak||localStorage.getItem(log)!=='[{}]') return '기존 기록 삭제';
+    });
+  });
 
   await T('저장이 잠깐 실패해도 나중에 저장된다',async cx=>{ const p=await open(cx,()=>{ const o=Storage.prototype.setItem; Storage.prototype.setItem=function(){ if(window.__full) throw new DOMException('x','QuotaExceededError'); return o.apply(this,arguments); }; }); await win(p,'s11'); await p.evaluate(()=>{ window.__full=1; }); await win(p,'s12'); await p.evaluate(()=>{ window.__full=0; }); await p.waitForTimeout(7000); const q=await open(cx); if(!await has(q,'s12')) return '1-2 기록이 사라짐'; });
   await T('저장 공간이 차면 플레이 기록을 줄여서라도 진행을 저장한다',async cx=>{ const p=await open(cx); await p.evaluate(()=>{ localStorage.setItem('wakppu.playlog',JSON.stringify(Array.from({length:600},(_,i)=>({id:'s11',ok:1,sec:i,falls:0,comp:'wakppu',v:1,at:i,law:['x'.repeat(200)]})))); let s='y'.repeat(1<<20); let i=0; try{ for(;;) localStorage.setItem('fill'+i++,s); }catch(_){ } while(s.length>1){ s=s.slice(s.length/2); try{ for(;;) localStorage.setItem('fill'+i++,s); }catch(_){ } } }); for(const id of ['s11','s12','s13','s14','s21','s22']) await win(p,id); const q=await open(cx); if(!await has(q,'s22')) return '진행이 저장되지 않음'; });
