@@ -490,7 +490,7 @@ node tools/stage11.js
 | 전역 변수로 값을 넘기다 샘 | 피해 세기는 `withHit(세기, ()=>...)`, 구덩이가 아닌 쓰러짐은 `dieOf(까닭)` | `lint.js` |
 | 같은 규칙을 여러 곳에 적음 | 몬스터와 부딪힌 결과는 `leap.js`의 `foeMeet` 하나로 정한다 | `lint.js` |
 | 파일끼리 이름이 겹쳐 조용히 덮어씀 | 전역 이름은 하나뿐이어야 한다 | `lint.js` |
-| 저장이 전체를 덮어쓰고 실패를 모름 | 진행은 `store.js`만 읽고 쓴다. `PROG`를 바꾸고 `saveProg()`를 부르면 다른 탭의 진행과 합쳐진다 | `lint.js`, `sim/sturdy.js` |
+| 저장이 전체를 덮어쓰고 실패를 모름 | 진행은 `store.js`만 읽고 쓴다. `PROG`를 바꾸고 `saveProg()`를 부르면 다른 탭의 진행과 합쳐진다. 자리를 만들려고 지우는 것은 다른 곳에 똑같이 있거나 진행보다 덜 중요한 것뿐이고, 그래도 저장하지 못하면 되돌린다 | `lint.js`, `sim/sturdy.js` |
 | 받지 못한 파일이 빠진 채 켜짐 | 파일 받기 실패는 `index.html` 머리의 확인이, 소리는 `smpLater`가 다시 받는다 | `sim/sturdy.js` |
 | 피할 수 없는 자리에 장치가 놓임 | 나중에 끼워 넣는 장치(가시, 구덩이, 곳간)는 `leapFree`, `spikeBlind`, `nookSpot`에 먼저 묻는다. 판이 비워 둘 구간은 `LV.M.noleap`에 적는다. 구덩이 앞뒤에는 누를 수 있는 땅을 남긴다 | `leap.js`, `power.js` |
 | 이전 판의 상태가 남음 | 판마다 비울 상태는 `core.js`의 `RUN_STATE`에 적는다 | `sim/freshstate.js` |

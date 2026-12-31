@@ -32,7 +32,27 @@ const srv=http.createServer((q,r)=>{ const f=path.join(ROOT,decodeURIComponent(q
       if(!bak||localStorage.getItem(STORE.bak)!==bak||localStorage.getItem(log)!=='[{}]') return '기존 기록 삭제';
     });
   });
-
+  // 저장 공간의 크기를 글자 수로 정한다. 진행을 바로 넣어 가며 한 글자 단위로 가득 찬 때를 만든다
+  const small=()=>{ const o=Storage.prototype.setItem; window.__name='QuotaExceededError'; window.__cap=1e9;
+    window.__used=()=>{ let n=0; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); n+=k.length+localStorage.getItem(k).length; } return n; };
+    Storage.prototype.setItem=function(k,v){ const w=localStorage.getItem(k); if(__used()-(w===null?0:k.length+w.length)+k.length+String(v).length>__cap) throw new DOMException('full',__name); return o.call(this,k,v); };
+    window.__add=ids=>{ for(const id of ids) PROG.st[id]={b:7,t:33}; return saveProg(); }; };
+  await T('예비본만 뒤처진 채 공간이 차도 다음 진행이 저장된다',async cx=>{ const p=await open(cx,small);
+    const r=await p.evaluate(()=>{ __add(['s11']); localStorage.removeItem('wakppu.playlog'); const n=localStorage.getItem(STORE.key).length; __add(['s12']); const d=localStorage.getItem(STORE.key).length-n;
+      __cap=__used()+d+5; __add(['s13']); if(localStorage.getItem(STORE.key)===localStorage.getItem(STORE.bak)) return '상황을 만들지 못함'; return __add(['s14'])?'':'저장하지 못함'; }); if(r) return r;
+    await p.close(); const q=await open(cx); if(!await has(q,'s14')) return '1-4 기록이 사라짐'; });
+  await T('원본이 깨지고 공간이 차도 예비본 자리에 새 진행이 저장된다',async cx=>{ const p=await open(cx,small);
+    const r=await p.evaluate(()=>{ __add(['s11','s12']); localStorage.removeItem('wakppu.playlog'); localStorage.setItem(STORE.key,'{'); __cap=__used()+60; return __add(['s13'])?'':'저장하지 못함'; }); if(r) return r;
+    await p.close(); const q=await open(cx); if(!await has(q,'s13')||!await has(q,'s12')) return '진행이 사라짐'; });
+  await T('원본이 깨진 동안 예비본에만 있던 진행을 덮어쓰지 않는다',async cx=>{ const p=await open(cx,small);
+    await p.evaluate(()=>{ __add(['s11']); const o=JSON.parse(localStorage.getItem(STORE.bak)); o.st.s21={b:3,t:40}; localStorage.setItem(STORE.bak,JSON.stringify(o)); localStorage.setItem(STORE.key,'{'); __add(['s12']); });
+    await p.close(); const q=await open(cx); if(!await has(q,'s21')) return '예비본의 진행이 사라짐'; });
+  for(const [name,log,err] of [['깨진 플레이 기록','broken','QuotaExceededError'],['100개가 안 되는 플레이 기록','few','QuotaExceededError'],['오류 이름이 다른 브라우저의 플레이 기록','few','NS_ERROR_DOM_QUOTA_REACHED']])
+    await T(name+'이 자리를 차지해도 진행이 저장된다',async cx=>{ const p=await open(cx,small);
+      return p.evaluate(([log,err])=>{ __add(['s11']); localStorage.setItem('wakppu.playlog',log==='broken'?'['+'x'.repeat(5000):JSON.stringify(Array.from({length:90},(_,i)=>({id:'s11',at:i,x:'x'.repeat(50)})))); __cap=__used(); __name=err;
+        if(!__add(['s12','s13','s14','s21','s22','s23','s24','s31'])) return '저장하지 못함'; if(log==='few'&&JSON.parse(localStorage.getItem('wakppu.playlog')||'[]').length!==20) return '필요한 만큼만 줄이지 않음'; },[log,err]); });
+  await T('끝내 저장하지 못하면 내놓은 플레이 기록과 예비본을 되돌린다',async cx=>{ const p=await open(cx,small);
+    return p.evaluate(()=>{ __add(['s11']); localStorage.setItem('wakppu.playlog',JSON.stringify([{id:'s11',ok:1}])); const keys=[STORE.key,STORE.bak,'wakppu.playlog'], before=JSON.stringify(keys.map(k=>localStorage.getItem(k))); const o=Storage.prototype.setItem, old=localStorage.getItem(STORE.key); Storage.prototype.setItem=function(k,v){ if(k.startsWith(STORE.key)&&v!==old) throw new DOMException('full','QuotaExceededError'); return o.call(this,k,v); }; if(__add(['s12'])) return '상황을 만들지 못함'; if(JSON.stringify(keys.map(k=>localStorage.getItem(k)))!==before) return '기록이 달라짐'; }); });
   await T('저장이 잠깐 실패해도 나중에 저장된다',async cx=>{ const p=await open(cx,()=>{ const o=Storage.prototype.setItem; Storage.prototype.setItem=function(){ if(window.__full) throw new DOMException('x','QuotaExceededError'); return o.apply(this,arguments); }; }); await win(p,'s11'); await p.evaluate(()=>{ window.__full=1; }); await win(p,'s12'); await p.evaluate(()=>{ window.__full=0; }); await p.waitForTimeout(7000); const q=await open(cx); if(!await has(q,'s12')) return '1-2 기록이 사라짐'; });
   await T('저장 공간이 차면 플레이 기록을 줄여서라도 진행을 저장한다',async cx=>{ const p=await open(cx); await p.evaluate(()=>{ localStorage.setItem('wakppu.playlog',JSON.stringify(Array.from({length:600},(_,i)=>({id:'s11',ok:1,sec:i,falls:0,comp:'wakppu',v:1,at:i,law:['x'.repeat(200)]})))); let s='y'.repeat(1<<20); let i=0; try{ for(;;) localStorage.setItem('fill'+i++,s); }catch(_){ } while(s.length>1){ s=s.slice(s.length/2); try{ for(;;) localStorage.setItem('fill'+i++,s); }catch(_){ } } }); for(const id of ['s11','s12','s13','s14','s21','s22']) await win(p,id); const q=await open(cx); if(!await has(q,'s22')) return '진행이 저장되지 않음'; });
   await T('저장 자료가 깨져도 진행이 돌아온다',async cx=>{ let p=await seed(cx); await p.close(); p=await open(cx); await p.close(); p=await cx.newPage(); await p.goto(URL0.replace('index.html','icons/icon-192.png')); await p.evaluate(()=>localStorage.setItem('wakppu.prog',localStorage.getItem('wakppu.prog').slice(0,40))); await p.close(); p=await open(cx); if(!await has(p,'s12')) return '진행이 모두 사라짐'; });
