@@ -29,12 +29,28 @@ function storeCopies(){ return [lsGet(STORE.key),lsGet(STORE.bak),natGet(STORE.k
 function storeLoad(){ return storeCopies().reduce((a,b)=>progMerge(a,b),null); }
 // 저장된 것을 지금의 진행에 합친다. PROG는 여러 파일이 붙들고 있으므로 새로 만들지 않고 속만 바꾼다
 function storePull(){ if(window.__qaAlone) return;   /* 기록을 지워 가며 재는 검사에서만 */ const seen=storeParse(lsGet(STORE.key)); if(!seen) return; const m=progMerge(PROG,seen); if(m===PROG) return; const fixed=fixProg(m===seen?JSON.parse(JSON.stringify(seen)):m); for(const k in PROG) if(!(k in fixed)) delete PROG[k]; Object.assign(PROG,fixed); }
-function saveProg(){ storePull(); const s=JSON.stringify(PROG); let ok=lsSet(STORE.key,s);
-  if(!ok&&storeRoom()) ok=lsSet(STORE.key,s);
+function saveProg(){ storePull(); const s=JSON.stringify(PROG); let ok=false;
+  try{ localStorage.setItem(STORE.key,s); ok=true; }
+  catch(e){ if(storeFull(e)) ok=storeRoom(s); }
   if(ok) lsSet(STORE.bak,s); const nat=natSet(STORE.key,s); STORE.dirty=!ok&&!nat;
   if(STORE.dirty){ if(!STORE.timer) STORE.timer=setInterval(()=>{ if(STORE.dirty) saveProg(); },STORE.wait); storeTell(); } else if(STORE.timer){ clearInterval(STORE.timer); STORE.timer=0; } return !STORE.dirty; }
-// 자리가 모자라면 예비본과 플레이 기록을 줄여서 진행이 들어갈 자리를 만든다
-function storeRoom(){ try{ const n=lsGet('wakppu.playlog'); localStorage.removeItem(STORE.bak); if(n){ let a=[]; try{ a=JSON.parse(n); }catch(_){ } localStorage.removeItem('wakppu.playlog'); if(Array.isArray(a)) lsSet('wakppu.playlog',JSON.stringify(a.slice(-100))); } return true; }catch(_){ return false; } }
+// 자리가 모자란 것과 쓰기가 막힌 것은 다르다. 파이어폭스는 이름이 따로 있다
+const storeFull=e=>/^(QuotaExceededError|NS_ERROR_DOM_QUOTA_REACHED)$/.test(e?.name||'');
+// 공간 부족일 때만 기록을 줄인다. 예비본은 원본이 멀쩡할 때만 비운다: 원본이 깨졌으면 유일한 복구본이고,
+// 원본이 멀쩡하면 예비본이 뒤처져 있어도(원본만 겨우 저장된 때) 비워야 새 진행이 들어간다
+function storeRoom(s){
+  const log='wakppu.playlog', rows=lsGet(log);
+  if(rows){
+    let a; try{ a=JSON.parse(rows); }catch(_){ }
+    if(Array.isArray(a)&&a.length>100&&lsSet(log,JSON.stringify(a.slice(-100)))&&lsSet(STORE.key,s)) return true;
+  }
+  const bak=lsGet(STORE.bak);
+  if(!bak||!storeParse(lsGet(STORE.key))) return false;
+  try{ localStorage.removeItem(STORE.bak); }catch(_){ return false; }
+  if(lsSet(STORE.key,s)) return true;
+  if(lsGet(STORE.bak)===null) lsSet(STORE.bak,bak);
+  return false;
+}
 // 진행을 잃을 수 있을 때만 한 번 짧게 알린다
 Object.assign(I18N.en,{saveFail:'Could not save. Keep the game open and free up some storage.'}); Object.assign(I18N.ko,{saveFail:'저장하지 못했어. 게임을 끄지 말고 저장 공간을 비워 줘.'});
 function storeTell(){ if(STORE.told||typeof showNote!=='function') return; STORE.told=true; setTimeout(()=>{ if(STORE.dirty) showNote(tr('saveFail'),4200); else STORE.told=false; },STORE.wait+500); }
