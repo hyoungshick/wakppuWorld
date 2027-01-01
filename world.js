@@ -61,7 +61,7 @@ function fixProg(p){ const record=isRec; if(!record(p)) p={};
   }
   try{
     const v=bits(+localStorage.getItem('wakppu.s11')), t=time(+localStorage.getItem('wakppu.s11.t'));
-    if(v&&!p.st.s11?.b) p.st.s11={b:v,t:p.st.s11?.t||t};
+    if(!p.ep&&v&&!p.st.s11?.b) p.st.s11={b:v,t:p.st.s11?.t||t};
   }catch(_){ }
   return p; }
 const PROG=fixProg(storeLoad());

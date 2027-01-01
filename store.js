@@ -50,8 +50,17 @@ function storeRoom(s){ const log='wakppu.playlog', put=()=>lsSet(STORE.key,s), r
 // 진행을 잃을 수 있을 때만 한 번 짧게 알린다
 Object.assign(I18N.en,{saveFail:'Could not save. Keep the game open and free up some storage.'}); Object.assign(I18N.ko,{saveFail:'저장하지 못했어. 게임을 끄지 말고 저장 공간을 비워 줘.'});
 function storeTell(){ if(STORE.told||typeof showNote!=='function') return; STORE.told=true; setTimeout(()=>{ if(STORE.dirty) showNote(tr('saveFail'),4200); else STORE.told=false; },STORE.wait+500); }
-// 처음부터: 세대를 올린 빈 진행을 먼저 적는다. 그래야 다른 탭이나 예비본, 휴대폰 저장소에 남은 옛 진행이 되살아나지 않는다
-function storeReset(){ const p=JSON.stringify({ep:Math.max(Date.now(),(PROG.ep||0)+1)}); try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.indexOf('wakppu')===0) ks.push(k); } ks.forEach(k=>localStorage.removeItem(k)); }catch(_){ } lsSet(STORE.key,p); lsSet(STORE.bak,p); natSet(STORE.key,p); }
+// 처음부터: 새 세대를 어느 한 벌에라도 기록한 뒤에만 나머지 설정을 지운다.
+function storeReset(){
+  const ep=Math.max(Date.now(),(PROG.ep||0)+1,...storeCopies().map(p=>(Number(p.ep)||0)+1)), p=JSON.stringify({ep});
+  const main=lsSet(STORE.key,p), bak=lsSet(STORE.bak,p), nat=natSet(STORE.key,p);
+  if(!main&&!bak&&!nat) return false;
+  try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.indexOf('wakppu')===0&&k!==STORE.key&&k!==STORE.bak) ks.push(k); } ks.forEach(lsDel); }catch(_){ }
+  // 페이지를 떠날 때 실패한 옛 세대의 저장을 다시 시도하지 않는다.
+  const fresh=fixProg({ep}); for(const k of Object.keys(PROG)) delete PROG[k]; Object.assign(PROG,fresh);
+  STORE.dirty=false; clearInterval(STORE.timer); STORE.timer=0; clearTimeout(storeFill);
+  return true;
+}
 // 다른 탭이 저장하면 바로 받아들인다. 지도가 열려 있으면 다시 그린다
 // 거의 동시에 쓰면 상대의 저장이 아직 보이지 않아 덮어쓸 수 있다. 알림을 받았을 때 저장된 것에 내 진행이 빠져 있으면 채워 넣는다(둘이 같아지면 멈춘다)
 const canon=v=>Array.isArray(v)?'['+v.map(canon).sort().join()+']':isRec(v)?'{'+Object.keys(v).sort().map(k=>k+':'+canon(v[k])).join()+'}':JSON.stringify(v);
@@ -59,7 +68,7 @@ const canon=v=>Array.isArray(v)?'['+v.map(canon).sort().join()+']':isRec(v)?'{'+
 function progHolds(a,b){ return !!a&&(!b||canon(progMerge(a,b))===canon(a)); }
 function storeLacks(){ return !progHolds(storeParse(lsGet(STORE.key)),PROG); }
 let storeFill=0;
-addEventListener('storage',e=>{ if(e.key!==STORE.key||!e.newValue) return; storePull(); clearTimeout(storeFill); storeFill=setTimeout(()=>{ if(storeLacks()) saveProg(); },60+Math.random()*240); const m=document.getElementById('map'); if(m&&!m.hidden&&typeof renderMap==='function') try{ renderMap(); }catch(_){ } });
+addEventListener('storage',e=>{ if((e.key!==STORE.key&&e.key!==STORE.bak)||!e.newValue) return; storePull(); clearTimeout(storeFill); storeFill=setTimeout(()=>{ if(storeLacks()) saveProg(); },60+Math.random()*240); const m=document.getElementById('map'); if(m&&!m.hidden&&typeof renderMap==='function') try{ renderMap(); }catch(_){ } });
 for(const ev of ['pagehide','freeze']) addEventListener(ev,()=>{ if(STORE.dirty) saveProg(); },true);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&STORE.dirty) saveProg(); });
 // 브라우저가 자리가 모자랄 때 이 저장을 먼저 지우지 않게 한다(묻는 창을 띄우는 브라우저에서는 하지 않는다)

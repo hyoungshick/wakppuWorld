@@ -10,6 +10,36 @@ const srv=http.createServer((q,r)=>{ const f=path.join(ROOT,decodeURIComponent(q
   const win=(p,id)=>p.evaluate(id=>{ __g.startLevel(id); saveBest([true,true,false],50); },id);   // 판을 깼을 때와 같은 저장
   const has=(p,id)=>p.evaluate(id=>stBits(id),id);
   const seed=async cx=>{ const p=await open(cx); for(const id of ['s11','s12','s13']) await win(p,id); return p; };
+  await T('초기화 저장을 모두 거부하면 기존 기록과 설정을 보존한다',async cx=>{
+    const p=await seed(cx);
+    await p.evaluate(()=>{
+      localStorage.setItem('wakppu.lang','ko');
+      Storage.prototype.setItem=()=>{ throw new DOMException('denied','SecurityError'); };
+      document.getElementById('s_bReset').click();
+      document.querySelector('#resetq .rqyes').click();
+    }).catch(()=>{});
+    await p.waitForTimeout(800);
+    if(!await p.evaluate(()=>!!document.getElementById('resetq'))) return '실패했는데 다시 시작함';
+    const q=await open(cx);
+    if(!await has(q,'s13')||await q.evaluate(()=>localStorage.getItem('wakppu.lang'))!=='ko') return '실패한 초기화가 기존 자료를 삭제함';
+  });
+  await T('부분 초기화 성공 뒤 새 탭과 옛 탭 모두 새 세대를 따른다',async cx=>{
+    const p=await seed(cx), old=await open(cx);
+    await p.evaluate(()=>{
+      localStorage.setItem('wakppu.s11','7');
+      const put=Storage.prototype.setItem, del=Storage.prototype.removeItem;
+      Storage.prototype.setItem=function(k,v){ if(k===STORE.key) throw new DOMException('denied','SecurityError'); return put.call(this,k,v); };
+      Storage.prototype.removeItem=function(k){ if(k==='wakppu.s11') throw new DOMException('denied','SecurityError'); return del.call(this,k); };
+      document.getElementById('s_bReset').click();
+      document.querySelector('#resetq .rqyes').click();
+    }).catch(()=>{});
+    try{ await old.waitForFunction(()=>!stBits('s13')&&!stBits('s11'),null,{timeout:15000}); }catch(_){ return '예비본 초기화가 옛 탭에 전달되지 않음'; }
+    const q=await open(cx);
+    if(await has(q,'s11')||await has(q,'s13')) return '옛 자료가 초기화 뒤 되살아남';
+    await win(old,'s14');
+    await q.reload(); await q.waitForTimeout(700);
+    if(await has(q,'s13')||!await has(q,'s14')) return '초기화 뒤 새 진행이 잘못 합쳐짐';
+  });
   await T('원본 손상 뒤 저장에 계속 실패해도 재시작하면 예비본이 남는다',async cx=>{
     const p=await seed(cx);
     await p.evaluate(()=>{
