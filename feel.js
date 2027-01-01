@@ -9,6 +9,12 @@ stop=(function(_s){ return function(t){ const f=focus(), sp=Math.hypot(f.vx||0,f
     if(!boss&&sp>420&&T-(stop.lt||-9)<0.25) return; stop.lt=T; return _s(t); }; })(stop);
 impactFX=(function(_f){ return function(x,y,n){ const h=hitstop; _f(x,y,n); hitstop=Math.min(hitstop,Math.max(h,0.03)); }; })(impactFX);
 
+// 오르막에 내려앉으면 달리던 힘이 땅에 부딪혀 반 넘게 사라졌다. 완만한 오르막이면 힘을 비탈을 따라 돌려 그대로 타고 오르게 한다
+// 누른 채 내려앉아도 같다. 이때는 눌려 팬 자리가 아니라 본래 땅의 기울기를 본다(손가락으로 판 턱에 일부러 멈추는 것은 그대로)
+stepBall=(function(_s){ return function(dt){ const b=ball, v0=b.vx, air=!b.on&&b.gT>0.12; _s.apply(this,arguments); if(!air||!b.on||state!=='shell'||RD.on||Math.abs(v0)<420) return;
+    const s=Math.sign(v0), at=x=>press?base[clamp(Math.round(x/DX),0,N-1)]:gY(x), rise=(at(b.x-s*36)-at(b.x+s*36))/72, v=Math.abs(v0)*0.86; if(rise<0.06||rise>0.75||b.vx*s<0&&Math.abs(b.vx)>Math.abs(v0)*0.5||b.vx*s>=v) return;
+    const L=Math.hypot(1,rise); b.vx=s*v/L; b.vy=Math.min(b.vy,-v*rise/L); b.va=b.vx/b.r; }; })(stepBall);
+
 // ───────── 2. 긴장감
 // (가) 껍질이 맞으면 모은 왁스 조각이 흩어진다(3초 안에 다시 주우면 돌려받는다). 잃을 것이 생겨야 조심하게 된다.
 hurtShell=(function(_h){ return function(nx,ix,iy){ const b=ball; if(b.inv>0||b.shield) return _h.apply(this,arguments); const c0=b.cracks; _h.apply(this,arguments);

@@ -36,7 +36,7 @@ function foeMeet(o,b,h){ if(o.phs==='fly'||o.dead) return ''; const top=h.ny<-0.
   foeHurt(o,b,h); if(o.phs==='roll'){ o.phs='dizzy'; o.t=0; } if(o.kind==='bomber'&&o.phs!=='walk') o.fuse=0;   /* 불붙은 폭탄은 몸에 닿는 순간 터진다. 닿고도 남아 있다가 따로 터지면 왜 다쳤는지 알 수 없다 */
   b.inv=Math.max(b.inv,LEAP.inv); return 'done'; }
 // 들이받기: 금빛일 때 부딪히면 깨고 지나간다. 대신 속도가 줄어서, 줄지어 선 것을 한 번에 다 쓸지는 못한다
-function chargeFoe(o,b,ix,iy){ o.pop=0.6; o.hp=0; if(o.kind==='bomber') shatter(o,ix,iy,Math.sign(b.vx||1)*420,-320); else shatter(o,ix,iy,b.vx*0.5,-160); b.vx*=0.66; bursts.push({x:o.x,y:o.y,t:0,r:78,ring:true,gold:true}); stop(0.04); vib([12,12]); sndPong(1); }
+function chargeFoe(o,b,ix,iy){ o.pop=0.6; o.hp=0; if(o.kind==='bomber') shatter(o,ix,iy,Math.sign(b.vx||1)*420,-320); else shatter(o,ix,iy,b.vx*0.5,-160); b.vx*=0.82; bursts.push({x:o.x,y:o.y,t:0,r:78,ring:true,gold:true}); stop(0.04); vib([12,12]); sndPong(1); }
 // 밟은 손맛: 부서지기 전에 0.2초쯤 몬스터가 납작하게 눌린 채로 보이고, 양옆으로 먼지가 터지고, 땅이 푹 꺼지고, 몸도 함께 눌렸다가 튀어 오른다. 이어 밟을수록 커진다
 const SQUASH=[];
 function stompPress(o,x,n){ const g=gY(o.x), low=o.y>g-(o.r||30)*2.2, y=low?g:o.y+(o.r||30)*0.7, k=Math.min(1.6,1+n*0.12); SQUASH.push({o,x:o.x,y,r:o.r||30,t:0,k,low}); if(SQUASH.length>5) SQUASH.shift(); if(low){ const i0=Math.round(o.x/DX); for(let q=-5;q<=5;q++){ const i=i0+q; if(i>1&&i<N-2&&base[i]<1400) d[i]=Math.max(d[i],26*k*Math.pow(Math.cos(q/6*Math.PI/2),2)); } }

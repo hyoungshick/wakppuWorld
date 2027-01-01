@@ -5,6 +5,7 @@ const bad=[], line=(s,i)=>s.slice(0,i).split('\n').length;
 function ban(re,allow,why){ for(const f in src){ if(allow.includes(f)) continue; for(const m of src[f].matchAll(re)){ const l=src[f].slice(src[f].lastIndexOf('\n',m.index)+1,m.index); if(/^\s*\/\//.test(l)) continue; bad.push(f+':'+line(src[f],m.index)+' '+m[0].trim()+' → '+why); } } }
 // 1. 공격 세기와 쓰러진 까닭을 전역 변수에 직접 쓰면, 도중에 막혔을 때 값이 남아 다음 일에 붙는다
 ban(/(?<![\w.])DMG\s*=(?!=)/g,['rules.js'],'withHit(세기,()=>...)를 쓴다');
+ban(/(?<![\w.])slowT\s*=(?!=)/g,['core.js','index.html'],'slowMo(초)를 쓴다: 달리는 중에는 시간을 늦추지 않는다');
 ban(/DEATH_NEXT\s*=(?!=)/g,['death.js'],'dieOf(까닭)을 쓴다');
 // 2. 판마다 땅 높이가 다르다. 고정된 높이와 견주면 높은 판이나 낮은 판에서 어긋난다
 ban(/\.y\s*[<>]=?\s*\d{4}/g,[],'fallLine(f)이나 gY(x)와 견준다');

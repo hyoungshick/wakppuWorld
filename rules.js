@@ -51,9 +51,23 @@ function sparkleDash(wx){ const b=ball; if(COMPID!=='sparkle'||state!=='shell'||
   for(let i=0;i<14;i++){ const a=i/14*TAU; parts.push({x:b.x+Math.cos(a)*b.r,y:b.y+b.r*0.8+Math.sin(a)*8,vx:Math.cos(a)*240,vy:Math.abs(Math.sin(a))*120+60,life:0.45,max:0.45,col:i%2?'#ffe07a':'#fff',size:rnd(4,7),g:0,star:true}); }
   bursts.push({x:b.x,y:b.y+b.r,t:0,r:70,ring:true,gold:true});
   if(AC){ const q=AC.currentTime; tone(q,0.16,'square',520,1040,0.05); bell(7,q,0.12); bell(11,q+0.05,0.1); } vib(12); return true; }
-// 쓴 샘은 흐려져서 다시 쓸 수 없음을 보여 준다(되살아나는 자리로는 그대로 쓰인다)
-drawSpring=(function(_d){ return function(s){ if(!s.used) return _d(s); ctx.save(); ctx.globalAlpha*=0.45; _d(s); ctx.restore(); }; })(drawSpring);
+// 남은 왁스가 곧 샘의 상태다. 겉왁스만 다시 입었으면 반쯤 남고(금은 아직 고쳐 준다), 다 쓰면 그릇이 비고 초가 꺼진다
+// (되살아나는 자리로는 그대로 쓰인다). 예전에는 조금 흐려질 뿐이라 쓴 샘인지 알 수 없었다
+const springLeft=s=>s.used?0:s.oc?0.5:1;
+function drawSpentSpring(s,lv){ const y=springY(s), cold=clamp(1-lv*2,0,1), C=(a,b)=>mixHex(a,b,cold); ctx.save(); ctx.translate(s.x,y); ctx.lineJoin=ctx.lineCap='round';
+  ctx.save(); ctx.translate(0,-12); ctx.scale(1.3,1.3); ctx.fillStyle=C('#d99554','#a79a96'); ctx.beginPath(); ctx.ellipse(0,-2,56,13,0,Math.PI,TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0,-1,49,10,0,0,TAU); ctx.fillStyle=C('#8f5a34','#6f625f'); ctx.fill(); ctx.save(); ctx.clip();   // 그릇 안이 들여다보인다
+  ctx.fillStyle='rgba(40,20,20,.22)'; ctx.beginPath(); ctx.ellipse(0,-7,49,8,0,0,TAU); ctx.fill();
+  if(lv>0.02){ ctx.fillStyle='#ffb84a'; ctx.beginPath(); ctx.ellipse(0,6-3*lv,20+28*lv,3+6*lv,0,0,TAU); ctx.fill(); ctx.fillStyle='rgba(255,246,214,.8)'; ctx.beginPath(); ctx.ellipse(-8,5-3*lv,7+8*lv,1.3+lv,0,0,TAU); ctx.fill(); }
+  ctx.restore(); ctx.fillStyle=C('#e9a865','#c3b6b0'); ctx.strokeStyle=C('#b8733a','#857772'); ctx.lineWidth=2.2; ctx.beginPath(); ctx.ellipse(0,-1,56,13,0,0,Math.PI); ctx.quadraticCurveTo(-54,18,-30,22); ctx.lineTo(30,22); ctx.quadraticCurveTo(54,18,56,-1); ctx.closePath(); ctx.fill(); ctx.stroke();
+  for(const [x,l] of [[-30,9],[-22,14],[24,11]]){ ctx.strokeStyle=C('#ffc55c','#ddd3cd'); ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(x,10); ctx.lineTo(x,10+l*0.7); ctx.stroke(); }   // 흘러내려 굳은 자국
+  ctx.fillStyle=C('#cf8a4c','#9d908b'); ctx.beginPath(); ctx.ellipse(0,23,26,5,0,0,TAU); ctx.fill(); ctx.restore();
+  ctx.translate(78,-14); ctx.fillStyle=C('#f6ead6','#dcd5d0'); rr(-9,-14,18,16,6); ctx.fill(); ctx.strokeStyle='rgba(130,112,100,.6)'; ctx.lineWidth=1.4; ctx.stroke(); ctx.strokeStyle='#5d4a44'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(0,-14); ctx.quadraticCurveTo(1,-19,4,-21); ctx.stroke();
+  if(!cold){ const fl=1+Math.sin(T*11)*0.12; ctx.fillStyle='#ffb74d'; ctx.beginPath(); ctx.ellipse(2,-25,4*fl,7*fl,0,0,TAU); ctx.fill(); }
+  else { ctx.lineWidth=3; for(let k=0;k<2;k++){ const u=(T*0.35+k*0.5)%1; ctx.strokeStyle='rgba(120,108,112,'+(0.5*cold*Math.sin(u*Math.PI)).toFixed(3)+')'; ctx.beginPath(); for(let i=0;i<=6;i++){ const v=u*46+i*3.4, x=4+Math.sin(v*0.16+T*2)*(2+v*0.08), yy=-22-v; i?ctx.lineTo(x,yy):ctx.moveTo(x,yy); } ctx.stroke(); } }
+  ctx.restore(); }
+drawSpring=(function(_d){ return function(s){ if(s.rescue){ if(!s.used) return _d(s); ctx.save(); ctx.globalAlpha*=0.45; _d(s); ctx.restore(); return; } const lv=s.lv==null?springLeft(s):s.lv; return lv>0.98?_d(s):drawSpentSpring(s,lv); }; })(drawSpring);
 // 샘을 처음 쓸 때 한 번만 알려 준다: 샘은 한 번만 고쳐 준다
-Object.assign(I18N.ko,{springOnce:'샘은 한 번만 고쳐 줘. 쓴 샘은 흐려져!'});
-Object.assign(I18N.en,{springOnce:'Each spring heals only once. Used springs fade!'});
-stepMech=(function(_s){ return function(dt){ _s(dt); if(!LV||!springs) return; for(const s of springs) if(s.used&&!s.tipped){ s.tipped=true; if(!s.rescue&&typeof hintOnce==='function') hintOnce('springOnce',tr('springOnce')); } }; })(stepMech);
+Object.assign(I18N.ko,{springOnce:'샘은 한 번만 고쳐 줘. 쓴 샘은 비어 버려!'});
+Object.assign(I18N.en,{springOnce:'Each spring heals only once. Used springs run dry!'});
+stepMech=(function(_s){ return function(dt){ _s(dt); if(!LV||!springs) return; for(const s of springs){ const g=springLeft(s); s.lv=s.lv==null?g:s.lv+clamp(g-s.lv,-dt*1.6,dt*1.6); } for(const s of springs) if(s.used&&!s.tipped){ s.tipped=true; if(!s.rescue&&typeof hintOnce==='function') hintOnce('springOnce',tr('springOnce')); } }; })(stepMech);
