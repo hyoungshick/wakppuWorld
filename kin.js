@@ -4,14 +4,15 @@
 //  월드 1 초롱   바삭한 왁스가 등불에 데워져, 하나를 깨면 옆의 것도 따라 금이 간다
 //  월드 2 반짝이 끈적임이 스팽글에서 미끄러진다: 늪이 느리게 하지 못하고, 촛농비는 반짝이가 된다. 다시 뛰는 동안 부딪힌 적은 깨지고, 왁스를 깰 때마다 또 뛸 수 있다
 //  월드 3 또르   구슬끼리는 한편이다: 부딪힌 구슬이 앞으로 튀어 나가 길을 뚫고, 구르는 또르는 적을 깔고 지나간다
-//  월드 4 쫀득이 통통 튀는 숲이 놀이터다: 공중에서 부딪힌 적은 깨지고, 깨면 또 튄다(한 번 떠서 세 번까지, 갈수록 낮게)
+//  월드 4 쫀득이 통통 튀는 숲이 놀이터다: 공중에서 부딪힌 적은 깨지고, 깨면 또 튄다. 땅에 닿기 전까지는 통통 튀던 공이 잦아들듯 조금씩 낮아진다
 //  월드 5 무지개 졸린 노래에 군단이 잠든다: 가까이 온 적은 잠들어 다치게 하지 않고, 닿으면 깨진다
 //  보스  풍선 대장과 큰 슬랑이는 반짝이, 구슬 뱀은 또르, 왕말랑이는 쫀득이
 'use strict';
 const KIN={1:'wakppu',2:'sparkle',3:'torr',4:'chewy',5:'rainbow'}, KINBOSS={b1:'sparkle',b2:'sparkle',b3:'torr',b4:'chewy'};
 const KS={dash:0,chain:0,mote:0,oc:false,hops:0};
 // 예전에는 횟수를 세지 않고 작은 방울로도 튀어서, 방울이 줄지은 4-2에서는 30초 동안 땅에 내려오지 않기도 했다
-const KIN_HOP=[640,540,440];
+// 세 번까지로 세어 보니 네 번째에 갑자기 안 튀어 당황스러웠다. 그래서 횟수는 세지 않고 높이와 소리와 고리가 함께 잦아든다
+const kinHop=n=>640*Math.pow(0.8,n);
 function kinFor(L){ return !L||L.bonus?null:L.boss?KINBOSS[L.id]||null:/^s\d\d$/.test(L.id)?KIN[L.world||1]:null; }
 function kinWorld(w){ return !titleOn&&!!LV&&!LV.boss&&state==='shell'&&(LV.world||1)===w&&kinFor(LV)===COMPID; }
 function kinBoss(id){ return !titleOn&&!!LV&&LV.id===id&&state==='shell'&&KINBOSS[id]===COMPID; }
@@ -21,7 +22,7 @@ startLevel=(function(_s){ return function(){ KS.dash=0; KS.chain=0; KS.mote=0; K
 shatter=(function(_s){ return function(o,x,y){ const was=o&&o.alive, r=_s.apply(this,arguments);
   if(!was||!o||o.alive) return r; if(KS.chain<2&&kinWorld(1)&&(o.type==='block'||o.type==='orb'||o.type==='thick')){ const d=KS.chain, ox=o.x, oy=o.y; runLater(0.09,()=>{ KS.chain=d+1; try{ let n=0; for(const q of waxes.slice()){ if(!q.alive||q.boss||q.vault||(q.type!=='block'&&q.type!=='orb'&&q.type!=='thick')||Math.hypot(q.x-ox,q.y-oy)>165||n>=2) continue; n++; kinSay(); q.hp--; if(q.hp<=0) shatter(q,q.x,q.y,(q.x-ox)*2,-200,{quiet:true}); else crackStage(q,q.x,q.y); } } finally{ KS.chain=0; } }); }
   if(kinWorld(2)) ball.dashed=false;
-  if(kinWorld(4)&&!ball.on&&!o.mini&&KS.hops<KIN_HOP.length) ball.vy=Math.min(ball.vy,-KIN_HOP[KS.hops++]);
+  if(kinWorld(4)&&!ball.on&&!o.mini){ const b=ball, v=kinHop(KS.hops++), k=v/640; if(b.vy>-v){ b.vy=-v; b.sq=Math.max(b.sq||0,0.55*k); bursts.push({x:b.x,y:b.y+b.r*0.8,t:0,r:30+60*k,ring:true}); if(AC) fxPlay('fx_boing',0.5*k,0.7+0.7*k); } }
   return r; }; })(shatter);
 // 월드 2
 zoneType=(function(_z){ return function(x){ const z=_z(x); return z==='slow'&&x===ball.x&&kinWorld(2)?(kinSay(),''):z; }; })(zoneType);
